@@ -57,7 +57,14 @@ try{
     assert.equal(await vesting.evaluate(e=>e.open),false);assert.equal(await issuance.evaluate(e=>e.open),false);assert.equal(await material.evaluate(e=>e.open),false);await noOverflow(width,tab,'collapsed');
     await supporting.locator(':scope > summary').click();await issuance.locator(':scope > summary').click();await material.locator(':scope > summary').click();await vesting.locator(':scope > summary').click();
     const vestingText=await vesting.innerText();assert.match(vestingText,/Creator-funded vesting evidence/);assert.match(vestingText,/Current escrow balance, release controls and remaining allocation state remain unverified/);assert.match(vestingText,/Current observed escrow balance: 0 raw units/);assert.match(vestingText,/Current observed escrow balance: 60000000000000 raw units/);assert.match(vestingText,/relationship to the token creator remains unverified/);assert.match(vestingText,/not added together or netted into a current holding/);assert.match(vestingText,/Recipient update rights observed: Escrow sender and recipient/);assert.match(vestingText,/A withdrawal from escrow is not classified as a market sale/);assert.doesNotMatch(vestingText,/60%|40%|creator-owned|permanently locked/);
-    if(['Overview','Creator Intelligence'].includes(tab))assert.ok(await page.getByText('Historical allocation unresolved',{exact:false}).count()>0);
+    if(['Overview','Creator Intelligence'].includes(tab)){
+     // This fixture's60trillion/1quadrillion balance is6%, so it meets the
+     // existing5%finding threshold, not the20%prominent-warning threshold.
+     const finding=page.getByText('Vesting allocation evidence',{exact:true});assert.equal(await finding.count(),1);
+     if(!await finding.isVisible())await page.getByText(/^Show additional findings \(/).click();
+     assert.equal(await finding.isVisible(),true);
+     assert.doesNotMatch(await page.locator('.simple-score-warnings').innerText(),/Historical allocation unresolved/);
+    }
     const issuanceText=await issuance.innerText(),materialText=await material.innerText();
     assert.match(issuanceText,/recorded separately from project creator attribution/);assert.match(issuanceText,/add no risk-score or coverage points/);assert.match(issuanceText,/Instruction and recipient balance verified/);assert.match(issuanceText,/balance boundary unverified/);assert.match(issuanceText,/Recipient authority at this transaction/);assert.match(issuanceText,/Economic creator, issuer identity and current allocation controls remain separate/);
     assert.ok(issuanceText.includes(issuer));assert.ok(issuanceText.includes(recipient));assert.equal(await issuance.getByRole('link',{name:'Transaction evidence',exact:true}).count(),2);
@@ -66,6 +73,30 @@ try{
     if(!unresolved&&[390,1440].includes(width))await page.screenshot({path:out+'/historical-'+width+'-'+tabs.indexOf(tab)+'.png',fullPage:true});
     await issuance.locator(':scope > summary').click();await material.locator(':scope > summary').click();await vesting.locator(':scope > summary').click();
    }
+  }
+ }
+ // The existing20%prominence threshold requires a fresh verified current
+ // account balance, never a historical deposit or a sum of unrelated rows.
+ for(const width of [320,337,360,390,449,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  const current=fixture(false).enriched,row=current.workerEvidence.investigation.jupiterLockAllocations[2];
+  row.currentBalanceRaw='200000000000000';row.currentObservation.amountRaw=row.currentBalanceRaw;
+  const historicalOnly=structuredClone(current);
+  for(const r of historicalOnly.workerEvidence.investigation.jupiterLockAllocations){r.currentBalanceRaw=null;r.currentStateVerified=false;r.remainingBalanceVerified=false;delete r.currentObservation;}
+  const materialGauges={};await put(current);
+  for(const tab of ['Overview','Creator Intelligence']){
+   await page.getByRole('button',{name:tab,exact:true}).click();materialGauges[tab]=await gauges();
+   const warnings=page.locator('.simple-score-warnings');assert.equal(await warnings.getByText('Unresolved allocation exposure:',{exact:true}).count(),1);
+   assert.match(await warnings.innerText(),/At least one verified current account holds 5% or more/);
+   assert.doesNotMatch(await warnings.innerText(),/Historical allocation unresolved/);await noOverflow(width,tab,'verified_current_material_allocation');
+  }
+  await put(historicalOnly);
+  for(const tab of ['Overview','Creator Intelligence']){
+   await page.getByRole('button',{name:tab,exact:true}).click();assert.deepEqual(await gauges(),materialGauges[tab]);
+   assert.doesNotMatch(await page.locator('.simple-score-warnings').innerText(),/historical Jupiter Lock allocation|Historical allocation unresolved/);
+   const finding=page.getByText('Vesting allocation evidence',{exact:true});assert.equal(await finding.count(),1);
+   if(!await finding.isVisible())await page.getByText(/^Show additional findings \(/).click();assert.equal(await finding.isVisible(),true);
+   await noOverflow(width,tab,'historical_only_contextual_allocation');
   }
  }
  // A historical transfer cannot lend verification to an unavailable current
