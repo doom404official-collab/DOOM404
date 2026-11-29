@@ -42,6 +42,7 @@ export const findingExplanations={
  creator_material_external_transfers:[C,'Creator external transfers','Transferred tokens could create future selling pressure. Transfers alone do not establish sales.','observed_market_and_transfer_disposals'],
  creator_verified_disposals:[C,'Verified creator sales','Observed creator selling may contribute to selling pressure; further selling is not established.','observed_market_and_transfer_disposals'],
  creator_acquisition_unresolved:[C,'Creator acquisition history unresolved','Unestablished acquisition history limits the assessment of current creator token exposure.',null,true],
+ historical_jupiter_lock_allocations:[C,'Historical vesting — current state unverified','Historical deposits and claims do not establish tokens remaining, current release restrictions, beneficial ownership or unrestricted selling ability.',null,true],
  creator_disposition_unresolved:[C,'Creator token disposition unresolved','The scanner cannot establish where a material quantity of acquired tokens went, leaving potential selling exposure unresolved.',null,true]
 };
 function purchasePct(raw,baseline){try{return typeof raw==='string'&&/^\d+$/.test(raw)&&typeof baseline==='string'&&/^\d+$/.test(baseline)&&BigInt(baseline)>0n?fmt(Number(BigInt(raw)*1000000n/BigInt(baseline))/10000,'%'):'not assessed';}catch{return 'not assessed';}}

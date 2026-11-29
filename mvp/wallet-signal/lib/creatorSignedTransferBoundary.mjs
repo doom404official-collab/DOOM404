@@ -4,8 +4,11 @@ import {decodeBase58Bytes,encodeBase58Bytes} from './pumpFunCreation.mjs';
 const TOKENS=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
 const ATA='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',SYSTEM='11111111111111111111111111111111',RENT=SYSVAR_RENT_PUBKEY.toBase58();
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
-/** Signed outer SPL transfer with bound-mint balances and optional ATA setup. Raw annotations
- * are authenticated, with no CPI, token settlement or native payment allowed.
+/** Signed outer SPL transfer with bound-mint balances and optional ATA setup.
+ * Raw annotations are authenticated; only proved ATA CPI is accepted.
+ * Outgoing token transfers may include source-owner native outflows with
+ * unresolved economic roles. No incoming payment or other token settlement
+ * is accepted, and companion native outflows are never called fees.
  * Real multisig authorities remain unsupported: the source owner must sign. */
 export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:tx}={}){
  try{
@@ -24,6 +27,11 @@ export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:
   if(typeof d.owner!=='string')return null;new PublicKey(d.owner);
   if(a.owner!==authority||b.owner!==authority||c&&c.owner!==d.owner||authority===d.owner||BigInt(a.uiTokenAmount.amount)-BigInt(b.uiTokenAmount.amount)!==BigInt(amount)||BigInt(d.uiTokenAmount.amount)-BigInt(c?.uiTokenAmount.amount||'0')!==BigInt(amount))return null;
   const incoming=d.owner===creator,outgoing=authority===creator;if(incoming===outgoing)return null;
+  const nativeOutflows=[];
+  for(const [instructionIndex,p] of outer.entries())if(p.programId===SYSTEM){const info=p.parsed?.info;
+   if(!outgoing||p.parsed?.type!=='transfer'||info?.source!==creator||info.source!==authority||info.destination===creator||info.destination===i.source||info.destination===i.destination||!Number.isSafeInteger(info.lamports)||info.lamports<0||!keys.some(k=>k.pubkey===info.source&&k.signer))return null;
+   idx(info.destination);nativeOutflows.push({instructionIndex,source:info.source,destination:info.destination,amountLamportsRaw:String(info.lamports),economicRole:'unresolved'});
+  }
   const balances=name=>{const map=new Map();for(const r of meta[name]){if(!Number.isInteger(r.accountIndex)||r.accountIndex<0||r.accountIndex>=keys.length||map.has(r.accountIndex)||!uint(r.uiTokenAmount?.amount))throw Error();map.set(r.accountIndex,r);}return map;};
   const pre=balances('preTokenBalances'),post=balances('postTokenBalances'),sourceIndex=idx(i.source),destinationIndex=idx(i.destination);
   for(const n of new Set([...pre.keys(),...post.keys()])){if(n===sourceIndex||n===destinationIndex)continue;const p=pre.get(n),q=post.get(n);if(!p||!q||p.mint!==q.mint||p.owner!==q.owner||p.programId!==q.programId||p.uiTokenAmount.decimals!==q.uiTokenAmount.decimals||p.uiTokenAmount.amount!==q.uiTokenAmount.amount)return null;}
@@ -42,10 +50,11 @@ export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:
   }
   if([...setup.values()].some(p=>!p.target.before&&p.rent===0))return null;
   if(!Number.isSafeInteger(meta.fee)||meta.fee<0||meta.preBalances?.length!==keys.length||meta.postBalances?.length!==keys.length||[...meta.preBalances,...meta.postBalances].some(n=>!Number.isSafeInteger(n)||n<0)||!keys[0].signer)return null;
-  for(let n=0;n<keys.length;n++){let expected=n===0?-BigInt(meta.fee):0n;for(const p of setup.values()){if(n===idx(p.ci.source))expected-=BigInt(p.rent);if(n===idx(p.ci.account))expected+=BigInt(p.rent);}if(BigInt(meta.postBalances[n])-BigInt(meta.preBalances[n])!==expected)return null;}
+  for(let n=0;n<keys.length;n++){let expected=n===0?-BigInt(meta.fee):0n;for(const p of setup.values()){if(n===idx(p.ci.source))expected-=BigInt(p.rent);if(n===idx(p.ci.account))expected+=BigInt(p.rent);}for(const p of nativeOutflows){if(n===idx(p.source))expected-=BigInt(p.amountLamportsRaw);if(n===idx(p.destination))expected+=BigInt(p.amountLamportsRaw);}if(BigInt(meta.postBalances[n])-BigInt(meta.preBalances[n])!==expected)return null;}
   const compiled=layouts=>outer.map((p,n)=>{let data,accounts;
    if(p===ix){data=Buffer.alloc(checked?10:9);data[0]=checked?12:3;data.writeBigUInt64LE(BigInt(amount),1);if(checked)data[9]=decimals;accounts=[i.source,...(checked?[mint]:[]),i.destination,authority,...(i.multisigAuthority!==undefined?i.signers:[])].map(idx);}
    else if(setup.has(n)){const {ci,target}=setup.get(n),{includeRent,explicitCreate}=layouts.get(n);data=p.parsed.type==='createIdempotent'?Buffer.from([1]):explicitCreate?Buffer.from([0]):Buffer.alloc(0);accounts=[ci.source,ci.account,target.owner,mint,SYSTEM,program,...(includeRent?[RENT]:[])].map(idx);}
+   else if(p.programId===SYSTEM&&p.parsed?.type==='transfer'){const info=p.parsed.info;data=Buffer.alloc(12);data.writeUInt32LE(2,0);data.writeBigUInt64LE(BigInt(info.lamports),4);accounts=[info.source,info.destination].map(idx);}
    else if(!p.parsed&&!TOKENS.has(p.programId)&&p.programId!==ATA&&p.programId!==SYSTEM&&Array.isArray(p.accounts)&&typeof p.data==='string'&&p.data.length<=4096){data=decodeBase58Bytes(p.data);accounts=p.accounts.map(idx);}
    else throw Error();return {programIdIndex:idx(p.programId),accountKeyIndexes:accounts,data};});
   // At most two ATA instructions: enumerate only the documented empty/zero
@@ -55,6 +64,6 @@ export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:
   if(tx.transaction.signatures.length!==header.numRequiredSignatures)return null;
   const authenticated=layouts.some(layout=>{const instructions=compiled(layout),message=tx.version===0?new MessageV0({header,staticAccountKeys:keys.map(k=>new PublicKey(k.pubkey)),recentBlockhash:m.recentBlockhash,compiledInstructions:instructions,addressTableLookups:[]}):new Message({header,accountKeys:keys.map(k=>k.pubkey),recentBlockhash:m.recentBlockhash,instructions:instructions.map(p=>({programIdIndex:p.programIdIndex,accounts:p.accountKeyIndexes,data:p.data.length?encodeBase58Bytes(p.data):''}))});const bytes=message.serialize();return tx.transaction.signatures.every((s,n)=>{const key=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),new PublicKey(keys[n].pubkey).toBuffer()]),sig=decodeBase58Bytes(s);return sig.length===64&&verify(null,bytes,{key,format:'der',type:'spki'},sig);});});
   if(!authenticated)return null;
-  return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,slot:tx.slot,amountRaw:amount,decimals,tokenProgram:program,sourceTokenAccount:i.source,destinationTokenAccount:i.destination,independentlyVerified:true,instructionVerified:true,signatureVerified:true,purchaseVerified:false,decoderVersion:'signed-token-transfer-boundary-v2',...(incoming?{acquisitionMechanism:'direct_incoming_transfer'}:{})};
+  return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,slot:tx.slot,amountRaw:amount,decimals,tokenProgram:program,sourceTokenAccount:i.source,destinationTokenAccount:i.destination,independentlyVerified:true,instructionVerified:true,signatureVerified:true,purchaseVerified:false,decoderVersion:'signed-token-transfer-boundary-v3',...(nativeOutflows.length?{nativeOutflows,nativeOutflowEconomicRole:'unresolved'}:{}),...(incoming?{acquisitionMechanism:'direct_incoming_transfer'}:{})};
  }catch{return null;}
 }

@@ -8,7 +8,7 @@ const validInstructionIdentity=e=>e&&typeof e.signature==='string'&&e.signature.
 const validAmount=amount=>['string','number','bigint'].includes(typeof amount)&&
  (typeof amount!=='number'||Number.isSafeInteger(amount))&&
  /^[0-9]+$/.test(String(amount))&&BigInt(amount)>0n;
-const TYPES=new Set(['DIRECT_MINT_RECEIPT','LAUNCH_DISTRIBUTION','PURCHASE','EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT','VERIFIED_SALE','VERIFIED_BURN','INTERNAL_TRANSFER']);
+const TYPES=new Set(['DIRECT_MINT_RECEIPT','LAUNCH_DISTRIBUTION','PURCHASE','EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT','VERIFIED_SALE','VERIFIED_BURN','INTERNAL_TRANSFER','ESCROW_DEPOSIT','ESCROW_WITHDRAWAL']);
 export function summarizeCreatorAcquisitionLedger({mint,creator,events=[],historyComplete=false,attributionComplete=false}={}){
  if(typeof mint!=='string'||typeof creator!=='string'||!Array.isArray(events))throw Error('INVALID_CREATOR_LEDGER');
  const accepted=new Map(),blocked=new Set(),rejections=new Map();
@@ -25,6 +25,7 @@ export function summarizeCreatorAcquisitionLedger({mint,creator,events=[],histor
   if(e.type==='DIRECT_MINT_RECEIPT'&&e.mintInstructionVerified!==true)return 'MINT_INSTRUCTION_VERIFICATION_MISSING';
   if(e.type==='LAUNCH_DISTRIBUTION'&&e.launchInstructionVerified!==true)return 'LAUNCH_INSTRUCTION_VERIFICATION_MISSING';
   if(e.type==='VERIFIED_BURN'&&e.burnInstructionVerified!==true)return 'BURN_INSTRUCTION_VERIFICATION_MISSING';
+  if(['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].includes(e.type)&&e.escrowInstructionVerified!==true)return 'ESCROW_INSTRUCTION_VERIFICATION_MISSING';
   if(e.type==='INTERNAL_TRANSFER'&&e.bothWalletsAttributed!==true)return 'INTERNAL_ATTRIBUTION_MISSING';
   return 'INSUFFICIENT_EVIDENCE';
  };
@@ -40,6 +41,7 @@ export function summarizeCreatorAcquisitionLedger({mint,creator,events=[],histor
    (e.type==='DIRECT_MINT_RECEIPT'&&e.mintInstructionVerified!==true)||
    (e.type==='LAUNCH_DISTRIBUTION'&&e.launchInstructionVerified!==true)||
    (e.type==='VERIFIED_BURN'&&e.burnInstructionVerified!==true)||
+   (['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].includes(e.type)&&e.escrowInstructionVerified!==true)||
    (e.type==='INTERNAL_TRANSFER'&&e.bothWalletsAttributed!==true)){
     reject({id:id||null,reason:'INSUFFICIENT_EVIDENCE',detail:rejectionDetail(e)});
     if(id)blocked.add(id);continue;
@@ -47,7 +49,7 @@ export function summarizeCreatorAcquisitionLedger({mint,creator,events=[],histor
   // Compare economic/proof semantics, not property insertion order, raw formatting,
   // or unrelated diagnostic metadata. Historical input objects remain untouched.
   const canonical={signature:e.signature,instructionIndex:e.instructionIndex,innerInstructionIndex:e.innerInstructionIndex??null,
-   mint:e.mint,creator:e.creator,type:e.type,timestamp:e.timestamp,amountRaw:BigInt(e.amountRaw).toString(),...(e.type==='EXTERNAL_TRANSFER_OUT'&&['vesting_escrow_deposit','protocol_fee'].includes(e.transferMechanism)?{outflowCategory:e.transferMechanism}:{}),...(e.type==='EXTERNAL_RECEIPT'&&e.acquisitionMechanism==='protocol_holder_reward_distribution'?{receiptCategory:'protocol_holder_reward_distribution'}:{})};
+   mint:e.mint,creator:e.creator,type:e.type,timestamp:e.timestamp,amountRaw:BigInt(e.amountRaw).toString(),...(['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].includes(e.type)?{escrow:e.escrow,escrowInstructionVerified:true}:{}),...(e.type==='EXTERNAL_TRANSFER_OUT'&&['vesting_escrow_deposit','protocol_fee'].includes(e.transferMechanism)?{outflowCategory:e.transferMechanism}:{}),...(e.type==='EXTERNAL_RECEIPT'&&e.acquisitionMechanism==='protocol_holder_reward_distribution'?{receiptCategory:'protocol_holder_reward_distribution'}:{})};
   if(accepted.has(id)){
    if(JSON.stringify(accepted.get(id))!==JSON.stringify(canonical)){
     reject({id,reason:'CONFLICTING_DUPLICATE'});blocked.add(id);
@@ -63,13 +65,13 @@ export function summarizeCreatorAcquisitionLedger({mint,creator,events=[],histor
   transfersOut=sum('EXTERNAL_TRANSFER_OUT'),sales=sum('VERIFIED_SALE'),burned=sum('VERIFIED_BURN');
  const rewards=[...accepted.values()].filter(e=>e.type==='EXTERNAL_RECEIPT'&&e.receiptCategory==='protocol_holder_reward_distribution').reduce((n,e)=>n+BigInt(e.amountRaw),0n);
  const categorySum=category=>[...accepted.values()].filter(e=>e.type==='EXTERNAL_TRANSFER_OUT'&&e.outflowCategory===category).reduce((n,e)=>n+BigInt(e.amountRaw),0n);
- const escrow=categorySum('vesting_escrow_deposit'),fees=categorySum('protocol_fee');
+ const escrow=categorySum('vesting_escrow_deposit')+sum('ESCROW_DEPOSIT'),escrowWithdrawn=sum('ESCROW_WITHDRAWAL'),fees=categorySum('protocol_fee');
  const acquired=launch+purchases+receipts+directMints;
- const reconciled=acquired-transfersOut-sales-burned;
+ const reconciled=acquired+escrowWithdrawn-transfersOut-sum('ESCROW_DEPOSIT')-sales-burned;
  const eligible=historyComplete===true&&attributionComplete===true&&rejected.length===0&&reconciled>=0n&&acquired>0n;
  return {status:eligible?'EVIDENCE_READY':'INCOMPLETE',acceptedCount:accepted.size,rejected,
   ...(directMints>0n?{directMintReceivedRaw:directMints.toString()}:{}),...(rewards>0n?{rewardReceivedRaw:rewards.toString(),ordinaryIncomingRaw:(receipts-rewards).toString()}:{}),launchRaw:launch.toString(),purchasedRaw:purchases.toString(),externalReceivedRaw:receipts.toString(),
-  ...((escrow>0n||fees>0n)?{escrowDepositedRaw:escrow.toString(),protocolFeesPaidRaw:fees.toString(),ordinaryOutgoingRaw:(transfersOut-escrow-fees).toString()}:{}),externalTransferredOutRaw:transfersOut.toString(),verifiedSoldRaw:sales.toString(),burnedRaw:burned.toString(),
+  ...((escrow>0n||escrowWithdrawn>0n||fees>0n)?{escrowDepositedRaw:escrow.toString(),protocolEscrowDepositedRaw:sum('ESCROW_DEPOSIT').toString(),escrowWithdrawnRaw:escrowWithdrawn.toString(),protocolFeesPaidRaw:fees.toString(),ordinaryOutgoingRaw:(transfersOut-categorySum('vesting_escrow_deposit')-fees).toString()}:{}),externalTransferredOutRaw:transfersOut.toString(),verifiedSoldRaw:sales.toString(),burnedRaw:burned.toString(),
   totalAcquiredRaw:acquired.toString(),reconciledRemainingRaw:reconciled.toString(),
   historyComplete:historyComplete===true,attributionComplete:attributionComplete===true,
   scoreEligible:eligible,zeroLaunchAllocationVerified:false,

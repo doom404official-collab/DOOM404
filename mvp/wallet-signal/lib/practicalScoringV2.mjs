@@ -1,3 +1,4 @@
+import {historicalJupiterLockAllocations} from './jupiterLockAllocationPresentation.mjs';
 import {isFreshEvidence} from './evidenceFreshnessV1.mjs';
 import {withVerifiedAllocationControls,verifiedEscrowFundingWindows} from './materialAllocationPresentation.mjs';
 import {canonicalQuote,calibratedFlags} from './riskCalibrationV1.mjs';
@@ -86,6 +87,9 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  if(raw(acquired)&&raw(supply)&&BigInt(supply)>0n&&BigInt(acquired)*100n>=BigInt(supply)&&wallet&&raw(wallet.rawBalance)&&BigInt(wallet.rawBalance)*100n<BigInt(acquired)&&raw(ledger?.verifiedSoldRaw)&&raw(ledger?.burnedRaw)&&raw(ledger?.externalTransferredOutRaw)&&(BigInt(ledger.verifiedSoldRaw)+BigInt(ledger.burnedRaw)+BigInt(ledger.externalTransferredOutRaw))*100n<BigInt(acquired)*99n){
   creator.flags.push({id:'creator_disposition_unresolved',severity:'high',detail:'Material creator token disposition remains unexplained within the assessed transaction history. Verified purchases and negligible current direct holdings require targeted review; this is not proof of a sale.'});
  }
+ const historicalVesting=historicalJupiterLockAllocations(bridge?.investigation,mint,attributedCreator||null,now);
+ creator.metrics.historicalJupiterLockAllocations=historicalVesting;
+ if(historicalVesting.length)creator.flags.push({id:'historical_jupiter_lock_allocations',severity:'high',unresolved:true,materialAllocation:true,historicalAllocation:true,detail:`${historicalVesting.length} historical Jupiter Lock allocation${historicalVesting.length===1?'':'s'} verified. ${historicalVesting.filter(r=>r.currentStateVerified).length} current escrow account observations verified. Remaining unverified balances or controls are not inferred; beneficial ownership, transferability and permanent locking remain unverified. Historical deposits and claims are not added to current exposure.`});
  const scores={token_security:security,holder_intelligence:holder,liquidity_quality_safety:liquidity,creator_intelligence:creator};
  // Fixed overall weights; never renormalize to available evidence.
  const values=Object.values(scores),{coveragePct,riskScore}=aggregateRisk(scores);

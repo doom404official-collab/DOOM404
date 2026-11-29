@@ -12,7 +12,7 @@ jobs:
   qualification:
     if: github.repository == 'doom404official-collab/DOOM404' && !contains(github.event.head_commit.message, '[reference-only]')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: mvp/wallet-signal
@@ -62,7 +62,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           QUALIFICATION_MINTS: '["28GQ3Mg66RGTA47jVvukvdfhKXgrYJ7rRF4zoNhipump","8sdZVK4cLbXPEstDTpyN3VAtdNfFJvWVKchEYS8epump","fz4TjLRCLStGixFzqNqZqwimvCYzZW2yqXxQfhRpump","DfJiZgqHebN7zD9wtJ7kqmVdNeLJUCKEoh9pnrqDpump","AnimeXV38KBcwkdf8sQ3XES9pW6BiyCQPLUHvCrpTXgi","9tpUsGFmj5VHTDPJg7yQmbZe9hWAq5m3fpedcdCdJaRm","48KenSyCQME7B1JxNvSNfzH713kdMcw6bHCkLQ4rmDrN","3aA8QbAEyKDg2KJFXrStLZtjyYJzkVXYn8q5rLwosLUT","Hn6Ev3AYAGt9HDNuKcekELrXu41cyovWzhJCYaZoApMN","24WQvWoqJuTS5LoqeBJpa2smqg94V6iqQDWC5cPd8tve"]'
         run: node scripts/qualification/live-core.mjs
-      - name: Fresh ten-token mint-only cold and warm capture before independent references
+      - name: Previously failed vesting native companion and DBC cases cold and warm
         env:
           ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
           ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
@@ -71,6 +71,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           QUALIFICATION_MINTS: '["6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump","ZeWQZaZgYu6J89QgDisoyUvkPYKbsSSTYkbGWxcpump","EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump","2LxZrcJJhzcAju1FBHuGvw929EVkX7R7Q8yA2cdp8q7b","8mmtCb7gye6cyKS3GCV63pi9CKi8BdwR3zyUny3nXDQM","5W5vGGnpfU6PykJuexUPbbgcs2mJQ7ywq8s7GWEqb2c9","WLMpGG6n4iaCQY9gEw3eFqTg2XY4JvkRye6KaFQiz6q","DpGbcBZMaWMhG31ZH8ESkXEy7CJAmV4ynq4fEcaZac3d"]'
         run: node scripts/qualification/live-core.mjs
+      - name: Fresh ten-token mint-only cold and warm capture before independent references
+        env:
+          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
+          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
+          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          QUALIFICATION_MINTS: '["E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump","8GtGDshohaYFsUaZGeVAS2i7Zgm3W537DrGtoVAbVM6u","HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump","CTEpsih91ZLo5gunvryLpJ3pzMjmt5jbS6AnSQrzYw7V","9ZLBKPCzkvDv85hojKofsogsESkJMN164QCVUtxvBxEQ","EiJb6S5zo9a5Gfbu5PhteHCCxPRUMG7jVt5NiRdVfd1x","6XrbsKScacEwpEW5DVNko9t5vW3cim9wktAeT9mmiYHS","CZKnYioKuX2YzA2wnUMVXsSe3j259aaPsz7TfY2xnLmV"]'
+        run: node scripts/qualification/live-core.mjs
       - name: Independent final holdout reference collection after all captures
         env:
           HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
@@ -78,5 +87,5 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump","ZeWQZaZgYu6J89QgDisoyUvkPYKbsSSTYkbGWxcpump","EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump","2LxZrcJJhzcAju1FBHuGvw929EVkX7R7Q8yA2cdp8q7b","8mmtCb7gye6cyKS3GCV63pi9CKi8BdwR3zyUny3nXDQM","5W5vGGnpfU6PykJuexUPbbgcs2mJQ7ywq8s7GWEqb2c9","WLMpGG6n4iaCQY9gEw3eFqTg2XY4JvkRye6KaFQiz6q","DpGbcBZMaWMhG31ZH8ESkXEy7CJAmV4ynq4fEcaZac3d"]'
+          REFERENCE_EXPECTED_MINTS: '["E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump","8GtGDshohaYFsUaZGeVAS2i7Zgm3W537DrGtoVAbVM6u","HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump","CTEpsih91ZLo5gunvryLpJ3pzMjmt5jbS6AnSQrzYw7V","9ZLBKPCzkvDv85hojKofsogsESkJMN164QCVUtxvBxEQ","EiJb6S5zo9a5Gfbu5PhteHCCxPRUMG7jVt5NiRdVfd1x","6XrbsKScacEwpEW5DVNko9t5vW3cim9wktAeT9mmiYHS","CZKnYioKuX2YzA2wnUMVXsSe3j259aaPsz7TfY2xnLmV"]'
         run: node ../../tooling/glitch-qualification/independent-reference.mjs

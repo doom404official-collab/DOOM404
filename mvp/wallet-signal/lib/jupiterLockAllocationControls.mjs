@@ -1,0 +1,52 @@
+import {PublicKey} from '@solana/web3.js';
+import {createHash} from 'node:crypto';
+import {JUPITER_LOCK_PROGRAM,JUPITER_LOCK_SOURCE} from './jupiterLockCreatorMovement.mjs';
+const LOADER='BPFLoaderUpgradeab1e11111111111111111111111',ATA='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',TOKEN='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',TOKEN22='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const pub=b=>new PublicKey(b).toBase58(),pda=(seeds,program)=>PublicKey.findProgramAddressSync(seeds,new PublicKey(program));
+const bytes=a=>{if(a?.executable!==false||!Array.isArray(a.data)||a.data[1]!=='base64'||typeof a.data[0]!=='string'||a.data[0].length>16000)return null;const b=Buffer.from(a.data[0],'base64');return b.toString('base64')===a.data[0]&&(!Number.isSafeInteger(a.space)||a.space===b.length)?b:null;};
+export function jupiterLockProgramDataAddress(programAccount){try{if(programAccount?.executable!==true||programAccount.owner!==LOADER||programAccount.data?.[1]!=='base64')return null;const b=Buffer.from(programAccount.data[0],'base64'),address=pda([new PublicKey(JUPITER_LOCK_PROGRAM).toBuffer()],LOADER)[0].toBase58();return b.length===36&&b.readUInt32LE(0)===2&&pub(b.subarray(4,36))===address?address:null;}catch{return null;}}
+/** Full 296-byte bytemuck IDL account, canonical PDA/ATA and same-response mint
+ * denominator. Unknown token-account extensions fail closed. No bytecode parity
+ * or permanent-lock claim follows from these observed account controls. */
+export function verifyJupiterLockCurrentAllocation({target,escrowAccount,tokenAccount,mintAccount,slot,observedAt,now=Date.now()}={}){
+ try{
+  if(!Number.isSafeInteger(slot)||slot<=0||!Number.isFinite(Date.parse(observedAt))||Date.parse(observedAt)>now||now-Date.parse(observedAt)>60000||target?.protocol!=='JupiterLock'||target.creationProofs?.length!==1)return null;
+  const proof=target.creationProofs[0],s=proof.schedule,b=bytes(escrowAccount),t=bytes(tokenAccount),m=bytes(mintAccount);
+  if(!s||!b||b.length!==296||escrowAccount.owner!==JUPITER_LOCK_PROGRAM||!b.subarray(0,8).equals(createHash('sha256').update('account:VestingEscrow').digest().subarray(0,8))||!t||!m||![TOKEN,TOKEN22].includes(tokenAccount.owner)||tokenAccount.owner!==mintAccount.owner||target.tokenProgram!==tokenAccount.owner||proof.slot>slot)return null;
+  const program=tokenAccount.owner,base=pub(b.subarray(104,136)),escrowPda=pda([Buffer.from('escrow'),new PublicKey(base).toBuffer()],JUPITER_LOCK_PROGRAM);
+  if(proof.base!==base||escrowPda[0].toBase58()!==target.escrow||b[136]!==escrowPda[1]||pub(b.subarray(40,72))!==target.mint||pub(b.subarray(72,104))!==target.creator||b[137]>3||b[138]>3||b[139]!==Number(program===TOKEN22)||b.subarray(140,144).some(x=>x!==0)||b.subarray(208).some(x=>x!==0))return null;
+  const recipient=pub(b.subarray(8,40)),names=['cliffTime','frequency','cliffUnlockAmount','amountPerPeriod','numberOfPeriod'],state=Object.fromEntries(names.map((n,j)=>[n,b.readBigUInt64LE(144+j*8).toString()]));state.vestingStartTime=b.readBigUInt64LE(192).toString();
+  if(names.some(n=>state[n]!==s[n])||state.vestingStartTime!==s.vestingStartTime||b[137]!==s.updateRecipientMode||b[138]!==s.cancelMode||b[137]===0&&recipient!==proof.recipientAtCreation)return null;
+  const total=BigInt(state.cliffUnlockAmount)+BigInt(state.amountPerPeriod)*BigInt(state.numberOfPeriod),claimed=b.readBigUInt64LE(184),cancelled=b.readBigUInt64LE(200);if(total!==BigInt(proof.amountRaw)||claimed>total||BigInt(state.frequency)===0n)return null;
+  if(target.tokenAccount!==pda([new PublicKey(target.escrow).toBuffer(),new PublicKey(program).toBuffer(),new PublicKey(target.mint).toBuffer()],ATA)[0].toBase58()||t.length<165||pub(t.subarray(0,32))!==target.mint||pub(t.subarray(32,64))!==target.escrow||t.readUInt32LE(72)!==0||t[108]!==1||t.readUInt32LE(109)!==0||t.readBigUInt64LE(121)!==0n||t.readUInt32LE(129)!==0)return null;
+  if(program===TOKEN&&t.length!==165||program===TOKEN22&&(t.length!==170||t[165]!==2||t.readUInt16LE(166)!==7||t.readUInt16LE(168)!==0))return null;
+  if(m.length<82||m[45]!==1||m[44]!==target.decimals||m.readUInt32LE(0)>1||m.readUInt32LE(46)>1||program===TOKEN&&m.length!==82||program===TOKEN22&&(m.length<166||m[165]!==1))return null;
+  const supply=m.readBigUInt64LE(36),balance=t.readBigUInt64LE(64);if(supply===0n||balance>supply)return null;
+  return {mint:target.mint,creator:target.creator,escrow:target.escrow,tokenAccount:target.tokenAccount,slot,observedAt,amountRaw:balance.toString(),supplyRaw:supply.toString(),supplySharePct:Number(balance*1000000n/supply)/10000,recipient,escrowCreator:target.creator,base,...state,totalClaimedRaw:claimed.toString(),cancelledAt:cancelled.toString(),updateRecipientMode:b[137],cancelMode:b[138],tokenProgram:program,state:'initialized',delegate:null,closeAuthority:null,mintAuthorities:{mintAuthority:m.readUInt32LE(0)===1?pub(m.subarray(4,36)):null,freezeAuthority:m.readUInt32LE(46)===1?pub(m.subarray(50,82)):null},source:JUPITER_LOCK_SOURCE,currentAccountStateVerified:true,remainingBalanceVerified:true,transferabilityVerified:false,beneficialOwnershipEstablished:false,permanentLockVerified:false,programUpgradeAuthorityVerified:false};
+ }catch{return null;}
+}
+export function verifyJupiterLockUpgradeHeader({programAccount,programDataAddress,programDataAccount,slot,observedAt}={}){
+ try{
+  if(jupiterLockProgramDataAddress(programAccount)!==programDataAddress||programDataAccount?.owner!==LOADER||programDataAccount.executable!==false||programDataAccount.data?.[1]!=='base64'||!Number.isSafeInteger(slot)||slot<=0||!Number.isFinite(Date.parse(observedAt)))return null;
+  const b=Buffer.from(programDataAccount.data[0],'base64');if(b.length!==64||b.toString('base64')!==programDataAccount.data[0]||!Number.isSafeInteger(programDataAccount.space)||programDataAccount.space<64||b.readUInt32LE(0)!==3||b[12]>1||b.readBigUInt64LE(4)>BigInt(slot))return null;
+  const authority=b[12]===1?pub(b.subarray(13,45)):null;if(authority==='11111111111111111111111111111111')return null;
+  return {program:JUPITER_LOCK_PROGRAM,programDataAddress,slot,observedAt,headerOnly:true,dataSlice:{offset:0,length:64},lastDeployedSlot:b.readBigUInt64LE(4).toString(),upgradeAuthority:authority,programUpgradeable:authority!==null,programUpgradeAuthorityVerified:true,deployedCodeAudited:false,administrativeOverrideBehaviourVerified:false,permanentLockVerified:false,source:'https://github.com/solana-labs/solana/blob/master/sdk/program/src/bpf_loader_upgradeable.rs'};
+ }catch{return null;}
+}
+/** Two bounded existing-provider reads maximum. Every dynamic value is rebuilt
+ * this pass; failed refresh never reuses old balances as fresh. */
+export async function refreshJupiterLockAllocations({allocations,read,now=Date.now,minContextSlot=0,remainingRequests=0,onEvidence=()=>{},sourceProvider='admitted_rpc'}={}){
+ const rows=allocations.map(r=>{const {currentObservation,upgradeControl,...historical}=r;return {...historical,currentBalanceRaw:null,currentStateVerified:false,remainingBalanceVerified:false,programUpgradeAuthorityVerified:false};}),eligible=rows.filter(r=>r.creationProofs?.length===1).sort((a,b)=>BigInt(a.historicalDepositedRaw)>BigInt(b.historicalDepositedRaw)?-1:1).slice(0,3);
+ if(!eligible.length)return rows;
+ if(remainingRequests<1){for(const row of eligible)row.limitations=[...row.limitations,'Existing investigation budget exhausted before current escrow refresh.'];return rows;}
+ const addresses=[...eligible.flatMap(r=>[r.escrow,r.tokenAccount]),eligible[0].mint,JUPITER_LOCK_PROGRAM];
+ try{
+  const response=await read('getMultipleAccounts',[addresses,{encoding:'base64',commitment:'finalized',minContextSlot}]);
+  if(!Number.isSafeInteger(response?.context?.slot)||response.context.slot<minContextSlot||response.value?.length!==addresses.length)throw Error('INVALID_ALLOCATION_SNAPSHOT');
+  const slot=response.context.slot,observedAt=new Date(now()).toISOString(),mintAccount=response.value.at(-2),programAccount=response.value.at(-1);
+  if(Buffer.byteLength(JSON.stringify(response))<=32000)onEvidence({sourceProvider,method:'getMultipleAccounts',addresses,encoding:'base64',commitment:'finalized',slot,observedAt,response});
+  for(const [j,target]of eligible.entries()){const current=verifyJupiterLockCurrentAllocation({target,escrowAccount:response.value[j*2],tokenAccount:response.value[j*2+1],mintAccount,slot,observedAt,now:now()});if(current)Object.assign(target,{currentObservation:current,currentBalanceRaw:current.amountRaw,currentStateVerified:true,remainingBalanceVerified:true,limitations:['Historical creation and current account observations retain separate timestamps; beneficial recipient control, transferability and deployed code equivalence remain unverified.','Program upgrade authority remains unverified.']});else target.limitations=[...target.limitations,'Current allocation account layout or immutable creation binding could not be verified.'];}
+  const programDataAddress=jupiterLockProgramDataAddress(programAccount);if(programDataAddress&&remainingRequests>=2&&eligible.some(row=>row.currentStateVerified)){try{const header=await read('getAccountInfo',[programDataAddress,{encoding:'base64',dataSlice:{offset:0,length:64},commitment:'finalized',minContextSlot:slot}]);if(!Number.isSafeInteger(header?.context?.slot)||header.context.slot<slot)throw Error();if(Buffer.byteLength(JSON.stringify(header))<=4096)onEvidence({sourceProvider,method:'getAccountInfo',address:programDataAddress,encoding:'base64',dataSlice:{offset:0,length:64},commitment:'finalized',slot:header.context.slot,observedAt:new Date(now()).toISOString(),response:header});const control=verifyJupiterLockUpgradeHeader({programAccount,programDataAddress,programDataAccount:header.value,slot:header.context.slot,observedAt:new Date(now()).toISOString()});if(control)for(const row of eligible)if(row.currentStateVerified){row.upgradeControl=control;row.programUpgradeAuthorityVerified=true;row.limitations=row.limitations.filter(s=>s!=='Program upgrade authority remains unverified.');row.limitations.push(control.programUpgradeable?'Observed program upgrade authority can change deployed code; these controls are not a permanent-lock guarantee.':'No loader upgrade authority observed; internal administrative paths and bytecode equivalence remain unassessed.');}}catch{}}
+ }catch{for(const row of eligible)row.limitations=[...row.limitations,'Current escrow batch refresh unavailable; historical creation controls remain separate.'];}
+ return rows;
+}

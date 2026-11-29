@@ -9,13 +9,13 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
  }
  return {
   async read(mint){const rows=await call('scanner_token_investigations?mint=eq.'+mint+'&select=mint,status,observation,updated_at,lease_until,expires_at&limit=1');if(!Array.isArray(rows)||rows.length>1)throw Error('INVALID_INVESTIGATION_ROW');return rows[0]||null;},
-  async expirePriorRevision(mint,previous,revision=16){
+  async expirePriorRevision(mint,previous,revision=17){
    // Invalidate only the exact completed snapshot: old algorithms or stale
    // dynamic material controls. Immutable receipts/events and CAS leases survive.
-   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16].includes(revision))return false;
+   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16,17].includes(revision))return false;
    const observation=previous.observation,observedRevision=observation?.investigationRevision;
    if(Number.isInteger(observedRevision)&&observedRevision>revision)return false;
-   const dynamicTimes=[...(observation?.materialTransferInvestigations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialAllocationEvidence?.allocations||[]).map(r=>r.observedAt||observation.materialAllocationEvidence.observedAt||observation.observedAt)];
+   const dynamicTimes=[...(observation?.jupiterLockAllocations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialTransferInvestigations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialAllocationEvidence?.allocations||[]).map(r=>r.observedAt||observation.materialAllocationEvidence.observedAt||observation.observedAt)];
    const staleMaterial=dynamicTimes.some(at=>!Number.isFinite(Date.parse(at))||now()-Date.parse(at)>=60000||Date.parse(at)>now()+5000);
    if(observedRevision===revision&&!staleMaterial)return false;
    await call('scanner_token_investigations?mint=eq.'+encodeURIComponent(mint)+'&status=eq.complete&updated_at=eq.'+encodeURIComponent(previous.updated_at),{expires_at:new Date(0).toISOString()},'PATCH');return true;
@@ -24,7 +24,7 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
   async finish(mint,owner,observation){const r=await call('rpc/scanner_finish_investigation_v1',{p_mint:mint,p_owner:owner,p_observation:observation});if(r!==true)throw Error('INVESTIGATION_SAVE_UNCONFIRMED');}
  };
 }
-export function publicTokenObservation(observation){if(!observation||typeof observation!=='object')return observation;const {transactionCache,creatorHistoryCheckpoint,creatorHistoryRetrievalPages,...visible}=observation;if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
+export function publicTokenObservation(observation){if(!observation||typeof observation!=='object')return observation;const {transactionCache,creatorHistoryCheckpoint,creatorHistoryRetrievalPages,jupiterLockControlInputs,...visible}=observation;if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
 export function publicInvestigation(row,now=Date.now()){
  if(!row)return {status:'evidence_unavailable',reason:'bounded_investigation_not_started'};
  if(row.status==='running')return Date.parse(row.lease_until)>now?{status:'assessment_in_progress'}:{status:'evidence_unavailable',reason:'bounded_execution_interrupted'};

@@ -5,7 +5,7 @@ const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446
  * caller before FULLY_RECONCILED can be returned. */
 export function reconcileCreatorHistoryWindow({mint,creator,events=[],openingBalanceRaw=null,closingBalanceRaw=null,openingVerified=false,closingVerified=false,continuousHistoryVerified=false}={}){
  const ledger=summarizeCreatorAcquisitionLedger({mint,creator,events,historyComplete:false,attributionComplete:false});
- const inflow=BigInt(ledger.totalAcquiredRaw),outflow=BigInt(ledger.externalTransferredOutRaw)+BigInt(ledger.verifiedSoldRaw)+BigInt(ledger.burnedRaw);
+ const inflow=BigInt(ledger.totalAcquiredRaw)+BigInt(ledger.escrowWithdrawnRaw||'0'),outflow=BigInt(ledger.externalTransferredOutRaw)+BigInt(ledger.protocolEscrowDepositedRaw||'0')+BigInt(ledger.verifiedSoldRaw)+BigInt(ledger.burnedRaw);
  const opening=uint(openingBalanceRaw)&&openingVerified===true?BigInt(openingBalanceRaw):null,closing=uint(closingBalanceRaw)&&closingVerified===true?BigInt(closingBalanceRaw):null;
  const expected=opening===null?null:opening+inflow-outflow,difference=expected===null||closing===null?null:closing-expected;
  const complete=opening!==null&&closing!==null&&continuousHistoryVerified===true&&ledger.rejected.length===0;
@@ -22,8 +22,8 @@ export function deduplicateCreatorEvents(events=[]){
   const text=String(e?.amountRaw),validAmount=['string','number','bigint'].includes(typeof e?.amountRaw)&&(typeof e.amountRaw!=='number'||Number.isSafeInteger(e.amountRaw))&&/^[0-9]+$/.test(text)&&BigInt(text)>0n;
   // Only proof flags applicable to this economic class affect identity.
   const proof={independentlyVerified:e?.independentlyVerified===true,instructionVerified:e?.instructionVerified===true};
-  for(const [key,types]of [['settlementVerified',['PURCHASE','VERIFIED_SALE']],['mintInstructionVerified',['DIRECT_MINT_RECEIPT']],['launchInstructionVerified',['LAUNCH_DISTRIBUTION']],['burnInstructionVerified',['VERIFIED_BURN']],['bothWalletsAttributed',['INTERNAL_TRANSFER']]])if(types.includes(e?.type))proof[key]=e?.[key]===true;
-  const x={signature:e?.signature,instructionIndex:e?.instructionIndex,innerInstructionIndex:e?.innerInstructionIndex??null,mint:e?.mint,creator:e?.creator,type:e?.type,outflowCategory:e?.type==='EXTERNAL_TRANSFER_OUT'&&['vesting_escrow_deposit','protocol_fee'].includes(e?.transferMechanism)?e.transferMechanism:null,receiptCategory:e?.type==='EXTERNAL_RECEIPT'&&e?.acquisitionMechanism==='protocol_holder_reward_distribution'?'protocol_holder_reward_distribution':null,timestamp:e?.timestamp,amountRaw:validAmount?BigInt(text).toString():text,validAmount,proof};
+  for(const [key,types]of [['settlementVerified',['PURCHASE','VERIFIED_SALE']],['mintInstructionVerified',['DIRECT_MINT_RECEIPT']],['launchInstructionVerified',['LAUNCH_DISTRIBUTION']],['burnInstructionVerified',['VERIFIED_BURN']],['bothWalletsAttributed',['INTERNAL_TRANSFER']],['escrowInstructionVerified',['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL']]])if(types.includes(e?.type))proof[key]=e?.[key]===true;
+  const x={signature:e?.signature,instructionIndex:e?.instructionIndex,innerInstructionIndex:e?.innerInstructionIndex??null,mint:e?.mint,creator:e?.creator,type:e?.type,escrow:['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].includes(e?.type)?e?.escrow:null,outflowCategory:e?.type==='EXTERNAL_TRANSFER_OUT'&&['vesting_escrow_deposit','protocol_fee'].includes(e?.transferMechanism)?e.transferMechanism:null,receiptCategory:e?.type==='EXTERNAL_RECEIPT'&&e?.acquisitionMechanism==='protocol_holder_reward_distribution'?'protocol_holder_reward_distribution':null,timestamp:e?.timestamp,amountRaw:validAmount?BigInt(text).toString():text,validAmount,proof};
   const k=JSON.stringify(x),prior=seen.get(k);
   if(prior!==undefined){
    // Richer verified metadata does not add a second movement. Conflicting
