@@ -29,5 +29,13 @@
     "matchingTokenRecords": 0,
     "observedAt": "2026-11-29 05:28:43.289863+00",
     "scope": "Read-only identifier counts across all mint-keyed retained tables; no chain investigation, evidence seeding or deletion."
+  },
+  "candidateRevision": 19,
+  "priorCandidateWithdrawal": {
+    "candidateSha": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
+    "runId": "46230239997-1",
+    "mintCaptures": 0,
+    "providerAdmissionStarted": false,
+    "reason": "Stopped before capture while independent121holdout established a historical Pump event grammar defect; this prespecified selection remains uninvestigated and was not used to tune the correction."
   }
 }

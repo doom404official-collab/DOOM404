@@ -12,7 +12,8 @@ const currentProducer=e=>({
  'signed-token-transfer-boundary-v3':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-transfer-boundary-v2':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-burn-boundary-v3':()=>e.type==='VERIFIED_BURN'&&e.signatureVerified===true,
- 'pump-trade-cpi-boundary-v5':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type),
+ 'pump-trade-cpi-boundary-v6':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true,
+ 'pump-trade-cpi-boundary-v5':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true,
  'launchlab-economic-boundary-v1':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type),
  'pump-holder-reward-receipt-v1':()=>e.type==='EXTERNAL_RECEIPT'&&e.acquisitionMechanism==='protocol_holder_reward_distribution',
  'streamflow-sender-boundary-v1':()=>e.type==='EXTERNAL_TRANSFER_OUT'&&['vesting_escrow_deposit','protocol_fee'].includes(e.transferMechanism)

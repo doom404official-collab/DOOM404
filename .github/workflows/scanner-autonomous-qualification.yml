@@ -35,14 +35,14 @@ jobs:
             if (!Number.isFinite(start)) throw Error("INVALID_QUALIFICATION_START");
             while (Date.now() < start) await new Promise(resolve => setTimeout(resolve, Math.min(30000, start - Date.now())));
           '
-      - name: Affected known intelligence and five missed transfer-escrow mechanisms cold and warm
+      - name: Affected known intelligence and historical event correction cold and warm
         env:
           ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
           ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
           HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
+          QUALIFICATION_MINTS: '["Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
         run: node scripts/qualification/live-core.mjs
       - name: Fresh post-ancillary-correction ten-token mint-only cold and warm capture before references
         env:
@@ -69,5 +69,5 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
+          REFERENCE_EXPECTED_MINTS: '["Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
         run: node ../../tooling/glitch-qualification/independent-reference.mjs
