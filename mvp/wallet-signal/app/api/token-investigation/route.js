@@ -1,11 +1,21 @@
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
 import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
+import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringReferenceDownload} from '../../../lib/engineeringReferenceDownload.mjs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export async function GET(request){
  return withScannerAdmission(request,async (request)=>{
   const u=new URL(request.url),mint=u.searchParams.get('mint');
+  // A file transport for offline independent review, within this route's existing
+  // authenticated engineering lease/debit policy. No observation/archive writes.
+  if(u.searchParams.has('reference')){
+   if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
+   if(u.searchParams.get('reference')==='form-v1')return engineeringReferenceForm(mint);
+   if(u.searchParams.get('reference')!=='download-v1'||request.headers.get('sec-fetch-site')!=='same-origin')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+   let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}
+   return createEngineeringReferenceDownload({operations,mint,signal:request.signal});
+  }
   const store=createTokenInvestigationStore();
   if(u.searchParams.get('run')!=='1')return Response.json({mint,...publicInvestigation(await store.read(mint))});
   const previous=await store.read(mint);
