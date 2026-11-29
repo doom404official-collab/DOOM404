@@ -1,73 +1,18 @@
-name: Scanner isolated autonomous core qualification
+name: Scanner autonomous qualification paused - no acceptance
 on:
   push:
     branches: [qualification/autonomous-engine-20261128]
-    paths: ['mvp/wallet-signal/lib/**', 'mvp/wallet-signal/scripts/qualification/live-core.mjs', '.github/workflows/scanner-autonomous-qualification.yml']
+    paths: ['.github/workflows/scanner-autonomous-qualification.yml']
 permissions:
   contents: read
 concurrency:
-  group: ${{ !contains(github.event.head_commit.message, '[reference-only]') && 'scanner-autonomous-live' || format('scanner-core-skipped-{0}', github.sha) }}
-  cancel-in-progress: false
+  group: scanner-autonomous-live
+  cancel-in-progress: true
 jobs:
-  qualification:
-    if: github.repository == 'doom404official-collab/DOOM404' && !contains(github.event.head_commit.message, '[reference-only]')
+  paused_no_qualification:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mvp/wallet-signal
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run test:smoke
-      - name: Wait before admission for the next approved quota hour
-        env:
-          QUALIFICATION_NOT_BEFORE_UTC: '2026-11-29T06:00:00Z'
+      - name: Record paused capture without admissions or provider requests
         run: |
-          node --input-type=module -e '
-            const start = Date.parse(process.env.QUALIFICATION_NOT_BEFORE_UTC);
-            if (!Number.isFinite(start)) throw Error("INVALID_QUALIFICATION_START");
-            while (Date.now() < start) await new Promise(resolve => setTimeout(resolve, Math.min(30000, start - Date.now())));
-          '
-      - name: Affected known intelligence and five missed transfer-escrow mechanisms cold and warm
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Fresh post-ancillary-correction ten-token mint-only cold and warm capture before references
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump","RecRFwNXRbTuDwDnvokNv5h4hLQubaDZMJwKfshpump","BeE2fepAq5JrovCruxGXQd5aHfbPFtk1JKS4a1M9pump","9WX6FsC8DGCvGBn4GYwZuGR4cAGCZqYtpKopRBVxpump","DtHEJQgYSjx3HoBqVtCzr4sojbjbSxFrRnKeAWv4qwjR","HELZsSZmdzjsh4yP36cxG9R1z9fenennZtP35FbV6EdF","BCLJ2TepWJcz57UpZJooizJywbFrLf5sD1ZdaT8aZcrR","Ho9wbHLmYEUNgD6qLReTJnNmMN3G8iZ6D8fa77ktnB1E","ECQkERLRgPGW34P5jjLvEGy449qGjq75BinqynBNyCqp","Dg7p7c3AYyPyGvXcntPb1rd8CrbTY3TtfqDkAVtWEG2T"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Independent final holdout reference collection after all captures
-        env:
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump","RecRFwNXRbTuDwDnvokNv5h4hLQubaDZMJwKfshpump","BeE2fepAq5JrovCruxGXQd5aHfbPFtk1JKS4a1M9pump","9WX6FsC8DGCvGBn4GYwZuGR4cAGCZqYtpKopRBVxpump","DtHEJQgYSjx3HoBqVtCzr4sojbjbSxFrRnKeAWv4qwjR","HELZsSZmdzjsh4yP36cxG9R1z9fenennZtP35FbV6EdF","BCLJ2TepWJcz57UpZJooizJywbFrLf5sD1ZdaT8aZcrR","Ho9wbHLmYEUNgD6qLReTJnNmMN3G8iZ6D8fa77ktnB1E","ECQkERLRgPGW34P5jjLvEGy449qGjq75BinqynBNyCqp","Dg7p7c3AYyPyGvXcntPb1rd8CrbTY3TtfqDkAVtWEG2T"]'
-        run: node ../../tooling/glitch-qualification/independent-reference.mjs
-      - name: Independent required known-token reference collection after all captures
-        env:
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ","viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6","Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump"]'
-        run: node ../../tooling/glitch-qualification/independent-reference.mjs
+          echo '{"status":"PAUSED_BEFORE_CAPTURE","qualificationPassed":false,"providerRequests":0,"reason":"Independent121holdout exposed a historical Pump event layout miss; preserve frozen evidence and await reviewed reusable correction."}'
