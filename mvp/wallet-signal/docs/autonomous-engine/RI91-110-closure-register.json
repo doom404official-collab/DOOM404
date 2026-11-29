@@ -1,6 +1,6 @@
 {
   "status": "Partially complete",
-  "candidateSha": "6b64827fa469b6b85e7f67020740261cc54f05d4",
+  "candidateSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
   "releaseReady": false,
   "scope": "Sanitized requirement status index; preceding detailed register remains available at previous checkpoint commit.",
   "previousDetailedRegisterCommit": "3d1b38216c07cb0a04b2c15fa563dd76dc04a4a9",
@@ -56,8 +56,8 @@
     {
       "requirement": "RI-99",
       "finalStatus": "Partially complete",
-      "acceptanceEvidence": "Current source exact-SHA engineering CI verified; intelligence/live acceptance remains scoped to original historical candidates.",
-      "remainingLimitation": "Final broad fresh,hosted and applicable requirement-specific acceptance remain open; retain prior historical findings."
+      "acceptanceEvidence": "Current exact-SHA CI46243644035 passed3040regression31security151newactualPG plus existing suites,build325browser. Sliding correction reviewed.",
+      "remainingLimitation": "Capacity schema install awaits fresh connector confirmation after expiry;not automatic review rejection. Fresh baseline before activation,reviewed operational configuration and live qualification remain."
     },
     {
       "requirement": "RI-100",
@@ -86,8 +86,8 @@
     {
       "requirement": "RI-104",
       "finalStatus": "Partially complete",
-      "acceptanceEvidence": "Current source exact-SHA engineering CI verified; intelligence/live acceptance remains scoped to original historical candidates.",
-      "remainingLimitation": "Final broad fresh,hosted and applicable requirement-specific acceptance remain open; retain prior historical findings."
+      "acceptanceEvidence": "Current exact-SHA CI46243644035 passed3040regression31security151newactualPG plus existing suites,build325browser. Sliding correction reviewed.",
+      "remainingLimitation": "Capacity schema install awaits fresh connector confirmation after expiry;not automatic review rejection. Fresh baseline before activation,reviewed operational configuration and live qualification remain."
     },
     {
       "requirement": "RI-105",
@@ -126,5 +126,6 @@
       "remainingLimitation": "Final broad fresh,hosted and applicable requirement-specific acceptance remain open; retain prior historical findings."
     }
   ],
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46241035454"
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46243644035",
+  "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8"
 }
