@@ -1,0 +1,690 @@
+{
+  "candidateSha": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+  "releaseReady": false,
+  "rows": [
+    {
+      "requirement": "RI-91",
+      "title": "ANSEM material transfer",
+      "previousStatus": "Partially complete",
+      "rootCause": "Attribution and 650M-token checked transfer recovered; recipient purpose/control and overlap incomplete.",
+      "correctiveImplementation": "Event-bound original target restoration, strict downstream transfers and fresh controls; no overlapping allocation addition.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final 0606 retains the exact650 million external transfer target in both phases. Warm history reports11incoming movements:4prior independent references match,7unreviewed;window unexhausted.",
+      "remainingLimitation": "Downstream disposition, creator relationship, historical 49.23% overlap and hosted verification remain unresolved.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-92",
+      "title": "CATE acquisition",
+      "previousStatus": "Partially complete",
+      "rootCause": "Creator established; native launch purchase was previously undecoded.",
+      "correctiveImplementation": "Preserve creator attribution and supported acquisitions; separate issuance and market purchases.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fd CATE11/11independentrefs cold/warm;14/14cold20/20warm assertions verified;prior12/18preserved. Both0606misses coldretrieved withmanifestproof,manual0;warmretained.",
+      "remainingLimitation": "Finalv20strictcashbacksourceandbothknownmissesverifiedlive. Unrelatedrealpositivecashbackgeneralization,newfresh,completehistoryandhostedpropagation remainunqualified.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-93",
+      "title": "DCTY rewards",
+      "previousStatus": "Partially complete",
+      "rootCause": "Recorded 26/26 did not establish live discovery.",
+      "correctiveImplementation": "Reusable rewards decoder and exact raw ledger; archive restoration is separate from fresh discovery.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fdnormalcore26/26exactrewardidentities and2,006,484,278rawunits cold/warm independentlyverified;knownbounded scopeonly.",
+      "remainingLimitation": "Finalv20DCTY26/26referenceverification recorded separately;no lifetimeorhostedcompletioninference.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-94",
+      "title": "Routed transactions",
+      "previousStatus": "Partially complete",
+      "rootCause": "Nested legs, historic suffixes, temporary quote accounts and native fee variants caused misses.",
+      "correctiveImplementation": "Signed-transfer producer v3 authenticates bounded ancillary native outflows; Pump routed producer v7 preserves complete historical grammar and strict cashback settlement. Native multi-buy parsed proof remains distinct from wire-signature proof.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fd legacy12/12 and both CATEcashback sales verified exact cold/warm. Current2fd offline24/24 also preserves original3,sevenplain7 andinitial2;offline proofs are not live recovery.",
+      "remainingLimitation": "Comparable newfresh/unrelated-positivecashback andhosted acceptance remain unqualified;unsupportedlayouts failclosed.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-95",
+      "title": "Basket creator history",
+      "previousStatus": "Partially complete",
+      "rootCause": "Designated creator differs from creation user/funding sender.",
+      "correctiveImplementation": "Continue bounded historical account pages; distinguish protocol-CPI issuance, creator holdings and ordinary token events.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final0606Basket advances3to6cumulativepages withzeroacceptedcreator-token eventsandunexhaustedwindow.",
+      "remainingLimitation": "No lifetime inactivity or previous-sale conclusion. Unknown closed non-ATA discovery remains limited.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-96",
+      "title": "Basket controls",
+      "previousStatus": "Partially complete",
+      "rootCause": "Original eight-account membership not retained; current material controls partly unresolved.",
+      "correctiveImplementation": "Preserve original historical cohort requirement and supported control boundaries; no substitute set.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Retained repo/Vault sources and current forensic report explicitly lack original eight membership and balances. Later five-account sample is separate.",
+      "remainingLimitation": "Exact original eight accounts and original balances unavailable; requested cohort controls cannot be certified.",
+      "finalStatus": "Blocked with specific reason",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-97",
+      "title": "Broader attribution",
+      "previousStatus": "Partially complete",
+      "rootCause": "Fixture-bound creation roles and optional LaunchLab suffix limits.",
+      "correctiveImplementation": "Pinned Pump, LaunchLab and classic 16-role DBC creator-role proofs; initializer, payer, mint authority and recipient remain distinct.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Previous0606 fresh cohort:3correctexplicitroles,0wrong,7unresolved(100%roleprecision,30%rate). Different earlierade/121 cohorts:5correct/5unresolved. Final2fdknown3scope doesnotqualifyfreshbreadth.",
+      "remainingLimitation": "No economiccreator frominitializer/payer/authority. Final2fdnewfreshattributionawaitsbudgetreset;unsupportedmechanismsremainunresolved.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-98",
+      "title": "Ten-second performance",
+      "previousStatus": "Partially complete",
+      "rootCause": "Prior full mandatory investigation median14.32s.",
+      "correctiveImplementation": "Existing cancellation, quota-window, scheduling and final-render instrumentation preserved without budget increases.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "No eligible actualhosted final2fd submission-to-terminal-investigation-and-final-render samples. Isolatedcoreandfixturetimingsareexplicitlyseparate.",
+      "remainingLimitation": "ProtectedauthenticationandliveVaultmigrationapprovalblockhostedmeasurement;unchanged10secondtargetunqualified.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-99",
+      "title": "Architecture audit",
+      "previousStatus": "Partially complete",
+      "rootCause": "PAID pinned production paths and manual historical cache could mask first-scan gaps.",
+      "correctiveImplementation": "Audit final 240-file / 32-route runtime closure and exact inventory digest; preserve constrained offline controls.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Current digest ea6fb61d1dea7ae742b9fe0346636a113192670285ba26df219b42a11201247c; no known token/signature fixture or LLM dependency found in audited closure.",
+      "remainingLimitation": "Static scope excludes deployed environment, all database ingestion and live accuracy.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-100",
+      "title": "Token-specific production exceptions",
+      "previousStatus": "Complete and verified",
+      "rootCause": "Pinned PAID mint/snapshot/pool/run rules in active evidence paths.",
+      "correctiveImplementation": "Generalized normal runtime paths; offline allowlists remain restricted and outside closure.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final source closure and generalization tests passed; exact-SHA CI state recorded separately.",
+      "remainingLimitation": "No source-only audit certifies all external ingestion paths or deployed environment values.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Audited production source import graph and known-token literals only"
+    },
+    {
+      "requirement": "RI-101",
+      "title": "Protocol discovery",
+      "previousStatus": "Partially complete",
+      "rootCause": "Unknown launches could be confused with generic payer/mint authority.",
+      "correctiveImplementation": "Matrix distinguishes creator origin, direct trading, allocation control and liquidity scopes for each mechanism.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Pinned classic DBC origin verified previously; narrow direct classic DBC trade and Jupiter current-control implementation tested; final live pending.",
+      "remainingLimitation": "Other DBC versions, Token-2022 base/trades, CPI/routed DBC, DLMM/DAMM and unknown allocation architectures are not claimed qualified.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-102",
+      "title": "Creator discovery",
+      "previousStatus": "Partially complete",
+      "rootCause": "Manual attribution and sparse origin indices.",
+      "correctiveImplementation": "Mint-only origin discovery with primary/alternate/standard fallback and strict role proof; direct issuance remains creator independent.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Prior five correct creator roles and three/five direct issuance facts retained by cohort. Final candidate live qualification pending.",
+      "remainingLimitation": "Unsupported creation layouts, missing historical evidence and ambiguous economic creator remain distinct.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-103",
+      "title": "Adaptive history",
+      "previousStatus": "Partially complete",
+      "rootCause": "Missing historical accounts and producer-specific replay gaps.",
+      "correctiveImplementation": "Current versioned decoder replay, provider-bound continuation and immutable archive restoration with conflict-first bounds; exact epoch/revision recorded in architecture.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Local regression covers previous revisions17/18 and future-version rejection; final live cursor/persistence outcomes pending.",
+      "remainingLimitation": "Bounded pages and unknown closed accounts do not establish lifetime history.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-104",
+      "title": "Fallback hierarchy",
+      "previousStatus": "Partially complete",
+      "rootCause": "Provider gaps and bounded failures need honest terminal states.",
+      "correctiveImplementation": "Provider-specific fallback restarts cursors; quota/cancellation/deadline failures remain explicit and charged.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final candidate tests preserve durable admission/provider controls; real final consumption and runtime outcomes pending.",
+      "remainingLimitation": "No provider-budget increase or skipped material work allowed; hosted terminal outcomes unverified.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-105",
+      "title": "Autonomous allocation",
+      "previousStatus": "Partially complete",
+      "rootCause": "Program ownership alone insufficient for lock/control claims.",
+      "correctiveImplementation": "Original material-target retention plus Jupiter historical V2 escrow and separate 296-byte current-state / optional 64-byte loader-header proof. Historical-only context; existing 5% finding / 20% prominence policy retained.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Recorded escrow references and current-control boundary/browser tests passed. Final live current allocation proofs pending.",
+      "remainingLimitation": "No beneficial ownership, unrestricted transferability, permanent lock, deployed-bytecode or administrative-override guarantee.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-106",
+      "title": "Automatic persistence",
+      "previousStatus": "Partially complete",
+      "rootCause": "Manual evidence/cache not proof of runtime retention.",
+      "correctiveImplementation": "Strict creator/issuance/material-target immutable archive restoration and atomic SQL; conflict-first byte-bounded projection protects fresh and stronger unarchived evidence.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fd exact-SHA CI46233533402 passed actualdisposablePostgreSQLtargetarchive/grants/atomicity/conflict/rollback/JSONBbytechecks. Knowncore6observationspersisted. LiveVaultmigrationnotapplied.",
+      "remainingLimitation": "Automaticreviewrejectedlive sharedruntime/qualificationtrigger migration;noDBchangeorworkaround. Hostedrestoration/expiry/eviction lifecycleunverified.",
+      "finalStatus": "Blocked with specific reason",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-107",
+      "title": "Blind20",
+      "previousStatus": "Partially complete",
+      "rootCause": "Known fixtures cannot establish unseen autonomy.",
+      "correctiveImplementation": "Record new untouched ten-token selection before any frozen final scan; isolated namespace and no manual references.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "No new final2fd fresh10holdout performed. Previous0606 narrow4/4accuracy hadinsufficientbreadth,andseparateCATE9/11failurepromptedsuccessor. Earlierfailedcohortsremainfrozen.",
+      "remainingLimitation": "Finalglobalbudget5936/6000used,64remaining;priorfresh10used224corecallsbefore references. Wait30November05:30ISTapprovedreset,noquotaorcheaperoutcome-selectedcohort.",
+      "finalStatus": "Blocked with specific reason",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-108",
+      "title": "Independent comparison",
+      "previousStatus": "Partially complete",
+      "rootCause": "Counts alone hide mismatched/missing events.",
+      "correctiveImplementation": "Independent discovery-page recall separate from assertion-selected precision; instruction/raw/class identifiers compared.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fd knownindependentcomparison: CATE11/11referenceevents and14/14cold20/20warm assertions;legacy12/12;DCTY26/26 exactcold/warm. Previous0606fresh4/4scope separatelypreserved.",
+      "remainingLimitation": "No final2fdnewfreshcomparison;budgetblocked. No lifetime/universalprecision claim;priorfailuresincluding0606CATE9/11 remainexplicit.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-109",
+      "title": "Fresh holdouts",
+      "previousStatus": "Partially complete",
+      "rootCause": "Corrections invalidate tuning-set generalization claims.",
+      "correctiveImplementation": "Final frozen candidate uses untouched selection and postscan independent evidence review.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "No new final2fd fresh10holdout performed. Previous0606 narrow4/4accuracy hadinsufficientbreadth,andseparateCATE9/11failurepromptedsuccessor. Earlierfailedcohortsremainfrozen.",
+      "remainingLimitation": "Finalglobalbudget5936/6000used,64remaining;priorfresh10used224corecallsbefore references. Wait30November05:30ISTapprovedreset,noquotaorcheaperoutcome-selectedcohort.",
+      "finalStatus": "Blocked with specific reason",
+      "statusScope": "Overall requirement remains open"
+    },
+    {
+      "requirement": "RI-110",
+      "title": "Cold/warm",
+      "previousStatus": "Partially complete",
+      "rootCause": "Retention and dynamic freshness need separate proof.",
+      "correctiveImplementation": "Separate core cold/warm, immutable persistence, hosted lifecycle and full-report timing.",
+      "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
+      "liveValidationResult": "Final2fd known3mintcold/warm core97RPCreads,6captures,manual0,failures[]. CATEcore7001mscold/6026mswarm;not fullhostedreporttiming.",
+      "remainingLimitation": "Newfreshcachegeneralizationblockedbudget;actualhostedpersistence/render/10secondcompletionblockedmigrationapproval/authentication. Coretimingcannotqualifyhostedperformance.",
+      "finalStatus": "Partially complete",
+      "statusScope": "Overall requirement remains open"
+    }
+  ],
+  "earlierRequirements": {
+    "inherited": [
+      {
+        "requirement": "RI-16",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Aggregate flag used >50/high only. Versioned half-open policy now handles every requested boundary and minimum observed samples."
+      },
+      {
+        "requirement": "RI-17",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Independent largest-wallet alert was absent. Implemented ≥20 critical and exact boundaries. Full custodian/vesting/treasury control classification still not established for all candidates."
+      },
+      {
+        "requirement": "RI-18",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Weighted score could obscure a severe finding. Independent critical banner and always-visible alert list preserve the numerical score."
+      },
+      {
+        "requirement": "RI-19",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "No compound explanation. Added concentration ≥30% plus quote metric ≥5% conditional interaction, with zero additional score points."
+      },
+      {
+        "requirement": "RI-20",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Old critical classification followed saturated depth points, including 15% large-order impact. Replaced with size-specific ≥20% critical policy; 10–<20 high. Numerical depth formula retained."
+      },
+      {
+        "requirement": "RI-21",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Quote failures discarded all observations. Per-size provider timeout/error/invalid-route evidence retained; no failure becomes executable=false. Complete protocol-specific failure taxonomy is not yet available for every adapter."
+      },
+      {
+        "requirement": "RI-22",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Verified negative reference execution can fully assess the depth criterion; missing quote metrics leave it incomplete. Adverse observations do not reduce coverage. No complete live TOMO replay claimed."
+      },
+      {
+        "requirement": "RI-23",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Compact quote cells accepted only fee-inclusive values. Shared canonical metric selection now powers compact cells and chart; numerical recovery shortfalls remain visible with their actual basis."
+      },
+      {
+        "requirement": "RI-24",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Shared quote projection preserves fee basis and restricts proceeds examples; focused parity tests cover all three metrics."
+      },
+      {
+        "requirement": "RI-25",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Alchemy route identifier appeared as a protocol. Provider, quote source, routing and returned pool addresses are separate; underlying protocol remains unresolved when not independently identified."
+      },
+      {
+        "requirement": "RI-26",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Existing direct pool controls cover PumpSwap and Raydium CPMM; up to two candidate pools are inspected. No new Orca/CLMM/Meteora withdrawal decoder was implemented. No quoted route or low LP claims is called permanently locked."
+      },
+      {
+        "requirement": "RI-27",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Earliest-three candidates and two supported creator decoders limit discovery. Expanded to twelve bounded candidates. FLOAT LaunchLab role retained; metadata authority is explicitly distinct. GTA6/ANSEM/SI/TRUMP complete attribution remains unresolved."
+      },
+      {
+        "requirement": "RI-28",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Expanded bounded candidate window and explicit terminal metadata; no unsupported generic fee-payer/authority becomes project creator. Additional archival pagination/unsupported launch decoding remains open."
+      },
+      {
+        "requirement": "RI-29",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Enrichment required a previously verified ≥1% purchase, excluding FLOAT with zero purchases. Positive holdings plus zero acquired events now trigger the existing two spare reads. Added a strict direct SPL receipt verifier; actual FLOAT acquisition mechanism remains unestablished."
+      },
+      {
+        "requirement": "RI-30",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Nine transactions = one creation plus eight selected recent transactions. Exposed bounded stop reason, retained event classes and progressive early token-account query without raising the 18-request cap. Lifetime pagination remains incomplete."
+      },
+      {
+        "requirement": "RI-31",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "PAID exact six-to-34 aggregation and 73,894.650006 diagnostic difference preserved. Missing opening balance and continuous history prevent a reconciled balance label. No invented receipt."
+      },
+      {
+        "requirement": "RI-32",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Incomplete creator history event zeroes now say “None recovered in assessed history”; current verified zero balance stays numeric."
+      },
+      {
+        "requirement": "RI-33",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Existing transaction reuse, top-three prioritization, dust and mint filters retained. No common ownership claim. Broader exchange-source exclusion and additional relationship history remain unresolved."
+      },
+      {
+        "requirement": "RI-34",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "RPC largest-account endpoint returns at most twenty token accounts; exclusions/grouping produce 17–19 wallets. Counts/scope exposed. No approved paginated holder index was added, so twenty eligible wallets cannot always be recovered."
+      },
+      {
+        "requirement": "RI-35",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Existing same-owner aggregation retained; program/custody/vesting/treasury allocation taxonomy remains incomplete. Program-account exclusions must not be interpreted as verified infrastructure."
+      },
+      {
+        "requirement": "RI-36",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Active fee-config authority can change both rate and cap; current 1% is not a future maximum. Alert now critical with supported 100% protocol rate ceiling, cap and epoch caveats. Existing 35-point shared criterion unchanged."
+      },
+      {
+        "requirement": "RI-37",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Configured and mutable fee findings shared 35 points. Grouped into one transfer-fee control finding; supporting technical evidence and criterion table retained."
+      },
+      {
+        "requirement": "RI-38",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Critical status, weighted risk, coverage, drivers and unresolved items shown independently; publication threshold unchanged."
+      },
+      {
+        "requirement": "RI-39",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Creator 60% = assessed direct-wallet-exposure criterion; remaining 40% disposition history remains incomplete. API completion does not earn coverage. Attribution alone does not prove history or independence."
+      },
+      {
+        "requirement": "RI-40",
+        "inheritedStatus": "Partially complete",
+        "currentStatus": "Partially complete",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "59.5/63/66.5/70 = 17/18/19/20 × 3.5 distribution coverage, separate from relationship criterion. Saturation exception removed. Eligibility-classification limitations remain as RI-35."
+      },
+      {
+        "requirement": "RI-41",
+        "inheritedStatus": "Complete and verified",
+        "currentStatus": "Complete and verified",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Zero-coverage attributes are unassessed; partial zero points include missing-criteria explanation. Critical alerts remain independent."
+      },
+      {
+        "requirement": "RI-42",
+        "inheritedStatus": "Implemented but awaiting verification",
+        "currentStatus": "Implemented but awaiting verification",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Coverage text and bar follow requested completeness bands; text semantics retained. Physical Android review remains required."
+      },
+      {
+        "requirement": "RI-43",
+        "inheritedStatus": "Implemented but awaiting verification",
+        "currentStatus": "Implemented but awaiting verification",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "One numerical-band policy drives arcs, numbers, attribute bars and classification labels across five tabs. Exact HEX bands and neutral low/partial exception are regression-tested. Numerical scores and coverage calculations unchanged."
+      },
+      {
+        "requirement": "RI-44",
+        "inheritedStatus": "Implemented but awaiting verification",
+        "currentStatus": "Implemented but awaiting verification",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Individual icons, headings, status labels and critical left border use evidence-specific severity. Unresolved uses grey question mark, context grey information, low/unclassified positive points muted neutral. Known quote and fee criterion tiers remain distinct from overall risk."
+      },
+      {
+        "requirement": "RI-45",
+        "inheritedStatus": "Implemented but awaiting verification",
+        "currentStatus": "Implemented but awaiting verification",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Verified critical finding triggers the red assessment accent and CRITICAL RISK IDENTIFIED banner below its score, overrides reassuring colour/status and sorts before every other finding. Score retained, even when overall score unpublished."
+      },
+      {
+        "requirement": "RI-46",
+        "inheritedStatus": "Implemented but awaiting verification",
+        "currentStatus": "Implemented but awaiting verification",
+        "acceptanceScope": "Inherited recorded status; not newly certified by core qualification.",
+        "remainingLimitation": "Frozen panel/tab structure preserved. Numerical boundary, five-tab, mixed-severity, incomplete/zero/critical, mobile/desktop and accessible contrast checks passed in browser emulation. Owner physical Android acceptance remains open."
+      }
+    ],
+    "missing": [
+      {
+        "requirement": "RI-47",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-48",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-49",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-50",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-51",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-52",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-53",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-54",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-55",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-56",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-57",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-58",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-59",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-60",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-61",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-62",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-63",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-64",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-65",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-66",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-67",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-68",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-69",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-70",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-71",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-72",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-73",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-74",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-75",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-76",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-77",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-78",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-79",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-80",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-81",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-82",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-83",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-84",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-85",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-86",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-87",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-88",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-89",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      },
+      {
+        "requirement": "RI-90",
+        "currentStatus": "Blocked with specific reason",
+        "remainingLimitation": "No current per-requirement acceptance artifact was recovered during this closure review. Prior work is preserved; no completion is inferred."
+      }
+    ]
+  },
+  "updatedAt": "2026-11-29T06:38:20.203176+00:00"
+}

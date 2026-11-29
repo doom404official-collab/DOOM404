@@ -20,56 +20,225 @@
     "scope": "Static runtime import closure only; excludes database contents/environment/live accuracy."
   },
   "engineering": {
-    "status": "Implemented but awaiting verification",
+    "status": "Complete and verified",
     "regressionTests": 2964,
     "regressionFailures": 0,
     "regressionSkipped": 0,
+    "securityTests": 31,
     "focusedCashbackTests": 152,
     "focusedArchiveTests": 55,
-    "securityTests": 31,
-    "productionBuild": "Localpassed;exit0;compile8.1seconds. FinalCIregression/build/browserpending.",
+    "productionBuild": "Passed exact-SHA CI;exit0;compile8.6seconds",
+    "exactShaCiRun": 46233533402,
+    "exactShaCiUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46233533402",
+    "securityCi": "passed",
+    "regressionCi": "passed",
+    "postgresAtomicTargetArchiveTests": "Actual disposable PostgreSQL atomicity,namespace isolation,conflicts,rollback,service-only ACL andJSONBbyte equality passed.",
     "browserChecks": {
       "tabsViewportSaved": 128,
       "historicalCurrentControls": 197,
-      "progressiveFixture": "Priorchecks passed onunchangedUI;newexactCIbrowserpending.",
-      "physicalAndroid": false
+      "stagedQuota": "passed",
+      "scope": "325deterministicfixturechecks;notactualhosted orphysicalAndroid."
     },
-    "exactShaCiRun": 46233533402,
-    "securityCi": "passed including actual disposable PostgreSQL migration/grants/atomicity/conflict/JSONB-byte checks",
-    "regressionCi": "pending",
-    "scope": "Local2964complete regression;focused/securitychecks overlap. Newsecurity/actualPGpassed;awaitregression/build/browserfinaloutcome."
+    "auxiliaryWorkflowsPassed": 5,
+    "sourceBlobEquality": "All240publishedruntimeblobs equaltestedsource.",
+    "scope": "Exact-SHAengineeringonly;focused/securitycounts overlap complete2964suite."
   },
   "deployment": {
-    "id": null,
-    "url": null,
-    "state": "Pending verification",
-    "target": "preview",
-    "scope": "Revision20deploymentpending;prior0606protectedREADYpreviewretainedseparately.Authenticationnotweakened."
+    "id": "dpl_6y5wocx6akNjGnUHg4H5VjPouYxK",
+    "url": "https://doom404-wallet-signal-2gq0sv1xc-doom-404.vercel.app",
+    "state": "READY",
+    "sha": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "target": null,
+    "protection": "Independently verified final2fdpreviewREADY;actualprojectSSOenabledall_except_custom_domains. No protectedfetch/share/bypasslinksused.",
+    "region": "icn1",
+    "ssoProtectionEnabled": true,
+    "ssoProtectionType": "all_except_custom_domains"
   },
   "liveQualification": {
-    "status": "Implemented but awaiting verification",
+    "status": "Partially complete",
     "candidate": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
-    "finalCandidateRun": null,
-    "stage": "Three targeted known mints CATE/legacy/DCTY planned after exact-SHA CI completes;do not exceed existing global budgets.",
-    "scope": "Targetedcold/warmknownregressioncannotestablishnewfreshbreadth.",
-    "previous0606Run": "46231912544-1",
+    "knownRun": "46233802002-1",
+    "knownCapture": {
+      "status": "Complete and verified",
+      "tokens": 3,
+      "coldSnapshots": 3,
+      "warmSnapshots": 3,
+      "requests": 97,
+      "manualInputs": 0,
+      "failures": []
+    },
+    "knownComparisons": {
+      "candidateSha": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+      "runId": "46233802002-1",
+      "status": "Complete and verified",
+      "statusScope": "Three known-token isolated-core cold/warm regression and bounded independent reference comparisons only. Not fresh qualification, hosted runtime/persistence, full-report latency, physical Android or release readiness.",
+      "captureGate": {
+        "required": 6,
+        "observed": 6,
+        "knownMints": 3,
+        "latestCapture": "2026-11-29T06:32:55.513600Z",
+        "reviewStartedAfterGate": true
+      },
+      "extraProviderRequestsByReview": 0,
+      "postscanReferenceCollectorRunForFinalCandidate": false,
+      "runtimeEventProducersInvokedByComparison": false,
+      "CATE": {
+        "phases": [
+          {
+            "phase": "cold",
+            "assertedEvents": 14,
+            "rawReferenceReceiptsAvailableForAssertions": 14,
+            "independentlyCorroboratedAssertions": 14,
+            "precisionWithinReviewedAssertions": 1,
+            "independentBoundedReferenceEvents": 11,
+            "referenceMatched": 11,
+            "referenceMissed": 0,
+            "recallWithinIndependentPageReference": 1,
+            "priorSamePhaseAssertions": 12,
+            "priorSamePhaseExactPreserved": 12,
+            "newCashbackSaleMatches": [
+              {
+                "rawAmount": "29899325824668",
+                "quoteProceedsRaw": "1453542192",
+                "verifiedDeferredCashbackRaw": "4415825",
+                "exactIdentityClassAndProofMatched": true,
+                "retrievedThisPass": true,
+                "providerMethod": "getTransactionsForAddress",
+                "signatureInCurrentRetrievalManifest": true
+              },
+              {
+                "rawAmount": "66550112319425",
+                "quoteProceedsRaw": "2898707512",
+                "verifiedDeferredCashbackRaw": "8806201",
+                "exactIdentityClassAndProofMatched": true,
+                "retrievedThisPass": true,
+                "providerMethod": "getTransactionsForAddress",
+                "signatureInCurrentRetrievalManifest": true
+              }
+            ],
+            "requests": 17,
+            "coreDurationMs": 7001,
+            "manualInputs": 0,
+            "executionFailures": []
+          },
+          {
+            "phase": "warm",
+            "assertedEvents": 20,
+            "rawReferenceReceiptsAvailableForAssertions": 20,
+            "independentlyCorroboratedAssertions": 20,
+            "precisionWithinReviewedAssertions": 1,
+            "independentBoundedReferenceEvents": 11,
+            "referenceMatched": 11,
+            "referenceMissed": 0,
+            "recallWithinIndependentPageReference": 1,
+            "priorSamePhaseAssertions": 18,
+            "priorSamePhaseExactPreserved": 18,
+            "newCashbackSaleMatches": [
+              {
+                "rawAmount": "29899325824668",
+                "quoteProceedsRaw": "1453542192",
+                "verifiedDeferredCashbackRaw": "4415825",
+                "exactIdentityClassAndProofMatched": true,
+                "retrievedThisPass": false,
+                "providerMethod": "getTransactionsForAddress",
+                "signatureInCurrentRetrievalManifest": false
+              },
+              {
+                "rawAmount": "66550112319425",
+                "quoteProceedsRaw": "2898707512",
+                "verifiedDeferredCashbackRaw": "8806201",
+                "exactIdentityClassAndProofMatched": true,
+                "retrievedThisPass": false,
+                "providerMethod": "retained_verified_receipt",
+                "signatureInCurrentRetrievalManifest": false
+              }
+            ],
+            "requests": 16,
+            "coreDurationMs": 6026,
+            "manualInputs": 0,
+            "executionFailures": []
+          }
+        ],
+        "independentReferenceSource": "Existing0606postscan origin/account page discovery11events kept separate from18assertion-selected receipts; two missed native sales independently checked including complete actor/curve/fee/cashback equations.",
+        "lifetimeHistoryComplete": false,
+        "prior0606FailurePreserved": {
+          "referenceMatched": 9,
+          "referenceEvents": 11,
+          "missedCashbackSales": 2
+        }
+      },
+      "legacyTrades": {
+        "referenceEvents": 12,
+        "scope": "Independent enumeration of target SPL transfer instructions under explicit official Pump/PumpSwap buy/sell opcodes, exact raw amounts/mint/creator wallet token deltas, and native consideration direction. Not a complete fee or lifetime accounting review.",
+        "phases": [
+          {
+            "phase": "cold",
+            "matched": 12,
+            "missing": [],
+            "digest": "1453e59d371e161557b2f09c6d5df7424dbb26a74b662f2fa43a349c2b90be0a"
+          },
+          {
+            "phase": "warm",
+            "matched": 12,
+            "missing": [],
+            "digest": "1453e59d371e161557b2f09c6d5df7424dbb26a74b662f2fa43a349c2b90be0a"
+          }
+        ]
+      },
+      "DCTY": {
+        "referenceScope": "26target reward receipts independently verified from finalized public fixtures using official Pump distribute_fee_to_holders discriminator, amount vector, holder-rewards PDA, source and every recipient balance delta. No production event producer invoked.",
+        "referenceEvents": 26,
+        "referenceAmountRaw": "2006484278",
+        "rejectedTransactions": [],
+        "phases": [
+          {
+            "phase": "cold",
+            "matched": 26,
+            "missing": [],
+            "digest": "edd528a12f071164fbecb6c3c69c3bf6ef272d38b487eecb1a9d002b66503233"
+          },
+          {
+            "phase": "warm",
+            "matched": 26,
+            "missing": [],
+            "digest": "edd528a12f071164fbecb6c3c69c3bf6ef272d38b487eecb1a9d002b66503233"
+          }
+        ]
+      },
+      "providerConsumption": {
+        "coreLogicalReads": 97,
+        "plannedMaximumLogicalReads": 108,
+        "allCapturesManualInputsZero": true,
+        "allCaptureFailuresEmpty": true
+      },
+      "overallHistoricalPrecision": null,
+      "lifetimeHistoricalRecall": null,
+      "freshHoldoutOnFinalSha": "Not performed; existingfresh0606evidence remains on its original SHA and is not relabelled."
+    },
+    "statusScope": "Only3known-tokenisolated-corecold/warmandboundedreferencesverified.Notfreshgeneralization,hostedpersistence/fullreportorproductionreadiness.",
     "fresh": {
       "status": "Blocked with specific reason",
-      "reason": "Sharedapproveddaybudget5839/6000used,161remainingatcheckpoint;conservative comparable10-tokencold/warm+postscanplanexceedsheadroom.No limits increased and no outcome-selectedcheapercohort.",
-      "nextAction": "Waitexistingapprovedbudgetwindowresetbeforecomparablefreshqualification;do not reuse0606cohortasunseen."
-    }
+      "performedOnFinalSha": false,
+      "reason": "Finalglobalapproveddaybudget5936/6000used,64remaining.Priorfresh10needed224corecallsbeforereferences;comparablefreshplanexceedsheadroom.",
+      "resetAtUtc": "2026-11-30T00:00:00Z",
+      "resetAtIst": "30November2026,05:30IST",
+      "constraint": "Do not increaseapprovedbudgets,reuseoldcohortasunseen,orselectcheapoutcomes.No comparablefinalrevision20freshholdoutperformed."
+    },
+    "previous0606": "Sparse4/4boundedaccuracyandCATE9/11failure retainedinprevious0606;neverrelabeledrevision20."
   },
   "migration": {
     "status": "Blocked with specific reason",
     "path": "mvp/wallet-signal/db/migrations/20261129045902_scanner_material_target_archive.sql",
     "applied": false,
     "blocker": "Automatic approval review rejected persistent live Supabase schema/trigger application affecting shared runtime/qualification persistence and requires explicit owner authorization. Exact-SHA isolated PostgreSQL checks passed; hosted compatibility remains unverified.",
-    "constraint": "Do not execute through execute_sql, CI or another path as a workaround. Obtain explicit owner approval for this live Vault migration."
+    "constraint": "Do not execute through execute_sql, CI or another path as a workaround. Obtain explicit owner approval for this live Vault migration.",
+    "sourceUrl": "https://github.com/doom404official-collab/DOOM404/blob/2fd218b2f0849e7adf99acbcb315eb804748f65c/mvp/wallet-signal/db/migrations/20261129045902_scanner_material_target_archive.sql",
+    "validation": "Finalrevision20actualdisposablePostgreSQLexact-SHAsecurityCIpassed.LiveVaultmigrationcompatibilitynotverified;automaticreviewrejectionstands;noalternatewayexecuted."
   },
   "remaining": {
     "hostedApplication": "Blocked with specific reason: protected browser redirects to Vercel sign-in; authenticated session unavailable.",
     "hostedPersistence": "Blocked with specific reason: live archive migration authorization and hosted access required.",
-    "hostedFullReportTiming": "Implemented but awaiting verification: no full hosted cold/warm measurements.",
+    "hostedFullReportTiming": "Blocked with specific reason:actualprotectedbrowserauthenticationandliveVaultmigrationauthorizationneeded.Noeligiblehostedfull-reporttiming;core/fixturelatencyisexcluded.",
     "basketOriginalEight": "Blocked with specific reason: exact original cohort identities/balances not retained; later five-account sample is not a substitute.",
     "physicalAndroid": "Blocked with specific reason: reserved for owner after engineering gates.",
     "production": "Blocked with specific reason: owner authorization and release qualification outstanding."
@@ -80,7 +249,7 @@
     "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
     "scope": "Production aliases reverified unchanged;READY production deployment and observed rollback candidate retained. Reverify at any actual authorized promotion."
   },
-  "nextAction": "Monitor exact-SHA CI46233533402 regression/build/browser after security/actualPGpass;verify finalprotectedpreview;runplannedCATE/legacy/DCTYcold/warmwithin161remainingapprovedcalls and independently compare exact events. Record any denial,do not raisebudget. Comparablefresh10blockeduntilapprovedwindowreset. Replace samefiveLibraryreports onlyafterfinalcheckpoint;preserve versionguards. LiveVaultmigrationremainsautomatic-reviewrejected andnotapplied;explicitownerauthorization/hostedauthentication required. Productionunchanged.",
+  "nextAction": "Finalprotectedcandidate2fdandupdatedfivecanonicalreportsareavailableforownerreview,butreleaseisnotqualified.ObtainexplicitownerauthorizationforrejectedliveVaultmigrationandsecureprotectedbrowsersign-in;verifyhostedcompatibility/lifecycle/latencywithoutbypasses.Afterapprovedproviderdaywindowresets30November05:30IST,conductacomparableuntouchedfresh10cold/warm/postscanqualification;preserveallpriorfailuresandscope.ANSEMdownstream,Baskethistory/originaleightcontrols,broaderprotocol/creatorcoverage,physicalAndroidandproductionauthorizationremainopen.Do notpromote.",
   "routedTradeProducerVersion": 7,
   "previousCandidateDeployment": {
     "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
@@ -90,12 +259,13 @@
     "ssoProtection": "all_except_custom_domains"
   },
   "latestCorrection": {
-    "status": "Implemented but awaiting verification",
+    "status": "Complete and verified",
+    "statusScope": "Strict cashbacksourcefix,exact-SHAengineeringandtwoCATEknownmisses livecold/warm only.",
     "source": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
-    "mechanism": "Strict nonzero Pump cashback settlement inproducer v7:typed event plus actor/curve/accumulator/fee/native equations,versioned grammar preserved.",
-    "evidence": "Two0606CATEsale misses recordedreplayfixed;local2964regression152cashback55archive tests passed. Realpositiveunrelatedcashback qualificationnotestablished.",
-    "unrelatedCorpusReview": "16retainedfiles,772receipts,232parsedPumpTradeEvents,57sales allcashbackK=0;16unsupported/unparsedunknown. No unrelatedrealpositivecashbackfound. Syntheticunrelatedpatternsaretests,notrealunrelatedlivequalification.",
-    "qualification": "Newtargetedknownliveandcomparablefresh/hostedacceptancepending."
+    "mechanism": "Producer v7 typed cashback plus actor/curve/accumulator/native/fee settlement;versionedgrammarpreserved.",
+    "liveEvidence": "CATE11/11independentrefsperphase;14/14cold20/20warmassertionscorroborated,prior12/18preserved.Botholdmissescoldretrievedwithprovider-manifestreceiptproof;warmretained;manual0.",
+    "unrelatedCorpusReview": "16retainedfiles/772receipts/232parsedPumpTradeEvents/57salesallcashbackK=0;16unsupported/unparsedunknown.No unrelatedrealpositivecashbackfound.Syntheticpatternsaretests,notrealunrelatedlivequalification.",
+    "remaining": "Newcomparablefreshbreadth andunrelatedrealpositivecashback/hostedqualificationremainunqualified."
   },
   "previous0606": {
     "sha": "0606a721135d6386898db6ed0049d826b8c8ef31",
@@ -160,8 +330,105 @@
   },
   "providerBudget": {
     "approvedGlobalDailyRequests": 6000,
-    "observedUsed": 5839,
-    "remaining": 161,
-    "scope": "Checkpointbeforetargetedknown3run;reverifyconsumptionatnextstage.No quota increase."
+    "observedUsed": 5936,
+    "remaining": 64,
+    "alchemy": {
+      "used": 5366,
+      "limit": 6000
+    },
+    "helius": {
+      "used": 570,
+      "limit": 1000
+    },
+    "knownV20CoreRequests": 97,
+    "knownV20Observations": 6,
+    "knownV20Tokens": 3,
+    "resetAtUtc": "2026-11-30T00:00:00Z",
+    "resetAtIst": "30November2026,05:30IST",
+    "scope": "Actualfinalsharedglobaldaybudgetaftertargetedknown3cold/warmrun. Noquotaincrease.",
+    "newComparableHoldout": "Previousfresh10used224corecallsbeforereferencecollection,exceedingcurrent64headroom. No comparablefreshholdoutstarted,no cheaperoutcome-selectedcohort/provideraddition/budgetbypass."
+  },
+  "reportReplacements": {
+    "status": "Complete and verified",
+    "candidateSha": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "replacementCount": 5,
+    "sameOriginalIdentities": true,
+    "newReportIdentitiesCreated": 0,
+    "readbackVersionAndBytesMatch": true,
+    "metadataAppliedToLocalFiles": true,
+    "reports": [
+      {
+        "name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
+        "library_file_id": "libfile_fde3_f-45d0690401d08191becf3d4ea621ddc6_bf70ebf964a081919069550adbc976b6",
+        "file_id": "file_0000000030a081f4a73b309bf1038e89",
+        "version_id": "1",
+        "size_bytes": 54916,
+        "candidateShaConfirmed": true
+      },
+      {
+        "name": "DOOM404_Blind_Token_Validation.json",
+        "library_file_id": "libfile_fde3_f-0e13b893b04081919d65e880f1959242_bf70ebf964a081919069550adbc976b6",
+        "file_id": "file_0000000051ec81f4adfbe5c8fe598bfd",
+        "version_id": "1",
+        "size_bytes": 157773,
+        "candidateShaConfirmed": true
+      },
+      {
+        "name": "DOOM404_Independent_Evidence_Comparison.json",
+        "library_file_id": "libfile_fde3_f-f68b187f41b081918110299c30bed9e4_bf70ebf964a081919069550adbc976b6",
+        "file_id": "file_00000000888c82108abea44c6f2e9ca2",
+        "version_id": "1",
+        "size_bytes": 169830,
+        "candidateShaConfirmed": true
+      },
+      {
+        "name": "DOOM404_Final_Holdout_Qualification.html",
+        "library_file_id": "libfile_fde3_f-1aee0915970c8191aba6205e01d10a21_bf70ebf964a081919069550adbc976b6",
+        "file_id": "file_000000000d148210a1281d061ef0da33",
+        "version_id": "1",
+        "size_bytes": 202340,
+        "candidateShaConfirmed": true
+      },
+      {
+        "name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
+        "library_file_id": "libfile_fde3_f-cafdf27851b88191943682462fb1ee40_bf70ebf964a081919069550adbc976b6",
+        "file_id": "file_000000000510820a96997966a4ee3545",
+        "version_id": "3",
+        "size_bytes": 99025,
+        "candidateShaConfirmed": true
+      }
+    ],
+    "scope": "FivecanonicalLibraryidentitiespreserved;versions1/1/1/1/3andexactbytecounts,candidateSHA,namesreadbackverified.Handoverv3correctsRIrowcurrentevidence;newreportidentities0."
+  },
+  "riClosureRegister": {
+    "status": "Complete and verified",
+    "scope": "Updatedsame20existingrequirementIDs;latest2fdknowncomparisonandbudget/migration/hostedblockers,notallrequirementsclosed.",
+    "path": "mvp/wallet-signal/docs/autonomous-engine/RI91-110-closure-register.json",
+    "requirements": 20,
+    "sha256": "82d1035de975fd7588d3c2fab6702d2d2564f9031d9c1241a4fa664573d2a84e",
+    "allowedStatuses": [
+      "Complete and verified",
+      "Implemented but awaiting verification",
+      "Partially complete",
+      "Blocked with specific reason"
+    ]
+  },
+  "reportQa": {
+    "status": "Complete and verified",
+    "htmlChecks": 12,
+    "widths": [
+      360,
+      390,
+      768,
+      1280
+    ],
+    "reports": 3,
+    "allStructuredEvidenceExpanded": true,
+    "horizontalOverflow": 0,
+    "hiddenClipping": 0,
+    "pageErrors": 0,
+    "jsonValid": true,
+    "statusEnumsValid": true,
+    "privacyCredentialAndRawCacheFieldScan": "passed"
   }
 }
