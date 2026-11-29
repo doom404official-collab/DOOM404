@@ -40,9 +40,11 @@
   "deployment": {
     "id": "dpl_3X9wckrkDiQNuwKXfYxX5vdZR14z",
     "url": "https://doom404-wallet-signal-khskqhqal-doom-404.vercel.app",
-    "state": "INITIALIZING",
+    "state": "READY",
     "target": "preview",
-    "ssoProtection": "Authentication preserved;READY verification pending."
+    "ssoProtection": "all_except_custom_domains",
+    "ssoProtectionEnabled": true,
+    "scope": "Final0606 protected preview READY;actual project SSO enabled. Hosted scan/evidence lifecycle qualification remains separate."
   },
   "liveQualification": {
     "status": "Implemented but awaiting verification",
@@ -105,9 +107,10 @@
   "production": {
     "promoted": false,
     "observedRollbackDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
-    "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078"
+    "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
+    "scope": "Production aliases reverified unchanged;READY production deployment and observed rollback candidate retained. Reverify at any actual authorized promotion."
   },
-  "nextAction": "Complete immutable final0606 core capture and independently verify postscan references. Verify final preview READY. Replace same five Library identities with version guards after final live evidence is merged. Live material-target migration remains automatic-review rejected:explicit owner authorization and hosted compatibility required,no alternate-path execution. Protected browser sign-in and physical Android/promotion remain separate owner gates.",
+  "nextAction": "Complete immutable final0606 core run and independent postscan review,then replace the same five Library identities with version guards. Final preview READY and SSO verified. Live material-target migration remains automatic-review rejected:explicit owner authorization and hosted compatibility required,no alternate path. Protected browser sign-in,physical Android and production promotion remain separate owner gates.",
   "routedTradeProducerVersion": 6,
   "previousCandidateDeployment": {
     "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
