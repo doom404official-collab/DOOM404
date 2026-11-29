@@ -35,7 +35,7 @@
     "app/api/wallet/route.js"
   ],
   "apiRoutes": 32,
-  "runtimeFileCount": 242,
+  "runtimeFileCount": 243,
   "paths": [
     "app/EvidenceHUD.jsx",
     "app/GlitchV11Dashboard.jsx",
@@ -194,6 +194,7 @@
     "lib/liquidityVersionProbe.mjs",
     "lib/liquidityWorkerEvidenceGuards.mjs",
     "lib/materialAllocationPresentation.mjs",
+    "lib/materialRecipientArchiveRestore.mjs",
     "lib/materialTargetArchive.mjs",
     "lib/materialTransferRecipient.mjs",
     "lib/mintAuthorityEvidence.mjs",
@@ -280,7 +281,7 @@
     "lib/verifiedHolderConcentrationAssessment.mjs",
     "lib/verifiedHolderConnections.mjs"
   ],
-  "sourceInventoryDigest": "92d5f7b15f3af0022f64c2a1037a84280d4fcdbeabd6e53898e0e3771aa13590",
+  "sourceInventoryDigest": "9962aec8534bde0aaacdcd5fc5d1d9e35e4e241b5a6ffe021b2db192dd68a87f",
   "unresolvedLiteralRelativeImports": [],
   "newQuotedAddressOrSignatureConstantsComparedWithAuditedBaseline": [
     "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn"
@@ -295,6 +296,7 @@
     "lib/jupiterLockAllocationControls.mjs",
     "lib/jupiterLockAllocationPresentation.mjs",
     "lib/jupiterLockCreatorMovement.mjs",
+    "lib/materialRecipientArchiveRestore.mjs",
     "lib/materialTargetArchive.mjs",
     "lib/restoredArchiveProjection.mjs",
     "lib/scannerCapacityRequest.mjs",

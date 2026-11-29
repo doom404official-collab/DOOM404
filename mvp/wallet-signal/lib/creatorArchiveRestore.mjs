@@ -56,7 +56,7 @@ export function restoreCreatorArchiveRows(rows,{mint,creator,now=Date.now()}={})
   events.push({...e,...(!currentProducer(e)?{independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:'obsolete_producer'}:{}),evidenceProvenance:{...p,retrievedThisPass:false,restoredFrom:'immutable_runtime_archive'}});
  }
  // Keep conflicting amount/class variants for the existing ledger quarantine.
- return deduplicateCreatorEvents(events);
+ return deduplicateCreatorEvents(canonicalizeCurrentCreatorTradeProofs(events));
 }
 /** A current supported decoder may supersede an obsolete producer only after
  * a finalized receipt was actually retrieved and reverified this pass. A
@@ -95,4 +95,30 @@ export function planCreatorArchiveRevalidation({mint,creator,validatedArchiveEve
  * clearing only per-pass freshness and applying an explicit proof quarantine. */
 export function retainCreatorObservationEvents(events=[]){
  return events.map(event=>({...event,...(!currentProducer(event)?{independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:event.archiveQuarantineReason||'obsolete_producer'}:{}),...(event.evidenceProvenance?.retrievedThisPass===true?{evidenceProvenance:{...event.evidenceProvenance,retrievedThisPass:false}}:{})}));
+}
+
+/** Select a full current routed proof only when both qualified producers agree
+ * on the same physical acquisition. Producer-specific labels remain in the
+ * supporting proof; numeric/account/control disagreements quarantine the group. */
+export function canonicalizeCurrentCreatorTradeProofs(events=[]){
+ const launchVersion='pump-create-v2-exact-sol-transaction-local-v1',routedVersion='pump-trade-cpi-boundary-v7',groups=new Map();
+ const groupId=event=>event.signature+':'+event.instructionIndex+':'+String(event.innerInstructionIndex??'outer');
+ for(const event of events)if([launchVersion,routedVersion].includes(event.decoderVersion)&&event.type==='PURCHASE'&&event.independentlyVerified===true&&event.instructionVerified===true){const id=groupId(event),group=groups.get(id)||[];group.push(event);groups.set(id,group);}
+ const replacements=new Map();
+ const labels=new Set([...supersessionDiagnostics,'protocolInstruction','quoteSettlement','supportingQualifiedTradeProofs']);
+ const exact=['mint','creator','signature','instructionIndex','innerInstructionIndex','slot','timestamp','type','amountRaw','sourceTokenAccount','destinationTokenAccount','tokenProgram','decimals','quoteMint','quoteAmountRaw'];
+ for(const[id,group]of groups){
+  const launches=group.filter(event=>event.decoderVersion===launchVersion&&currentProducer(event)),routed=group.filter(event=>event.decoderVersion===routedVersion&&currentProducer(event)&&event.tokenProgram!==undefined&&event.decimals!==undefined);
+  if(!launches.length||!routed.length)continue;
+  const selected=routed.find(event=>event.evidenceProvenance?.retrievedThisPass===true)||routed[0],launch=launches[0];
+  const agree=exact.every(key=>(launch[key]??null)===(selected[key]??null))&&group.every(a=>group.every(b=>Object.keys(a).every(key=>labels.has(key)||a[key]===undefined||b[key]===undefined||JSON.stringify(stable(a[key]))===JSON.stringify(stable(b[key])))));
+  if(!agree){replacements.set(id,group.map(event=>({...event,independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:'conflicting_current_trade_proofs'})));continue;}
+  const supporting=new Map();
+  for(const event of group){for(const proof of [event,...(event.supportingQualifiedTradeProofs||[])]){const {supportingQualifiedTradeProofs,...flat}=proof,semantic=Object.fromEntries(Object.entries(flat).filter(([key])=>!supersessionDiagnostics.has(key)));const key=JSON.stringify(stable(semantic));if(!supporting.has(key))supporting.set(key,flat);}}
+  if(supporting.size>32)throw Error('CURRENT_TRADE_PROOF_VARIANT_BOUND');
+  replacements.set(id,[{...selected,supportingQualifiedTradeProofs:[...supporting.values()]}]);
+ }
+ const emitted=new Set(),out=[];
+ for(const event of events){const id=groupId(event),replacement=replacements.get(id),eligible=[launchVersion,routedVersion].includes(event.decoderVersion)&&event.type==='PURCHASE'&&event.independentlyVerified===true&&event.instructionVerified===true;if(!replacement||!eligible){out.push(event);continue;}if(!emitted.has(id)){out.push(...replacement);emitted.add(id);}}
+ return out;
 }

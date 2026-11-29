@@ -3,10 +3,18 @@ import {traceSpan} from './scannerTrace.mjs';
 import {scannerContext,ScannerDenied,isScannerDenied} from './scannerRequestContext.mjs';
 import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityRequest.mjs';
 const installedWrappers=new WeakSet();
-/** Only this module's installed transport can replace local pacing with durable rates. */
+const ownershipKey=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
+function sharedOwns(fetchImpl){
+ try{
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,ownershipKey);
+  const record=descriptor?.value;
+  return descriptor?.writable===false&&descriptor?.configurable===false&&Object.isFrozen(record)&&typeof record?.owns==='function'&&record.owns(fetchImpl)===true;
+ }catch{return false;}
+}
+/** Exact installed transport ownership survives separately bundled route modules. */
 export function hasActiveProviderCapacityGuard(fetchImpl){
  const ctx=scannerContext.getStore();
- return installedWrappers.has(fetchImpl)&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
+ return fetchImpl===globalThis.fetch&&(installedWrappers.has(fetchImpl)||sharedOwns(fetchImpl))&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
 }
 export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
@@ -47,6 +55,12 @@ export function installScannerProviderGuard(){
  // Only serverless Scanner handlers import this module. CLI workers opt in via bootstrap.
  const wrapped=(input,init)=>guardedProviderFetch(original,input,init);
  installedWrappers.add(wrapped);
+ // The first actual wrapper owns this immutable identity predicate. There is
+ // deliberately no registration API; later installations retain local ownership
+ // and duplicates conservatively keep pacing if they cannot recognize them.
+ if(!Object.getOwnPropertyDescriptor(globalThis,ownershipKey)){
+  Object.defineProperty(globalThis,ownershipKey,{value:Object.freeze({owns:fn=>fn===wrapped}),writable:false,configurable:false});
+ }
  globalThis.fetch=wrapped;
  globalThis[key]={installed:true};
 }

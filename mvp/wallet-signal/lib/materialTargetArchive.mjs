@@ -32,7 +32,16 @@ export function restoreMaterialTargetRows(rows,{mint,creator,now=Date.now()}={})
 }
 /** Current material proof can supersede only an exact obsolete archive tag;
  * a different amount/class/account assertion still reaches ledger quarantine. */
-export function mergeMaterialArchiveEvents(events,facts){
- const restored=facts.map(f=>({...f.sourceEvent,evidenceProvenance:{...f.sourceEvent.evidenceProvenance,retrievedThisPass:false,restoredFrom:'immutable_material_target_archive'}}));
+export function mergeMaterialArchiveEvents(events,facts,{retainedFacts=new Set()}={}){
+ const restored=facts.map(f=>({...f.sourceEvent,evidenceProvenance:{...f.sourceEvent.evidenceProvenance,retrievedThisPass:false,restoredFrom:retainedFacts.has(f)?'retained_validated_material_target':'immutable_material_target_archive'}}));
  return [...events.filter(e=>e.archiveQuarantineReason!=='obsolete_producer'||!restored.some(r=>identity(r)===identity(e)&&['mint','creator','type','timestamp','amountRaw','slot'].every(k=>r[k]===e[k])&&['sourceTokenAccount','destinationTokenAccount'].every(k=>e[k]===undefined||r[k]===e[k]))),...restored];
+}
+
+/** Revalidate stored complete target facts; snapshot markers or current balances
+ * alone never authorize historical materiality. Preserve conflict quarantine. */
+export function combineMaterialTargetFacts({archived={facts:[],conflictingInstructionIds:[]},previousFacts=[],mint,creator,now=Date.now()}={}){
+ if(!Array.isArray(previousFacts)||previousFacts.length>16||previousFacts.some(fact=>!valid(fact,{mint,creator,now})))throw Error('RETAINED_MATERIAL_TARGET_INTEGRITY_FAILURE');
+ const facts=new Map(),conflicts=new Set(archived.conflictingInstructionIds),retainedFacts=new Set(previousFacts);
+ for(const fact of [...archived.facts,...previousFacts]){const id=identity(fact),prior=facts.get(id);if(prior&&fields.some(key=>(prior[key]??null)!==(fact[key]??null))){conflicts.add(id);facts.delete(id);}else if(!conflicts.has(id)&&!prior)facts.set(id,fact);}
+ return {facts:[...facts.values()],conflictingInstructionIds:[...conflicts],retainedFacts};
 }

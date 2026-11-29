@@ -1,6 +1,6 @@
 import {boundRestoredArchiveObservation,creatorArchiveSemanticKey,issuanceArchiveSemanticKey} from './restoredArchiveProjection.mjs';
-import {supersedeReverifiedCreatorArchive,planCreatorArchiveRevalidation,retainCreatorObservationEvents} from './creatorArchiveRestore.mjs';
-import {createMaterialTargetFacts,mergeMaterialArchiveEvents} from './materialTargetArchive.mjs';
+import {supersedeReverifiedCreatorArchive,planCreatorArchiveRevalidation,retainCreatorObservationEvents,canonicalizeCurrentCreatorTradeProofs} from './creatorArchiveRestore.mjs';
+import {createMaterialTargetFacts,mergeMaterialArchiveEvents,combineMaterialTargetFacts} from './materialTargetArchive.mjs';
 import {inspectDirectDbcTrade} from './dbcTradeBoundary.mjs';
 import {refreshJupiterLockAllocations} from './jupiterLockAllocationControls.mjs';
 import {verifyJupiterLockCreatorMovements,projectJupiterLockHistoricalAllocations,JUPITER_LOCK_PROGRAM} from './jupiterLockCreatorMovement.mjs';
@@ -42,11 +42,11 @@ const key=x=>typeof x==='string'?x:x?.pubkey?.toBase58?.()||x?.pubkey;
  * 1 origin read + 2 snapshot reads + 1 classifications + 3 holder histories +
  * 1 current creator inventory + 1 token-specific indexed page + 8 transaction
  * reads = at most 17 logical requests, within the existing 18-request limit. */
-export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIssuanceFacts=null,loadMaterialTargets=null,signal=null}={}){
+export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIssuanceFacts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,signal=null}={}){
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
  let requests=0;const attempted=[],failures=[],receiptSources=new Map();
  const read=async(method,params,provider='primary')=>{if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const result=await rpc(method,params,{provider});for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}return result;};
- const observation={version:1,investigationRevision:22,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
+ const observation={version:1,investigationRevision:23,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
  let origin=null,originFailure=null,originCandidateCount=0;const originDiagnostics=[];let originTransactions=[];
  try{const retainedOrigin=previousObservation?.mint===mint&&Array.isArray(previousObservation.transactionCache)?previousObservation.transactionCache.find(tx=>verifyBoundedCreatorOrigin(tx,mint)?.creator===previousObservation.creator?.creator):null;
  const r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:[retainedOrigin]}):await traceSpan('creator_origin',()=>creatorOriginPage(mint,()=>recoverCreatorOriginCandidates({mint,read,alternateProvider:!!alternateProviderName})));if(!Array.isArray(r?.data)||r.data.length>12)throw Error('INVALID_ORIGIN_PAGE');observation.originRetrieval=r.originRetrieval||{terminalReason:'retained_protocol_origin_receipt'};if(r.originRetrieval?.terminalReason==='origin_retrieval_unavailable'&&!r.originRetrieval.attempts.some(a=>a.status==='returned')){originFailure=r.originRetrieval.attempts.some(a=>a.status==='indexed_method_unsupported')?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}const txs=r.data;originTransactions=txs;originCandidateCount=txs.length;for(const tx of txs){originDiagnostics.push(diagnoseBoundedCreatorOrigin(tx,mint));const proof=verifyBoundedCreatorOrigin(tx,mint);if(proof){if(origin&&origin.proof.creator!==proof.creator)throw Error('CONFLICTING_CREATOR_EVIDENCE');origin={proof,tx};}}}
@@ -76,16 +76,21 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   try{archivedMaterial=await loadMaterialTargets(mint,creator);if(!Array.isArray(archivedMaterial?.facts)||!Array.isArray(archivedMaterial.conflictingInstructionIds))throw Error('INVALID_MATERIAL_ARCHIVE');events=mergeMaterialArchiveEvents(events,archivedMaterial.facts);for(const fact of archivedMaterial.facts)archivedCreatorEventKeys.add(creatorArchiveSemanticKey(fact.sourceEvent));events=events.map(e=>archivedMaterial.conflictingInstructionIds.includes(e.signature+':'+e.instructionIndex+':'+String(e.innerInstructionIndex??'outer'))?{...e,independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:'conflicting_material_target'}:e);observation.materialTargetArchiveRestoration={status:archivedMaterial.conflictingInstructionIds.length?'runtime_archive_partially_restored':'runtime_archive_restored',restoredTargetCount:archivedMaterial.facts.length,conflictingInstructionCount:archivedMaterial.conflictingInstructionIds.length,historyComplete:false};}
   catch{signal?.throwIfAborted();failures.push({producer:'material_target_archive',reason:'archive_restore_unavailable_or_invalid'});observation.materialTargetArchiveRestoration={status:'archive_restore_unavailable_or_invalid',historyComplete:false};}
  }
+ if(creator&&previousObservation?.mint===mint&&previousObservation?.creator?.creator===creator){
+  try{archivedMaterial=combineMaterialTargetFacts({archived:archivedMaterial,previousFacts:previousObservation.materialTransferTargetFacts||[],mint,creator,now:now()});events=mergeMaterialArchiveEvents(events,archivedMaterial.facts,{retainedFacts:archivedMaterial.retainedFacts});for(const fact of archivedMaterial.facts)archivedCreatorEventKeys.add(creatorArchiveSemanticKey(fact.sourceEvent));events=events.map(event=>archivedMaterial.conflictingInstructionIds.includes(event.signature+':'+event.instructionIndex+':'+String(event.innerInstructionIndex??'outer'))?{...event,independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:'conflicting_material_target'}:event);}
+  catch{failures.push({producer:'retained_material_targets',reason:'retained_material_target_integrity_failure'});}
+ }
  const retainedCreatorEventCount=events.length;
  const archivePlan=planCreatorArchiveRevalidation({mint,creator,validatedArchiveEvents:validatedCreatorArchiveEvents,previous:previousObservation?.creatorArchiveRevalidationCheckpoint,preferredSignatures:[...archivedMaterial.facts,...(previousObservation?.materialTransferInvestigations||[])].filter(target=>target.mint===mint&&target.creator===creator).map(target=>target.signature)});
  const archiveTargets=new Set(archivePlan.selectedSignatures),archiveAttempts=[];
  if(origin){transactions.set(origin.proof.creationSignature,origin.tx);const launch=reconcileCreatorLaunchTransaction({mint,creator,signature:origin.proof.creationSignature,transaction:origin.tx});if(launch.event)events.push(launch.event);}
  let holders=[],supply=null,snapshotSlot=null,mintDecimals=null,materialCandidate=null,holderHistories=0,largestSampleTokenAccount=null;
- const materialProofs=[],allocationDiscoveries=[],preciseOutflows=new Map();
+ const materialProofs=[],allocationDiscoveries=[],preciseOutflows=new Map();let holderPhase='largest_accounts';
  try{
   const largest=await read('getTokenLargestAccounts',[mint,{commitment:'finalized'}]);
   const addresses=(largest?.value||[]).slice(0,20).map(x=>x.address);largestSampleTokenAccount=addresses[0]||null;
   if(!addresses.length)throw Error('NO_HOLDER_ACCOUNTS');
+  holderPhase='mint_holder_snapshot';
   const sample=await read('getMultipleAccounts',[[mint,...addresses],{encoding:'jsonParsed',commitment:'finalized',minContextSlot:largest.context.slot}]);
   const m=sample?.value?.[0],mi=m?.data?.parsed?.info;
   if(m?.executable!==false||!TOKEN.has(m.owner)||m.data.parsed.type!=='mint'||mi?.isInitialized!==true||!uint(mi.supply)||BigInt(mi.supply)===0n||!Number.isSafeInteger(sample.context?.slot))throw Error('INVALID_MINT_SNAPSHOT');
@@ -93,6 +98,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   for(const a of sample.value.slice(1)){const i=a?.data?.parsed?.info;if(a?.executable!==false||!TOKEN.has(a.owner)||a.data.parsed.type!=='account'||i?.mint!==mint||!uint(i.tokenAmount?.amount)||!PublicKey.isOnCurve(new PublicKey(i.owner).toBytes())||i.owner==='1nc1nerator11111111111111111111111111111111')continue;grouped.set(i.owner,(grouped.get(i.owner)||0n)+BigInt(i.tokenAmount.amount));}
   materialCandidate=selectMaterialSelfAuthority({mint,supplyRaw:supply,accounts:sample.value.slice(1).map((account,i)=>({pubkey:addresses[i],account}))});
   const owners=[...grouped.keys()];
+  holderPhase='owner_classification';
   if(owners.length){const classes=await read('getMultipleAccounts',[owners,{encoding:'base64',commitment:'finalized',minContextSlot:snapshotSlot}]);if(!Number.isSafeInteger(classes.context?.slot)||classes.context.slot<snapshotSlot||classes.value?.length!==owners.length)throw Error('CLASSIFICATION_UNAVAILABLE');owners.forEach((w,i)=>{const a=classes.value[i];if(a!==null&&(a?.owner!=='11111111111111111111111111111111'||a.executable!==false))grouped.delete(w);});}
   holders=[...grouped].map(([wallet,amount])=>({wallet,amountRaw:amount.toString()})).sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);
   if(holders.reduce((n,h)=>n+BigInt(h.amountRaw),0n)>BigInt(supply))throw Error('INVALID_SAMPLE_SUM');
@@ -100,13 +106,18 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   // These already-selected wallet windows are independent. Await every charged
   // read before deterministic merging, including failures; no transport escapes
   // the bounded pass. Failure may consume the other planned window reads.
+  holderPhase='recent_holder_history';
   const historyRows=await Promise.allSettled(historyHolders.map(h=>traceSpan('holder_recent_history',()=>read('getSignaturesForAddress',[h.wallet,{limit:6,commitment:'finalized'}]))));
   for(const row of historyRows){
    if(row.status==='rejected')throw row.reason;
    if(row.value!=null&&!Array.isArray(row.value))throw Error('INVALID_HOLDER_HISTORY');
    for(const r of row.value||[])if(r.err===null&&Number.isSafeInteger(r.blockTime)&&r.blockTime>=Math.floor(now()/1000)-7*86400)signatures.set(r.signature,(signatures.get(r.signature)||0)+1);
   }
- }catch{holders=[];failures.push({producer:'holder_relationships',reason:'eligible_snapshot_or_recent_history_unavailable'});}
+ }catch(error){holders=[];
+  const knownCodes=new Set(['NO_HOLDER_ACCOUNTS','INVALID_MINT_SNAPSHOT','CLASSIFICATION_UNAVAILABLE','INVALID_SAMPLE_SUM','INVALID_HOLDER_HISTORY','PROVIDER_BUDGET','CAPACITY_RATE_LIMIT','CAPACITY_EXHAUSTED','REQUEST_DEADLINE','LEASE_EXPIRED','BOUNDED_REQUEST_LIMIT','BOUNDED_RESPONSE_LIMIT','PROVIDER_TEMPORARILY_UNAVAILABLE']);
+  const value=error?.code??error?.message,failureCode=typeof value==='number'&&[-32016,-32005,-32601,-32602].includes(value)?value:knownCodes.has(value)?value:error?.name==='AbortError'?'REQUEST_CANCELLED':'UNCLASSIFIED_RETRIEVAL_OR_VALIDATION_FAILURE';
+  failures.push({producer:'holder_relationships',reason:'eligible_snapshot_or_recent_history_unavailable',phase:holderPhase,failureCode});
+ }
  observation.materialAccountInvestigation={status:'no_material_candidate',requests:0};
  if(materialCandidate){const material=await traceSpan('material_allocation_genesis',()=>recoverMaterialAccountGenesis({candidate:materialCandidate,mint,read,now}));observation.materialAccountInvestigation={...material,transactions:undefined,tokenAccount:materialCandidate.pubkey,scope:'One material unclassified self-authority token account; replaces third holder history, not a backfill.'};for(const tx of material.transactions)transactions.set(tx.transaction.signatures[0],tx);}
  observation.adaptiveCreator={status:'not_triggered',additionalRequests:0};
@@ -119,7 +130,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   if(history.status==='targeted_history_unavailable'||history.status==='token_account_discovery_unavailable')failures.push({producer:'creator_history',reason:history.status});
  }
  // Reserve creator candidates before overlapping holder activity. No shared transfer may starve the creator history.
- const retainedRecipientTargets=creator?[...retainedMaterialRecipients({mint,creator,events,previousObservation,supplyRaw:supply}),...retainedMaterialRecipients({mint,creator,events,supplyRaw:supply,previousObservation:{mint,creator:{creator},materialTransferInvestigations:archivedMaterial.facts}})].filter(t=>!archivedMaterial.conflictingInstructionIds.includes(t.signature+':'+t.instructionIndex+':'+String(t.innerInstructionIndex??'outer'))):[];
+ const retainedRecipientTargets=creator?[...retainedMaterialRecipients({mint,creator,events,previousObservation,supplyRaw:supply,validatedHistoricalTargets:archivedMaterial.facts}),...retainedMaterialRecipients({mint,creator,events,supplyRaw:supply,previousObservation:{mint,creator:{creator},materialTransferInvestigations:archivedMaterial.facts},validatedHistoricalTargets:archivedMaterial.facts})].filter(t=>!archivedMaterial.conflictingInstructionIds.includes(t.signature+':'+t.instructionIndex+':'+String(t.innerInstructionIndex??'outer'))):[];
  const knownJupiterLockAllocations=creator?projectJupiterLockHistoricalAllocations({mint,creator,events:[...events,...[...transactions.values()].flatMap(transaction=>verifyJupiterLockCreatorMovements({mint,creator,transaction}).events)]}):[];
  const lockReadReserve=knownJupiterLockAllocations.length?2:0;
  const recipientReadReserve=(retainedRecipientTargets.length&&!materialCandidate?2:1)+lockReadReserve;
@@ -192,11 +203,15 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   for(const target of candidates){const id=target.signature+':'+target.instructionIndex+':'+String(target.innerInstructionIndex??'outer'),old=byIdentity.get(id);if(old&&fields.some(k=>(old[k]??null)!==(target[k]??null))){conflicts.add(id);byIdentity.delete(id);}else if(!conflicts.has(id))byIdentity.set(id,target);}
   observation.materialTransferDiagnostics=[...conflicts].map(instructionIdentifier=>({instructionIdentifier,reason:'conflicting_material_recipient_proof'}));
   const recipients=[...byIdentity.values()].sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);
-  if(recipients.length){const target=recipients[0],investigation=requests<18?await investigateMaterialRecipient({target,read,now,minContextSlot:snapshotSlot??0,largestSampleTokenAccount}):{...target,status:'current_recipient_unresolved',historyLimitation:'Existing investigation budget exhausted before recipient refresh.',historyComplete:false};
+  if(recipients.length){const target=recipients[0],investigation=requests<18?await investigateMaterialRecipient({target,read,now,minContextSlot:Math.max(snapshotSlot??0,target.slot),largestSampleTokenAccount}):{...target,status:'current_recipient_unresolved',historyLimitation:'Existing investigation budget exhausted before recipient refresh.',historyComplete:false};
    const priorHistory=retainedMaterialRecipientHistory({target,previousObservation});
-   if(requests<18)investigation.recipientHistory=await investigateMaterialRecipientHistory({target,read,now,sourceProvider:providerName,previous:priorHistory});
-   else if(priorHistory){investigation.historyLimitation='Existing investigation budget exhausted before downstream recipient history.';investigation.recipientHistory={...priorHistory,status:'retained_recipient_history_pending_refresh',historyComplete:false,subsequentMovementsComplete:false};}
-   else investigation.historyLimitation='Existing investigation budget exhausted before downstream recipient history.';
+   let recipientArchive={events:[],conflictingInstructionIds:[]};
+   if(typeof loadMaterialRecipientEvents==='function'){
+    try{recipientArchive=await loadMaterialRecipientEvents(mint,target);if(!Array.isArray(recipientArchive.events)||!Array.isArray(recipientArchive.conflictingInstructionIds)||recipientArchive.events.length>96||recipientArchive.validatedEvents&&(!Array.isArray(recipientArchive.validatedEvents)||recipientArchive.validatedEvents.length>512))throw Error('INVALID_MATERIAL_RECIPIENT_ARCHIVE');investigation.recipientArchiveRestoration={status:recipientArchive.conflictingInstructionIds.length?'runtime_archive_partially_restored':'runtime_archive_restored',restoredEventCount:recipientArchive.totalVerifiedEventCount??recipientArchive.events.length,quarantinedInstructionCount:recipientArchive.conflictingInstructionIds.length,historyComplete:false};}
+    catch{signal?.throwIfAborted();recipientArchive={events:[],conflictingInstructionIds:[]};failures.push({producer:'material_recipient_archive',reason:'archive_restore_unavailable_or_invalid'});investigation.recipientArchiveRestoration={status:'archive_restore_unavailable_or_invalid',historyComplete:false};}
+   }
+   investigation.recipientHistory=await investigateMaterialRecipientHistory({target,read,now,sourceProvider:providerName,previous:priorHistory,archivedEvents:recipientArchive.validatedEvents||recipientArchive.events,conflictingInstructionIds:recipientArchive.conflictingInstructionIds});
+   if(requests>=18&&investigation.recipientHistory.status==='recipient_history_unavailable')investigation.historyLimitation='Existing investigation budget exhausted before downstream recipient history.';
    investigation.allocationOverlapEvidence={sampledLargestTokenAccount:largestSampleTokenAccount,snapshotSlot,recipientIsSameTokenAccount:largestSampleTokenAccount===null?null:target.destinationTokenAccount===largestSampleTokenAccount,transfersToSampledLargest:(investigation.recipientHistory?.events||[]).filter(e=>e.direction==='outgoing'&&e.destinationTokenAccount===largestSampleTokenAccount).map(e=>({signature:e.signature,instructionIndex:e.instructionIndex,innerInstructionIndex:e.innerInstructionIndex,slot:e.slot,timestamp:e.timestamp,amountRaw:e.amountRaw})),historicalBalanceOverlapEstablished:false,commonOwnershipEstablished:false,exposuresAdded:false,scope:'Exact account-address flow comparison only; historical and current observations retain separate timestamps.'};
    observation.materialTransferInvestigations.push(investigation);
    if(investigation.status!=='current_recipient_observed'||investigation.historyLimitation||investigation.recipientHistory?.status!=='bounded_recipient_history_assessed'||investigation.recipientHistory?.checkpoint?.addressWindowExhausted!==true)observation.adaptiveCreator.paginationRemaining=true;}
@@ -206,12 +221,14 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  const retainedEvents=events.slice(0,retainedCreatorEventCount);
  const emittedEvents=events.slice(retainedCreatorEventCount).map(e=>{const precise=preciseOutflows.get(e.signature+':'+e.instructionIndex+':'+e.innerInstructionIndex);return precise&&e.type==='EXTERNAL_TRANSFER_OUT'&&!e.transferMechanism&&e.mint===precise.mint&&e.creator===precise.creator&&e.amountRaw===precise.amountRaw?{...e,...precise}:e;});
  const currentPassEvents=retainCreatorEventProvenance(emittedEvents,{mint,creator,transactions,sources:receiptSources,observedAt:observation.observedAt,attributionBasis:origin?.proof.attributionMethod||null});
- events=deduplicateCreatorEvents(supersedeReverifiedCreatorArchive([...retainedEvents,...currentPassEvents],transactions,receiptSources,{currentPassEvents,validatedArchiveEvents:validatedCreatorArchiveEvents}));
+ events=deduplicateCreatorEvents(canonicalizeCurrentCreatorTradeProofs(supersedeReverifiedCreatorArchive([...retainedEvents,...currentPassEvents],transactions,receiptSources,{currentPassEvents,validatedArchiveEvents:validatedCreatorArchiveEvents})));
  const remainingArchiveSignatures=new Set(events.filter(event=>event.archiveQuarantined===true&&event.archiveQuarantineReason==='obsolete_producer').map(event=>event.signature));
  observation.creatorArchiveRevalidation={status:remainingArchiveSignatures.size?'bounded_revalidation_pending':'no_obsolete_archive_proofs_pending',pendingTransactions:remainingArchiveSignatures.size,attemptedTransactions:archiveAttempts.length,selectedTransactions:archiveTargets.size,recoveredTransactions:archivePlan.pendingSignatures.filter(signature=>!remainingArchiveSignatures.has(signature)).length,historyComplete:false};
  observation.creatorArchiveRevalidationCheckpoint={version:1,mint,creator,lastAttemptedSignature:archiveAttempts.at(-1)||archivePlan.lastAttemptedSignature};
  if(remainingArchiveSignatures.size)observation.adaptiveCreator.paginationRemaining=true;
- const targetFacts=createMaterialTargetFacts({mint,creator,events,transactions,supplyRaw:supply,now:now()});
+ const freshTargetFacts=createMaterialTargetFacts({mint,creator,events,transactions,supplyRaw:supply,now:now()}),targetFactMap=new Map();
+ for(const fact of [...archivedMaterial.facts,...freshTargetFacts]){const id=fact.signature+':'+fact.instructionIndex+':'+String(fact.innerInstructionIndex??'outer');if(!targetFactMap.has(id)&&!archivedMaterial.conflictingInstructionIds.includes(id))targetFactMap.set(id,fact);}
+ const targetFacts=[...targetFactMap.values()];
  observation.materialTransferTargetFacts=targetFacts.slice(0,16);
  if(targetFacts.length>16){observation.materialTargetArchiveRetention={status:'bounded_target_retention',omittedFactVariants:targetFacts.length-16,historyComplete:false};observation.adaptiveCreator.paginationRemaining=true;}
  observation.jupiterLockAllocations=creator?projectJupiterLockHistoricalAllocations({mint,creator,events}):[];
