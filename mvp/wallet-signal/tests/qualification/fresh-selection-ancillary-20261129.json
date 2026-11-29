@@ -1,0 +1,38 @@
+{
+  "selectionSeed": "DOOM404-RI109-20261129-redundant-signer-boundary",
+  "selectionMethod": "Five hash-ranked source-unused retained boost-metadata mint addresses and five source-unused mainnet registry addresses; no on-chain pre-investigation or outcome selection. Identifiers excluded against repository and prior forensic receipt corpus.",
+  "catalogSources": [
+    "https://api.dexscreener.com/token-boosts/latest/v1",
+    "https://raw.githubusercontent.com/solana-labs/token-list/main/src/tokens/solana.tokenlist.json"
+  ],
+  "mints": [
+    "FzdAR4bBxAsH1LP5CxxS25JU6ecfZD9ZoVZQQL3Lpump",
+    "HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump",
+    "DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump",
+    "E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump",
+    "3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump",
+    "WLTu66hPZSdCBjH86zkdv8Q3a1HWZvgsYU995a5JWCt",
+    "3tufRsMkBu5rYUCsSQys3ZjBXxXLWeRgttAXX4a1CDdW",
+    "9wopbEg2DgZveUcdLAB4iVp7uhcV6cVyYwpRxPeZfBWC",
+    "J2xJmMnsZXgaS6DE3sPkNfSYvnCNzJLvFerMsofrmNg5",
+    "3LtUEHq7m41i8h7GQDgrKU321daFsk71RVVyXzpU18s7"
+  ],
+  "eligibleBoostCount": 10,
+  "eligibleRegistryCount": 12995,
+  "sourceOccurrences": 0,
+  "forensicFilesChecked": 1420,
+  "status": "recorded_before_scanning",
+  "vaultPreflight": {
+    "tablesChecked": 16,
+    "matchingTokenRecords": 0,
+    "observedAt": "2026-11-29T04:55:56.547565+00:00",
+    "scope": "Read-only mint identity count preflight; no evidence seeded or production deletion."
+  },
+  "candidateBinding": "Exact immutable github.sha and isolated workflow run/attempt namespace. No creator or reference signature inputs.",
+  "finalVaultPreflight": {
+    "tablesChecked": 16,
+    "matchingTokenRecords": 0,
+    "observedAt": "2026-11-29 05:22:50.53818+00",
+    "scope": "Immediate pre-freeze read-only token identity recheck; no investigation/evidence preparation."
+  }
+}

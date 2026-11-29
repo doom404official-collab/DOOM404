@@ -1,0 +1,121 @@
+{
+  "status": "complete_and_verified_within_bounded_known_reference_scope",
+  "candidateSha": "ade5955d22f0d429c44995af3f8cdadcf02445b8",
+  "runId": "46223373029-1",
+  "verificationDate": "2026-11-29",
+  "captureSource": "Read-only comparison against immutable isolated-core qualification snapshots in existing Intelligence Vault. No new provider reads or reference input supplied to runtime.",
+  "matchingKey": [
+    "mint",
+    "transaction signature",
+    "outer instruction index",
+    "nullable inner instruction index",
+    "event class",
+    "exact raw amount",
+    "reward mechanism for reward receipts"
+  ],
+  "datasets": {
+    "dctyRewards": {
+      "referenceScope": "26target reward receipts independently verified from finalized public fixtures using official Pump distribute_fee_to_holders discriminator, amount vector, holder-rewards PDA, source and every recipient balance delta. No production event producer invoked.",
+      "referenceEvents": 26,
+      "referenceAmountRaw": "2006484278",
+      "rejectedTransactions": [],
+      "phases": [
+        {
+          "phase": "cold",
+          "matched": 26,
+          "missing": [],
+          "digest": "edd528a12f071164fbecb6c3c69c3bf6ef272d38b487eecb1a9d002b66503233"
+        },
+        {
+          "phase": "warm",
+          "matched": 26,
+          "missing": [],
+          "digest": "edd528a12f071164fbecb6c3c69c3bf6ef272d38b487eecb1a9d002b66503233"
+        }
+      ]
+    },
+    "legacyTrades": {
+      "referenceEvents": 12,
+      "scope": "Independent enumeration of target SPL transfer instructions under explicit official Pump/PumpSwap buy/sell opcodes, exact raw amounts/mint/creator wallet token deltas, and native consideration direction. Not a complete fee or lifetime accounting review.",
+      "phases": [
+        {
+          "phase": "cold",
+          "matched": 12,
+          "missing": [],
+          "digest": "1453e59d371e161557b2f09c6d5df7424dbb26a74b662f2fa43a349c2b90be0a"
+        },
+        {
+          "phase": "warm",
+          "matched": 12,
+          "missing": [],
+          "digest": "1453e59d371e161557b2f09c6d5df7424dbb26a74b662f2fa43a349c2b90be0a"
+        }
+      ]
+    },
+    "sevenClassicPlainTransfers": {
+      "referenceEvents": 7,
+      "phases": [
+        {
+          "phase": "cold",
+          "matched": 7,
+          "missingOrMismatch": 0,
+          "matchedIdentityDigest": "1c9e37c028d7b650c0e80aeb061239a405d2a3927da59f2ff4f555de3ee9aa24"
+        },
+        {
+          "phase": "warm",
+          "matched": 7,
+          "missingOrMismatch": 0,
+          "matchedIdentityDigest": "1c9e37c028d7b650c0e80aeb061239a405d2a3927da59f2ff4f555de3ee9aa24"
+        }
+      ]
+    },
+    "nativeInitialPurchases": {
+      "referenceEvents": 2,
+      "phases": [
+        {
+          "phase": "cold",
+          "matched": 2,
+          "missingOrMismatch": 0,
+          "matchedIdentityDigest": "3b96eca67d7ce525da3a04414cdc96c0ce44dae0c0aa86a5e4b16104df1f21b0"
+        },
+        {
+          "phase": "warm",
+          "matched": 2,
+          "missingOrMismatch": 0,
+          "matchedIdentityDigest": "3b96eca67d7ce525da3a04414cdc96c0ce44dae0c0aa86a5e4b16104df1f21b0"
+        }
+      ]
+    },
+    "established27PlusOriginal3CheckedTransfers": {
+      "referenceEvents": 30,
+      "phases": [
+        {
+          "phase": "cold",
+          "matched": 30,
+          "missing": 0,
+          "matchedIdentityDigest": "aeca4b5f60abaec6b7598a53bfd2f8de160c0a657a50a697f38187835fc355fa"
+        },
+        {
+          "phase": "warm",
+          "matched": 30,
+          "missing": 0,
+          "matchedIdentityDigest": "aeca4b5f60abaec6b7598a53bfd2f8de160c0a657a50a697f38187835fc355fa"
+        }
+      ],
+      "scope": "Read-only SQL exact identity comparison to previously independently reviewed established27 and original3 checked transfers. Prior reference boundary qualification preserved; no new lifetime claim."
+    }
+  },
+  "additionalComparisons": {
+    "sevenClassicPlainTransfers": "Source and destination token accounts also matched for each of seven events in both phases.",
+    "dctyRewards": "Re-executed independent non-engine protocol enumeration from finalized public fixtures; 26 target reward instructions, exact amount vector and holder-rewards PDA, source and every destination balance boundary; zero rejected transactions.",
+    "legacyTrades": "Re-executed independent non-engine enumeration of target token transfers beneath official Pump/PumpSwap buy/sell opcodes, exact token boundaries and native consideration direction. Complete native fee accounting is outside reference scope."
+  },
+  "limitations": [
+    "Known-token and formerly failed-pattern regression preservation only; not a fresh holdout pass.",
+    "Isolated core qualification snapshots are not hosted application evidence.",
+    "No overall event precision or lifetime recall is established.",
+    "The current integrated working tree differs from this frozen SHA; affected final-SHA live qualification remains necessary.",
+    "Token2022 arbitrary layouts and unsupported creation versions are not implied."
+  ],
+  "providerConsumptionThisReview": 0
+}

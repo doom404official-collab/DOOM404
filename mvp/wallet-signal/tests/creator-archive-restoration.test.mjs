@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {restoreCreatorArchiveRows} from '../lib/creatorArchiveRestore.mjs';
+import {createTokenInvestigationStore} from '../lib/tokenInvestigationStore.mjs';
+import {summarizeCreatorAcquisitionLedger} from '../lib/creatorAcquisitionLedger.mjs';
+import {verifyBoundedCreatorOrigin} from '../lib/boundedCreatorOriginV2.mjs';
+import {investigateToken} from '../lib/boundedTokenInvestigation.mjs';
+const mint='98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump';
+const launch=JSON.parse(fs.readFileSync(new URL('./fixtures/creator-launch-447328096.json',import.meta.url))).transaction;
+const creator=verifyBoundedCreatorOrigin(launch,mint).creator,now=Date.parse('2026-11-29T10:00:00Z');
+function row(amount='9007199254740993'){
+ const signature='4'.repeat(88),observedAt='2026-11-28T12:00:00Z';
+ const e={mint,creator,signature,instructionIndex:2,innerInstructionIndex:null,type:'EXTERNAL_RECEIPT',amountRaw:amount,timestamp:1,slot:25,independentlyVerified:true,instructionVerified:true,signatureVerified:true,decoderVersion:'signed-token-transfer-boundary-v2',verificationStatus:'verified_instruction_and_balance_evidence',evidenceProvenance:{mint,evidenceType:'EXTERNAL_RECEIPT',transactionSignature:signature,instructionIdentifier:signature+':2:outer',amountRaw:amount,slot:25,decoderVersion:'signed-token-transfer-boundary-v2',sourceProvider:'helius',sourceMethod:'getTransactionsForAddress',observedAt,attributionBasis:'verified_protocol_creator',retrievedThisPass:true,historyComplete:false}};
+ return {namespace:'runtime',mint,creator,signature,instruction_id:e.evidenceProvenance.instructionIdentifier,evidence_type:e.type,decoder_version:e.decoderVersion,amount_raw:amount,slot:'25',source_provider:'helius',observed_at:observedAt,attribution_basis:e.evidenceProvenance.attributionBasis,verification_status:e.verificationStatus,evidence:e};
+}
+test('archive restores exact immutable events after observation and raw receipt loss, without fresh provenance',()=>{
+ const original=row(),saved=structuredClone(original),events=restoreCreatorArchiveRows([original],{mint,creator,now});
+ assert.equal(events[0].amountRaw,'9007199254740993');assert.equal(events[0].evidenceProvenance.retrievedThisPass,false);assert.equal(events[0].evidenceProvenance.observedAt,original.observed_at);assert.equal(events[0].evidenceProvenance.restoredFrom,'immutable_runtime_archive');assert.deepEqual(original,saved);
+});
+test('archive namespace, cross-token, cross-creator, instruction, amount and provenance contamination fails closed',()=>{
+ for(const change of [r=>r.namespace='qualification:1-1',r=>r.mint='1'.repeat(32),r=>r.creator='1'.repeat(32),r=>r.instruction_id='wrong',r=>r.amount_raw='7',r=>r.evidence.evidenceProvenance.amountRaw='7',r=>r.evidence.evidenceProvenance.sourceProvider='unrelated',r=>r.evidence.evidenceProvenance.observedAt='2099-01-01',r=>r.evidence.instructionVerified=false,r=>r.evidence.verificationStatus='unverified']){const r=row();change(r);assert.throws(()=>restoreCreatorArchiveRows([r],{mint,creator,now}),/INTEGRITY/);}
+});
+test('duplicate archive variants deduplicate; conflicting exact instruction amounts remain quarantined',()=>{
+ const events=restoreCreatorArchiveRows([row(),row(),row('7')],{mint,creator,now});assert.equal(events.length,2);
+ const ledger=summarizeCreatorAcquisitionLedger({mint,creator,events});assert.equal(ledger.acceptedCount,0);assert.equal(ledger.totalAcquiredRaw,'0');assert.ok(ledger.rejected.some(r=>r.reason==='CONFLICTING_DUPLICATE'));
+});
+test('over-limit archive reads restore no partial instruction groups',()=>{
+ assert.throws(()=>restoreCreatorArchiveRows(Array.from({length:513},()=>row()),{mint,creator,now}),/BOUND/);
+ const large=row();large.evidence.extra='x'.repeat(196608);assert.throws(()=>restoreCreatorArchiveRows([large],{mint,creator,now}),/BOUND/);
+});
+test('obsolete and generic producer tags quarantine the instruction across old/new snapshots without revalidation',()=>{
+ for(const version of ['bounded-creator-proof-pipeline-v10','signed-token-transfer-boundary-v1','pump-trade-cpi-boundary-v4','future-producer-v99']){
+  const old=row();old.decoder_version=version;old.evidence.decoderVersion=version;old.evidence.evidenceProvenance.decoderVersion=version;
+  const events=restoreCreatorArchiveRows([old,row()],{mint,creator,now});assert.ok(events.some(e=>e.archiveQuarantined));
+  const ledger=summarizeCreatorAcquisitionLedger({mint,creator,events:[row().evidence,...events]});assert.equal(ledger.acceptedCount,0);assert.equal(ledger.totalAcquiredRaw,'0');
+ }
+});
+test('service-only archive lookup pins runtime/mint/creator, text casts exact integers and finite limit',async()=>{
+ let requested;
+ const store=createTokenInvestigationStore({env:{SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture'},now:()=>now,fetchImpl:async(url,init)=>{requested={url,init};return Response.json([row()]);}});
+ assert.equal((await store.readCreatorEvents(mint,creator))[0].amountRaw,'9007199254740993');
+ const u=new URL(requested.url);assert.equal(u.searchParams.get('namespace'),'eq.runtime');assert.equal(u.searchParams.get('mint'),'eq.'+mint);assert.equal(u.searchParams.get('creator'),'eq.'+creator);assert.equal(u.searchParams.get('limit'),'513');assert.match(u.searchParams.get('select'),/amount_raw::text,slot::text/);assert.equal(requested.init.headers.authorization,'Bearer fixture');
+ await assert.rejects(store.readCreatorEvents('bad&namespace=eq.runtime',creator),/IDENTITY/);
+});
+test('archive transport bounds streamed bytes and cancels oversized response bodies',async()=>{
+ let cancelled=false;
+ const store=createTokenInvestigationStore({env:{SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture'},fetchImpl:async()=>new Response(new ReadableStream({pull(c){c.enqueue(new Uint8Array(196609));},cancel(){cancelled=true;}}))});
+ await assert.rejects(store.readCreatorEvents(mint,creator),/BOUND/);assert.equal(cancelled,true);
+});
+test('archive cancellation before transport or during a stalled body fails closed',async()=>{
+ let calls=0,cancelled=false;
+ const controller=new AbortController();controller.abort();
+ const early=createTokenInvestigationStore({env:{SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture'},fetchImpl:async()=>{calls++;return Response.json([]);}});
+ await assert.rejects(early.readCreatorEvents(mint,creator,{signal:controller.signal}),{name:'AbortError'});assert.equal(calls,0);
+ const late=new AbortController();
+ const stalled=createTokenInvestigationStore({env:{SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fixture'},fetchImpl:async()=>new Response(new ReadableStream({start(){setTimeout(()=>late.abort(),5);},cancel(){cancelled=true;}}))});
+ await assert.rejects(stalled.readCreatorEvents(mint,creator,{signal:late.signal}),{name:'AbortError'});assert.equal(cancelled,true);
+});
+const rpc=async(method,params)=>{if(method==='getTransactionsForAddress')return {data:params[0]===mint?[launch]:[],paginationToken:null};if(method==='getSignaturesForAddress')return [];if(method==='getTokenAccountsByOwner')return {value:[],context:{slot:launch.slot}};if(method==='getTokenLargestAccounts')return {context:{slot:launch.slot},value:[]};if(method==='getMultipleAccounts')return {context:{slot:launch.slot},value:[]};throw Error('unavailable');};
+test('normal mint-only core restores archive only after creator proof, survives total snapshot eviction and preserves incomplete history',async()=>{
+ const calls=[],out=await investigateToken({mint,rpc,now:()=>now,previousObservation:null,loadCreatorEvents:async(m,c)=>{calls.push([m,c]);return restoreCreatorArchiveRows([row()],{mint:m,creator:c,now});}});
+ assert.deepEqual(calls,[[mint,creator]]);assert.ok(out.creator.events.some(e=>e.signature==='4'.repeat(88)));assert.equal(out.creatorArchiveRestoration.status,'runtime_archive_restored');assert.equal(out.historyComplete,false);assert.ok(out.execution.requests<=18);
+});
+test('unproved creator cannot read archive and an unavailable archive never fabricates events',async()=>{
+ let calls=0;const unknown=await investigateToken({mint:'11111111111111111111111111111111',now:()=>now,rpc:async(method)=>method==='getTransactionsForAddress'?{data:[]}:{value:[]},loadCreatorEvents:async()=>{calls++;return [row().evidence];}});assert.equal(calls,0);assert.equal(unknown.creator.creator,undefined);
+ const out=await investigateToken({mint,rpc,now:()=>now,loadCreatorEvents:async()=>{throw Error('unavailable');}});assert.equal(out.creatorArchiveRestoration.status,'archive_restore_unavailable_or_invalid');assert.ok(out.execution.failures.some(f=>f.producer==='creator_archive'));assert.ok(!out.creator.events.some(e=>e.signature==='4'.repeat(88)));
+});

@@ -1,0 +1,57 @@
+# Engineering verification checkpoint — 29 November 2026
+
+Status: **Partially complete.** Engineering results below do not certify live intelligence accuracy, hosted persistence, hosted full-report timing, physical Android acceptance or production readiness.
+
+## Verified deployed source
+
+- Integration source SHA: `ade5955d22f0d429c44995af3f8cdadcf02445b8`.
+- Exact-SHA integration CI: https://github.com/doom404official-collab/DOOM404/actions/runs/46223362839 .
+- Regression job `141222812125`: **2,687 tests passed; 0 failed; 0 skipped**. Test duration 31,661.677005 ms. This is the complete reported regression count; the focused suite is overlapping coverage and must not be added to this total.
+- Production build in that job completed successfully.
+- Security job `141222811991`: **31 tests passed; 0 failed; 0 skipped**. These are included in the full regression suite, not additional unique tests.
+- Isolated PostgreSQL checks passed: independent backends, duplicate admission rejection, final request-budget unit, provider-denial window accounting, atomic runtime persistence, exact raw amounts, idempotent archival, isolated qualification namespace, generic fact archive, creator-independent issuance, material-recipient movement archive, archive failure rollback, view-rotation archive retention and denied public access. This is isolated PostgreSQL evidence, not actual hosted Vault lifecycle verification.
+- Browser CI passed **128 checks across eight viewports and five tabs**, including saved-report replay, with no errors or API calls in that fixture replay. Historical facts browser suite passed **165 checks** with no errors or external calls. These are browser fixture checks, not hosted discovery or physical Android acceptance.
+- Progressive fixture browser timing was acknowledgement 32 ms, first evidence 148 ms, initial report 360 ms and bounded completion 3,713 ms. These fixture timings **must not be represented as hosted full-report measurements**.
+
+## Local verification
+
+Verified on Node.js `v24.22.3` after `npm ci --ignore-scripts --no-audit --no-fund`:
+
+- Full regression: **2,687 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo**, duration 26,544.835547 ms.
+- `npm run build` exited 0. Next.js `15.5.28` compiled successfully in 14.6 s, generated four static pages and completed route/build-trace output.
+- `validate:creator:evidence-persist` reported `SKIPPED_NOT_OPTED_IN`; no persistence acceptance is inferred from this step.
+- Source modifications by the parallel persistence workstream appeared during local production compilation. Therefore the local build is a **working-tree build**, not an exact-SHA build certification. The deployed baseline's exact-SHA build certification above comes from CI.
+- No repository `AGENTS.md` was found in the checked-out source or parent scratch directory.
+
+## Next required verification
+
+1. Integrate/review any persistence correction and freeze its final commit.
+2. Run affected persistence/regression tests and exact-SHA CI/build on the integrated commit.
+3. Independently review retained cold/warm qualification records and post-scan references from run `46223373029-1`; successful workflow execution does not establish reference precision/recall.
+4. Complete authenticated hosted lifecycle and end-to-end timing qualification without bypass links or provider-budget changes.
+
+Production was not promoted by these checks. No provider requests were initiated by this verification workstream.
+
+## Integrated source verification after reusable corrections
+
+The integrated runtime uses creator history decoder epoch 17 and investigation revision 17. Source inventory: **238 files**, **32 API routes** plus homepage. Digest: `14e0b08dd1d3e42a0efc21c30654d8909492d479edc9aef6d16dba2195a09f97`. Final source details and limitations replace the existing `FINAL_RUNTIME_AUDIT_20261129.md`; the exact inventory is `FINAL_RUNTIME_SOURCE_INVENTORY_20261129.json`.
+
+- Full regression: **2,801 passed; 0 failed; 0 skipped**, duration **28,007.019915 ms**.
+- Production build: **exit 0**, Next.js compiled in **5.5 s**, static page generation and build traces completed.
+- Broader focused security, release gates, scoring calibration, material archival and dense-view tests: **98 passed; 0 failed; 0 skipped**, duration **5,581.714068 ms**. Counts overlap the complete suite.
+- Approved overall weights remain 15% Security / 30% Holder / 35% Liquidity / 20% Creator. Existing numeric risk bands and critical override policies are preserved; calibration tests passed.
+- Dense archive correction: a supported recorded DCTY pass plus three individually bounded immutable archive reads reproduced a **430,528-byte PostgreSQL jsonb-text** merged observation (411,178 compact transport bytes) above the unchanged **262,144-byte** CAS ceiling. The corrected view is **261,224 PostgreSQL jsonb-text bytes** (249,251 compact bytes), preserves every newly recovered event and all 26 fresh reward identities, retains rejected instruction variants, and omits only already archived event groups or entire archived issuance transactions after complete conflict checks. It recomputes ledgers/accounting and emits an explicit incomplete retention diagnostic. Immutable archives and fresh receipt evidence remain unchanged. If protected new evidence cannot fit, it fails closed.
+- Nine new dense-view tests cover exact fresh-event preservation, conflict quarantine, whole-transaction issuance omission, input immutability, and refusal to drop fresh or unarchived evidence. All nine passed.
+- Current runtime restoration uses service-only exact identity/provenance reads; obsolete proof supersession requires current reverified evidence. All archive database transport joins durable-admission cancellation. The additive original-material-target migration requires exact-SHA disposable PostgreSQL security CI before hosted application qualification; local source/build checks do not establish applied Vault compatibility.
+- The source scan found zero unresolved literal relative imports, known qualification mint literals, fixture imports or LLM imports. Its sole new address/signature constant versus the reproduced prior audited closure is the official Jupiter Lock protocol program.
+- Known-reference exact identity preservation is recorded in `KNOWN_REFERENCE_PRESERVATION_20261129.json`: DCTY 26/26, legacy 12/12, established 27 plus original 3 checked transfers 30/30, seven plain transfers 7/7 and two initial native purchases 2/2 in both cold and warm snapshots of run `46223373029-1` on `ade5955d…`. These are isolated-core regression checks and do not certify a fresh holdout or hosted reports.
+
+No production promotion, provider-budget increase, production evidence deletion or qualification cache seeding was performed by these verification checks. Local persistence validation remains `SKIPPED_NOT_OPTED_IN`; hosted restoration and full-report timing remain independently required.
+
+Browser fixture checks on the integrated production UI passed: **128 checks across all five tabs and eight widths**, saved-report reopening, staged progress/quota communication, and **165 historical-fact checks** with no errors or external calls. The configured Playwright binary was absent, so the existing working `/tmp/chromium` Chromium 158 binary was used. Fixture timing: acknowledgement 55 ms, first evidence 189 ms, initial report 446 ms and bounded fixture completion 3,417 ms. These measurements are not hosted full-report performance or physical Android acceptance.
+
+The final size projection measures the SQL contract, `octet_length(jsonb::text)`, including separator spaces and expanded exponent notation. Compact JSON bytes cannot certify the database bound. Nine projection tests passed, and equality checks against actual PostgreSQL jsonb text were added to the exact-SHA disposable-database security suite; those database checks still require CI.
+
+Warm-cache retention was independently reproduced with 94 unmarked previous-snapshot events matching newly validated immutable archive rows. The corrected projection uses exact validated archive semantic keys rather than relying on the winning duplicate object’s provenance marker, while protecting fresh receipt signatures and rejected variants. Nine projection tests passed; a separate new provenance regression clears a stale prior-pass `retrievedThisPass` flag after raw-cache eviction and preserves original provider/time.
+
+Final independent review reproduced a stronger-proof loss edge in signature-only issuance omission: four stronger previous balance-backed allocation facts could be removed when only four weaker same-signature instruction-only facts were archived. Omission now requires complete canonical validated fact coverage for every fact in a transaction group; stronger or otherwise unarchived evidence remains protected. Creator archive keys likewise cover the full stable proof payload, including escrow schedules/recipient accounts and trade quote settlement evidence, excluding only per-pass retrieval/restoration markers. Persisted restoration markers alone never authorize omission. Nine projection tests passed; the independent persistence review passed 21 related tests with no remaining code-integrity objection.

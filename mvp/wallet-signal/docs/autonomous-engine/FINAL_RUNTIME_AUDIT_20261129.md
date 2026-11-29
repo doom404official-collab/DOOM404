@@ -4,9 +4,9 @@
 
 ## Source identity and exact scope
 
-Baseline Git HEAD: `5328d3374312a1eb33c755cb470e49bea5f30cb2`. The inspected working tree contains engineering changes under review; a final integrated SHA must rerun affected checks. Source inventory digest at this audit: `372b321845e7bc49e13f0b48b5b44e86b43835aaa74b0790090de93b96272960` (SHA-256 of sorted `relative-path:content-sha256` lines).
+Prior deployed source: `ade5955d22f0d429c44995af3f8cdadcf02445b8`. This final source re-audit applies to the integrated working-tree inventory digest `14e0b08dd1d3e42a0efc21c30654d8909492d479edc9aef6d16dba2195a09f97` (SHA-256 of sorted `relative-path:content-sha256` lines joined by newline without a final newline). The final Git SHA is recorded in the release handover after this source freeze; exact-SHA CI and hosted evidence must match that source. The prior 232-file digest `372b321845e7bc49e13f0b48b5b44e86b43835aaa74b0790090de93b96272960` was independently reproduced from the deployed commit.
 
-Entry points: every current `app/api/**/route.*` file (32 routes), plus `app/page.js`. Recursively followed literal relative `from`, side-effect `import` and literal `import(...)` paths, resolving `.js`, `.mjs`, `.jsx` and `.json`. The resulting closure contains **232 files**, enumerated below. Also inspected the normal investigation persistence migrations, including additive20261129030422_scanner_immutable_token_fact_evidence.sql,20261129030952_scanner_token_fact_proof_strengthening.sql and metadata-only20261129034443_scanner_provider_budget_window_metadata.sql, quota policy, serverless admission adapter, provider guard, and the isolated qualification CLI writer/append-only table contract. Dependencies' internal code, Vercel's deployed environment values and database contents are outside this static source certification.
+Entry points: every current `app/api/**/route.*` file (32 routes), plus `app/page.js`. Recursively followed literal relative `from`, side-effect `import` and literal `import(...)` paths, resolving `.js`, `.mjs`, `.jsx` and `.json`. The resulting closure contains **238 files**, enumerated below. Also inspected the normal investigation persistence migrations, including additive20261129030422_scanner_immutable_token_fact_evidence.sql,20261129030952_scanner_token_fact_proof_strengthening.sql and metadata-only20261129034443_scanner_provider_budget_window_metadata.sql, quota policy, serverless admission adapter, provider guard, and the isolated qualification CLI writer/append-only table contract. Dependencies' internal code, Vercel's deployed environment values and database contents are outside this static source certification.
 
 ## Token-specific dependency findings
 
@@ -30,7 +30,7 @@ Verified historical cache records may be reused by mint with provenance. Such re
 | Decoding/classification | Protocol-aware trade/reward/receipt/burn/escrow producers; exact raw-unit ledger; instruction-key dedup; conflicting proof/class/amount variants are quarantined. | Supported layouts only. Signed-transfer correction authenticates reconstructed checked and plain outer Transfer messages, binds absent-mint classic transfers through exact balance metadata, validates source/destination/native boundaries and constrains up to two ATA setup instructions. An existing source setup must be idempotent; destination birth requires exact supported CPI/rent evidence. Its live cold/warm and unrelated-token acceptance remains a separate gate. |
 | Provenance | Verified events with matching retained receipts carry mint, provider/method, signature/instruction identity, slot, timestamp, amount, decoder and attribution basis. Retained events lacking a current receipt are not labelled newly fetched. | Generic pipeline decoder-version fallback exists; producer-specific provenance is preferable where implemented. |
 | Persistence | CAS lease finish stores bounded observation and invokes both the existing creator-event archive and additive issuance/recipient fact archive atomically; qualification trigger writes isolated run/SHA namespace records. Generic fact table grants select/insert only to service role; no update/delete grant. A stronger balance proof can append alongside earlier instruction-only evidence without replacing its provenance. Table RLS and service-only grants are defined in migrations. | Source definitions and isolated tests are not current hosted database verification. A failed size/lease/archival write fails the finish. |
-| Warm reuse | Revalidates durable origin receipt, reuses bounded successful mint-matched receipts, preserves earlier verified events/associations and strictly bound material targets after original raw-receipt eviction. Reserves two reads for a retained material target, refreshes current controls and separately resumes downstream history. | The normal runtime does not currently restore creator events by querying the append-only archive; it reuses the retained observation. Independent issuance facts and recipient-history events are now included in additive scanner_token_fact_evidence archival hooks; the separate creator.events archive contract is preserved. Both fact categories are also retained in bounded CAS observations. Archive write durability, retained observation reuse and automatic archive restore are distinct. |
+| Warm reuse | Revalidates durable origin receipt, reuses bounded successful mint-matched receipts, preserves earlier verified events/associations and strictly bound material targets after original raw-receipt eviction. Reserves two reads for a retained material target, refreshes current controls and separately resumes downstream history. | The corrected runtime queries service-only mint/creator-bound immutable creator events after freshly establishing creator attribution. It separately restores creator-independent issuance transaction groups and original material target primitives. Exact text integers, provenance, current supported producer contracts, finite response sizes and conflict quarantine are checked before reuse. These source corrections require hosted verification; an archive write alone still does not prove restoration. Independent issuance facts and recipient-history events are now included in additive scanner_token_fact_evidence archival hooks; the separate creator.events archive contract is preserved. Both fact categories are also retained in bounded CAS observations. Archive write durability, retained observation reuse and automatic archive restore are distinct. |
 | Public reporting | Raw transaction cache and creator pagination checkpoint are stripped. Risk scores remain evidence-gated and history-complete stays false for bounded scans. | Nested recipient-history private cursors/diagnostics and retrieval manifests are stripped; a nonmutating privacy regression passes. Collapsed issuance/material evidence renders through the existing investigation envelope. Saved reports are snapshots, not proof of refreshed dynamic state. |
 
 ## Subsequent failed candidate and bounded corrections
@@ -39,7 +39,7 @@ The prior frozen4c9e73de845b7bc7bce9b2cac67493d313c31ed3 fresh sample failed qua
 
 The new signed-transfer producer version2 covers the exact authenticated plain/checked transfer contracts. Pump routed producer version5 adds only a canonical mint-bound curve-v2 trailing PDA for recognized buy-v2 account layouts and a transaction-wide native-v3 shared buyback proof for distinct direct buyers. Each relevant leg must prove its typed event, exact token/quote amount, signer/PDA contract and actor native boundary; shared recipient/curve totals reconcile independently. Target ambiguity, extra target custody movements and unsupported combinations still fail closed. The specialized independent V1 proof path was not relaxed. These trade proofs consume finalized parsed protocol evidence; unlike the signed transfer producer, they do not claim a reconstructed wire-signature proof.
 
-History decoder epoch16 and investigation revision16 invalidate prior assessed algorithm snapshots for replay without deleting verified facts or immutable target associations. Concentration transport has5000ms headroom within its unchanged9000ms route ceiling; the former2500ms local timer could expire during pacing and guard waits before getTokenSupply dispatch. New cancellation/window tests reproduce the old failure and reject late transport. The metadata-only SQL body preserves every quota, lock, lease, debit and privilege condition. Actual hosted end-to-end timing remains a separate acceptance gate.
+History decoder epoch17 and investigation revision17 invalidate prior assessed algorithm snapshots for replay without deleting verified facts or immutable target associations. Concentration transport has5000ms headroom within its unchanged9000ms route ceiling; the former2500ms local timer could expire during pacing and guard waits before getTokenSupply dispatch. New cancellation/window tests reproduce the old failure and reject late transport. The metadata-only SQL body preserves every quota, lock, lease, debit and privilege condition. Actual hosted end-to-end timing remains a separate acceptance gate.
 
 Offline postscan tooling now keeps independently discovered origin/account pages separate from assertion-selected receipt capture. Only after every selected cold/warm snapshot exists does it union asserted creator-event signatures, reuse retained discovery receipts and fetch missing raw transactions from the existing Helius endpoint. It performs no event classification, imports no engine proof producer and supplies no references to scans. Eighteen logical reads,1MB serialized reference and96KB individual receipt caps are enforced; unavailable, failed, malformed, conflicting, budget-limited and oversized evidence stays explicitly unfetched. Complete raw receipt capture is not event precision or a lifetime claim. A conservative UTC-minute scheduler waits before admission when worst-case planned calls plus own tracked attempts exceed30; it holds no scan lease during that wait and shared database quotas remain authoritative for other traffic and actual dispatches.
 
@@ -65,6 +65,18 @@ Reproduction:
 ```sh
 node --test tests/independent-reference-collector.test.mjs tests/dbc-creator-origin.test.mjs tests/native-initial-purchase-boundary.test.mjs tests/provider-burst-deadline.test.mjs tests/provider-budget-window-metadata.test.mjs tests/creator-signed-transfer-boundary.test.mjs tests/scanner-security.test.mjs tests/scanner-release-gate.test.mjs tests/autonomous-generalization.test.mjs tests/investigation-cache-boundary.test.mjs tests/creator-event-provenance.test.mjs tests/material-retention-target.test.mjs tests/material-retention-worker.test.mjs tests/token-issuance-facts.test.mjs tests/completed-report.test.mjs
 ```
+
+## Final integrated source re-audit and retention correction
+
+- The runtime closure now contains **238 files**, **32 API routes** and the homepage entry point. All literal relative imports resolve. No known regression/qualification mint literal, hardcoded transaction signature, fixture/docs/tooling import or LLM package import was introduced in that closure. The sole new quoted address constant relative to the prior audited closure is the official Jupiter Lock program; it is protocol configuration, not token-specific evidence.
+- Signed-transfer contract v3 additionally authenticates up to two constrained third-party native outflows after the target token transfer by reconstructing the entire signed message and reconciling every account's native delta. It does not identify a tip service or economic purpose, and does not infer a purchase or sale from those outflows. Existing v2 contracts remain supported.
+- Jupiter Lock support is restricted to documented direct V2 create/claim layouts, protocol roles/PDAs, self-CPI events, exact raw token movements and bound historical schedules. Escrow deposit and withdrawal are separate classes. Historical flows do not establish current escrow balances, release conditions, administrative state, beneficial ownership or unrestricted selling ability. The existing weights and numeric risk bands are unchanged.
+- Archive reads are joined to caller and durable-admission cancellation, are limited to four seconds each and stream at most 196,608 bytes. Creator and issuance reads allow at most 512 rows; material target reads allow at most 64. Three archive reads can add up to twelve seconds of database wait; hosted measurement is required.
+- Current producer contracts may restore verified facts without rotating raw receipts. Obsolete/generic producer rows remain rejecting instruction variants. An exact obsolete row may be superseded only by a currently supported proof reverified against an actually retrieved finalized receipt, or by the stricter exact immutable material-target proof; contradictory amount/class/account variants remain quarantined. Previously retained unarchived snapshots retain their existing trust boundary.
+- A reproducible combined archive view exceeded the unchanged 262,144-byte CAS ceiling: separately permitted creator (196,297 bytes), issuance (195,882 bytes) and material (55,023 bytes) reads combined with a fresh DCTY recorded-receipt pass produced a 430,528-byte PostgreSQL jsonb-text observation (411,178 compact transport bytes). The new final projection preserves all freshly recovered events/issuance, every rejected instruction group and raw receipts. After complete conflict checks it may omit only already archived event groups or whole archived issuance transactions. It preserves every fresh receipt-backed event and accepted issuance group entering the final projection, and recomputes dependent ledgers/accounting/historical escrow views and exposes an explicit incomplete retention diagnostic; the immutable archive remains unchanged. The reproducer now fits at 261,224 PostgreSQL jsonb-text bytes (249,251 compact bytes) while retaining every fresh event and all 26 fresh reward identities. It fails closed if protected new evidence still cannot fit. Authoritative validated full-proof archive keys (including proof strength, account/control fields, historical schedules, quote settlements and original provenance) also authorize omission when warm deduplication keeps an unmarked previous-snapshot event; differing amount/account/proof keys do not. Retained events whose raw receipt is absent have a prior-pass retrieval flag cleared while their original provider and observation time remain unchanged.
+- The additive material-target migration defines service-only invoker functions and atomic runtime/isolated-qualification triggers on the existing RLS fact archive. It does not backfill unavailable historical primitives, relax provider budgets, alter existing CAS/quota functions or grant public access. Actual disposable-PostgreSQL CI and current hosted migration compatibility remain separate acceptance gates.
+- Final local full regression: **2,801 passed, 0 failed, 0 skipped**, 28,007.019915 ms. Production build exited 0. Focused security/calibration/material/archive run: **98 passed, 0 failed**, 5,581.714068 ms. Counts overlap; do not add focused counts to the total. The persistence validation script remained `SKIPPED_NOT_OPTED_IN` locally and is not a hosted-persistence certificate.
+- Browser fixture verification is recorded in the engineering checkpoint. Fixture timing is not hosted timing or physical Android acceptance. Exact-SHA security/regression CI and live autonomous qualification must be rerun against the published final candidate.
 
 ## Audited runtime file inventory
 
@@ -120,6 +132,7 @@ All paths below are relative to `mvp/wallet-signal/`:
 - `lib/completedReport.mjs`
 - `lib/concentrationContext.mjs`
 - `lib/creatorAcquisitionLedger.mjs`
+- `lib/creatorArchiveRestore.mjs`
 - `lib/creatorBehaviourV2.mjs`
 - `lib/creatorDirectMovement.mjs`
 - `lib/creatorEventProvenance.mjs`
@@ -185,6 +198,8 @@ All paths below are relative to `mvp/wallet-signal/`:
 - `lib/holderTransferContext.mjs`
 - `lib/holderWorkerExecution.mjs`
 - `lib/intelligenceVault.mjs`
+- `lib/jupiterLockAllocationPresentation.mjs`
+- `lib/jupiterLockCreatorMovement.mjs`
 - `lib/launchLabCreatorOrigin.mjs`
 - `lib/launchLabTradeBoundary.mjs`
 - `lib/launchpadEvidence.js`
@@ -221,6 +236,7 @@ All paths below are relative to `mvp/wallet-signal/`:
 - `lib/liquidityVersionProbe.mjs`
 - `lib/liquidityWorkerEvidenceGuards.mjs`
 - `lib/materialAllocationPresentation.mjs`
+- `lib/materialTargetArchive.mjs`
 - `lib/materialTransferRecipient.mjs`
 - `lib/mintAuthorityEvidence.mjs`
 - `lib/mintBaseObservation.mjs`
@@ -265,6 +281,7 @@ All paths below are relative to `mvp/wallet-signal/`:
 - `lib/reconcileHolderSnapshot.mjs`
 - `lib/reliableConnection.js`
 - `lib/resolveCachedCreator.mjs`
+- `lib/restoredArchiveProjection.mjs`
 - `lib/riskCalibrationV1.mjs`
 - `lib/riskMethodology.mjs`
 - `lib/routedTokenTrade.mjs`
@@ -292,6 +309,7 @@ All paths below are relative to `mvp/wallet-signal/`:
 - `lib/tokenAccountOwnership.js`
 - `lib/tokenAssessmentV11.js`
 - `lib/tokenControlsDisplayV11.mjs`
+- `lib/tokenFactArchiveRestore.mjs`
 - `lib/tokenInsights.js`
 - `lib/tokenIntelligencePresentation.mjs`
 - `lib/tokenInvestigationStore.mjs`
