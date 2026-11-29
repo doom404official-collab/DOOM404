@@ -34,22 +34,23 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    const rows=await call('scanner_token_fact_evidence?namespace=eq.runtime&candidate_sha=eq.&mint=eq.'+encodeURIComponent(mint)+'&evidence_type=eq.material_transfer_target&evidence->>creator=eq.'+encodeURIComponent(creator)+'&select=namespace,candidate_sha,mint,signature,instruction_id,evidence_type,decoder_version,amount_raw::text,slot::text,block_timestamp::text,subject_token_account,origin_signature,token_program,source_provider,source_method,observed_at,attribution_basis,verification_status,evidence&order=signature,instruction_id,verification_status&limit=65',undefined,undefined,{signal,maxBytes:196608});
    return restoreMaterialTargetRows(rows,{mint,creator,now:now()});
   },
-  async expirePriorRevision(mint,previous,revision=20){
+  async expirePriorRevision(mint,previous,revision=21){
    // Invalidate only the exact completed snapshot: old algorithms or stale
    // dynamic material controls. Immutable receipts/events and CAS leases survive.
-   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(revision))return false;
+   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].includes(revision))return false;
    const observation=previous.observation,observedRevision=observation?.investigationRevision;
    if(Number.isInteger(observedRevision)&&observedRevision>revision)return false;
    const dynamicTimes=[...(observation?.jupiterLockAllocations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialTransferInvestigations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialAllocationEvidence?.allocations||[]).map(r=>r.observedAt||observation.materialAllocationEvidence.observedAt||observation.observedAt)];
    const staleMaterial=dynamicTimes.some(at=>!Number.isFinite(Date.parse(at))||now()-Date.parse(at)>=60000||Date.parse(at)>now()+5000);
-   if(observedRevision===revision&&!staleMaterial)return false;
+   const archiveAt=Date.parse(observation?.observedAt),staleArchive=Number.isSafeInteger(observation?.creatorArchiveRevalidation?.pendingTransactions)&&observation.creatorArchiveRevalidation.pendingTransactions>0&&(!Number.isFinite(archiveAt)||now()-archiveAt>=15000||archiveAt>now()+5000);
+   if(observedRevision===revision&&!staleMaterial&&!staleArchive)return false;
    await call('scanner_token_investigations?mint=eq.'+encodeURIComponent(mint)+'&status=eq.complete&updated_at=eq.'+encodeURIComponent(previous.updated_at),{expires_at:new Date(0).toISOString()},'PATCH');return true;
   },
   async claim(mint){const owner=randomUUID();const r=await call('rpc/scanner_claim_investigation_v1',{p_mint:mint,p_owner:owner});return {...r,owner};},
   async finish(mint,owner,observation){const r=await call('rpc/scanner_finish_investigation_v1',{p_mint:mint,p_owner:owner,p_observation:observation});if(r!==true)throw Error('INVESTIGATION_SAVE_UNCONFIRMED');}
  };
 }
-export function publicTokenObservation(observation){if(!observation||typeof observation!=='object')return observation;const {transactionCache,creatorHistoryCheckpoint,creatorHistoryRetrievalPages,jupiterLockControlInputs,...visible}=observation;if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
+export function publicTokenObservation(observation){if(!observation||typeof observation!=='object')return observation;const {transactionCache,creatorHistoryCheckpoint,creatorArchiveRevalidationCheckpoint,creatorHistoryRetrievalPages,jupiterLockControlInputs,...visible}=observation;if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
 export function publicInvestigation(row,now=Date.now()){
  if(!row)return {status:'evidence_unavailable',reason:'bounded_investigation_not_started'};
  if(row.status==='running')return Date.parse(row.lease_until)>now?{status:'assessment_in_progress'}:{status:'evidence_unavailable',reason:'bounded_execution_interrupted'};

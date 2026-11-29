@@ -35,7 +35,7 @@
     "app/api/wallet/route.js"
   ],
   "apiRoutes": 32,
-  "runtimeFileCount": 241,
+  "runtimeFileCount": 242,
   "paths": [
     "app/EvidenceHUD.jsx",
     "app/GlitchV11Dashboard.jsx",
@@ -115,6 +115,7 @@
     "lib/currentPoolIdentity.mjs",
     "lib/currentPoolReserves.mjs",
     "lib/dashboardEvidenceBridge.mjs",
+    "lib/dashboardEvidenceDeadline.mjs",
     "lib/dashboardEvidenceRead.mjs",
     "lib/dbcCreatorOrigin.mjs",
     "lib/dbcTradeBoundary.mjs",
@@ -279,7 +280,7 @@
     "lib/verifiedHolderConcentrationAssessment.mjs",
     "lib/verifiedHolderConnections.mjs"
   ],
-  "sourceInventoryDigest": "e3765376a5dfbcc89617d45f928b62118d1f6d2f9785659ab69df2ebb110000b",
+  "sourceInventoryDigest": "ca8790c2c98f65c5516fff6bf85cb8e562a7a7e254180e2726f07e4074b0b41f",
   "unresolvedLiteralRelativeImports": [],
   "newQuotedAddressOrSignatureConstantsComparedWithAuditedBaseline": [
     "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn"
@@ -289,6 +290,7 @@
   "llmImports": [],
   "newRuntimePaths": [
     "lib/creatorArchiveRestore.mjs",
+    "lib/dashboardEvidenceDeadline.mjs",
     "lib/dbcTradeBoundary.mjs",
     "lib/jupiterLockAllocationControls.mjs",
     "lib/jupiterLockAllocationPresentation.mjs",
@@ -297,5 +299,6 @@
     "lib/restoredArchiveProjection.mjs",
     "lib/scannerCapacityRequest.mjs",
     "lib/tokenFactArchiveRestore.mjs"
-  ]
+  ],
+  "staticAuditCorrection": "Earlier audits missed opaque known snapshot/holder-set/slot-dependent scoring exceptions without mint literals. Removed from normal runtime;not a historical audit pass."
 }

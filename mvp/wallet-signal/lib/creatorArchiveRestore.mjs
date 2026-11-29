@@ -47,9 +47,38 @@ export function restoreCreatorArchiveRows(rows,{mint,creator,now=Date.now()}={})
 /** A current supported decoder may supersede an obsolete producer only after
  * a finalized receipt was actually retrieved and reverified this pass. A
  * different amount/class/slot/account stays a rejecting instruction variant. */
-export function supersedeReverifiedCreatorArchive(events,transactions,sources){
+const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+const supersessionDiagnostics=new Set(['decoderVersion','independentlyVerified','instructionVerified','archiveQuarantined','archiveQuarantineReason','evidenceProvenance','sourceProvider','verificationStatus']);
+function sameReverifiedProof(old,fresh){
+ // A new producer may add stronger proof, but cannot silently discard an older
+ // economic/account/schedule assertion that it does not reproduce exactly.
+ return Object.entries(old).every(([key,value])=>value===undefined||supersessionDiagnostics.has(key)||JSON.stringify(stable(value))===JSON.stringify(stable(fresh[key])));
+}
+export function supersedeReverifiedCreatorArchive(events,transactions,sources,{currentPassEvents=events,validatedArchiveEvents=[]}={}){
+ const persisted=validatedArchiveEvents.filter(event=>currentProducer(event)&&event.independentlyVerified===true&&event.instructionVerified===true&&event.verificationStatus==='verified_instruction_and_balance_evidence'&&event.evidenceProvenance?.restoredFrom==='immutable_runtime_archive');
+ const current=[...persisted,...currentPassEvents.filter(fresh=>fresh.independentlyVerified===true&&fresh.instructionVerified===true&&currentProducer(fresh)&&sources.has(fresh.signature)&&transactions.get(fresh.signature)?.meta?.err===null&&transactions.get(fresh.signature)?.transaction?.signatures?.[0]===fresh.signature&&fresh.evidenceProvenance?.retrievedThisPass===true)];
  return events.filter(old=>{
-  if(old.archiveQuarantineReason!=='obsolete_producer')return true;
-  return !events.some(fresh=>fresh.independentlyVerified===true&&fresh.instructionVerified===true&&currentProducer(fresh)&&sources.has(fresh.signature)&&transactions.get(fresh.signature)?.meta?.err===null&&transactions.get(fresh.signature)?.transaction?.signatures?.[0]===fresh.signature&&fresh.evidenceProvenance?.retrievedThisPass===true&&['mint','creator','signature','instructionIndex','type','timestamp','amountRaw','slot'].every(k=>fresh[k]===old[k])&&(fresh.innerInstructionIndex??null)===(old.innerInstructionIndex??null)&&['sourceTokenAccount','destinationTokenAccount'].every(k=>old[k]===undefined||fresh[k]===old[k]));
+  if(currentProducer(old)||old.archiveQuarantined===true&&old.archiveQuarantineReason!=='obsolete_producer')return true;
+  return !current.some(fresh=>['mint','creator','signature','instructionIndex','type','timestamp','amountRaw','slot'].every(key=>fresh[key]===old[key])&&(fresh.innerInstructionIndex??null)===(old.innerInstructionIndex??null)&&sameReverifiedProof(old,fresh));
  });
+}
+
+/** Validated obsolete archive identities are discovery hints, never proof. A
+ * rotating private cursor survives raw receipt eviction; unavailable/unsupported
+ * receipts stay unresolved and are revisited on a later bounded cycle. */
+export function planCreatorArchiveRevalidation({mint,creator,validatedArchiveEvents=[],previous=null,limit=2,preferredSignatures=[]}={}){
+ if(!Number.isInteger(limit)||limit<1||limit>2)throw Error('INVALID_ARCHIVE_REVALIDATION_LIMIT');
+ const unresolved=supersedeReverifiedCreatorArchive(validatedArchiveEvents,new Map(),new Map(),{currentPassEvents:[],validatedArchiveEvents});
+ const preferred=new Set(preferredSignatures);
+ const pending=[...new Set(unresolved.filter(event=>event.mint===mint&&event.creator===creator&&event.archiveQuarantined===true&&event.archiveQuarantineReason==='obsolete_producer'&&signature.test(event.signature||'')).map(event=>event.signature))].sort((a,b)=>Number(preferred.has(b))-Number(preferred.has(a))||a.localeCompare(b));
+ const cursor=previous?.version===1&&previous.mint===mint&&previous.creator===creator&&signature.test(previous.lastAttemptedSignature||'')?previous.lastAttemptedSignature:null;
+ const priorIndex=cursor?pending.indexOf(cursor):-1,index=priorIndex<0?0:(priorIndex+1)%Math.max(1,pending.length);
+ return {pendingSignatures:pending,selectedSignatures:[...pending.slice(index),...pending.slice(0,index)].slice(0,limit),lastAttemptedSignature:cursor};
+}
+
+/** Retained observations never grant an obsolete producer current authority.
+ * Preserve every economic field, original slot and original provenance while
+ * clearing only per-pass freshness and applying an explicit proof quarantine. */
+export function retainCreatorObservationEvents(events=[]){
+ return events.map(event=>({...event,...(!currentProducer(event)?{independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:event.archiveQuarantineReason||'obsolete_producer'}:{}),...(event.evidenceProvenance?.retrievedThisPass===true?{evidenceProvenance:{...event.evidenceProvenance,retrievedThisPass:false}}:{})}));
 }

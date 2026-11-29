@@ -2,6 +2,12 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {traceSpan} from './scannerTrace.mjs';
 import {scannerContext,ScannerDenied,isScannerDenied} from './scannerRequestContext.mjs';
 import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityRequest.mjs';
+const installedWrappers=new WeakSet();
+/** Only this module's installed transport can replace local pacing with durable rates. */
+export function hasActiveProviderCapacityGuard(fetchImpl){
+ const ctx=scannerContext.getStore();
+ return installedWrappers.has(fetchImpl)&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
+}
 export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
  if(!ctx)throw new ScannerDenied('UNADMITTED_PROVIDER_OPERATION');
@@ -39,7 +45,9 @@ export function installScannerProviderGuard(){
  if(globalThis[key])return;
  const original=globalThis.fetch;
  // Only serverless Scanner handlers import this module. CLI workers opt in via bootstrap.
- globalThis.fetch=(input,init)=>guardedProviderFetch(original,input,init);
+ const wrapped=(input,init)=>guardedProviderFetch(original,input,init);
+ installedWrappers.add(wrapped);
+ globalThis.fetch=wrapped;
  globalThis[key]={installed:true};
 }
 export {classifyCapacityRequest as classifyScannerProvider};

@@ -2,6 +2,7 @@
 import {IntelligenceIcon,AngularFrame} from "./TokenIntelligenceHUD";
 import TokenHistoricalFacts from "./TokenHistoricalFacts";
 import PracticalAssessmentPanel from "./PracticalAssessmentPanel";
+import {nextDashboardEvidenceDeadline} from "../lib/dashboardEvidenceDeadline.mjs";
 import {practicalAssessmentV2} from "../lib/practicalScoringV2.mjs";
 import {mintAuthorityEvidence,normalizeMintAuthority} from "../lib/mintAuthorityEvidence.mjs";
 import {useEffect,useRef,useState} from "react";
@@ -10,7 +11,7 @@ import {isVerifiedHolderCollectionLineage} from "../lib/holderCollectionLineage.
 import HolderBubbleMap from "./HolderBubbleMap";
 import {assessmentBounds} from "../lib/assessmentBounds.mjs";
 import {attributes,consolidate} from "../lib/glitchScoringV11.mjs";
-import {adaptDashboardEvidence,liquidityAccountObservationAt} from "../lib/glitchDashboardEvidenceV11.mjs";
+import {adaptDashboardEvidence} from "../lib/glitchDashboardEvidenceV11.mjs";
 import {summarizeHistoricalHolderPreview} from "../lib/holderHistoricalPreviewV11.mjs";
 
 const fmt=(v,suffix="")=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:2})+suffix:"Pending";
@@ -41,17 +42,16 @@ const css=`
 @media(max-width:480px){.g11{box-sizing:border-box;width:calc(100vw - 12px);padding:9px}.g11-full{width:100vw;padding:10px}.g11-head{margin-bottom:9px}.g11 h2{font-size:23px}.g11-overview{gap:8px}.g11-panel{padding:12px}.g11-verdict .g11-big{font-size:20px;margin:5px 0}.g11-insights{grid-template-columns:1fr;gap:7px}.g11-insights article{font-size:12px;padding:10px}.g11-insights strong{font-size:12px}.g11-tabs{gap:6px;margin:9px 0}.g11-tab{padding:9px;min-height:63px}.g11-tab strong{font-size:12px}.g11-data{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.g11-data article{padding:9px;min-height:108px}.g11-data strong{font-size:15px}.g11-data small{font-size:10px}.g11-kicker{font-size:10px}.g11-inspector{grid-template-columns:1fr;gap:7px}.g11-inspector>article{padding:10px}.g11-inspector strong{font-size:14px;overflow-wrap:anywhere}.g11-inspector small{font-size:12px}}
 `;
 export default function GlitchV11Dashboard({result,extensions,concentration,creatorEvidence,liquidity,liquidityError="",liquidityRefreshing=false,historicalHolders,holderSnapshotCompatible=false,verifiedHolderEnvelope,workerEvidence,holderEvidenceState="unknown",frozenHolderObservation=null,currentLiquidity=null,currentCreator=null,providerUsage=null,inspectionTiming=null,investigationProgress=null,onRequestLegacyEvidence=null,children}){
- // Re-render at the existing freshness boundary, even without polling or interaction.
+ // Shared clock for typed scoring and legacy display freshness; no provider refresh.
  const [clockRevision,refreshClock]=useState(0);
- const observedAt=liquidity?.observedAt,storedAt=liquidityAccountObservationAt(workerEvidence?.liquidity);
- const feeAt=extensions?.observedAt,creatorAt=workerEvidence?.creator?.updatedAt,holderAt=verifiedHolderEnvelope?.updatedAt;
+ const assessmentNow=Date.now();
+ const deadline=nextDashboardEvidenceDeadline({result,extensions,concentration,currentLiquidity,currentCreator,liquidity,workerEvidence,verifiedHolderEnvelope},assessmentNow);
  useEffect(()=>{
-  const now=Date.now(),deadlines=[observedAt,storedAt,feeAt,creatorAt,holderAt].map(x=>typeof x==='string'?Date.parse(x):NaN).filter(x=>Number.isFinite(x)&&x<=now&&x+3600001>now);
-  const timer=deadlines.length?setTimeout(()=>refreshClock(x=>x+1),Math.min(...deadlines)+3600001-now):null;
+  const timer=deadline===null?null:setTimeout(()=>refreshClock(x=>x+1),Math.max(1,deadline-Date.now()));
   const visible=()=>{if(document.visibilityState==='visible')refreshClock(x=>x+1);};
   document.addEventListener('visibilitychange',visible);
   return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',visible);};
- },[observedAt,storedAt,feeAt,creatorAt,holderAt,clockRevision]);
+ },[deadline,clockRevision]);
  const [selected,setSelected]=useState("overall");
  const [copyStatus,setCopyStatus]=useState('');
  async function copyMint(){try{await navigator.clipboard.writeText(result?.mint||'');setCopyStatus('Copied');}catch{setCopyStatus('Copy unavailable');}}
@@ -61,7 +61,7 @@ export default function GlitchV11Dashboard({result,extensions,concentration,crea
  const [holderView,setHolderView]=useState("overview");
  const authorities=mintAuthorityEvidence(result,{parsed:!!result?.mint&&result.authorityDetailsStatus!=="not_parsed"});
  const parsed=authorities.authorityDetailsStatus==="available";
- const adapted=adaptDashboardEvidence({liquidity,result,extensions,concentration,creatorEvidence,historicalHolders,verifiedHolderEnvelope,workerEvidence});
+ const adapted=adaptDashboardEvidence({liquidity,result,extensions,concentration,creatorEvidence,historicalHolders,verifiedHolderEnvelope,workerEvidence,now:assessmentNow});
  const {scores,top20,fee,effectiveFee}=adapted;
  const feeAuthority=normalizeMintAuthority(fee?.configAuthority);
  const feeNA=scores.token_security.components[0].reason==="not_applicable";
@@ -116,7 +116,7 @@ export default function GlitchV11Dashboard({result,extensions,concentration,crea
  const countText=value=>Number.isSafeInteger(value)&&value>=0?String(value):'Unknown';
  const current=attributes.find(a=>a.id===selected)||null;
  const currentScore=current?scores[current.id]:null;
- const practical=practicalAssessmentV2({result,extensions,workerEvidence,creatorEvidence,concentration,currentLiquidity,currentCreator,reportedLiquidity:liquidity});
+ const practical=practicalAssessmentV2({result,extensions,workerEvidence,creatorEvidence,concentration,currentLiquidity,currentCreator,reportedLiquidity:liquidity,now:assessmentNow});
  const bounds=assessmentBounds(scores);
  const insight=[
   {name:"Observed concentration",detail:typeof top20==="number"?(adapted.canonicalHolderObservation?"Eligible Top-20 wallets hold ":"Top-20 token accounts hold ")+fmt(top20,"%")+" of mint supply.":"Top-20 concentration evidence is unavailable."},

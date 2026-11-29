@@ -91,3 +91,5 @@ for(const [name,change] of [
  ['unsupported v1 wire',i=>i.transaction.version=1],
  ['other token settlement',i=>{const row=structuredClone(i.transaction.meta.preTokenBalances[0]);row.accountIndex=i.transaction.transaction.message.accountKeys.length-1;row.mint=i.creator;i.transaction.meta.preTokenBalances.push(row);i.transaction.meta.postTokenBalances.push({...row,uiTokenAmount:{amount:'1',decimals:6}});}],
 ])test('native companion proof rejects '+name,()=>{const i=nativeInput();change(i);assert.equal(verifyCreatorSignedTransfer(i),null);});
+
+for(const plain of [true,false])test('existing classic transfer selects current signed contract before legacy generic '+plain,()=>{const i=input({program:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',existing:true,plain,annotationEnabled:false,duplicateAuthority:false});const out=verifyCreatorDirectMovement(i),incoming=verifyCreatorDirectMovement({...i,creator:i.transaction.meta.postTokenBalances[1].owner});for(const event of [out,incoming]){assert.equal(event.signatureVerified,true);assert.match(event.decoderVersion,/^signed-token-transfer-boundary-v[23]$/);assert.equal(event.amountRaw,'400');}});

@@ -56,4 +56,4 @@ function verifyPlainCreatorTransfer({mint,creator,signature,transaction:tx}={}){
   return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,amountRaw:amount,independentlyVerified:true,instructionVerified:true,purchaseVerified:false,acquisitionMechanism:incoming?'direct_incoming_transfer':undefined};
  }catch{return null;}
 }
-export function verifyCreatorDirectMovement(input){return verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input)||verifyCreatorSignedTransfer(input);}
+export function verifyCreatorDirectMovement(input){return verifyCreatorSignedTransfer(input)||verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input);}
