@@ -9,7 +9,7 @@ test('algorithm upgrade expires only exact completed prior snapshot before exist
 });
 test('current revisions, running workers, mismatched rows and malformed CAS dates never expire',async()=>{
  let calls=0;const store=createTokenInvestigationStore({env,fetchImpl:async()=>{calls++;throw Error('no');}});
- for(const previous of [{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:19}},{mint,status:'running',updated_at:'2026-11-28',observation:{investigationRevision:4}},{mint:'wrong',status:'complete',updated_at:'2026-11-28'},{mint,status:'complete',updated_at:'invalid'}])assert.equal(await store.expirePriorRevision(mint,previous),false);assert.equal(calls,0);
+ for(const previous of [{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:20}},{mint,status:'running',updated_at:'2026-11-28',observation:{investigationRevision:4}},{mint:'wrong',status:'complete',updated_at:'2026-11-28'},{mint,status:'complete',updated_at:'invalid'}])assert.equal(await store.expirePriorRevision(mint,previous),false);assert.equal(calls,0);
 });
 test('failed revision invalidation fails closed rather than skipping the durable claim',async()=>{
  const store=createTokenInvestigationStore({env,fetchImpl:async()=>new Response('',{status:403})});await assert.rejects(store.expirePriorRevision(mint,{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:4}}),/STORE_UNAVAILABLE/);
@@ -36,20 +36,20 @@ test('public observation strips nested recipient cursors and private retrieval m
 });
 test('current material balances and controls refresh after60s while immutable facts and exact CAS survive',async()=>{
  const calls=[],at=Date.parse('2026-11-29T03:00:00Z'),store=createTokenInvestigationStore({env,now:()=>at,fetchImpl:async(url,init)=>{calls.push({url,init});return new Response(null,{status:204});}});
- const previous={mint,status:'complete',updated_at:'2026-11-29T02:58:00Z',observation:{investigationRevision:19,observedAt:'2026-11-29T02:59:00Z',creator:{events:[{signature:'immutable'}]},materialTransferInvestigations:[{currentObservation:{observedAt:'2026-11-29T02:59:00Z'}}]}};
+ const previous={mint,status:'complete',updated_at:'2026-11-29T02:58:00Z',observation:{investigationRevision:20,observedAt:'2026-11-29T02:59:00Z',creator:{events:[{signature:'immutable'}]},materialTransferInvestigations:[{currentObservation:{observedAt:'2026-11-29T02:59:00Z'}}]}};
  const saved=structuredClone(previous);assert.equal(await store.expirePriorRevision(mint,previous),true);assert.equal(calls.length,1);assert.deepEqual(previous,saved);assert.equal(new URL(calls[0].url).searchParams.get('updated_at'),'eq.'+previous.updated_at);
  const fresh=structuredClone(previous);fresh.observation.materialTransferInvestigations[0].currentObservation.observedAt='2026-11-29T02:59:01Z';assert.equal(await store.expirePriorRevision(mint,fresh),false);
- const upgraded=structuredClone(previous);upgraded.observation.investigationRevision=20;assert.equal(await store.expirePriorRevision(mint,upgraded),false);
+ const upgraded=structuredClone(previous);upgraded.observation.investigationRevision=21;assert.equal(await store.expirePriorRevision(mint,upgraded),false);
 });
 test('Jupiter current controls refresh at60s through exact CAS without mutating historical facts',async()=>{
  const writes=[],at=Date.parse('2026-11-29T05:00:00Z');
  const store=createTokenInvestigationStore({env,now:()=>at,fetchImpl:async(url,init)=>{writes.push({url,init});return new Response(null,{status:204});}});
- const previous={mint,status:'complete',updated_at:'2026-11-29T04:59:20Z',observation:{investigationRevision:19,observedAt:'2026-11-29T04:59:30Z',jupiterLockAllocations:[{historicalDepositedRaw:'60000000000000',currentObservation:{observedAt:'2026-11-29T04:59:00Z'}}]}};
+ const previous={mint,status:'complete',updated_at:'2026-11-29T04:59:20Z',observation:{investigationRevision:20,observedAt:'2026-11-29T04:59:30Z',jupiterLockAllocations:[{historicalDepositedRaw:'60000000000000',currentObservation:{observedAt:'2026-11-29T04:59:00Z'}}]}};
  const saved=structuredClone(previous);assert.equal(await store.expirePriorRevision(mint,previous),true);assert.equal(writes.length,1);assert.deepEqual(previous,saved);assert.equal(new URL(writes[0].url).searchParams.get('updated_at'),'eq.'+previous.updated_at);
  const fresh=structuredClone(previous);fresh.observation.jupiterLockAllocations[0].currentObservation.observedAt='2026-11-29T04:59:00.001Z';assert.equal(await store.expirePriorRevision(mint,fresh),false);assert.equal(writes.length,1);
 });
-test('revision19 expires prior revision17 and18 candidates while retaining every immutable field',async()=>{
+test('revision20 expires prior revision17,18 and19 candidates while retaining every immutable field',async()=>{
  const calls=[],store=createTokenInvestigationStore({env,fetchImpl:async(url,init)=>{calls.push({url,init});return new Response(null,{status:204});}});
- for(const oldRevision of [17,18]){const previous={mint,status:'complete',updated_at:'2026-11-29T05:00:00Z',observation:{investigationRevision:oldRevision,creator:{events:[{signature:'immutable'}]},jupiterLockAllocations:[{historicalDepositedRaw:'7'}]}};
+ for(const oldRevision of [17,18,19]){const previous={mint,status:'complete',updated_at:'2026-11-29T05:00:00Z',observation:{investigationRevision:oldRevision,creator:{events:[{signature:'immutable'}]},jupiterLockAllocations:[{historicalDepositedRaw:'7'}]}};
  const saved=structuredClone(previous);assert.equal(await store.expirePriorRevision(mint,previous),true);assert.equal(calls.length,oldRevision-16);assert.deepEqual(previous,saved);assert.deepEqual(JSON.parse(calls.at(-1).init.body),{expires_at:'1970-01-01T00:00:00.000Z'});}
 });

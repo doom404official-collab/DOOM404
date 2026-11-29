@@ -1,8 +1,15 @@
 import {summarizeCreatorAcquisitionLedger} from './creatorAcquisitionLedger.mjs';
 import {deduplicateCreatorEvents} from './creatorHistoryAccountingV1.mjs';
+import {PublicKey} from '@solana/web3.js';
 
 const address=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature=/^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
+function validArchivedNativeCashback(event){
+ if(event.nativeCashbackEvidence===undefined)return true;
+ try{const proof=event.nativeCashbackEvidence;
+  return event.type==='VERIFIED_SALE'&&event.protocol==='pump_fun'&&event.quoteMint==='So11111111111111111111111111111111111111112'&&['complete_cashback_82dacacf','buyback_prefix'].includes(event.nativeTradeEventLayout)&&typeof proof?.amountRaw==='string'&&/^[1-9][0-9]*$/.test(proof.amountRaw)&&BigInt(proof.amountRaw)<=18446744073709551615n&&proof.verification==='canonical_user_volume_accumulator_and_exact_lamport_residual'&&proof.economicOwnershipEstablished===false&&proof.withdrawalAvailabilityEstablished===false&&proof.recipient===PublicKey.findProgramAddressSync([Buffer.from('user_volume_accumulator'),new PublicKey(event.creator).toBuffer()],new PublicKey('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'))[0].toBase58();
+ }catch{return false;}
+}
 // Only current producer contracts may be restored without their raw receipt.
 // The generic historical pipeline tag is not a sufficient proof version.
 const currentProducer=e=>({
@@ -12,6 +19,7 @@ const currentProducer=e=>({
  'signed-token-transfer-boundary-v3':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-transfer-boundary-v2':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-burn-boundary-v3':()=>e.type==='VERIFIED_BURN'&&e.signatureVerified===true,
+ 'pump-trade-cpi-boundary-v7':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v6':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true,
  'pump-trade-cpi-boundary-v5':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true,
  'launchlab-economic-boundary-v1':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type),

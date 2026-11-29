@@ -37,5 +37,16 @@
     "mintCaptures": 0,
     "providerAdmissionStarted": false,
     "reason": "Stopped before capture while independent121holdout established a historical Pump event grammar defect; this prespecified selection remains uninvestigated and was not used to tune the correction."
+  },
+  "captureOutcome": {
+    "candidateSha": "0606a721135d6386898db6ed0049d826b8c8ef31",
+    "runId": "46231912544-1",
+    "coldCaptures": 10,
+    "warmCaptures": 10,
+    "postScanReferenceSets": 10,
+    "boundedCreatorEventsMatched": 4,
+    "boundedCreatorReferenceEvents": 4,
+    "broadQualificationPassed": false,
+    "limitation": "Sparse observed mechanisms; requested protocol and event strata absent. This list has now been used and is not a future unseen holdout."
   }
 }
