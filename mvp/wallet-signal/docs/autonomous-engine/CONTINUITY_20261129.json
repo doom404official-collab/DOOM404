@@ -34,12 +34,12 @@
     "liveActivation": false,
     "migration": "20261129073933_scanner_provider_capacity_allocations.sql",
     "migrationSha256": "0792f6a4bd6d279953f4e53b7dbdb8827525a17c56f7004591b83434206d11a8",
-    "scope": "Source and disposable-database checks passed. Both pending live migrations remain unapplied. Historical request counters are internal SQL admission caps, not provider account capacity.",
+    "scope": "Provider capacity migration and activation remain unapplied; material archive migration is separately applied and verified through bounded checks.",
     "limiterBoundary": "Configured fixed buckets are not equivalent to vendor rolling/token-bucket limits. Actual provider limits must be independently verified and conservatively honored before activation."
   },
   "gates": {
     "ownerMigrationAuthorizationGranted": true,
-    "backupRecoveryAvailabilityVerified": false,
+    "backupRecoveryAvailabilityVerified": true,
     "actualAccountThroughputVerified": false,
     "heliusAllowanceVerified": false,
     "operationalAllocationsConfigured": false,
@@ -56,35 +56,65 @@
     "reports": [
       {
         "name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
-        "version": "3",
-        "size_bytes": 80396
+        "version": "4",
+        "size_bytes": 77815
       },
       {
         "name": "DOOM404_Blind_Token_Validation.json",
-        "version": "3",
-        "size_bytes": 205835
+        "version": "4",
+        "size_bytes": 203341
       },
       {
         "name": "DOOM404_Independent_Evidence_Comparison.json",
-        "version": "3",
-        "size_bytes": 199894
+        "version": "4",
+        "size_bytes": 197210
       },
       {
         "name": "DOOM404_Final_Holdout_Qualification.html",
-        "version": "3",
-        "size_bytes": 265619
+        "version": "4",
+        "size_bytes": 263003
       },
       {
         "name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
-        "version": "5",
-        "size_bytes": 168587
+        "version": "6",
+        "size_bytes": 166124
       }
     ]
   },
-  "nextAction": "Verify actual provider allowances and usable backup/recovery through ordinary secure authentication. Recheck exact reviewed SQL and all mandatory safety gates before applying any authorized migration. No automatic credential retry or production promotion. Activate only reviewed operational allocations, then conduct prespecified cold/warm qualification and postscan independent comparison. Preserve all earlier failures and original SHA lineage.",
+  "nextAction": "Complete actual provider allowance/throughput and operational provisioning verification through ordinary secure authentication. Owner-provided backup availability is verified; do not describe it as independently restore-tested. Material archive DDL is applied; do not duplicate it. Conduct genuine hosted archive writes/restoration/reuse/expiry/eviction/continuation/isolation and report-rendering qualification. Capacity migration remains absent and activation requires reviewed account limits, conservative operational allocations and remaining compatibility/safety checks. Preserve frozen source and earlier failures; no production promotion.",
   "continuation": {
     "scheduledUtc": "2026-11-30T00:05:00Z",
     "scope": "Existing one-off task; recheck current state and approved capacity before work. No automation identifier disclosed."
   },
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46241035454"
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46241035454",
+  "materialArchiveApplication": {
+    "status": "Complete and verified",
+    "scope": "Approved material archive migration application and bounded checks only; no hosted lifecycle qualification.",
+    "migrationVersion": "20261129082328",
+    "appliedAtUtc": "2026-11-29T08:23:00Z",
+    "reviewedSqlSha256": "5c1b5dde059a43c0831ea197305e7d52dc80032f97c5c11bcd032f27cd8dda20",
+    "backupAvailability": {
+      "verified": true,
+      "provenance": "Owner-provided screenshot and explicit target-project confirmation.",
+      "recoveryPointUtc": "2026-11-28T18:38:52Z",
+      "physicalRestoreAvailable": true,
+      "independentRestoreTest": false
+    },
+    "boundedPostChecks": {
+      "existingEvidenceUnchanged": true,
+      "rlsPreserved": true,
+      "aclPreserved": true,
+      "anonymousAuthenticatedNoAccess": true,
+      "twoInvokerFunctionsServiceExecuteOnly": true,
+      "searchPath": "pg_catalog",
+      "twoArchiveTriggersEnabled": true,
+      "threeEvidenceTypes": true,
+      "admissionDebitFinishFunctionsUnchanged": true,
+      "legacyObservationWithoutMaterialFactsReturnsZero": true,
+      "invalidNamespaceAndNonArrayRejected": true,
+      "serviceRoleProbeRolledBack": true,
+      "syntheticQualificationEvidencePersisted": false,
+      "postChangeHealthLints": 0
+    }
+  }
 }

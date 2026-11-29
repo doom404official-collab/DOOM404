@@ -97,9 +97,9 @@
     },
     {
       "requirement": "RI-106",
-      "finalStatus": "Blocked with specific reason",
-      "acceptanceEvidence": "Current source exact-SHA engineering CI verified; intelligence/live acceptance remains scoped to original historical candidates.",
-      "remainingLimitation": "Usable backup/recovery and actual hosted restoration remain unverified; live migrations unapplied."
+      "finalStatus": "Partially complete",
+      "acceptanceEvidence": "Approved material archive migration applied08:23UTC; bounded evidence-preservation,RLS/ACL,service-only invoker,trigger,constraint,legacy/error/rollback and health checks passed.",
+      "remainingLimitation": "Actual hosted archive/restoration/reuse and continuation remain unqualified. Capacity migration and activation remain unapplied;actual provider limits and operational provisioning unverified."
     },
     {
       "requirement": "RI-107",

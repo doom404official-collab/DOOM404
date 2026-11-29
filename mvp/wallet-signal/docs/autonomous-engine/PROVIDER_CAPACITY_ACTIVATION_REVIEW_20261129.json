@@ -6,10 +6,13 @@
   "migrationSha256": "0792f6a4bd6d279953f4e53b7dbdb8827525a17c56f7004591b83434206d11a8",
   "liveActivation": false,
   "accountAllowancesVerified": false,
-  "backupRecoveryVerified": false,
+  "backupRecoveryVerified": true,
   "ownerMigrationAuthorizationGranted": true,
   "limiterBoundary": "Configured fixed buckets are not equivalent to vendor rolling/token-bucket limits. Actual provider limits must be independently verified and conservatively honored before activation.",
-  "safety": "No live apply before all mandatory gates. Preserve durable charging,admission identity,leases,deadlines,cancellation,RLS and service-only access. No new provider purchase or production promotion.",
+  "safety": "Material archive migration already applied;do not duplicate. Capacity remains inactive until actual provider allowance/throughput,reviewed operational allocations and remaining compatibility/safety checks pass. No production promotion.",
   "priorEvidence": "Previous2fd known-core and0606 fresh results retain their original lineage; successor source checks do not certify live intelligence accuracy.",
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46241035454"
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46241035454",
+  "backupProvenance": "Owner-provided recovery-point screenshot and explicit existing-project confirmation;not independently restore-tested.",
+  "materialArchiveApplied": true,
+  "capacityMigrationApplied": false
 }
