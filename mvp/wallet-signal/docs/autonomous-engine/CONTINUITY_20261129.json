@@ -20,33 +20,34 @@
     "scope": "Static runtime import closure only; excludes database contents/environment/live accuracy."
   },
   "engineering": {
-    "status": "Implemented but awaiting verification",
+    "status": "Complete and verified",
     "regressionTests": 2945,
     "regressionFailures": 0,
     "regressionSkipped": 0,
     "focusedTests": 277,
-    "productionBuild": "passed locally; exit0",
+    "productionBuild": "passed exact-SHA CI;exit0;compile8.8seconds",
     "browserChecks": {
       "tabsViewportSaved": 128,
       "historicalCurrentControls": 197,
       "progressiveFixture": "passed on unchanged revision18 UI; revision19 grammar changed no UI source",
       "physicalAndroid": false
     },
-    "exactShaCiRun": null,
-    "postgresAtomicTargetArchiveTests": "Prior48 exact-SHA isolated PostgreSQL17 CI passed; final revision19 CI pending. No live migration applied.",
-    "scope": "Local complete regression and focused checks passed; counts overlap. Await final exact-SHA CI."
+    "exactShaCiRun": 46231641551,
+    "postgresAtomicTargetArchiveTests": "Final0606 actual disposable PostgreSQL17 atomic target archive,grants,conflicts and JSONB-byte equality checks passed.",
+    "scope": "Final0606 exact-SHA CI2945regression/31security/build/database/browser and five auxiliary workflows passed. Engineering evidence does not qualify live intelligence or hosted lifecycle.",
+    "securityTests": 31
   },
   "deployment": {
-    "id": null,
-    "url": null,
-    "state": "Pending verification",
+    "id": "dpl_3X9wckrkDiQNuwKXfYxX5vdZR14z",
+    "url": "https://doom404-wallet-signal-khskqhqal-doom-404.vercel.app",
+    "state": "INITIALIZING",
     "target": "preview",
-    "scope": "Final revision19 deployment identity pending. Prior48 preview READY is retained separately and is not final-SHA qualification."
+    "ssoProtection": "Authentication preserved;READY verification pending."
   },
   "liveQualification": {
     "status": "Implemented but awaiting verification",
     "candidate": "0606a721135d6386898db6ed0049d826b8c8ef31",
-    "finalCandidateRun": null,
+    "finalCandidateRun": 46231912544,
     "pausedCandidate": {
       "sha": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
       "run": 46230239997,
@@ -82,7 +83,9 @@
       "failure": "One accessible historical Pump sale missed in both phases; correct strict historical event grammar rather than relaxing native settlement proof."
     },
     "selectionPath": "mvp/wallet-signal/tests/qualification/fresh-selection-integrated-archive-v18-20261129.json",
-    "scope": "Ten affected known cases plus ten distinct untouched tokens. Mint-only cold/warm core and postscan independent review remain required; not hosted full-report evidence."
+    "scope": "Ten affected known cases plus ten distinct untouched tokens. Mint-only cold/warm core and postscan independent review remain required; not hosted full-report evidence.",
+    "runAttempt": "46231912544-1",
+    "stage": "Running20mint-onlytokens:10targetedregressions+10untouchedfresh;independentreferences after cold/warm captures."
   },
   "migration": {
     "status": "Blocked with specific reason",
@@ -104,7 +107,7 @@
     "observedRollbackDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
     "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078"
   },
-  "nextAction": "Verify final revision19 exact-SHA CI and deployment, run the untouched mint-only cold/warm selection, independently review postscan receipts, then replace the same five sanitized reports. Preserve failed121 and untouched cancelled48 evidence. Do not apply live Vault migration through any alternate path; explicit owner authorization and hosted authentication remain required.",
+  "nextAction": "Complete immutable final0606 core capture and independently verify postscan references. Verify final preview READY. Replace same five Library identities with version guards after final live evidence is merged. Live material-target migration remains automatic-review rejected:explicit owner authorization and hosted compatibility required,no alternate-path execution. Protected browser sign-in and physical Android/promotion remain separate owner gates.",
   "routedTradeProducerVersion": 6,
   "previousCandidateDeployment": {
     "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
@@ -118,6 +121,6 @@
     "source": "0606a721135d6386898db6ed0049d826b8c8ef31",
     "mechanism": "Strict complete291-byte official historical Pump cashback event grammar; existing native/token settlement equation preserved.",
     "evidence": "Recorded missed-sale replay and synthetic version/boundary tests passed. Nonempty partial tails and unsupported historical names still reject.",
-    "qualification": "Recorded replay does not establish autonomous live recovery; use untouched selected fresh cohort after freezing final candidate."
+    "qualification": "Final0606 CI passed;new autonomous live run in progress. Recorded missed-sale replay does not replace live acceptance."
   }
 }
