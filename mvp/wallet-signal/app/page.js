@@ -1,5 +1,5 @@
 "use client";
-import {saveReport, loadReport, updateReport, claimReportFirstRender} from "../lib/completedReport.mjs";
+import {saveReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
 import {scanRequestTiming,scannerFailureMessage,reportRenderTiming} from '../lib/scanTiming.mjs';
 import {withConcentrationContext,hasAlignedConcentrationContext} from "../lib/concentrationContext.mjs";
@@ -451,6 +451,8 @@ function CreatorLookup() {
     let cancel;
     const cancelled=new Promise((_,reject)=>{cancel=()=>reject(Object.assign(Error('Inspection cancelled'),{name:'AbortError'}));controller.signal.addEventListener('abort',cancel,{once:true});});
     let lastSnapshot=null,activeReportId=null,persistQueue=Promise.resolve();
+    const submittedAt=historyOnly?null:performance.now(),pendingReportId=historyOnly?null:crypto.randomUUID();
+    if(pendingReportId){try{window.open('/?report='+encodeURIComponent(pendingReportId)+'&pendingMint='+encodeURIComponent(address),'_blank','noopener,noreferrer');}catch{}}
     // Bound both headers and body, including a non-cooperative late response.
     async function read(path,{signal:stageSignal}={}){
       if(controller.signal.aborted)throw Object.assign(Error('Inspection cancelled'),{name:'AbortError'});
@@ -467,7 +469,7 @@ function CreatorLookup() {
     }
     const timer=setTimeout(()=>controller.abort(),historyOnly?45000:65000);
     setScanStatus("Checking token security.");
-    setBusy(true); setError(""); if (!historyOnly) { inspectionStartedAt.current=performance.now();scanSubmittedAt.current=performance.timeOrigin+inspectionStartedAt.current;acknowledgementMs.current=null;inspectionMint.current=address;setInspectionTiming(null);setLegacyEvidenceRequested(false);setCurrentLiquidity(null);setCurrentCreator(null);setWorkerEvidence(null);setHolderConnections(null);setVerifiedHolderAssessment(null);setInvestigationState(null);providerUsageRef.current={rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0};requestTimings.current=[];setProviderUsage(providerUsageRef.current); liquidityReader.current.reset(address); setResult(null); setCreatorEvidence(null); setCreatorEvidenceDiagnostic("not_requested"); setHistoryCursor(null); setHistoryBatches(0); setConcentration(null); setConcentrationError(""); setExtensions(null); setExtensionsError(""); setLiquidity(null); setLiquidityError(""); setPoolEvidence(null); setPoolEvidenceError(""); }
+    setBusy(true); setError(""); if (!historyOnly) { inspectionStartedAt.current=submittedAt;scanSubmittedAt.current=performance.timeOrigin+inspectionStartedAt.current;acknowledgementMs.current=null;inspectionMint.current=address;setInspectionTiming(null);setLegacyEvidenceRequested(false);setCurrentLiquidity(null);setCurrentCreator(null);setWorkerEvidence(null);setHolderConnections(null);setVerifiedHolderAssessment(null);setInvestigationState(null);providerUsageRef.current={rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0};requestTimings.current=[];setProviderUsage(providerUsageRef.current); liquidityReader.current.reset(address); setResult(null); setCreatorEvidence(null); setCreatorEvidenceDiagnostic("not_requested"); setHistoryCursor(null); setHistoryBatches(0); setConcentration(null); setConcentrationError(""); setExtensions(null); setExtensionsError(""); setLiquidity(null); setLiquidityError(""); setPoolEvidence(null); setPoolEvidenceError(""); }
     if(historyOnly){setHistoryBatches(n=>n+1);setHistoryCursor(null);}
     try {
       if(historyOnly){
@@ -497,9 +499,8 @@ function CreatorLookup() {
       };
       await runStagedTokenScan({mint:address,read,signal:controller.signal,onUpdate:apply,onInitial:async snapshot=>{
         if(!current())return;apply(snapshot);setSavingReport(true);
-        const id=await saveReport(buildProps(snapshot));if(!current())return;
+        const id=await saveReport(buildProps(snapshot),{id:pendingReportId});if(!current())return;
         activeReportId=id;const url='/?report='+encodeURIComponent(id);setReportUrl(url);setBusy(false);scanLock.current=false;setSavingReport(false);setScanStatus('Bounded intelligence investigation continues.');
-        try{window.open(url,'_blank','noopener,noreferrer');}catch{}
       }});
       await persistQueue;
       if(current())setScanStatus('');
@@ -526,7 +527,7 @@ function CreatorLookup() {
   </section>;
 }
 
-function CompletedReport({id}) {
+function CompletedReport({id,pendingMint=null}) {
   const [report,setReport]=useState(null),[error,setError]=useState(''),[renderTiming,setRenderTiming]=useState(null);
   const renderObservation=useRef({id,claimPromise:null,claim:{eligible:false},initialReportRenderedMs:null});
   useEffect(()=>{
@@ -541,23 +542,32 @@ function CompletedReport({id}) {
     });});
     return()=>{cancelled=true;cancelAnimationFrame(first);if(second!==undefined)cancelAnimationFrame(second);};
   },[id,report]);
-  useEffect(()=>{let active=true,timer,seenRevision;const started=Date.now();
+  useEffect(()=>{let active=true,timer,seenRevision,boundMint=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pendingMint||'')?pendingMint:null,reading=false,rerun=false;const started=Date.now();
     if(renderObservation.current.id!==id)renderObservation.current={id,claimPromise:null,claim:{eligible:false},initialReportRenderedMs:null};
     const observation=renderObservation.current;
-    const read=async()=>{try{const data=await loadReport(id);if(!active)return;if(!data){setError('This report is unavailable in this browser. Return to the scanner to create a report.');return;}
-      if(!observation.claimPromise)observation.claimPromise=claimReportFirstRender(id).catch(()=>({eligible:false}));
-      observation.claim=await observation.claimPromise;if(!active)return;
-      const progressing=['initial_in_progress','deep_in_progress'].includes(data.investigationProgress?.stage),expired=Date.parse(data.investigationProgress?.expiresAt)<=Date.now()||Date.now()-started>=75000;
-      if(seenRevision!==data.evidenceRevision||seenRevision===undefined||expired){setReport(progressing&&expired?{...data,investigationProgress:{...data.investigationProgress,stage:'bounded_stopped',reason:'updates_expired'}}:data);seenRevision=data.evidenceRevision;}
-      if(progressing&&!expired)timer=setTimeout(read,1000);
-    }catch{if(active)setError('Unable to read this saved report.');}};read();return()=>{active=false;clearTimeout(timer);};},[id]);
-  return <main className="scanner-home" data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
+    const read=async()=>{if(reading){rerun=true;return;}reading=true;clearTimeout(timer);
+      try{const data=await loadReport(id);if(!active)return;
+        if(!data){if(boundMint&&Date.now()-started<70000){timer=setTimeout(read,1000);return;}setError('This report is unavailable in this browser. Return to the scanner to create a report.');return;}
+        if(boundMint&&data.result?.mint!==boundMint){setError('This report does not match the requested token.');return;}boundMint=data.result.mint;
+        if(!observation.claimPromise)observation.claimPromise=claimReportFirstRender(id).catch(()=>({eligible:false}));
+        observation.claim=await observation.claimPromise;if(!active)return;
+        const progressing=['initial_in_progress','deep_in_progress'].includes(data.investigationProgress?.stage),expired=Date.parse(data.investigationProgress?.expiresAt)<=Date.now()||Date.now()-started>=75000;
+        const newer=seenRevision===undefined||Number.isSafeInteger(data.evidenceRevision)&&(!Number.isSafeInteger(seenRevision)||data.evidenceRevision>seenRevision);
+        const older=Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(data.evidenceRevision)&&data.evidenceRevision<seenRevision;
+        if(!older&&(newer||expired)){setError('');setReport(progressing&&expired?{...data,investigationProgress:{...data.investigationProgress,stage:'bounded_stopped',reason:'updates_expired'}}:data);seenRevision=data.evidenceRevision;}
+        if(progressing&&!expired)timer=setTimeout(read,1000);
+      }catch{if(active)setError('Unable to read this saved report.');}
+      finally{reading=false;if(active&&rerun){rerun=false;queueMicrotask(read);}}
+    };
+    const unsubscribe=subscribeReportCommits(id,message=>{if(!active||boundMint&&message.mint!==boundMint||Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(message.evidenceRevision)&&message.evidenceRevision<=seenRevision)return;void read();});
+    void read();return()=>{active=false;clearTimeout(timer);unsubscribe();};},[id,pendingMint]);
+  return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
 }
 export default function Home() {
-  const [reportId,setReportId]=useState(undefined);
-  useEffect(()=>setReportId(new URLSearchParams(window.location.search).get('report')),[]);
+  const [reportId,setReportId]=useState(undefined),[pendingMint,setPendingMint]=useState(null);
+  useEffect(()=>{const query=new URLSearchParams(window.location.search);setPendingMint(query.get('pendingMint'));setReportId(query.get('report'));},[]);
   if(reportId===undefined)return null;
-  if(reportId)return <CompletedReport id={reportId}/>;
+  if(reportId)return <CompletedReport key={reportId} id={reportId} pendingMint={pendingMint}/>;
   return <main className="scanner-home scanner-landing">
     <header className="scanner-brand"><strong><i aria-hidden="true">//</i> DOOM404</strong><span>— INTELLIGENCE SYSTEM —</span></header>
     <div className="scanner-heading"><h1><span>GLITCH</span> Scanner</h1><p>On-chain risk intelligence for Solana tokens.</p></div>

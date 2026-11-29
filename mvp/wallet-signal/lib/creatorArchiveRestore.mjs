@@ -1,6 +1,7 @@
 import {summarizeCreatorAcquisitionLedger} from './creatorAcquisitionLedger.mjs';
 import {deduplicateCreatorEvents} from './creatorHistoryAccountingV1.mjs';
 import {PublicKey} from '@solana/web3.js';
+import {createHash} from 'node:crypto';
 
 const address=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature=/^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -68,23 +69,76 @@ function sameReverifiedProof(old,fresh){
  // economic/account/schedule assertion that it does not reproduce exactly.
  return Object.entries(old).every(([key,value])=>value===undefined||supersessionDiagnostics.has(key)||JSON.stringify(stable(value))===JSON.stringify(stable(fresh[key])));
 }
-export function supersedeReverifiedCreatorArchive(events,transactions,sources,{currentPassEvents=events,validatedArchiveEvents=[]}={}){
+// Legacy compact observations may omit the slot and newer proof fields. They
+// remain rejecting variants unless the exact fresh receipt binds the physical
+// token instruction and a qualified same-identity proof reproduces every field.
+function receiptBindsCurrentMovement(event,tx){
+ try{
+  if(tx?.meta?.err!==null||tx.transaction?.signatures?.[0]!==event.signature||tx.slot!==event.slot||tx.blockTime!==event.timestamp)return false;
+  const message=tx.transaction.message,keys=message.accountKeys.map(k=>typeof k==='string'?k:k.pubkey);
+  if(!message.accountKeys.some(k=>k.pubkey===event.creator&&k.signer===true))return false;
+  const ix=event.innerInstructionIndex==null?message.instructions[event.instructionIndex]:tx.meta.innerInstructions.find(g=>g.index===event.instructionIndex)?.instructions[event.innerInstructionIndex];
+  const info=ix?.parsed?.info,kind=ix?.parsed?.type;
+  if(!['transfer','transferChecked','burn','burnChecked'].includes(kind)||ix.programId!==event.tokenProgram||!['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(ix.programId)||String(info.tokenAmount?.amount??info.amount)!==event.amountRaw||info.mint!==undefined&&info.mint!==event.mint||info.tokenAmount&&info.tokenAmount.decimals!==event.decimals)return false;
+  const source=info.source??info.account,destination=info.destination;
+  if(source!==event.sourceTokenAccount||destination!==event.destinationTokenAccount)return false;
+  const rows=(name,address)=>tx.meta[name].filter(b=>keys[b.accountIndex]===address);
+  const all=[...rows('preTokenBalances',source),...rows('postTokenBalances',source),...(destination?[...rows('preTokenBalances',destination),...rows('postTokenBalances',destination)]:[])];
+  if(!all.length||all.some(b=>b.mint!==event.mint||b.programId!==event.tokenProgram||b.uiTokenAmount?.decimals!==event.decimals))return false;
+  const own=name=>tx.meta[name].filter(b=>b.mint===event.mint&&b.owner===event.creator).reduce((n,b)=>n+BigInt(b.uiTokenAmount.amount),0n);
+  const sign=['PURCHASE','EXTERNAL_RECEIPT','ESCROW_WITHDRAWAL'].includes(event.type)?1n:-1n;
+  return own('postTokenBalances')-own('preTokenBalances')===sign*BigInt(event.amountRaw);
+ }catch{return false;}
+}
+function compactLegacyMatchesReceipt(old,fresh,tx){
+ if(old.slot!==undefined||!receiptBindsCurrentMovement(fresh,tx))return false;
+ const provenance=old.evidenceProvenance;
+ if(provenance!==undefined){
+  if(!provenance||typeof provenance!=='object'||Array.isArray(provenance))return false;
+  const bindings={mint:fresh.mint,slot:fresh.slot,transactionSignature:fresh.signature,instructionIdentifier:fresh.signature+':'+fresh.instructionIndex+':'+String(fresh.innerInstructionIndex??'outer'),amountRaw:fresh.amountRaw,evidenceType:fresh.type};
+  if(Object.entries(bindings).some(([key,value])=>provenance[key]!==undefined&&provenance[key]!==value))return false;
+ }
+
+ const exact=['mint','creator','signature','instructionIndex','type','timestamp','amountRaw'];
+ if(!exact.every(k=>old[k]===fresh[k])||(old.innerInstructionIndex??null)!==(fresh.innerInstructionIndex??null))return false;
+ const proofs=[fresh,...(fresh.supportingQualifiedTradeProofs||[])].filter(p=>currentProducer(p)&&p.independentlyVerified===true&&p.instructionVerified===true&&[...exact,'slot','sourceTokenAccount','destinationTokenAccount','tokenProgram','decimals'].every(k=>p[k]===fresh[k])&&(p.innerInstructionIndex??null)===(fresh.innerInstructionIndex??null));
+ return proofs.some(proof=>sameReverifiedProof(old,proof)&&Object.keys(old).every(key=>supersessionDiagnostics.has(key)||fresh[key]===undefined||proof[key]===undefined||JSON.stringify(stable(fresh[key]))===JSON.stringify(stable(proof[key]))));
+}
+export function supersedeReverifiedCreatorArchive(events,transactions,sources,{currentPassEvents=events,validatedArchiveEvents=[],supersessionDiagnostics:privateDiagnostics=[]}={}){
  const persisted=validatedArchiveEvents.filter(event=>currentProducer(event)&&event.independentlyVerified===true&&event.instructionVerified===true&&event.verificationStatus==='verified_instruction_and_balance_evidence'&&event.evidenceProvenance?.restoredFrom==='immutable_runtime_archive');
  const current=[...persisted,...currentPassEvents.filter(fresh=>fresh.independentlyVerified===true&&fresh.instructionVerified===true&&currentProducer(fresh)&&sources.has(fresh.signature)&&transactions.get(fresh.signature)?.meta?.err===null&&transactions.get(fresh.signature)?.transaction?.signatures?.[0]===fresh.signature&&fresh.evidenceProvenance?.retrievedThisPass===true)];
  return events.filter(old=>{
   if(currentProducer(old)||old.archiveQuarantined===true&&old.archiveQuarantineReason!=='obsolete_producer')return true;
-  return !current.some(fresh=>['mint','creator','signature','instructionIndex','type','timestamp','amountRaw','slot'].every(key=>fresh[key]===old[key])&&(fresh.innerInstructionIndex??null)===(old.innerInstructionIndex??null)&&sameReverifiedProof(old,fresh));
+  return !current.some(fresh=>{
+   if(['mint','creator','signature','instructionIndex','type','timestamp','amountRaw','slot'].every(key=>fresh[key]===old[key])&&(fresh.innerInstructionIndex??null)===(old.innerInstructionIndex??null)&&sameReverifiedProof(old,fresh))return true;
+   if(!sources.has(fresh.signature)||fresh.evidenceProvenance?.retrievedThisPass!==true||!compactLegacyMatchesReceipt(old,fresh,transactions.get(fresh.signature)))return false;
+   if(Array.isArray(privateDiagnostics)&&privateDiagnostics.length<32){
+    const hash=value=>createHash('sha256').update(JSON.stringify(stable(value))).digest('hex'),compact=Object.fromEntries(['mint','creator','signature','instructionIndex','innerInstructionIndex','slot','timestamp','type','amountRaw','sourceTokenAccount','destinationTokenAccount','tokenProgram','decimals','quoteMint','quoteAmountRaw','bothWalletsAttributed','settlementVerified','instructionVerified','decoderVersion'].filter(key=>old[key]!==undefined).map(key=>[key,old[key]]));
+    privateDiagnostics.push({oldProofSha256:hash(old),freshReceiptSha256:hash(transactions.get(fresh.signature)),instructionIdentifier:fresh.signature+':'+fresh.instructionIndex+':'+String(fresh.innerInstructionIndex??'outer'),reason:'compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof',source:'previous_private_observation',...(Buffer.byteLength(JSON.stringify(compact))<=2048?{oldCompactAssertion:compact}:{})});
+   }
+   return true;
+  });
  });
 }
 
 /** Validated obsolete archive identities are discovery hints, never proof. A
  * rotating private cursor survives raw receipt eviction; unavailable/unsupported
  * receipts stay unresolved and are revisited on a later bounded cycle. */
-export function planCreatorArchiveRevalidation({mint,creator,validatedArchiveEvents=[],previous=null,limit=2,preferredSignatures=[]}={}){
+function previousObservationHints(observation,mint,creator){
+ const provenance=observation?.historicalEvidenceProvenance;
+ if(observation?.mint!==mint||observation?.creator?.creator!==creator||provenance?.immutableReceiptsRevalidated!==true||provenance.source!=='admitted_finalized_rpc'||!Number.isFinite(Date.parse(observation.observedAt))||!Array.isArray(observation.creator.events)||observation.creator.events.length>1000||Buffer.byteLength(JSON.stringify(observation.creator.events))>196608)return [];
+ const classes=new Set(['PURCHASE','VERIFIED_SALE','VERIFIED_BURN','EXTERNAL_TRANSFER_OUT','EXTERNAL_RECEIPT','ESCROW_DEPOSIT','ESCROW_WITHDRAWAL','DIRECT_MINT_RECEIPT','LAUNCH_DISTRIBUTION']);
+ return retainCreatorObservationEvents(observation.creator.events).filter(e=>{
+  if(e?.mint!==mint||e.creator!==creator||e.archiveQuarantined!==true||e.archiveQuarantineReason!=='obsolete_producer'||!signature.test(e.signature||'')||!Number.isSafeInteger(e.instructionIndex)||e.instructionIndex<0||e.instructionIndex>255||e.innerInstructionIndex!=null&&(!Number.isSafeInteger(e.innerInstructionIndex)||e.innerInstructionIndex<0||e.innerInstructionIndex>65535)||!classes.has(e.type)||typeof e.amountRaw!=='string'||!/^[1-9][0-9]*$/.test(e.amountRaw)||BigInt(e.amountRaw)>18446744073709551615n||!Number.isSafeInteger(e.timestamp)||e.timestamp<=0||e.timestamp>Math.floor(Date.parse(observation.observedAt)/1000)||e.slot!==undefined&&(!Number.isSafeInteger(e.slot)||e.slot<0))return false;
+  const p=e.evidenceProvenance;if(!p)return true;
+  return p.mint===mint&&p.transactionSignature===e.signature&&p.instructionIdentifier===e.signature+':'+e.instructionIndex+':'+String(e.innerInstructionIndex??'outer')&&p.amountRaw===e.amountRaw&&p.evidenceType===e.type&&p.slot===e.slot&&p.decoderVersion===e.decoderVersion&&['getTransaction','getTransactionsForAddress'].includes(p.sourceMethod)&&typeof p.sourceProvider==='string'&&!!p.sourceProvider&&typeof p.attributionBasis==='string'&&!!p.attributionBasis&&Number.isFinite(Date.parse(p.observedAt))&&Date.parse(p.observedAt)<=Date.parse(observation.observedAt)+5000;
+ });
+}
+export function planCreatorArchiveRevalidation({mint,creator,validatedArchiveEvents=[],previous=null,previousObservation=null,limit=2,preferredSignatures=[]}={}){
  if(!Number.isInteger(limit)||limit<1||limit>2)throw Error('INVALID_ARCHIVE_REVALIDATION_LIMIT');
  const unresolved=supersedeReverifiedCreatorArchive(validatedArchiveEvents,new Map(),new Map(),{currentPassEvents:[],validatedArchiveEvents});
  const preferred=new Set(preferredSignatures);
- const pending=[...new Set(unresolved.filter(event=>event.mint===mint&&event.creator===creator&&event.archiveQuarantined===true&&event.archiveQuarantineReason==='obsolete_producer'&&signature.test(event.signature||'')).map(event=>event.signature))].sort((a,b)=>Number(preferred.has(b))-Number(preferred.has(a))||a.localeCompare(b));
+ const pending=[...new Set([...unresolved,...previousObservationHints(previousObservation,mint,creator)].filter(event=>event.mint===mint&&event.creator===creator&&event.archiveQuarantined===true&&event.archiveQuarantineReason==='obsolete_producer'&&signature.test(event.signature||'')).map(event=>event.signature))].sort((a,b)=>Number(preferred.has(b))-Number(preferred.has(a))||a.localeCompare(b));
  const cursor=previous?.version===1&&previous.mint===mint&&previous.creator===creator&&signature.test(previous.lastAttemptedSignature||'')?previous.lastAttemptedSignature:null;
  const priorIndex=cursor?pending.indexOf(cursor):-1,index=priorIndex<0?0:(priorIndex+1)%Math.max(1,pending.length);
  return {pendingSignatures:pending,selectedSignatures:[...pending.slice(index),...pending.slice(0,index)].slice(0,limit),lastAttemptedSignature:cursor};

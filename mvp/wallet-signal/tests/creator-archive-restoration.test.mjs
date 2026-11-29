@@ -106,3 +106,11 @@ test('core never rewrites retained obsolete slot/provenance before comparing a f
  const quiet=await investigateToken({mint,rpc,now:()=>now,loadCreatorEvents:async()=>[],previousObservation:{mint,creator:{creator,events:[prior]}}});assert.equal(summarizeCreatorAcquisitionLedger({mint,creator,events:quiet.creator.events.filter(event=>event.signature===sig)}).acceptedCount,0);assert.ok(quiet.creator.events.some(event=>event.signature===sig&&event.archiveQuarantined===true));
  assert.deepEqual(prior,saved);
 });
+
+test('normal own-observation obsolete hints survive empty archive and cache eviction without starving bounded continuation',async()=>{
+ const hints=['4','5','6','7','8'].map(c=>{const e=row().evidence;return {...e,signature:c.repeat(88),decoderVersion:'old-version',evidenceProvenance:undefined,independentlyVerified:false,archiveQuarantined:true,archiveQuarantineReason:'obsolete_producer'};});
+ const calls=[],transport=async(method,params)=>{if(method==='getTransaction'){calls.push(params[0]);return null;}if(method==='getTransactionsForAddress'&&params[0]!==mint)return {data:[],paginationToken:'next-window'};return rpc(method,params);};
+ const previous={mint,creator:{creator,events:hints},observedAt:new Date(now).toISOString(),historicalEvidenceProvenance:{source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true},transactionCache:[]};
+ const first=await investigateToken({mint,rpc:transport,loadCreatorEvents:async()=>[],now:()=>now,previousObservation:previous});assert.deepEqual(calls,hints.slice(0,2).map(e=>e.signature));assert.equal(first.creatorArchiveRevalidation.selectedTransactions,2);assert.equal(first.creatorArchiveRevalidation.attemptedTransactions,2);assert.ok(first.execution.requests<=18);assert.ok(first.creator.events.filter(e=>hints.some(h=>h.signature===e.signature)).every(e=>e.archiveQuarantined));
+ calls.length=0;const second=await investigateToken({mint,rpc:transport,loadCreatorEvents:async()=>[],now:()=>now,previousObservation:{...first,transactionCache:[]}});assert.deepEqual(calls,hints.slice(2,4).map(e=>e.signature));assert.ok(second.execution.requests<=18);assert.equal(second.creatorArchiveRevalidation.pendingTransactions,5);
+});
