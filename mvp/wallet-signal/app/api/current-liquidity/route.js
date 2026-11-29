@@ -1,3 +1,4 @@
+import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {traceSpan,traceEvent} from '../../../lib/scannerTrace.mjs';
 import {summarizeQuoteDiagnostics} from '../../../lib/quoteFailureEvidence.mjs';
 import {identifyCurrentPool} from '../../../lib/currentPoolIdentity.mjs';
@@ -22,7 +23,7 @@ async function handle(request){
  const collect=async()=>{
   const controller=new AbortController();let timer;let batchProvider="configured_rpc";const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('DEADLINE'));},9000);});
   try{
-   const connection=createReliableConnection({timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:(url,init)=>{if(controller.signal.aborted)throw Error('DEADLINE');const host=new URL(url).hostname;batchProvider=host.includes('alchemy')?'alchemy':host.includes('helius')?'helius':'configured_rpc';return fetch(url,{...init,signal:AbortSignal.any([init.signal,controller.signal].filter(Boolean))});}});
+   const connection=createReliableConnection({timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:createScannerScopedFetch({signal:controller.signal,beforeRequest:url=>{const host=new URL(url).hostname;batchProvider=host.includes('alchemy')?'alchemy':host.includes('helius')?'helius':'configured_rpc';}})});
    const work=(async()=>{
    const poolHeaders=await connection.getMultipleAccountsInfo(candidates.map(p=>new PublicKey(p)),'finalized');
    const attempts=[];

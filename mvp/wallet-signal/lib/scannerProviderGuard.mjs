@@ -3,6 +3,7 @@ import {traceSpan} from './scannerTrace.mjs';
 import {scannerContext,ScannerDenied,isScannerDenied} from './scannerRequestContext.mjs';
 import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityRequest.mjs';
 const installedWrappers=new WeakSet();
+const scopedDelegates=new WeakMap();
 const ownershipKey=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
 function sharedOwns(fetchImpl){
  try{
@@ -14,7 +15,19 @@ function sharedOwns(fetchImpl){
 /** Exact installed transport ownership survives separately bundled route modules. */
 export function hasActiveProviderCapacityGuard(fetchImpl){
  const ctx=scannerContext.getStore();
- return fetchImpl===globalThis.fetch&&(installedWrappers.has(fetchImpl)||sharedOwns(fetchImpl))&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
+ let transport=scopedDelegates.get(fetchImpl)||fetchImpl;
+ if(transport!==globalThis.fetch)return false;
+ try{const d=Object.getOwnPropertyDescriptor(globalThis,Symbol.for('doom404.scanner.usage-transport.ownership.v1'));if(d?.writable===false&&d?.configurable===false&&Object.isFrozen(d.value)&&typeof d.value.delegateOf==='function')transport=d.value.delegateOf(transport)||transport;}catch{return false;}
+ return (installedWrappers.has(transport)||sharedOwns(transport))&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
+}
+/** Guaranteed transparent delegation through the captured installed transport.
+ * The factory adds cancellation/observational hooks; it cannot install a custom
+ * unmetered transport. Recognition affects local pacing only, never debit. */
+export function createScannerScopedFetch({signal,beforeRequest}={}){
+ if(beforeRequest!==undefined&&typeof beforeRequest!=='function')throw Error('INVALID_FETCH_OBSERVER');
+ const delegate=globalThis.fetch;
+ const scoped=(input,init={})=>{const combined=AbortSignal.any([signal,init.signal,input?.signal].filter(Boolean));combined.throwIfAborted();beforeRequest?.(input,init);return delegate(input,{...init,signal:combined});};
+ scopedDelegates.set(scoped,delegate);return scoped;
 }
 export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
