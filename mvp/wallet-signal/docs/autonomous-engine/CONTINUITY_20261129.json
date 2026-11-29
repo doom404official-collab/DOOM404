@@ -1,74 +1,50 @@
 {
   "status": "Partially complete",
-  "sourceSha": "a2c1a14619292abb5b7b8ea76c2b9e9deb083ec1",
-  "decoderEpoch": 22,
-  "investigationRevision": 22,
-  "ci": {
-    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46259121384",
-    "requiredChecks": "all success",
-    "regression": 3182,
-    "browserFixtures": 325,
-    "securityPostgresBuild": "passed"
+  "sourceSha": "3ffc1d789e883975542f3ebaeef09934a308c651",
+  "sourceTree": "15bde3e8e1aca4bcb0f944e153cca4c244a9ef4a",
+  "decoderEpoch": 23,
+  "investigationRevision": 23,
+  "engineering": {
+    "localRegressionPassed": 3236,
+    "failed": 0,
+    "skipped": 0,
+    "productionBuild": "passed exit0",
+    "scope": "Local evidence;exact-SHA CI pending."
   },
-  "deployment": {
-    "id": "dpl_2CXp31VpvPypz4MEzBiY8wwHW5UU",
-    "url": "https://doom404-wallet-signal-6zgyav4n6-doom-404.vercel.app",
-    "state": "READY",
-    "approvedEngineeringIdentityBound": true
+  "ci": {
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46262351287",
+    "status": "in progress"
   },
   "runtimeAudit": {
-    "files": 242,
+    "files": 243,
     "routes": 32,
-    "digest": "92d5f7b15f3af0022f64c2a1037a84280d4fcdbeabd6e53898e0e3771aa13590"
+    "digest": "9962aec8534bde0aaacdcd5fc5d1d9e35e4e241b5a6ffe021b2db192dd68a87f"
   },
-  "hostedOutcomes": {
-    "DCTY": {
-      "firstFullRenderMs": 9960,
-      "firstBoundedMs": 9410,
-      "warmFullRenderMs": 8072,
-      "warmBoundedMs": 7840,
-      "rewardReferences": "26exact preserved",
-      "acceptedEvents": 31,
-      "pending": 0,
-      "scope": "Known-token retained/warm hosted evidence;not isolated cold/P95/fresh-generalization qualification."
-    },
-    "ANSEM": {
-      "firstFullRenderMs": 11513,
-      "firstBoundedMs": 10920,
-      "creatorAcceptedEvents": 10,
-      "materialTargetRetained": true,
-      "recipientHistoryContinued": true,
-      "automaticArchiveRestored": true,
-      "savedReopen": "verified within observed scope",
-      "warm": {
-        "status": "Partially complete",
-        "uiTerminal": "Scan complete",
-        "consistency": "failed",
-        "fullRenderMs": 6579,
-        "boundedMs": 6260,
-        "performanceQualified": false,
-        "failures": [
-          "Holder batch snapshot failure produced zero observed holders and missing supply;historical material target disappeared despite archive restore.",
-          "Initial purchase proof quarantined again because legacy producer alias priority/dedup discarded a current proof."
-        ]
-      }
-    }
+  "deployment": {
+    "id": "dpl_EnmFpp2gMBgYzCe5UFHg3F8kG8wk",
+    "url": "https://doom404-wallet-signal-gsncru1lc-doom-404.vercel.app",
+    "state": "INITIALIZING",
+    "approvedCurrentIdentityBound": false,
+    "liveValidated": false
   },
-  "nextCorrection": {
-    "revision": 23,
-    "status": "Implemented but awaiting verification",
-    "scope": "Reusable historical-target retention under missing current holder/supply observations,and strict producer contract alias dedup. Preserve numeric/account conflicts;do not manufacture fresh metrics or discard failures.",
-    "assigned": "Engineering correction underway;not published or live-qualified."
+  "offlineEvidence": {
+    "qualifiedPurchase": "Actual saved proof survives three empty-receipt warm restorations;exact raw amount retained privately.",
+    "recipientArchive": "35recorded recipient references restored in offline validation.",
+    "scope": "Recorded replay does not establish successor autonomous live recovery."
+  },
+  "corrections": "Recipient archive restoration with full bounded conflict checks and limited view;strict producer alias normalization;historical target retention without invented current metrics;cross-bundle pacing guard ownership. No migration or budget expansion.",
+  "priorHostedFailure": {
+    "source": "a2c1a14619292abb5b7b8ea76c2b9e9deb083ec1",
+    "ANSEMWarm": "UI terminal label but failed creator-proof/material-target consistency;fast timing unqualified.",
+    "DCTY": "Prior known first/warm exact rewards remain original-source evidence;not successor qualification."
   },
   "freshHoldout": {
     "selected20Untouched": true,
     "scansStarted": 0,
     "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "executionManifestSha256": "f1ea416aeca05b0393de071d51ffb76d2e9b7ffc27cd93dbfcf5f1e1c3c5671e",
-    "preflight": "All16 identifier columns zero matches at11:57UTC;recheck/bind revised frozen successor before start.",
-    "all40CapturesBeforeReferences": true,
-    "hold": "No fresh scans until affected consistency defects corrected and successor known-hosted acceptance passes."
+    "all40CapturesBeforeReferenceReview": true,
+    "hold": "Until corrected successor known-hosted consistency passes;refresh freeze manifest/preflight before scans."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Complete strict revision23 correction and regressions;re-audit frozen source,local full/build and exact-SHA CI,new protected preview and approved identity binding. Repeat affected DCTY/ANSEM first/warm/reopen consistency before untouched20-token qualification. Do not treat a terminal UI label or failed-consistency fast timing as acceptance. Keep five existing report writes held until corrected successor hosted outcomes;preserve all prior failed attempts."
+  "nextAction": "Verify exact-SHA CI success and protected preview READY;approve/rebind exact deployment engineering identity before any new hosted scans. Repeat affected ANSEM/DCTY first/warm/reopen and independently compare exact proofs,recipient archive retention,current-vs-historical metrics and final rendering. Retain every failure. Only then execute untouched20-token cold/warm cohort with all captures before independent reference work. Five existing report replacements remain held pending successor live outcomes."
 }
