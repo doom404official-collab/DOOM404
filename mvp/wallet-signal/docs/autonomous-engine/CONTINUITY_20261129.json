@@ -184,8 +184,8 @@
   "releaseReady": false,
   "productionPromoted": false,
   "latestIntegrationSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
-  "previousCheckpoint": "52b6488a2ab14a048bdebd3ad55bd379cc1df964",
-  "updatedAt": "2026-11-29T17:46:40.862057+00:00",
+  "previousCheckpoint": "6ac70b9e5125e736329c4aba58c3213784c99a5c",
+  "updatedAt": "2026-11-29T18:03:13.456956+00:00",
   "recovery": {
     "workingTreeRecovered": true,
     "uncommittedCorrectionsRecovered": true,
@@ -1889,7 +1889,8 @@
       "correctedHostedSecurityRisk": 100,
       "correctedHostedCriticalControlsVisible": true,
       "unknownScaledUiExtensionStillUnresolved": true,
-      "scope": "Near-current companion observations, not reconstructed original historical security snapshots."
+      "scope": "20near-current finalized native mint account projections agree on mint/freeze/delegate/restriction controls after generic correction. Reference andscan slots differ;not atomic or originalhistoricalsnapshotproof.",
+      "latestHostedControlProjectionMatches": 20
     },
     "eventRetention": {
       "uniqueOriginalEvents": 21,
@@ -1903,12 +1904,65 @@
       "Independent historical holder concentration, connected-wallet control, complete protocol liquidity and execution-cost coverage remain unqualified.",
       "Known-mint post-correction reruns are not fresh blind holdouts.",
       "Signature pages are bounded; newer chain events cannot be relabelled original false negatives."
-    ]
+    ],
+    "newlyRecoveredCreatorEvents": {
+      "scope": "Assertion-selected independent full finalized receipts for newly recovered launch-wallet events;not independent discovery or lifetime completeness.",
+      "events": [
+        {
+          "signature": "2uPvgRwjRcKCKDWzCuouer84TbL3pQAdery2ZjA6Y6KVKc6EJDbr2uqxUkbvXVUSKhDMutdJyXgRM2t5ECxfSXbw",
+          "version": 1,
+          "tokenBoundary": "verified",
+          "quoteBoundary": "verified",
+          "considerationRaw": "2962962962",
+          "kind": "PURCHASE",
+          "basis": "explicit actor to authenticated pool native leg",
+          "rawSha256": "b8b3b9a74f254f1861c374193717f5fe0137e7e1c739b371dd9678ba04b08ec1"
+        },
+        {
+          "signature": "55QUJhumU4PnWoGpBCCtQboGiRKr7SSmwft9rWTwyg8xGPRkTdxVrLdLQAjeuYM9HhUx61uCC4nPiZapV6yguaRf",
+          "version": 1,
+          "tokenBoundary": "verified",
+          "quoteBoundary": "verified",
+          "considerationRaw": "1301629438",
+          "kind": "VERIFIED_SALE",
+          "basis": "actor native balance plus actual transaction fee and explicit transfers; no lifetime profit claim",
+          "rawSha256": "3768ef66848c8c0f7b69deb5778018950945f7b867b61583ef82d3b0c00e4ecb"
+        },
+        {
+          "signature": "2RUxmUE4Q25Cgh752wNDYG2V652K5gX9bFQqEo6N4mz4oiBEoeiAFra4mXAX3a1mVZqTC81kotVKYqrK83Ki9sNf",
+          "version": 1,
+          "tokenBoundary": "verified",
+          "quoteBoundary": "verified",
+          "considerationRaw": "1934849638",
+          "kind": "VERIFIED_SALE",
+          "basis": "actor native balance plus actual transaction fee and explicit transfers; no lifetime profit claim",
+          "rawSha256": "99e2ca19acd6bfc7c956efc99abe426790a40325106e0ac45f431d21dbb3f8a5"
+        },
+        {
+          "signature": "2oVGo2mP2eou1t3zQzrQMy1wMZ1swtDAVxnzF4PgJ2yzNF4MA8o7XtSJwGZPAZHnofKP83ugFHbRumkhVy8eKZET",
+          "version": 1,
+          "tokenBoundary": "verified",
+          "quoteBoundary": "verified",
+          "considerationRaw": "1579178459",
+          "kind": "VERIFIED_SALE",
+          "basis": "actor native balance plus actual transaction fee and explicit transfers; no lifetime profit claim",
+          "rawSha256": "eb88d7c53e46bce3956e0faf09d82a2810d3cecff665a5d6934e60ae6f70d50a"
+        }
+      ],
+      "tokenBoundariesVerified": 4,
+      "considerationBoundariesVerified": 4,
+      "inputFailurePreserved": "First supplemental request used maxSupportedTransactionVersion0 andfailed503after1RPC;corrected request uses supportedversion1. No initial outcome replaced."
+    },
+    "latestCreatorRoleComparison": {
+      "independentlyEstablished": 14,
+      "matched": 14,
+      "mismatched": 0,
+      "scope": "transaction-local assigned creator roles;not beneficial ownership"
+    }
   },
   "nextActions": [
     "Obtain fresh native Helius subscription,usage,reset and billing-period telemetry; renew existing engineering policy/principal before30November08:31UTC/2:01PMIST within verified remaining capacity and unchanged paid commitments.",
     "Complete unresolved independent holder/liquidity/control evidence boundaries and fresh holdouts; preserve original40results and new interruptions.",
-    "Complete remaining latest-source warm replays within retained HTTP admission headroom; do not replace failed attempts.",
     "Recover Basket original eight-account source if owner retains it; otherwise retain the historical limitation.",
     "Physical Android acceptance of exact protected candidate,then separate explicit owner production-promotion authorization."
   ],
@@ -1921,16 +1975,16 @@
     "abuseConcurrencyCostControlsRetained": true,
     "paidCommitmentsIncreased": false,
     "alchemyNativeTelemetry": {
-      "dataThrough": "2026-11-29T17:33:00Z",
-      "monthToDateCU": 791000,
-      "spentUSD": "0.42",
+      "dataThrough": "2026-11-29T18:02:00Z",
+      "monthToDateCU": 813600,
+      "spentUSD": "0.43",
       "limitUSD": "10",
-      "remainingUSD": "9.58"
+      "remainingUSD": "9.57"
     },
     "heliusNativeUsage": "NOT VERIFIED: secure sign-in request did not complete; no automatic retry after cancellation. Internal guarded debits are not native provider telemetry.",
     "accountedEngineeringHeadroom": {
-      "alchemyCU": 1927440,
-      "heliusCredits": 149117
+      "alchemyCU": 1878550,
+      "heliusCredits": 148216
     },
     "productionReserves": {
       "alchemyCU": 15000000,
@@ -1946,7 +2000,8 @@
       "expiresAt": "2026-11-30T08:31:00Z",
       "expiryExtended": false
     },
-    "httpAdmissionPolicy": "60client requests/minute,360/hour,1500/day retained as HTTP abuse protection; distinct from provider RPC policies. No identity rotation or limit removal."
+    "httpAdmissionPolicy": "60client requests/minute,360/hour,1500/day retained as HTTP abuse protection; distinct from provider RPC policies. No identity rotation or limit removal.",
+    "accountingCheckedAt": "2026-11-29T17:56:46Z"
   },
   "archiveReadOnlyAudit": {
     "copies": 11,
@@ -2056,7 +2111,7 @@
     {
       "gate": "Fresh Alchemy capacity",
       "status": "PASSED",
-      "evidence": "Alchemy17:33UTC:791000CU;$0.42/$10;$9.58remaining;no paid increase."
+      "evidence": "Alchemy native telemetry at18:02UTC:813600CU,$0.43/$10,$9.57remaining;paid commitment unchanged."
     },
     {
       "gate": "Fresh Helius capacity",
@@ -2141,7 +2196,7 @@
     {
       "gate": "Latest candidate cold/warm20token set",
       "status": "NOT VERIFIED",
-      "evidence": "Latest20knownmints each completed including separately recordedretry;new interruption preserved. Full20warm/freshblind final-candidate set remains incomplete."
+      "evidence": "Latest 20 known-mint first passes and 20 warm replays recorded separately. One first-pass interruption is retained with a successful separate retry. These are not new blind selections or guaranteed cold-worker starts."
     },
     {
       "gate": "Approved dashboard and scoring semantics",
@@ -2468,6 +2523,105 @@
         2316,
         4420,
         4340
+      ],
+      [
+        "7_WARM",
+        "301c3f6a-43d0-4d04-98c2-139d86494a0e",
+        39,
+        3190,
+        4503,
+        6849,
+        6730
+      ],
+      [
+        "8_WARM",
+        "1612f3e1-b4ab-43a5-89c0-69ac9d13f41f",
+        54,
+        1200,
+        2338,
+        4717,
+        4600
+      ],
+      [
+        "9_WARM",
+        "f5ccb88b-2e5d-4a21-8f83-50c919c951c3",
+        31,
+        1150,
+        2487,
+        4533,
+        4450
+      ],
+      [
+        "10_WARM",
+        "937e4d38-7784-4ddb-b86c-e05bb4ed9eef",
+        36,
+        1120,
+        2458,
+        4632,
+        4470
+      ],
+      [
+        "11_WARM",
+        "109dc9c9-b3fe-4304-9f5c-e17ca2e167d2",
+        32,
+        2240,
+        3221,
+        5386,
+        5290
+      ],
+      [
+        "12_WARM",
+        "16172499-050a-4d45-a702-f23e99538c1b",
+        35,
+        1130,
+        2307,
+        4431,
+        4340
+      ],
+      [
+        "14_WARM",
+        "6c32dd40-e4da-48ad-bb5a-a8d1b25e5895",
+        31,
+        1060,
+        2220,
+        4714,
+        4620
+      ],
+      [
+        "15_WARM",
+        "de8b85bb-d07e-4bfb-962a-36e2eb84ed8d",
+        29,
+        1290,
+        2654,
+        5652,
+        5580
+      ],
+      [
+        "16_WARM",
+        "068b17e7-4d64-46f4-b096-b1258e04f975",
+        30,
+        2750,
+        4004,
+        7064,
+        6960
+      ],
+      [
+        "17_WARM",
+        "06bb7f5d-49b1-4b30-9af8-59d1e10a4dc2",
+        33,
+        1100,
+        2309,
+        5438,
+        5380
+      ],
+      [
+        "20_WARM",
+        "4e64105b-a6b1-4027-9761-bb51ce159b3a",
+        31,
+        1140,
+        2261,
+        5483,
+        5400
       ]
     ],
     "interruptedAttempt": {
@@ -2511,31 +2665,27 @@
     "laterSeparateRetryMs": 6055,
     "ambiguousAdmissionRetry": false,
     "leaseExpiryRecovery": "Verified no active leases before retry",
-    "hourHeadroomAsOf1748UTC": 12,
+    "hourHeadroomAsOf1748UTC": "Historical12remaining;nextwindowreopenedandall20warmcompleted withoutchangingcontrols",
     "httpLimitPerHour": 360,
-    "remainingWarmKnownMints": [
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      14,
-      15,
-      16,
-      17,
-      20
-    ],
+    "remainingWarmKnownMints": [],
     "nextHourUtc": "2026-11-29T18:00:00Z"
   },
   "rawReferenceArtifactsBackup": {
-    "path": "/workspace/scratch/39adedd900c7/DOOM404_Complete_Reference_Artifacts_20261129.tar.gz",
-    "bytes": 437020,
-    "sha256": "3bd7f14e2c8eaee4e74e3c8eea98a2d60fd7043e87b1ca4f6614c95b0401a401",
-    "files": 33,
     "libraryFileId": "libfile_fde3_f-5cbd9e3ff68c81919ed0ab6798baace4_bf70ebf964a081919069550adbc976b6",
-    "expectedVersion": 0,
-    "currentVersion": 1,
-    "status": "succeeded"
+    "previousVerifiedVersion": 2,
+    "pendingReplacementSha256": "de86760a63bf042187a756b53959ed94f3f48ff934146aef58148a460487cc4f",
+    "pendingReplacementBytes": 450279,
+    "scope": "Sameprivatebackup;finaltiming43attempts replacesearlier32attempts. No Vaultwrites."
+  },
+  "hostedCurrentSummary": {
+    "totalAttempts": 43,
+    "completed": 42,
+    "interrupted": 1,
+    "minimumFullRenderMs": 3984,
+    "maximumFullRenderMs": 8794,
+    "warmQualificationMintsCompleted": 20,
+    "freshBlindSelection": false,
+    "firstPassGuaranteesColdWorker": false,
+    "failedOriginalFirstPassPreserved": true
   }
 }

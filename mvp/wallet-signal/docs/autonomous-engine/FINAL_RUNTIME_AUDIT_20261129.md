@@ -541,3 +541,10 @@ Hosted saved-assessment replay on the exact protected source passed after305,603
     "Physical Android acceptance of exact protected candidate,then separate explicit owner production-promotion authorization."
   ]
 }
+
+
+### Final hosted replay and independent comparison checkpoint
+
+Source15f22d6unchanged. All20knownmintwarmreplayscompleted afterretainedHTTPwindowreopened;43totalattempts,42completedfullrenders3.984–8.794seconds,1interruption preservedwithseparateretry. Original40qualificationattempts untouched.14/14independentlyestablishedlaunchrolesmatchruntime;all21uniqueoriginaleventsretainedonceafterwarmcompletion. All20near-currentsecuritycontrolprojectionmatchesverified. Fournewlyrecoveredcreatortrades independentlycorroboratedfromcompleteversion1receipts fortokenandconsiderationboundaries;initialsupplementalversion0inputfailurepreserved. No newglobalaccuracyorlifetimecompletenessclaim.
+
+Alchemy18:02UTC813600CU,$0.43ofunchanged$10cap,$9.57remaining. FreshnativeHeliustelemetryandpolicy/principalrenewalbefore30November08:31UTC remainblocked;no automaticreauthenticationaftercancel. Broaderindependenthistoricalholder/liquidity/controlscope,freshholdouts,BasketoriginaleightandphysicalAndroidacceptanceremainunresolved. Requiredexact-sourceCI3342/31overlap/PostgreSQL151/build/browser353unchanged. All30gatesretain15PASSED,2FAILED,3BLOCKED,10NOT VERIFIED. Productionunpromoted.

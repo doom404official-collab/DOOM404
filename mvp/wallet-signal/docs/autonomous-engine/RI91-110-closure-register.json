@@ -2,7 +2,7 @@
   "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "status": "BLOCKED",
   "releaseReady": false,
-  "updatedAt": "2026-11-29T17:46:40.862057+00:00",
+  "updatedAt": "2026-11-29T18:03:13.456956+00:00",
   "rows": [
     {
       "requirement": "RI-91",
@@ -80,7 +80,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "FAILED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "Latest20knownmints completed including1separate retry;completed fullrenders4.471\u20138.794s,PAID6.936s. Historical12.620s/11.403s/10.232s andnew503/concurrency interruption retained;no unconditional performance qualification.",
+      "remainingLimitation": "Completed latestknownmintfullrenders3.984\u20138.794s;PAID6.936s/4.948swarm.43attempts42completed1interrupted;originalslow12.620s/11.403s/10.232s remain. No unconditional qualification fromcensored interruption orcachehit timings.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "FAILED"
     },
@@ -120,7 +120,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "Original12assertedlaunchroles corroborated;2omittedholderrewardroles fixed andhostedverified.6genericinitializers remain truthfulunresolved;beneficialownership notclaimed.",
+      "remainingLimitation": "14/14independently establishedtransactionlocallaunchroles nowmatchruntime;2originalomissionscorrected.6initializer-onlyroles remainunresolved;humanidentity/beneficialownershipnotinferred.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
@@ -170,7 +170,7 @@
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "BLOCKED"
     },
@@ -180,7 +180,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "BLOCKED"
     },
@@ -190,7 +190,7 @@
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
@@ -200,7 +200,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     }
