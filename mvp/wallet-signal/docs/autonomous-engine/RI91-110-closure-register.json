@@ -201,8 +201,8 @@
       "rootCause": "Known fixtures cannot establish unseen autonomy.",
       "correctiveImplementation": "Record new untouched ten-token selection before any frozen final scan; isolated namespace and no manual references.",
       "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
-      "liveValidationResult": "No new final2fd fresh10holdout performed. Previous0606 narrow4/4accuracy hadinsufficientbreadth,andseparateCATE9/11failurepromptedsuccessor. Earlierfailedcohortsremainfrozen.",
-      "remainingLimitation": "Finalglobalbudget5936/6000used,64remaining;priorfresh10used224corecallsbefore references. Wait30November05:30ISTapprovedreset,noquotaorcheaperoutcome-selectedcohort.",
+      "liveValidationResult": "Metadata-only20-token nextcohort recorded before scans;not executed. Previous0606 narrow4/4accuracy andCATE9/11failure retained separately. Operationalconfiguration/exact-SHA CI andresetbudgets required.",
+      "remainingLimitation": "Globalbudget5936/6000used,64remaining. One-offresume30November05:35IST after05:30reset rechecksbudgets andcontinuesindependentcoreevenifbackup/hostedblocked. No quota increase or migrationgatewaiver.",
       "finalStatus": "Blocked with specific reason",
       "statusScope": "Overall requirement remains open"
     },
@@ -225,8 +225,8 @@
       "rootCause": "Corrections invalidate tuning-set generalization claims.",
       "correctiveImplementation": "Final frozen candidate uses untouched selection and postscan independent evidence review.",
       "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
-      "liveValidationResult": "No new final2fd fresh10holdout performed. Previous0606 narrow4/4accuracy hadinsufficientbreadth,andseparateCATE9/11failurepromptedsuccessor. Earlierfailedcohortsremainfrozen.",
-      "remainingLimitation": "Finalglobalbudget5936/6000used,64remaining;priorfresh10used224corecallsbefore references. Wait30November05:30ISTapprovedreset,noquotaorcheaperoutcome-selectedcohort.",
+      "liveValidationResult": "Metadata-only20-token nextcohort recorded before scans;not executed. Previous0606 narrow4/4accuracy andCATE9/11failure retained separately. Operationalconfiguration/exact-SHA CI andresetbudgets required.",
+      "remainingLimitation": "Globalbudget5936/6000used,64remaining. One-offresume30November05:35IST after05:30reset rechecksbudgets andcontinuesindependentcoreevenifbackup/hostedblocked. No quota increase or migrationgatewaiver.",
       "finalStatus": "Blocked with specific reason",
       "statusScope": "Overall requirement remains open"
     },
@@ -686,5 +686,5 @@
       }
     ]
   },
-  "updatedAt": "2026-11-29T06:57:22.974387+00:00"
+  "updatedAt": "2026-11-29T07:09:25.753309+00:00"
 }

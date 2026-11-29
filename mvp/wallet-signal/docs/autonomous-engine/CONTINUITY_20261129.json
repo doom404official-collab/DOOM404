@@ -230,10 +230,10 @@
     "status": "Blocked with specific reason",
     "path": "mvp/wallet-signal/db/migrations/20261129045902_scanner_material_target_archive.sql",
     "applied": false,
-    "blocker": "Backup/restore availability remains unverified. Connected project/SQL tools do not expose backup inventory or a verified usable recovery point. Do not apply until this mandatory condition is verified.",
+    "blocker": "Secure sign-in did not complete; backup inventory unread; no authentication currently pending; review tab preserved. Mandatory usable backup/recovery verification remains outstanding.",
     "constraint": "Do notapplyuntilbackup/restoreavailabilityandremainingmandatorypreflightconditionsverified.No workaround,newproviders,budgetincreaseordestructiverestore.",
     "sourceUrl": "https://github.com/doom404official-collab/DOOM404/blob/2fd218b2f0849e7adf99acbcb315eb804748f65c/mvp/wallet-signal/db/migrations/20261129045902_scanner_material_target_archive.sql",
-    "validation": "Finalrevision20actualdisposablePostgreSQLexact-SHAsecurityCIpassed.LiveVaultmigrationcompatibilitynotverified;automaticreviewrejectionstands;noalternatewayexecuted.",
+    "validation": "Exact-SHA disposable PostgreSQL CI passed. Live migration not applied; owner authorization granted; mandatory backup safety gate remains unverified. No new approval rejection or apply attempt.",
     "ownerAuthorizationGranted": true,
     "ownerAuthorization": "Granted for exactreviewedmigrationandfullcontinuation subjectmandatorysafetyconditions;notproductionpromotion.",
     "sha256": "5c1b5dde059a43c0831ea197305e7d52dc80032f97c5c11bcd032f27cd8dda20",
@@ -253,7 +253,7 @@
     "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
     "scope": "Production aliases reverified unchanged;READY production deployment and observed rollback candidate retained. Reverify at any actual authorized promotion."
   },
-  "nextAction": "Continueauthenticatedread-onlySupabasebackupinspectionusingexistingchildnativebrowsercapability;verifyusablebackup/recoverybeforeexactauthorizedmigration.RecheckunchangedSQLhash/project/source/schemahistory/privileges/evidenceandold-productioncompatibility;stoponmaterialdifferenceorunverifiedgate.Donotapplyuntilallconditionspass.Documentedfunctionalrollbackdisablesonlytwonewtriggersandpreservesallfacts/functions/expandedconstraint.Afterapplicationverifyactualconstraints,ACLs,baselineevidence,atomicarchive/restore/isolation/dedup/continuationthroughgenuinescans,no syntheticlivequalification.One-offresume30November05:35ISTreloadslatestcontinuityafter05:30reset;keepbudgetsandproductionunchanged.FutureLibrarywritebackawaitsrootfinaldecision.",
+  "nextAction": "At scheduled 30 November 2026 05:35 IST continuation, recheck reset, latest checkpoint/source/CI and approved budget. Continue independently actionable live core qualification using the prespecified 20-token selection after reviewed operational configuration and exact-SHA CI. Preserve frozen runtime and failures. Migration remains authorized but must not be applied until usable backup/recovery availability and all mandatory preflight gates are verified. No automatic login retry, production promotion or duplicate apply.",
   "routedTradeProducerVersion": 7,
   "previousCandidateDeployment": {
     "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
@@ -359,54 +359,44 @@
     "sameOriginalIdentities": true,
     "newReportIdentitiesCreated": 0,
     "readbackVersionAndBytesMatch": true,
-    "metadataAppliedToLocalFiles": true,
     "reports": [
       {
         "name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
         "library_file_id": "libfile_fde3_f-45d0690401d08191becf3d4ea621ddc6_bf70ebf964a081919069550adbc976b6",
-        "file_id": "file_0000000030a081f4a73b309bf1038e89",
-        "version_id": "1",
-        "size_bytes": 54916,
-        "candidateShaConfirmed": true
+        "file_id": "file_00000000c80c8246a08fc1a3cc9bf8e7",
+        "version_id": "2",
+        "size_bytes": 70975
       },
       {
         "name": "DOOM404_Blind_Token_Validation.json",
         "library_file_id": "libfile_fde3_f-0e13b893b04081919d65e880f1959242_bf70ebf964a081919069550adbc976b6",
-        "file_id": "file_0000000051ec81f4adfbe5c8fe598bfd",
-        "version_id": "1",
-        "size_bytes": 157773,
-        "candidateShaConfirmed": true
+        "file_id": "file_00000000708c8246a862f80f5b6bf1bf",
+        "version_id": "2",
+        "size_bytes": 197870
       },
       {
         "name": "DOOM404_Independent_Evidence_Comparison.json",
         "library_file_id": "libfile_fde3_f-f68b187f41b081918110299c30bed9e4_bf70ebf964a081919069550adbc976b6",
-        "file_id": "file_00000000888c82108abea44c6f2e9ca2",
-        "version_id": "1",
-        "size_bytes": 169830,
-        "candidateShaConfirmed": true
+        "file_id": "file_000000004cf482468f18be37a6f95124",
+        "version_id": "2",
+        "size_bytes": 192061
       },
       {
         "name": "DOOM404_Final_Holdout_Qualification.html",
         "library_file_id": "libfile_fde3_f-1aee0915970c8191aba6205e01d10a21_bf70ebf964a081919069550adbc976b6",
-        "file_id": "file_000000000d148210a1281d061ef0da33",
-        "version_id": "1",
-        "size_bytes": 202340,
-        "candidateShaConfirmed": true
+        "file_id": "file_0000000032dc824696a9fc159750745c",
+        "version_id": "2",
+        "size_bytes": 255524
       },
       {
         "name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
         "library_file_id": "libfile_fde3_f-cafdf27851b88191943682462fb1ee40_bf70ebf964a081919069550adbc976b6",
-        "file_id": "file_000000000510820a96997966a4ee3545",
-        "version_id": "3",
-        "size_bytes": 99025,
-        "candidateShaConfirmed": true
+        "file_id": "file_0000000044d48246bc81894d4f43ce75",
+        "version_id": "4",
+        "size_bytes": 158735
       }
     ],
-    "scope": "FivecanonicalLibraryidentitiespreserved;versions1/1/1/1/3andexactbytecounts,candidateSHA,namesreadbackverified.Handoverv3correctsRIrowcurrentevidence;newreportidentities0.",
-    "authorizationUpdate": {
-      "status": "Implemented but awaiting verification",
-      "scope": "Updatedsafety/rollback/hostedproceduredraftsnotyetwrittenback;previousfiveLibraryversions1/1/1/1/3remainlastsavedgeneration.No duplicateIDs."
-    }
+    "scope": "Five existing report identities replaced and read back; versions 2/2/2/2/4. No duplicates."
   },
   "riClosureRegister": {
     "status": "Complete and verified",
@@ -486,7 +476,26 @@
       ],
       "constraint": "Do not apply while this condition is unverified. Do not buy infrastructure,export private Vault data publicly or execute a destructive restore as a workaround.",
       "officialReference": "https://supabase.com/docs/guides/platform/backups",
-      "inspectionStatus": "Native read-only Supabase Dashboard inspection delegated to a child with directly exposed CUA. No browser outcome or usable backup yet verified;no restore/newprovider initiated."
+      "inspectionStatus": "Native child reached actual Supabase sign-in. Secure sign-in did not complete during status interruption;backup inventory was not read and no authentication is currently pending. Review tab preserved. No inference that owner withdrew migration authorization.",
+      "authenticationOutcome": {
+        "status": "Blocked with specific reason",
+        "surface": "Actual Supabase Dashboard sign-in for the existing project scheduled-backups area.",
+        "secureAuthenticationRequest": "Secure sign-in did not complete. A status pause occurred while the request was pending;the tool reported an abort after273seconds. This does not establish intentional owner withdrawal.",
+        "backupInventoryRead": false,
+        "backupOrRestoreAvailabilityVerified": false,
+        "manualTakeoverPending": false,
+        "credentialRequestReissued": false,
+        "migrationApplyAttempted": false,
+        "migrationApplied": false,
+        "newAutomaticApprovalRejection": false,
+        "restoreExecuted": false,
+        "providerBackedScansExecuted": false,
+        "securityOrProtectionChanged": false,
+        "nextAuthenticationStep": "No automatic credential request is reissued. Owner migration authorization remains granted. The owner can provide current backup status or resume a fresh secure sign-in when ready;backup availability must still be verified before migration.",
+        "ownerAuthorizationWithdrawn": false,
+        "authenticationCurrentlyPending": false,
+        "reviewTabPreserved": true
+      }
     },
     "mandatoryStopConditions": [
       "File/checksum/project/reviewed-SHA mismatch.",
@@ -512,9 +521,9 @@
   "hostedAcceptanceProcedure": {
     "status": "Implemented but awaiting verification",
     "gates": [
-      "Verify backup/recovery availability and revalidate unchanged preflight;apply only exact owner-authorized migration if all safety conditions pass.",
+      "Owner authorization for exact migration is granted,butapplyonlyaftermandatorybackup/recovery verification and unchangedsafety preflight. Independentcorequalificationdoesnotwaive this live migration gate.",
       "Verify named constraints,functions,triggers,security-invoker behaviour,RLS and service-only grants;compare baseline evidence identities/digest and unchanged security functions.",
-      "Establish ordinary authenticated access to the exact protected2fd preview without share/protection-bypass links.",
+      "Ordinary authenticated protected-preview access remains unqualified. Respect the aborted Supabase secure sign-in: no automatic login reissue,no protection-bypass/share links. A usable existing authorized session or user-resumed sign-in is needed for the affected gate.",
       "No new provider-backed scans while only64globaldayreads remain. At30November2026 05:30IST reset,reverify budgets and reserve conservative cold/warm/reference headroom without changing approved limits."
     ],
     "normalFlow": [
@@ -525,7 +534,32 @@
       "Verify final risk/coverage state across five tabs and saved-report reopening;timestamps must distinguish historical evidence from refreshed dynamic controls."
     ],
     "timing": "Measure real submission→acknowledgement→first verified evidence→initial report→decision-ready→historical terminal→final persistence→final browser render. Separate cold/warm cache,platform cold/warm runtime,median/P95/max and provider use. Core/fixture/first-render timings are not ten-second full-report acceptance.",
-    "ownerAcceptance": "Physical Android and production promotion remain separate owner gates. Future owner-selected tokens must remain uninvestigated and unpreloaded."
+    "ownerAcceptance": "Physical Android and production promotion remain separate owner gates. Future owner-selected tokens must remain uninvestigated and unpreloaded.",
+    "instrumentation": {
+      "sourceFiles": [
+        "mvp/wallet-signal/lib/scanTiming.mjs",
+        "mvp/wallet-signal/app/page.js",
+        "mvp/wallet-signal/lib/scannerTrace.mjs"
+      ],
+      "firstReportDomAttributes": [
+        "data-render-timing-scope",
+        "data-final-report-rendered-ms",
+        "data-total-end-to-end-ms",
+        "data-initial-report-rendered-ms"
+      ],
+      "eligibleCompletion": "Require matching mint/report identity,explicit investigationProgress.stage=bounded_complete,terminal persistence and final DOM scope=live_scan_report_render. The first eligible IndexedDB claim and double requestAnimationFrame identify first live report rendering;reopened reports are excluded.",
+      "insufficientCompletionSignals": [
+        "boundedReportMs is assigned in finally even after failures;never use it alone as completion.",
+        "bounded_stopped,interrupted,updates_expired,worker_lease_still_running and partial reports remain incomplete.",
+        "Initial score or initial result does not imply decision-ready. Record decision-ready only from a declared actual UI/progress state.",
+        "data-first-evidence is a boolean result marker;record its observed transition and verify actual surfaced evidence basis separately."
+      ],
+      "acknowledgement": "Acknowledgement is the actual busy-state effect;measure from genuine frontend submission using a stable external clock.",
+      "externalCollector": "Maintain an external monotonic submission clock across report tabs/navigation. Retain elapsed,unfinished,timeout/error outcomes even if instrumented metrics are null. The helper returns null above120000ms;never discard these submissions or convert a partial terminal state into success.",
+      "latencyHeaders": "Retain actual per-route elapsed and Server-Timing headers privately,with exact request/source identities and charge metadata;publish sanitized aggregates only.",
+      "coldStartBoundary": "X-Glitch-Process-First-Request identifies first handler use in a process only. It does not prove Vercel platform cold start. Use separate platform evidence or mark cold-start classification unverified.",
+      "targetUnchanged": "The ten-second requirement is actual submission until bounded investigation completes,persists and the final report renders. Core,first evidence,decision-ready,partial report and first-handler timings are separate."
+    }
   },
   "continuationSchedule": {
     "status": "Complete and verified",
@@ -533,7 +567,7 @@
     "scheduledAtIst": "30November2026,05:35IST",
     "scheduledAtUtc": "2026-11-30T00:05:00Z",
     "afterBudgetResetIst": "30November2026,05:30IST",
-    "conditions": "Reload latest durablecontinuity;reverify approvedbudgetwindow/source/CI;no duplicate migrationapplication,no approvalwaiver,no productionpromotion. Backup/recovery andauthenticatedhostedgatesremainmandatory.",
+    "conditions": "One-off30November05:35ISTresume rechecks reset,latestcontinuity/source/CI/budgets and reviewedoperationalconfiguration. Continueindependentlivecorequalificationevenifbackup/hostedgatesremainblocked;do notapplymigrationwithoutbackupverification,duplicateapply,promoteproductionorreissuelogin.",
     "automationIdentifierPublished": false
   },
   "latestRetainedAllocationEvidence": {
@@ -691,5 +725,74 @@
       "additionalProviderRequests": 0,
       "snapshotObservedAtIST": "2026-11-29T11:39:23.120000+05:30"
     }
+  },
+  "backupAuthenticationOutcome": {
+    "status": "Blocked with specific reason",
+    "surface": "Actual Supabase Dashboard sign-in for the existing project scheduled-backups area.",
+    "secureAuthenticationRequest": "Secure sign-in did not complete. A status pause occurred while the request was pending;the tool reported an abort after273seconds. This does not establish intentional owner withdrawal.",
+    "backupInventoryRead": false,
+    "backupOrRestoreAvailabilityVerified": false,
+    "manualTakeoverPending": false,
+    "credentialRequestReissued": false,
+    "migrationApplyAttempted": false,
+    "migrationApplied": false,
+    "newAutomaticApprovalRejection": false,
+    "restoreExecuted": false,
+    "providerBackedScansExecuted": false,
+    "securityOrProtectionChanged": false,
+    "nextAuthenticationStep": "No automatic credential request is reissued. Owner migration authorization remains granted. The owner can provide current backup status or resume a fresh secure sign-in when ready;backup availability must still be verified before migration.",
+    "ownerAuthorizationWithdrawn": false,
+    "authenticationCurrentlyPending": false,
+    "reviewTabPreserved": true
+  },
+  "prespecifiedSelectionArtifact": {
+    "status": "Implemented but awaiting verification",
+    "scope": "Selection is recorded before scans;actual chain/protocol/version/event support and accuracy are not verified.",
+    "filename": "DOOM404_Prespecified_Diverse_Holdout_20261129.json",
+    "repositoryPath": "mvp/wallet-signal/docs/autonomous-engine/DOOM404_Prespecified_Diverse_Holdout_20261129.json",
+    "url": "https://github.com/doom404official-collab/DOOM404/blob/checkpoint/autonomous-archive-recovery-20261129/mvp/wallet-signal/docs/autonomous-engine/DOOM404_Prespecified_Diverse_Holdout_20261129.json",
+    "sha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
+    "mintCount": 20,
+    "mints": [
+      "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+      "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+      "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+      "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+      "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+      "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+      "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+      "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+      "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+      "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+      "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+      "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+      "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+      "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+      "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+      "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+      "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+      "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+      "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+      "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd"
+    ],
+    "metadataStrata": {
+      "PumpToken2022": 6,
+      "PumpHolderRewardMetadataFlagsWithinSix": 2,
+      "classicSPLMeteoraDBCpool_type0": 4,
+      "classicSPLLaunchLab": 4,
+      "generalClassicSPL": 3,
+      "generalToken2022": 3
+    },
+    "sourceForensicIdentifierChecks": 4775,
+    "vaultMintColumnsChecked": 16,
+    "selectedMintPriorVaultRecords": 0,
+    "blockchainProviderCallsBeforeCapture": 0,
+    "historyOrAccountsInspectedBeforeCapture": false,
+    "runtimeSourceChanges": 0,
+    "workflowChanges": 0,
+    "baseReviewedSourceSha": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "runtimeDigest": "ea6fb61d1dea7ae742b9fe0346636a113192670285ba26df219b42a11201247c",
+    "prerequisites": "Separate reviewed operational configuration commit and its exact-SHA CI required before future execution;preserve frozen runtime. Recheck approved budgets after30November05:30IST reset. No scan started by this plan.",
+    "coverageBoundary": "Metadata claims only;no classic-SPL Pump variant or guaranteed reward/escrow/sale/burn/routed-event coverage is claimed. Preserve every failure and independently review only after all selected cold/warm captures."
   }
 }
