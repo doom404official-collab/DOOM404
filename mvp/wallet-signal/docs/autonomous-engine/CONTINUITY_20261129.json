@@ -5,15 +5,16 @@
   "decoderEpoch": 23,
   "investigationRevision": 23,
   "engineering": {
-    "localRegressionPassed": 3236,
+    "exactShaRegressionPassed": 3236,
     "failed": 0,
     "skipped": 0,
-    "productionBuild": "passed exit0",
-    "scope": "Local evidence;exact-SHA CI pending."
+    "browserFixtures": 325,
+    "securityPostgresBuild": "passed",
+    "scope": "Required scanner exact-SHA CI success;not intelligence accuracy certificate."
   },
   "ci": {
     "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46262351287",
-    "status": "in progress"
+    "status": "success"
   },
   "runtimeAudit": {
     "files": 243,
@@ -23,9 +24,9 @@
   "deployment": {
     "id": "dpl_EnmFpp2gMBgYzCe5UFHg3F8kG8wk",
     "url": "https://doom404-wallet-signal-gsncru1lc-doom-404.vercel.app",
-    "state": "INITIALIZING",
-    "approvedCurrentIdentityBound": false,
-    "liveValidated": false
+    "state": "READY",
+    "approvedCurrentIdentityBound": true,
+    "liveValidated": "Partially complete"
   },
   "offlineEvidence": {
     "qualifiedPurchase": "Actual saved proof survives three empty-receipt warm restorations;exact raw amount retained privately.",
@@ -46,5 +47,28 @@
     "hold": "Until corrected successor known-hosted consistency passes;refresh freeze manifest/preflight before scans."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Verify exact-SHA CI success and protected preview READY;approve/rebind exact deployment engineering identity before any new hosted scans. Repeat affected ANSEM/DCTY first/warm/reopen and independently compare exact proofs,recipient archive retention,current-vs-historical metrics and final rendering. Retain every failure. Only then execute untouched20-token cold/warm cohort with all captures before independent reference work. Five existing report replacements remain held pending successor live outcomes."
+  "nextAction": "Complete independent exact event comparison for revision23 ANSEM first/warm and remaining pending proof. Continue bounded actual hosted Basket/CATE acceptance preserving original missing-eight limitation and acquisition boundaries. Keep all historical failed attempts. Refresh immutable selection operational manifest/preflight for unchanged source;execute untouched20-token cold/warm fresh cohort with all40 captures before independent reference work. Record all failures,actual caches,timing and consumption. No source changes or production promotion.",
+  "hostedRevision23": {
+    "DCTY": {
+      "firstFullRenderMs": 11277,
+      "warmFullRenderMs": 7071,
+      "acceptedEvents": 31,
+      "rewardReferences": "26/26 exact both",
+      "savedReloadVerified": true
+    },
+    "ANSEM": {
+      "firstFullRenderMs": 11691,
+      "firstAccepted": 21,
+      "firstRejected": 1,
+      "firstPending": 1,
+      "firstQualifiedPurchaseAccepted": true,
+      "warmFullRenderMs": 11791,
+      "warmUiEvents": 22,
+      "materialTransferRetained": true,
+      "recipientReferencesRetained": 35,
+      "independentExactComparison": "pending"
+    },
+    "scope": "Known-token actual hosted samples;initial passes are version-refresh,not isolated cold. Ten-second full-report requirement remains unqualified;no median/P95 claim. Preserve all prior failures."
+  },
+  "reportUpdates": "Five report replacements remain held until further live outcomes."
 }
