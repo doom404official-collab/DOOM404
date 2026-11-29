@@ -57,10 +57,14 @@
     "accuracy": "Unverified;terminal UI status does not establish coverage,accuracy or full acceptance.",
     "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
     "executionManifestSha256": "6bacae45cd6fc5ee319707d3955b46480778e02dd7bb694b5ef972a9c8aea87d",
-    "privateDurablePreservation": "Local cold20 bundle integrity verified;not uploaded because effective owner-only artifact access could not be verified. Raw captures must never be published."
+    "privateDurablePreservation": "Local cold20 bundle integrity verified;not uploaded because effective owner-only artifact access could not be verified. Raw captures must never be published.",
+    "nextWarmIndex": 4,
+    "continueAtUtc": "2026-11-29T13:00:00Z",
+    "continueAtIst": "2026-11-29T18:30:00+05:30",
+    "referenceGate": "Closed until all40captured;no independent selected-token reference investigation yet."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Resume warm pass at token4 after13:00UTC within approved HTTP/provider capacity;preserve existing20cold and3warm captures. Complete all40 before independent reference/forensic investigation. Record errors and actualcache/timing classifications;do not redefine bounded completion as accuracy. Resolve verified owner-only durable destination for raw captures before uploading;no public raw evidence. Independent exact known-token comparisons continue where authorized. Five sanitized report replacements remain separate and held for consolidated outcomes. No source or production changes.",
+  "nextAction": "At29November13:00UTC/18:30IST resume warm token4 using legitimate hourly admission refresh;no unnecessary tomorrow wait. Preserve cold20+warm3 immutable outputs and complete all40 before independent reference review. Current hourly HTTP admission is the pacing constraint;provider capacity does not waive admission. Raw capture upload remains blocked on verified owner-only destination. A read-only review of existing private qualification storage is permitted,not writes or evidence seeding. Keep sanitized reports separate;no frozen-source or production changes.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
@@ -83,5 +87,32 @@
     },
     "scope": "Known-token actual hosted samples;initial passes are version-refresh,not isolated cold. Ten-second full-report requirement remains unqualified;no median/P95 claim. Preserve all prior failures."
   },
-  "reportUpdates": "Five report replacements remain held until further live outcomes."
+  "reportUpdates": "Five report replacements remain held until further live outcomes.",
+  "knownRevision23IndependentComparison": {
+    "CATE": {
+      "independentReferences": "11/11",
+      "assertions": "14/14 matched previously independently reviewed exact receipts",
+      "scope": "Known bounded reference/precision only;not lifetime or fresh generalization."
+    },
+    "Basket": {
+      "independentReviewedReceipts": "12/12 present in current36receipt manifest",
+      "classification": "Zero token movements;incoming quote-native receipts must not become token trades or rewards.",
+      "otherCurrentReceipts": "24not independently raw-reviewed;not automatically provider-inaccessible",
+      "creatorEventsRecovered": 0,
+      "paginationExhausted": false,
+      "originalEight": "Missing original membership/balances;current later8/~26.91% separate,no substitution."
+    },
+    "DCTY": {
+      "rewardReferences": "26exact both",
+      "warmObservation": "Reused same retained Vault observation timestamp;no fresh persistence claim."
+    },
+    "ANSEM": {
+      "warmAccepted": 22,
+      "warmRejected": 0,
+      "warmPending": 0,
+      "recipientArchiveReferences": 35,
+      "materialTargetRetained": true,
+      "scope": "Known observed preservation;controls/ownership/overlap lifetime remain separately unresolved."
+    }
+  }
 }
