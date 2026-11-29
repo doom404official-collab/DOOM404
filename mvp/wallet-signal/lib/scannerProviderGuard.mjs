@@ -1,16 +1,20 @@
 import {setTimeout as delay} from 'node:timers/promises';
 import {traceSpan} from './scannerTrace.mjs';
 import {scannerContext,ScannerDenied,isScannerDenied} from './scannerRequestContext.mjs';
-function classify(input,init){
- const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);
- if(url.protocol!=='https:')throw new ScannerDenied('PROVIDER_HTTPS_REQUIRED');
- const host=url.hostname;
- if(host.endsWith('.supabase.co'))return null;
- let body;try{if(typeof init?.body==='string'&&init.body.length<=2000000)body=JSON.parse(init.body);}catch{}
- const rpc=Array.isArray(body)?body:body?.jsonrpc==='2.0'?[body]:[];
- if(rpc.length&&rpc.every(x=>x?.jsonrpc==='2.0'&&typeof x.method==='string'))return {kind:'rpc',provider:host.includes('alchemy')?'alchemy':host.includes('helius')?'helius':'configured_rpc',calls:rpc.length};
- if(host==='api.dexscreener.com')return {kind:'market',provider:'market',calls:1};
- return {kind:'other',provider:'other',calls:1};
+import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityRequest.mjs';
+const installedWrappers=new WeakSet();
+const ownershipKey=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
+function sharedOwns(fetchImpl){
+ try{
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,ownershipKey);
+  const record=descriptor?.value;
+  return descriptor?.writable===false&&descriptor?.configurable===false&&Object.isFrozen(record)&&typeof record?.owns==='function'&&record.owns(fetchImpl)===true;
+ }catch{return false;}
+}
+/** Exact installed transport ownership survives separately bundled route modules. */
+export function hasActiveProviderCapacityGuard(fetchImpl){
+ const ctx=scannerContext.getStore();
+ return fetchImpl===globalThis.fetch&&(installedWrappers.has(fetchImpl)||sharedOwns(fetchImpl))&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
 }
 export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
@@ -20,23 +24,24 @@ export async function guardedProviderFetch(original,input,init){
  check();
  let charge;
  try{
-  charge=classify(input,init);
+  charge=await inspectCapacityRequest(input,init,{env:ctx.providerPolicyEnv||process.env,strict:ctx.store.capacityMode==='provider',signal});
+  check();
   if(charge){
    let result;
    for(let attempt=0;attempt<6;attempt++){
     check();
-    result=await ctx.store.debit({p_id:ctx.lease,p_kind:charge.kind,p_provider:charge.provider,p_calls:charge.calls});
+    result=await ctx.store.debit({p_id:ctx.lease,p_kind:charge.kind,p_provider:charge.provider,p_calls:charge.calls,p_methods:charge.methods});
     check();
     // Retry only a positively identified one-second aggregate window. A long
     // window ending in one second is not a burst. Every dispatch still needs
     // a successful debit, and the caller's existing deadline bounds all waits.
-    if(result.status!=='PROVIDER_BUDGET'||result.quotaWindowSeconds!==1||result.retryAfter!==1||attempt===5)break;
+    if(!['PROVIDER_BUDGET','CAPACITY_RATE_LIMIT'].includes(result.status)||result.quotaWindowSeconds!==1||result.retryAfter!==1||attempt===5)break;
     await traceSpan('provider_burst_wait',()=>delay(1000,undefined,{signal}));
    }
-   if(result.status!=='ADMITTED')throw new ScannerDenied(result.status||'PROVIDER_BUDGET',result.status==='LEASE_EXPIRED'?503:429,result.retryAfter||5);
+   if(result.status!=='ADMITTED')throw new ScannerDenied(result.status||'PROVIDER_BUDGET',['LEASE_EXPIRED','POLICY_UNAVAILABLE','CAPACITY_POLICY_UNAVAILABLE','CAPACITY_NOT_ACTIVE','SERVER_AUTH_REQUIRED','INVALID'].includes(result.status)?503:429,result.retryAfter||5);
   }
   check();
-  if(charge){const usage=ctx.attempts||(ctx.attempts={rpcHttp:0,rpcCalls:0,market:0,quotes:0,other:0});if(charge.kind==='rpc'){usage.rpcHttp++;usage.rpcCalls+=charge.calls;}else if(charge.kind==='market')usage.market++;else if(new URL(typeof input==='string'||input instanceof URL?input:input.url).pathname.endsWith('/swap/v2/order'))usage.quotes++;else usage.other++;}
+  if(charge){const usage=ctx.attempts||(ctx.attempts={rpcHttp:0,rpcCalls:0,market:0,quotes:0,other:0});if(charge.transportKind==='quote')usage.quotes++;else if(charge.kind==='rpc'){usage.rpcHttp++;usage.rpcCalls+=charge.calls;}else if(charge.kind==='market')usage.market++;else if(new URL(typeof input==='string'||input instanceof URL?input:input.url).pathname.endsWith('/swap/v2/order'))usage.quotes++;else usage.other++;}
   return await original(input,{...init,signal});
  }catch(error){
   if(isScannerDenied(error)){ctx.denial=error;ctx.controller.abort(error);}
@@ -48,7 +53,15 @@ export function installScannerProviderGuard(){
  if(globalThis[key])return;
  const original=globalThis.fetch;
  // Only serverless Scanner handlers import this module. CLI workers opt in via bootstrap.
- globalThis.fetch=(input,init)=>guardedProviderFetch(original,input,init);
+ const wrapped=(input,init)=>guardedProviderFetch(original,input,init);
+ installedWrappers.add(wrapped);
+ // The first actual wrapper owns this immutable identity predicate. There is
+ // deliberately no registration API; later installations retain local ownership
+ // and duplicates conservatively keep pacing if they cannot recognize them.
+ if(!Object.getOwnPropertyDescriptor(globalThis,ownershipKey)){
+  Object.defineProperty(globalThis,ownershipKey,{value:Object.freeze({owns:fn=>fn===wrapped}),writable:false,configurable:false});
+ }
+ globalThis.fetch=wrapped;
  globalThis[key]={installed:true};
 }
-export {classify as classifyScannerProvider};
+export {classifyCapacityRequest as classifyScannerProvider};

@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "observedDate": "2026-11-28",
-  "qualification": "Narrow directPumpSwap/CPMM scopes livevalidated; Orca andlegacy/indexedCLMMidentity scopes validated. Unsupported directcalculations remainexplicit.",
+  "version": 2,
+  "observedDate": "2026-11-29",
+  "qualification": "Revision24 integrated source support matrix; engineering and affected live qualification pending. Partial implementation is not independent qualification. The preceding revision23 cohort captured all20cold/20warm outcomes before reference review, including one interrupted warm final render; independent event-level comparison remains pending. No mechanism is promoted to fully supported and independently qualified by source or recorded replay alone.",
   "dependencies": {
     "pumpSwap": "@pump-fun/pump-swap-sdk@2.1.0",
     "raydium": "@raydium-io/raydium-sdk-v2@0.2.87-alpha"
@@ -20,6 +20,22 @@
     {
       "url": "https://github.com/orca-so/whirlpools/blob/main/programs/whirlpool/src/state/whirlpool.rs",
       "scope": "Existing pinned layout reference only; no newly claimed executable depth support"
+    },
+    {
+      "url": "https://github.com/MeteoraAg/dynamic-bonding-curve/tree/3bde880003183cdbf8ce7fd9444cd04d43ca29d1",
+      "scope": "Pinned initialization and exact EvtSwap/2/3 direct exact-in contract; source reviewed in existing architecture audit."
+    },
+    {
+      "url": "https://github.com/jup-ag/lock-sdk/blob/e8a407a08cdc8ba276150ce665e67b599bfa947e/src/locker/idl.ts",
+      "scope": "Supported direct Jupiter V2 create/claim and schedule semantics."
+    },
+    {
+      "url": "https://github.com/pump-fun/pump-public-docs/tree/82dacacf15ca93dc0444ab38714f2226210a0a3d",
+      "scope": "Complete historical cashback TradeEvent grammar; native settlement independently verified by runtime."
+    },
+    {
+      "url": "https://github.com/streamflow-finance/rust-sdk/blob/63df7d7b831340daa27f31d007eec2a98380364c/programs/streamflow-sdk/src/state.rs",
+      "scope": "Pinned current Streamflow allocation state layout."
     }
   ],
   "rows": [
@@ -31,8 +47,18 @@
       "withdrawalControls": false,
       "limitations": [
         "No curve-specific executable sale calculator.",
-        "No bonding curve reserve/admin withdrawal calculation is borrowed from PumpSwap."
-      ]
+        "No bonding curve reserve/admin withdrawal calculation is borrowed from PumpSwap.",
+        "Unsupported creation/event variants, ambiguous settlements and unknown economic residuals fail closed.",
+        "Historical native cashback schema support does not extend PumpSwap current-pool variant support."
+      ],
+      "discovery": "Oldest-first indexed creation candidates with bounded pagination/provider fallback; verified retained origin receipt reuse.",
+      "creatorAttribution": "Explicit supported creation creator role corroborated by transaction-local mint birth; separate from payer/mint authority/economic controller.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "Supported create/create_v2 layouts only; Pump routed producer v7; complete historical cashback TradeEvent pinned82dacacf plus supported buyback prefix; specialized create_v2 exact-SOL launch v1.",
+      "transactionDecoding": "Supported routed purchases/sales, native initial purchase and multi-buyer boundaries; holder reward receipts stay incoming rewards. Positive cashback SELL requires exact canonical role14 accumulator and native residual reconciliation.",
+      "allocationControl": "Material external recipient source/account proof and bounded downstream transfers; fresh current balance/control assessment is separate.",
+      "liquidityAssessment": "Mint-bound curve identity only; no curve-specific executable sale or withdrawal calculator.",
+      "liveValidationEvidence": "Known revision23 DCTY/ANSEM/CATE hosted evidence plus prior recorded exact event replays; fresh independent acceptance pending."
     },
     {
       "architecture": "PumpSwap standard SOL-quote pool",
@@ -44,7 +70,15 @@
         "Mayhem/cashback variants rejected.",
         "Transfer-fee/hook and unsupported Token-2022 variants rejected.",
         "Program upgrade, historical fee authorization, LP custody and lock release conditions remain unverified."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Mint-bound pool PDA; token vault ownership; same-slot reserves, dynamic fees, SDK sale math and mathematical LP redemption denominator; operation disable flags.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Raydium CPMM SOL/USDC quote pool",
@@ -57,7 +91,15 @@
         "Nonzero unsupported transfer controls rejected.",
         "LP supply is a mathematical upper bound, not verified unrestricted ownership.",
         "Program upgrade/admin authority and lock release conditions remain unverified."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Pool and vault bindings; same-slot reserves less owed protocol/fund/creator fees; current fee configuration and SDK sale math; current withdraw-disable bit.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Raydium AMM v4/stable",
@@ -68,7 +110,15 @@
       "limitations": [
         "Must not use CPMM formulas for AMM v4 open-orders accounting.",
         "Provider quote may be displayed with separate routing basis only."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "No direct calculator in current-liquidity.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Raydium CLMM",
@@ -79,7 +129,15 @@
       "limitations": [
         "No tick-array traversal, dynamicfee orpositionwithdrawal calculator.",
         "Identity andreservevaultrole only; routed quotes do not establish directCLMMdepth."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Owner/discriminator/exact1544B layout, sortedmints, legacy/indexedv2canonicalpoolPDA,storednonce,bothvaultPDAs. Fresh live indexedv2 fixture verified.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Orca Whirlpools",
@@ -90,7 +148,15 @@
       "limitations": [
         "No tick-array executable sale orpositioncontrol calculation.",
         "Identity andreservevaultrole only."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Official653BWhirlpool layout, discriminator, config/mint/fee-tier PDA binding; fresh finalized ORCApoolidentity verified.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Meteora DLMM / DAMM",
@@ -101,7 +167,15 @@
       "limitations": [
         "No common constant-product/vesting assumption is applied.",
         "A provider-returned route does not establish Meteora support."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "No direct pool/position/withdrawal decoder.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Jupiter or other provider-routed liquidity",
@@ -113,7 +187,15 @@
         "Provider routing does not independently prove Jupiter or each underlying protocol.",
         "Fee coverage and independent spot valuation remain unverified.",
         "Timeout, access denial, no route and malformed quote remain request states, never proof that token-wide selling fails."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Not established by liquidity/account identity.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "No additional transaction version support follows from this row.",
+      "transactionDecoding": "No protocol trade/history claim beyond validatedScope.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Alchemy quote-only routed observations bound to input/output mint and exact token amount; size-specific shortfall and provider diagnostics.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Standard SPL Token",
@@ -122,8 +204,18 @@
       "executableDepth": "Protocol-dependent",
       "withdrawalControls": "Token-account freeze/delegate/close-authority observation only",
       "limitations": [
-        "Account owner does not establish beneficial ownership or economic custody."
-      ]
+        "Account owner does not establish beneficial ownership or economic custody.",
+        "Material historical targets can retain verified dated supply denominators when current mint refresh fails; no current percent/balance is invented.",
+        "Recipient facts restore automatically from bounded immutable archive, conflict-check before96-event report view. More than96 novel page proofs fails explicitly without advancing the cursor."
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Mint authority, fee payer and receipt destination are separate roles; generic initialization does not establish economic creator.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "Classic Token transfer/transferChecked under signed-transfer v3; narrow mintTo/mintToChecked receipt v1; supported signed burn producer.",
+      "transactionDecoding": "Authenticated signed ordinary transfers; supported burns; independent issuance facts and creator-owner-bound direct mint receipt with exact raw account delta. Mint receipt is not a purchase and makes no economic ownership or cryptographic-signature claim.",
+      "allocationControl": "Current freeze/delegate/close authorities; exact original material transfer account/authority and dated supply threshold; no sale or recipient creator-control inference.",
+      "liquidityAssessment": "Mint authorities and token-account owner/state/raw amount observations; same-slot vault evidence where supported.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
     },
     {
       "architecture": "Token-2022",
@@ -134,7 +226,94 @@
       "limitations": [
         "Unknown extension layouts remain unassessed.",
         "Current configured transfer fee is not an immutable future cap."
-      ]
+      ],
+      "discovery": "Admitted configured-provider account/history retrieval; market candidate discovery where applicable. Token-scoped bounded retrieval, not complete lifetime history.",
+      "creatorAttribution": "Protocol-specific supported creation roles only, not arbitrary Token-2022 creators.",
+      "historicalRetrieval": "Bounded token/account histories through configured providers; protocol-specific event decoding only where explicitly listed.",
+      "supportedInstructionVersions": "Only enumerated extensions and supported signed transfer/burn account lifecycles; no universal extension support.",
+      "transactionDecoding": "Supported current signed transfer/burn boundaries; exact supported issuance/receipt proofs. Transfer-fee/hook and unknown extension economics remain constrained by each decoder.",
+      "allocationControl": "No beneficial ownership, permanent locking or release-control inference from program ownership.",
+      "liquidityAssessment": "Strict supported mint extension decoding, mutable transfer-fee, delegate/hook/pause/restriction flags; metadata-only direct liquidity configurations.",
+      "liveValidationEvidence": "See qualificationEvidence and retainedOnchainReplayReceipts; source support is separate from final candidate hosted qualification."
+    },
+    {
+      "architecture": "Meteora Dynamic Bonding Curve (DBC)",
+      "validatedScope": "Minimal classic-SPL initialization creator role plus separate strict direct classic-SPL exact-in trading producer.",
+      "creatorAttribution": "16-role classic-SPL initialize with explicit creator signer, typed initialization event, mint/pool/vault PDAs and mint birth. Payer and creator remain separate.",
+      "supportedInstructionVersions": "Pinned Meteora source3bde880003183cdbf8ce7fd9444cd04d43ca29d1; shared initialize layout IDL0.1.2/0.1.3/0.1.4/0.1.6; direct15-role swap, exact-in quote-denominated fee mode, no referral, exact EvtSwap170B/EvtSwap2195B/EvtSwap3172B trio.",
+      "transactionDecoding": "Already-attributed creator wallet purchase/sale with canonical pool/vault bindings and exact token/native boundaries; temporary WSOL lifecycle reconciled. Exactly one producer must prove a trade.",
+      "allocationControl": "Unsupported DBC-specific liquidity/release/vesting controls. Generic token-account/material-target observations are separately bounded.",
+      "liquidityAssessment": "No DBC executable-depth, liquidity withdrawal or pool-administration calculator.",
+      "limitations": [
+        "CPI routed swaps, Token-2022 DBC initialization/trades, unsupported fee/instruction versions, referral and unexplained additional movements rejected.",
+        "Curve-complete swaps with an extra event are outside exact-three-event scope.",
+        "Origin decoder does not itself prove trades; trade decoder does not establish creator identity/off-chain controller.",
+        "Pinned release IDL0.1.6 alone omits EvtSwap3; support is grounded in pinned source."
+      ],
+      "discovery": "Normal admitted bounded origin/creator/account history; no supplied reference signatures.",
+      "historicalRetrieval": "Configured-provider bounded pagination and immutable evidence continuation; provider/decoder limits disclosed, never complete lifetime history.",
+      "support": "Partially supported",
+      "executableDepth": false,
+      "withdrawalControls": "Unsupported DBC-specific liquidity/release/vesting controls. Generic token-account/material-target observations are separately bounded.",
+      "liveValidationEvidence": "Implementation/source and recorded regression evidence; final protocol breadth and fresh independent hosted qualification remain separate gates."
+    },
+    {
+      "architecture": "Raydium LaunchLab",
+      "validatedScope": "Supported initialize variants and creator-account roles, plus supported narrow trade boundaries.",
+      "creatorAttribution": "Explicit protocol-assigned creator with transaction-local mint birth; payer/mint authority remain distinct.",
+      "supportedInstructionVersions": "Pinned Raydium SDK0.2.87 layouts initialize/initializeV2/initializeWithToken2022 as explicitly checked; reviewed optional PDA/fee-plumbing extensions; buyExactIn/buyExactOut/sellExactIn/sellExactOut boundaries.",
+      "transactionDecoding": "One target economic boundary; exact mint/account/quote reconciliation; temporary quote accounts require explicit ownership/init.",
+      "allocationControl": "No LaunchLab-specific release/vesting/admin-control qualification.",
+      "liquidityAssessment": "No LaunchLab-specific current curve depth or withdrawal calculator.",
+      "limitations": [
+        "Unknown remaining accounts/layouts and ambiguous economics fail closed.",
+        "Supported creator role does not imply economic ownership."
+      ],
+      "discovery": "Normal admitted bounded origin/creator/account history; no supplied reference signatures.",
+      "historicalRetrieval": "Configured-provider bounded pagination and immutable evidence continuation; provider/decoder limits disclosed, never complete lifetime history.",
+      "support": "Partially supported",
+      "executableDepth": false,
+      "withdrawalControls": "No LaunchLab-specific release/vesting/admin-control qualification.",
+      "liveValidationEvidence": "Implementation/source and recorded regression evidence; final protocol breadth and fresh independent hosted qualification remain separate gates."
+    },
+    {
+      "architecture": "Jupiter Lock",
+      "validatedScope": "Direct V2 create/claim and narrow current escrow/account observations.",
+      "creatorAttribution": "No token-creator inference from a lock depositor, recipient or program owner.",
+      "supportedInstructionVersions": "Pinned jup-ag/lock-sdk IDL0.4.0 commit e8a407a08cdc8ba276150ce665e67b599bfa947e; supported direct create/claim only.",
+      "transactionDecoding": "Canonical escrow/ATA, exact transferChecked and self-CPI event, creation schedule and account-delta proof; deposits/withdrawals are separate flows, claim is not sale.",
+      "allocationControl": "At most3 allocations in finalized current snapshot plus optional sliced upgradeable-loader header, within18request ceiling and2reserved reads. Current presentation freshness60seconds; creation/claim history never substitutes for current balance.",
+      "liquidityAssessment": "Not a liquidity pool depth calculator.",
+      "limitations": [
+        "Unsupported cancellation/recipient-update instructions, hook remaining accounts and arbitrary versions reject.",
+        "Observed update/cancel modes describe rights, not permanent lock, beneficiary economic ownership or administrative-code equivalence.",
+        "Program upgrade authority is header-only evidence; bytecode/internal overrides remain unassessed."
+      ],
+      "discovery": "Normal admitted bounded origin/creator/account history; no supplied reference signatures.",
+      "historicalRetrieval": "Configured-provider bounded pagination and immutable evidence continuation; provider/decoder limits disclosed, never complete lifetime history.",
+      "support": "Partially supported",
+      "executableDepth": false,
+      "withdrawalControls": "At most3 allocations in finalized current snapshot plus optional sliced upgradeable-loader header, within18request ceiling and2reserved reads. Current presentation freshness60seconds; creation/claim history never substitutes for current balance.",
+      "liveValidationEvidence": "Implementation/source and recorded regression evidence; final protocol breadth and fresh independent hosted qualification remain separate gates."
+    },
+    {
+      "architecture": "Streamflow escrow",
+      "validatedScope": "Supported funding/source transfer binding, fresh metadata and escrow controls.",
+      "creatorAttribution": "Sender/beneficiary roles do not establish token creator or common economic control.",
+      "supportedInstructionVersions": "Pinned streamflow-finance/rust-sdk state source63df7d7b831340daa27f31d007eec2a98380364c; supported fixed layouts only.",
+      "transactionDecoding": "Verified original sender transfer distinguishes escrow deposit and protocol fee; bounded material-account genesis retrieval.",
+      "allocationControl": "Current supported schedule/withdrawal/cancel controls from fresh bound metadata/escrow; optional program upgrade header separately assessed.",
+      "liquidityAssessment": "Not a pool depth/LP custody calculator.",
+      "limitations": [
+        "Unsupported layouts and unavailable current account evidence stay unresolved.",
+        "Program ownership alone is not permanent locking; historical funding is not current escrow balance."
+      ],
+      "discovery": "Normal admitted bounded origin/creator/account history; no supplied reference signatures.",
+      "historicalRetrieval": "Configured-provider bounded pagination and immutable evidence continuation; provider/decoder limits disclosed, never complete lifetime history.",
+      "support": "Partially supported",
+      "executableDepth": false,
+      "withdrawalControls": "Current supported schedule/withdrawal/cancel controls from fresh bound metadata/escrow; optional program upgrade header separately assessed.",
+      "liveValidationEvidence": "Implementation/source and recorded regression evidence; final protocol breadth and fresh independent hosted qualification remain separate gates."
     }
   ],
   "retainedOnchainReplayReceipts": [
@@ -275,5 +454,21 @@
         "LP locks and all-pool inventory are unverified; withdrawal exposure is a conservative upper bound."
       ]
     }
-  ]
+  ],
+  "supportDefinitions": {
+    "Fully supported and independently qualified": "All documented dimensions of the explicitly bounded mechanism have acceptance evidence on the final candidate; this label never implies universal protocol support.",
+    "Partially supported": "Only the enumerated mechanisms and versions are implemented; some dimensions or final independent/hosted qualification remain incomplete.",
+    "Unsupported": "No supported direct decoder/calculator for the stated dimension; external routing and account ownership do not establish protocol support."
+  },
+  "qualificationEvidence": {
+    "revision23KnownHosted": "DCTY, ANSEM and CATE known-token hosted observations are available. ANSEM warm recovery includes22 accepted creator events/0rejected/0pending, original650M transfer and35 downstream observations. These are bounded known-token observations, not unseen-token generalization.",
+    "revision22RecordedReplays": "Original3 and subsequent7 transfer patterns and12 legacy reference trades have recorded exact-identity preservation evidence; recorded replay is not live autonomous rediscovery on revision23.",
+    "fresh20": "Do not label independently qualified before all40 cold/warm captures are immutable and post-scan independent references/comparison complete. Token catalog selection metadata is not intelligence acceptance.",
+    "priorLiquidity": "Existing retainedOnchainReplayReceipts retain their original date/SHA/scope. Historical live identity/calculator observations do not certify revision23 hosted end-to-end qualification.",
+    "performance": "Known ANSEM warm full report11791ms exceeds10000ms; ten-second full-report requirement remains unqualified.",
+    "revision24CorrectionBoundary": {
+      "status": "Implemented but awaiting verification",
+      "scope": "Validated observation-hint continuation, fresh receipt anchored compact legacy supersession, synchronous separate report opening and commit-triggered saved-report delivery; genuine conflicts remain quarantined. Exact-SHA full regression, CI and fresh/live qualification pending."
+    }
+  }
 }

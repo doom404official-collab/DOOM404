@@ -39,6 +39,7 @@ test('production import graph excludes reference fixtures and known fixture mint
  const root=new URL('../',import.meta.url).pathname,seen=new Set(),pending=[];const walk=p=>{for(const f of fs.readdirSync(p,{withFileTypes:true})){const n=path.join(p,f.name);if(f.isDirectory())walk(n);else if(/\.(js|jsx|mjs)$/.test(n))pending.push(n);}};walk(path.join(root,'app'));
  const forbidden=['98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump','9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump','Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump','9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump','3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f'];
  while(pending.length){const file=pending.pop();if(seen.has(file))continue;seen.add(file);const source=fs.readFileSync(file,'utf8');for(const mint of forbidden)assert.ok(!source.includes(mint),path.relative(root,file)+' retains fixture mint');
+  for(const identity of ['0596510d6dc07e1dce934fba0dcf96a5594b38807383bd6d829d9d6fe441177b','77f749040d291e057c546d1f4872f4de9432bdda4be512a0dc94bda14bc20daa','474029636'])assert.ok(!source.includes(identity),path.relative(root,file)+' retains reference-specific snapshot/hash dependency');
   for(const m of source.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/g)){if(!m[1].startsWith('.'))continue;const p=path.resolve(path.dirname(file),m[1]),target=[p,p+'.mjs',p+'.js',p+'.jsx'].find(f=>fs.existsSync(f)&&fs.statSync(f).isFile());if(!target)continue;assert.ok(!/\/(tests|scripts)\//.test(target),'Runtime must not import reference fixtures');pending.push(target);}
  }
  assert.ok(seen.size>100);

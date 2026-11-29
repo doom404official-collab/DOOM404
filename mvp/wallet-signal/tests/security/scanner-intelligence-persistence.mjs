@@ -48,6 +48,15 @@ try{
  const rotated={...observation,tokenIssuanceEvidence:{schemaVersion:1,mint,facts:[]},materialTransferInvestigations:[]};
  assert.equal((await db.query('select public.scanner_finish_investigation_v1($1,$2,$3) as r',[mint,owner,rotated])).rows[0].r,true);
  assert.equal((await db.query("select count(*)::int n from public.scanner_token_fact_evidence where namespace='runtime'")).rows[0].n,4);
+ // Jupiter Lock categories use the existing service-owned immutable creator archive.
+ // Normal CAS and qualification triggers preserve exact distinct deposit/claim rows.
+ const vesting=structuredClone(observation);vesting.creator.events=['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].map((type,i)=>({...structuredClone(e),type,signature:(i?'D':'C').repeat(88),protocol:'JupiterLock',escrowInstructionVerified:true,decoderVersion:'jupiter-lock-v2-escrow-boundary-v1',evidenceProvenance:{...e.evidenceProvenance,transactionSignature:(i?'D':'C').repeat(88),decoderVersion:'jupiter-lock-v2-escrow-boundary-v1'}}));
+ await db.query("update public.scanner_token_investigations set expires_at=clock_timestamp()-interval '1 second' where mint=$1",[mint]);
+ assert.equal((await db.query('select public.scanner_claim_investigation_v1($1,$2) as r',[mint,owner])).rows[0].r.status,'claimed');
+ assert.equal((await db.query('select public.scanner_finish_investigation_v1($1,$2,$3) as r',[mint,owner,vesting])).rows[0].r,true);
+ await db.query('insert into public.scanner_qualification_observations(run_id,candidate_sha,mint,phase,observation,metrics) values($1,$2,$3,$4,$5,$6)',['2-2','c'.repeat(40),mint,'cold',vesting,{}]);
+ for(const namespace of ['runtime','qualification:2-2'])assert.deepEqual((await db.query("select evidence_type,amount_raw::text from public.scanner_creator_evidence where namespace=$1 and evidence_type like 'ESCROW_%' order by evidence_type",[namespace])).rows,[{evidence_type:'ESCROW_DEPOSIT',amount_raw:e.amountRaw},{evidence_type:'ESCROW_WITHDRAWAL',amount_raw:e.amountRaw}]);
+ assert.equal((await db.query("select public.scanner_retain_creator_evidence_v1('runtime',$1) as n",[vesting])).rows[0].n,0);
  const malformed=structuredClone(observation);malformed.creator.events[0].evidenceProvenance.mint='9'.repeat(32);await assert.rejects(db.query("select public.scanner_retain_creator_evidence_v1('runtime',$1)",[malformed]),/EVIDENCE_IDENTITY_MISMATCH/);
  await assert.rejects(db.query('delete from public.scanner_creator_evidence'),/permission denied/);
  await assert.rejects(db.query('delete from public.scanner_token_fact_evidence'),/permission denied/);

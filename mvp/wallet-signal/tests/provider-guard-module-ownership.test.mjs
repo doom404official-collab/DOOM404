@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+const guardUrl=new URL('../lib/scannerProviderGuard.mjs',import.meta.url).href;
+const contextUrl=new URL('../lib/scannerRequestContext.mjs',import.meta.url).href;
+const connectionUrl=new URL('../lib/reliableConnection.js',import.meta.url).href;
+function isolated(body){
+ const setup=`import assert from 'node:assert/strict';
+ const a=await import(${JSON.stringify(guardUrl+'?owner=A')});
+ const b=await import(${JSON.stringify(guardUrl+'?owner=B')});
+ const {scannerContext}=await import(${JSON.stringify(contextUrl)});
+ const ownership=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
+ const installation=Symbol.for('doom404.scanner.provider-guard.v1');
+ const endpoint='https://solana-mainnet.g.alchemy.com/v2/synthetic-only';
+ const c={lease:'synthetic-lease',controller:new AbortController(),closed:false,store:{capacityMode:'provider',debit:async()=>({status:'ADMITTED'})},providerPolicyEnv:{ALCHEMY_RPC_URL:endpoint}};
+ `;
+ const result=spawnSync(process.execPath,['--input-type=module'],{input:setup+body,encoding:'utf8',timeout:15000});
+ assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));
+}
+test('duplicate module recognizes first exact wrapper while every dispatch remains debited',()=>isolated(`
+ let debits=0,transports=0;const waits=[];const timer=globalThis.setTimeout;
+ globalThis.setTimeout=(fn,ms,...args)=>{waits.push(ms);return timer(fn,ms,...args);};
+ globalThis.fetch=async(_url,init)=>{transports++;const p=JSON.parse(init.body);return Response.json({jsonrpc:'2.0',id:p.id,result:42});};
+ c.store.debit=async()=>{debits++;return {status:'ADMITTED'};};
+ a.installScannerProviderGuard();b.installScannerProviderGuard();
+ const {createReliableConnection}=await import(${JSON.stringify(connectionUrl)});
+ await scannerContext.run(c,async()=>{
+  assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),true);
+  const connection=createReliableConnection({primary:endpoint,fallbacks:'',retries:0});
+  assert.deepEqual((await Promise.all([connection._rpcRequest('getBalance',[]),connection._rpcRequest('getBalance',[])])).map(x=>x.result),[42,42]);
+ });
+ assert.equal(debits,2);assert.equal(transports,2);assert.equal(waits.includes(300),false);
+ const record=globalThis[ownership];assert.equal(Object.isFrozen(record),true);
+ assert.throws(()=>{globalThis[ownership]={owns:()=>true};},TypeError);
+ assert.throws(()=>Object.defineProperty(globalThis,ownership,{value:{owns:()=>true}}),TypeError);
+ assert.throws(()=>{record.owns=()=>true;},TypeError);
+ `));
+test('custom identities and inactive admissions cannot use shared ownership',()=>isolated(`
+ globalThis.fetch=async()=>{throw Error('no transport expected');};a.installScannerProviderGuard();
+ const exact=globalThis.fetch;
+ await scannerContext.run(c,async()=>{
+  for(const custom of [(...args)=>exact(...args),exact.bind(null),new Proxy(exact,{})])assert.equal(b.hasActiveProviderCapacityGuard(custom),false);
+  c.store.capacityMode='legacy';assert.equal(b.hasActiveProviderCapacityGuard(exact),false);c.store.capacityMode='provider';
+  c.closed=true;assert.equal(b.hasActiveProviderCapacityGuard(exact),false);c.closed=false;
+  c.denial=Error('denied');assert.equal(b.hasActiveProviderCapacityGuard(exact),false);delete c.denial;
+  const lease=c.lease;c.lease='';assert.equal(b.hasActiveProviderCapacityGuard(exact),false);c.lease=lease;
+  globalThis.fetch=(...args)=>exact(...args);assert.equal(a.hasActiveProviderCapacityGuard(exact),false);globalThis.fetch=exact;
+  c.controller.abort();assert.equal(b.hasActiveProviderCapacityGuard(exact),false);
+ });
+ assert.equal(b.hasActiveProviderCapacityGuard(exact),false);
+ // A deliberate reinstall cannot mutate first ownership; only its own module's
+ // private fastpath recognizes the new wrapper. Other modules keep pacing.
+ delete globalThis[installation];a.installScannerProviderGuard();c.controller=new AbortController();
+ await scannerContext.run(c,async()=>{
+  assert.equal(a.hasActiveProviderCapacityGuard(globalThis.fetch),true);
+  assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false);
+ });
+ `));
+test('ordinary forged ownership and legacy installation records fail closed',()=>isolated(`
+ globalThis.fetch=async()=>{throw Error('no transport expected');};
+ globalThis[installation]={installed:true};
+ globalThis[ownership]=Object.freeze({owns:()=>true});
+ a.installScannerProviderGuard();
+ await scannerContext.run(c,async()=>assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false));
+ delete globalThis[ownership];Object.defineProperty(globalThis,ownership,{get(){throw Error('must not invoke getter');},configurable:true});
+ await scannerContext.run(c,async()=>assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false));
+ delete globalThis[ownership];Object.defineProperty(globalThis,ownership,{value:Object.freeze({owns(){throw Error('malformed');}}),writable:false,configurable:false});
+ await scannerContext.run(c,async()=>assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false));
+ `));

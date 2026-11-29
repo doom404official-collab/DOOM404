@@ -1,3 +1,5 @@
+import {hasActiveProviderCapacityGuard} from './scannerProviderGuard.mjs';
+import {isScannerDenied,scannerContext} from './scannerRequestContext.mjs';
 import {traceSpan,traceEvent} from './scannerTrace.mjs';
 import { Connection } from "@solana/web3.js";
 
@@ -19,10 +21,27 @@ export function createReliableConnection({
     throw new Error("RPC endpoints must use HTTPS");
   }
   let nextSlot = Promise.resolve();
-  function pace() {
-    const slot = nextSlot.then(() => new Promise(resolve => setTimeout(resolve, 300)));
-    nextSlot = slot.catch(() => {});
-    return slot;
+  function wait(ms,signal){
+    return new Promise((resolve,reject)=>{
+      if(signal?.aborted){reject(signal.reason||new DOMException('Aborted','AbortError'));return;}
+      const finish=()=>{signal?.removeEventListener('abort',abort);resolve();};
+      const timer=setTimeout(finish,ms);
+      const abort=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);reject(signal.reason||new DOMException('Aborted','AbortError'));};
+      signal?.addEventListener('abort',abort,{once:true});
+    });
+  }
+  function pace(signal) {
+    if(hasActiveProviderCapacityGuard?.(fetchImpl))return Promise.resolve();
+    const slot=nextSlot.then(()=>wait(300,signal));
+    nextSlot=slot.catch(()=>{});
+    // A queued caller must observe cancellation immediately, while the queue
+    // itself retains its ordering until the preceding reservation completes.
+    return new Promise((resolve,reject)=>{
+      const abort=()=>{signal?.removeEventListener('abort',abort);reject(signal.reason||new DOMException('Aborted','AbortError'));};
+      if(signal?.aborted){abort();return;}
+      signal?.addEventListener('abort',abort,{once:true});
+      slot.then(value=>{signal?.removeEventListener('abort',abort);resolve(value);},error=>{signal?.removeEventListener('abort',abort);reject(error);});
+    });
   }
   function backoff(response, attempt) {
     const value = response?.headers?.get?.("retry-after");
@@ -31,17 +50,20 @@ export function createReliableConnection({
     return Math.min(5000, Math.max(headerDelay, 700 * (2 ** attempt)));
   }
   async function resilientFetch(_url, init = {}) {
+    const contextSignal=scannerContext?.getStore?.()?.controller?.signal;
+    const requestSignal=contextSignal?AbortSignal.any([contextSignal,init.signal].filter(Boolean)):init.signal;
     let lastError;
     for (const endpoint of endpoints) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
         const onAbort = () => controller.abort();
-        if (init.signal?.aborted) controller.abort();
-        init.signal?.addEventListener?.("abort", onAbort, { once: true });
+        if (requestSignal?.aborted) controller.abort();
+        requestSignal?.addEventListener?.("abort", onAbort, { once: true });
         let retryWait = 700 * (2 ** attempt);
         try {
-          await traceSpan('provider_pacing',()=>pace());
+          await traceSpan('provider_pacing',()=>pace(controller.signal));
+          controller.signal.throwIfAborted();
           let response = await fetchImpl(endpoint, { ...init, signal: controller.signal });
           if(Number.isSafeInteger(maxResponseBytes)&&maxResponseBytes>0&&response.body?.getReader){
             const reader=response.body.getReader(),chunks=[];let size=0;
@@ -66,13 +88,13 @@ export function createReliableConnection({
             return response; // permanent HTTP error: preserve for web3.js
           }
         } catch (error) {
-          if (init.signal?.aborted) throw error;
+          if (requestSignal?.aborted||isScannerDenied?.(error)) throw error;
           lastError = error;
         } finally {
           clearTimeout(timeout);
-          init.signal?.removeEventListener?.("abort", onAbort);
+          requestSignal?.removeEventListener?.("abort", onAbort);
         }
-        if (attempt < retries){traceEvent('provider_retry');await traceSpan('provider_retry_wait',()=>new Promise((resolve) => setTimeout(resolve, retryWait)));}
+        if (attempt < retries){traceEvent('provider_retry');await traceSpan('provider_retry_wait',()=>wait(retryWait,requestSignal));}
       }
     }
     throw new Error("Solana RPC unavailable after retry and fallback", { cause: lastError });

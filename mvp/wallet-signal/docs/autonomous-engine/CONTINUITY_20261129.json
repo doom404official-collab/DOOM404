@@ -1,6 +1,6 @@
 {
-  "status": "Partially complete",
-  "sourceSha": "3ffc1d789e883975542f3ebaeef09934a308c651",
+  "status": "BLOCKED",
+  "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
   "sourceTree": "15bde3e8e1aca4bcb0f944e153cca4c244a9ef4a",
   "decoderEpoch": 23,
   "investigationRevision": 23,
@@ -13,8 +13,21 @@
     "scope": "Required scanner exact-SHA CI success;not intelligence accuracy certificate."
   },
   "ci": {
-    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46262351287",
-    "status": "success"
+    "runId": 46275951526,
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46275951526",
+    "security": "PASSED",
+    "regression": "PASSED",
+    "localRegressionTests": 3283,
+    "failed": 0,
+    "skipped": 0,
+    "securityTests": 31,
+    "capacityPostgresAssertions": 151,
+    "localBrowserChecks": 353,
+    "countsOverlap": true,
+    "regressionTests": 3283,
+    "browserChecks": 353,
+    "productionBuild": "PASSED",
+    "postgres": "PASSED"
   },
   "runtimeAudit": {
     "files": 243,
@@ -22,11 +35,10 @@
     "digest": "9962aec8534bde0aaacdcd5fc5d1d9e35e4e241b5a6ffe021b2db192dd68a87f"
   },
   "deployment": {
-    "id": "dpl_EnmFpp2gMBgYzCe5UFHg3F8kG8wk",
-    "url": "https://doom404-wallet-signal-gsncru1lc-doom-404.vercel.app",
+    "id": "dpl_EckUsgTBib1mXdcDLiVfRrXvLWms",
+    "url": "https://doom404-wallet-signal-qmpl9xqjn-doom-404.vercel.app",
     "state": "READY",
-    "approvedCurrentIdentityBound": true,
-    "liveValidated": "Partially complete"
+    "target": "preview"
   },
   "offlineEvidence": {
     "qualifiedPurchase": "Actual saved proof survives three empty-receipt warm restorations;exact raw amount retained privately.",
@@ -80,7 +92,7 @@
     "scope": "All40captured is not40successes or intelligence qualification. No cold-start,global precision/recall or complete lifetime claim."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Begin authorized independent postscan reference collection/comparison now that all40 capture integrity gate is complete;keep independent discovery separate from assertion-selected receipt verification. Preserve every failure including warm18nullfullrender. Continue authorized remaining known-token/pattern hosted scans without changing frozen source. Complete event/creator metrics and hosted lifecycle/performance limits,then update same five sanitized report identities. Manual raw-capture persistence remains stopped after11verified copies and automatic-review rejection;no workaround. Production unchanged.",
+  "nextAction": "Finish full-response independent20token comparison and slow full-report path; verify provider-policy/principal continuity before expiry; preserve Basket original-eight limitation; physical Android then separate owner production authorization. Never resume manual qualification capture inserts or raw upload workarounds.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
@@ -142,5 +154,91 @@
   },
   "remainingGenuineUnknowns": {
     "BasketOriginalEight": "Exact original cohort membership,balances and observation timestamp remain unavailable. Laterfive/currentnew8not substitutes."
+  },
+  "releaseReady": false,
+  "productionPromoted": false,
+  "latestIntegrationSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
+  "previousCheckpoint": "da83ceef13073ec7a66156df1d32ffa4c9ba1640",
+  "updatedAt": "2026-11-29T15:11:01.386383+00:00",
+  "recovery": {
+    "workingTreeRecovered": true,
+    "uncommittedCorrectionsRecovered": true,
+    "original3281LogRecovered": true,
+    "original3281Reproduced": true,
+    "newerRemoteWorkOverwritten": false,
+    "recoverySourceTree": "6dadfba5891656f68f5b75577c897d6c86bfb713",
+    "savedAssessmentSourceTree": "eb9b9284df16d069598d94bd52bcd1af6b244588",
+    "sourcePaths": 243,
+    "apiRoutes": 32,
+    "unresolvedLiteralRelativeImports": 0,
+    "knownQualificationMintLiteralFiles": 0
+  },
+  "savedAssessment": {
+    "previousHostedGate": "FAILED: displayed coverage and critical findings expired when reopening saved reports",
+    "correction": "Re-evaluate the saved assessment at committed row updatedAt/createdAt and label its historical snapshot time; live evidence expiry remains enforced.",
+    "localDayLaterBrowserChecks": "PASSED in notification and polling-fallback modes, with identical assessment text and zero new provider requests",
+    "latestHostedVerification": "PASSED: natural age305,603ms,all five tabs and full overview text unchanged after reload;explicit saved historical timestamp retained.",
+    "naturalAgeMs": 305603,
+    "hostedReopenProviderDebitUnitsBefore": 41714,
+    "hostedReopenProviderDebitUnitsAfter": 41714
+  },
+  "warm429": {
+    "reportedFailure": "HTTP429 on final creator and retained-evidence reads",
+    "exactHistoricalResponseUnavailable": true,
+    "originalRuntimeLogsRecovered": false,
+    "hourly360CauseProven": false,
+    "counterEvidence": "The execution window contains a client60/minute bucket at its ceiling at13:03UTC. The13:00hour bucket peaked213,below360. A later snapshot capture timestamp is not the failed request timestamp.",
+    "mostSupportedExplanation": "Application client-minute admission limit; exact request correlation remains NOT VERIFIED",
+    "providerCapacityExhaustionDemonstrated": false,
+    "guardsRemoved": false,
+    "retryAdmissionHeadroomVerified": true
+  },
+  "qualificationIndependentReview": {
+    "tokens": 20,
+    "assertedCreatorTokens": 12,
+    "unresolvedCreatorTokens": 8,
+    "creatorRoleChecksCompleted": 4,
+    "assertionsAcrossPhases": 42,
+    "tokenBoundariesCorroborated": 34,
+    "unreviewableAssertionsMissingReceipts": 8,
+    "missingUniqueReceipts": 4,
+    "independentSignaturePagesComplete": 20,
+    "signaturesPerPageLimit": 15,
+    "independentReceiptAttempts": 40,
+    "completeReceipts": 2,
+    "truncatedReceiptsRejected": 38,
+    "originalColdIdentityLossInWarm": 0,
+    "precision": null,
+    "recall": null,
+    "scope": "Token-boundary checks do not certify all creator attribution, exact settlement economics, material recipients, holders, liquidity, false-negative rate or lifetime history."
+  },
+  "nextActions": [
+    "Restore a complete-response authorized reference-execution path; finish independent20token creator, settlement, recipient, holder and liquidity comparisons without copying rejected archives.",
+    "Resolve the remaining slow full-report path without dropping evidence or changing the ten-second definition.",
+    "Refresh Helius provider telemetry and review capacity/principal renewal before the launch-day expiry.",
+    "Recover Basket original-eight evidence if available; preserve the explicit limitation otherwise.",
+    "Obtain physical Android acceptance after mandatory engineering and evidence gates pass. Production promotion still requires explicit owner authorization."
+  ],
+  "capacityRecoveryVerification": {
+    "active": true,
+    "providerAware": true,
+    "separateAuthenticatedEngineeringLane": true,
+    "productionReservesProtected": true,
+    "securityControlsRetained": true,
+    "legacyAggregateRpcCapsDisabled": true,
+    "paidCommitmentIncrease": false,
+    "renewalBeforeLaunchRequired": true,
+    "freshHeliusTelemetry": "NOT VERIFIED"
+  },
+  "archiveReadOnlyAudit": {
+    "copies": 11,
+    "sourceHashesMatched": 11,
+    "embeddedObservationsMatched": 11,
+    "mintPhaseCandidateBindingsMatched": 11,
+    "qualificationCreatorRows": 16,
+    "qualificationFactRows": 0,
+    "newManualArchiveWrites": 0,
+    "recordsDeletedOrAltered": 0,
+    "rawCapturesUploaded": false
   }
 }

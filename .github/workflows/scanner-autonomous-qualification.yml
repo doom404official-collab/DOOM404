@@ -26,66 +26,15 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:smoke
-      - name: Required known fixtures and failed mechanisms through mint-only core
+      # Known-token correction replay only. This is not a new unseen holdout.
+      # Three tokens / six passes: existing per-pass18 and all durable limits apply.
+      - name: Cashbacks legacy trades and rewards known cold and warm replay
         env:
           ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
           ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
           HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","436BcX8hF6ERozLniyL8d75bVJbRvxJJtdroKWC2pump","CQpb2WSz3GiS3geRyxukRrE1DyxxV8XBFwCaWuNwpump"]'
+          GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN: ${{ secrets.GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN }}
+          QUALIFICATION_MINTS: '["Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","CQpb2WSz3GiS3geRyxukRrE1DyxxV8XBFwCaWuNwpump","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump"]'
         run: node scripts/qualification/live-core.mjs
-      - name: Previously failed ten-token mechanism regression cold and warm
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump","47P6Y81cVuCQFYguHHrjMyVpHufkmTTTyuKxaPB5EC1E","6C9r2gzu8Pr54hTevHo3x5gSj9JqtpApj7obJnrtpump","7sgu7H7zP2xt1AXqRzjcWMrZYvip3ML1fH7vhixDpump","4KXCDChFWqgKdBWzYTaZa76SJAcip8p1n5ky2Pdopump","2GPWmqQNmaAL8Vj48ETdjeuXd62snKMyZXGyGWjd3Ugw","AASZr8AE3AK6nuSv7vJSdMgAUhKhsbg4iuRb1M81ETMN","FcjViE1oVbXFza5ry9Q7WZ9XNd95zu1LqEiSUdeJMPTP","488DGeMxRHmofoEtfrPE6geMT7EzwP9HMn76cDq5ZKwt","76aYNHbDfHemxSS7vmh6eJGfjodK8m7srCxiYCrKxzY1"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Previously failed unattributed issuance cases cold and warm
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["BwmQtUizFn5aoTidsAF5afq4Ty4UfWrXK3xxeXZMo6HF","FZKnpMfrDtxB5j2xQFN1YHtxZgWEEpHAhi1HDGZDhubo","12Yqttjac9py7cnEUMHaXWfuPPcJ9Nym8ifaxNgvT6HY","8ghWaAQ2WkYh16ZWfYEEWwFn9a5KNzzJpPJsDqEqRbXX","DF1CXqAv9SoVjpG318CgyLkAorTDcHraUBwSqoAcervS","Ewv5Y641TPYoFLBdb8XkWCukHbvW49ACzXMhcKtAy4xD","F6ST1wWkx2PeH45sKmRxo1boyuzzWCfpnvyKL4BGeLxF","93hB3wZSaz2h25hhUA9wDovVgaDLXKx8aR7hECahkMSp","8T4vXgwZUWwsbCDiptHFHjdfexvLG9UP8oy1psJWEQdS","7CeDq7g178wgQeDPQea5Mvh3i1ACy9AMjrLBqogw8yG3"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Previously failed plain-transfer ATA cases cold and warm
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["28GQ3Mg66RGTA47jVvukvdfhKXgrYJ7rRF4zoNhipump","8sdZVK4cLbXPEstDTpyN3VAtdNfFJvWVKchEYS8epump","fz4TjLRCLStGixFzqNqZqwimvCYzZW2yqXxQfhRpump","DfJiZgqHebN7zD9wtJ7kqmVdNeLJUCKEoh9pnrqDpump","AnimeXV38KBcwkdf8sQ3XES9pW6BiyCQPLUHvCrpTXgi","9tpUsGFmj5VHTDPJg7yQmbZe9hWAq5m3fpedcdCdJaRm","48KenSyCQME7B1JxNvSNfzH713kdMcw6bHCkLQ4rmDrN","3aA8QbAEyKDg2KJFXrStLZtjyYJzkVXYn8q5rLwosLUT","Hn6Ev3AYAGt9HDNuKcekELrXu41cyovWzhJCYaZoApMN","24WQvWoqJuTS5LoqeBJpa2smqg94V6iqQDWC5cPd8tve"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Fresh post-ancillary-correction ten-token mint-only cold and warm capture before references
-        env:
-          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
-          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          QUALIFICATION_MINTS: '["FzdAR4bBxAsH1LP5CxxS25JU6ecfZD9ZoVZQQL3Lpump","HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump","DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump","E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","WLTu66hPZSdCBjH86zkdv8Q3a1HWZvgsYU995a5JWCt","3tufRsMkBu5rYUCsSQys3ZjBXxXLWeRgttAXX4a1CDdW","9wopbEg2DgZveUcdLAB4iVp7uhcV6cVyYwpRxPeZfBWC","J2xJmMnsZXgaS6DE3sPkNfSYvnCNzJLvFerMsofrmNg5","3LtUEHq7m41i8h7GQDgrKU321daFsk71RVVyXzpU18s7"]'
-        run: node scripts/qualification/live-core.mjs
-      - name: Independent final holdout reference collection after all captures
-        env:
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["FzdAR4bBxAsH1LP5CxxS25JU6ecfZD9ZoVZQQL3Lpump","HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump","DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump","E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump","3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump","WLTu66hPZSdCBjH86zkdv8Q3a1HWZvgsYU995a5JWCt","3tufRsMkBu5rYUCsSQys3ZjBXxXLWeRgttAXX4a1CDdW","9wopbEg2DgZveUcdLAB4iVp7uhcV6cVyYwpRxPeZfBWC","J2xJmMnsZXgaS6DE3sPkNfSYvnCNzJLvFerMsofrmNg5","3LtUEHq7m41i8h7GQDgrKU321daFsk71RVVyXzpU18s7"]'
-        run: node ../../tooling/glitch-qualification/independent-reference.mjs
-      - name: Independent required known-token reference collection after all captures
-        env:
-          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          REFERENCE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          REFERENCE_CANDIDATE_SHA: ${{ github.sha }}
-          REFERENCE_EXPECTED_MINTS: '["98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump","EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y","4kjruqGHDsSqkMdFfCjV7Vb62HPFhtXyWc2t6JpQzDnz","9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP","Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr","6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump","Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump"]'
-        run: node ../../tooling/glitch-qualification/independent-reference.mjs

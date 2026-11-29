@@ -1,3 +1,4 @@
+import {mergeMaterialRecipientEvents} from './materialRecipientArchiveRestore.mjs';
 import {PublicKey} from '@solana/web3.js';
 import {classifyHolderAllocations} from './holderAllocationClassification.mjs';
 const TOKENS=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
@@ -57,26 +58,28 @@ export function verifyRecipientAccountMovements({target,transaction:tx}={}){
   return {status:'verified_account_boundary',reason:null,events};
  }catch{return {status:'rejected',reason:'malformed_transaction',events:[]};}
 }
-export async function investigateMaterialRecipientHistory({target,read,previous=null,now=Date.now,sourceProvider='admitted_rpc'}={}){
+export async function investigateMaterialRecipientHistory({target,read,previous=null,now=Date.now,sourceProvider='admitted_rpc',archivedEvents=[],conflictingInstructionIds=[]}={}){
  const bound=previous?.version===1&&previous.mint===target.mint&&previous.tokenAccount===target.destinationTokenAccount&&previous.originSignature===target.signature&&previous.decoderVersion==='material-recipient-account-boundary-v1';
- const out={version:1,mint:target.mint,tokenAccount:target.destinationTokenAccount,originSignature:target.signature,decoderVersion:'material-recipient-account-boundary-v1',status:'recipient_history_unavailable',events:bound&&Array.isArray(previous.events)?previous.events.slice(0,96):[],diagnostics:[],historyComplete:false,subsequentMovementsComplete:false,checkpoint:bound?previous.checkpoint:null,limitations:['One bounded recipient account window; account transfers do not establish sales or beneficial ownership.']};
+ const out={version:1,mint:target.mint,tokenAccount:target.destinationTokenAccount,originSignature:target.signature,decoderVersion:'material-recipient-account-boundary-v1',status:'recipient_history_unavailable',events:[],diagnostics:[],historyComplete:false,subsequentMovementsComplete:false,checkpoint:bound?previous.checkpoint:null,limitations:['One bounded recipient account window; account transfers do not establish sales or beneficial ownership.']};
+ const previousEvents=bound&&Array.isArray(previous.events)?previous.events:[],blocked=[...conflictingInstructionIds,...(bound&&Array.isArray(previous.conflictingInstructionIds)?previous.conflictingInstructionIds:[])];
  try{
+  const initial=mergeMaterialRecipientEvents([...archivedEvents,...previousEvents],{target,now:now(),conflictingInstructionIds:blocked});out.events=initial.events;out.conflictingInstructionIds=initial.conflictingInstructionIds;out.omittedEventCount=initial.omittedEventCount;out.totalVerifiedEventCount=initial.totalVerifiedEventCount;
   const cursor=bound&&typeof previous.checkpoint?.paginationToken==='string'?previous.checkpoint.paginationToken:null;
   const page=await read('getTransactionsForAddress',[target.destinationTokenAccount,{transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'},...(cursor?{paginationToken:cursor}:{})}]);
   const next=page?.paginationToken??page?.paginationKey??null;
   if(!Array.isArray(page?.data)||page.data.length>12||next!==null&&(typeof next!=='string'||next.length>2048)||next&&next===cursor)throw Error('malformed_or_stalled_page');
-  const seen=new Set(),retained=new Map(out.events.map(e=>[`${e.signature}:${e.instructionIndex}:${e.innerInstructionIndex??'outer'}`,e]));
+  const seen=new Set(),freshEvents=[];
   for(const tx of page.data){const signature=tx?.transaction?.signatures?.[0];if(typeof signature!=='string'||seen.has(signature)){out.diagnostics.push({signature:typeof signature==='string'?signature:null,status:'rejected',reason:'missing_or_duplicate_signature'});continue;}seen.add(signature);
    if(tx.slot<target.slot)continue;
    if(!Number.isSafeInteger(tx.blockTime)||tx.blockTime>Math.floor(now()/1000)){out.diagnostics.push({signature,status:'rejected',reason:'invalid_transaction_time'});continue;}
    const proof=verifyRecipientAccountMovements({target,transaction:tx});out.diagnostics.push({signature,status:proof.status,reason:proof.reason});
-   for(const verifiedEvent of proof.events){const event={...verifiedEvent,sourceProvider,sourceMethod:'getTransactionsForAddress'};const id=`${event.signature}:${event.instructionIndex}:${event.innerInstructionIndex??'outer'}`;const old=retained.get(id);if(old&&JSON.stringify(old)!==JSON.stringify(event))throw Error('conflicting_retained_event');retained.set(id,event);}
+   for(const verifiedEvent of proof.events){const event={...verifiedEvent,sourceProvider,sourceMethod:'getTransactionsForAddress'};freshEvents.push(event);}
   }
-  out.events=[...retained.values()].slice(-96);out.status='bounded_recipient_history_assessed';
+  const merged=mergeMaterialRecipientEvents([...archivedEvents,...previousEvents,...freshEvents],{target,now:now(),conflictingInstructionIds:out.conflictingInstructionIds,preferredInstructionIds:freshEvents.filter(e=>!initial.validatedEvents.some(old=>id(old)===id(e))).map(id)});out.events=merged.events;out.conflictingInstructionIds=merged.conflictingInstructionIds;out.omittedEventCount=merged.omittedEventCount;out.totalVerifiedEventCount=merged.totalVerifiedEventCount;out.status='bounded_recipient_history_assessed';
   const explicit=Object.hasOwn(page,'paginationToken')||Object.hasOwn(page,'paginationKey');
   out.checkpoint={paginationToken:next,addressWindowExhausted:explicit&&!next,paginationMetadataPresent:explicit,observedAt:new Date(now()).toISOString(),historyComplete:false};
   if(out.events.length===96)out.limitations.push('Retained movement summary is capped at96 events; not a complete account archive.');
- }catch(e){out.diagnostics.push({status:'rejected',reason:e.message==='conflicting_retained_event'?'conflicting_retained_event':'recipient_history_provider_or_page_unavailable'});}
+ }catch(e){out.diagnostics.push({status:'rejected',reason:e.message==='MATERIAL_RECIPIENT_FRESH_PROOF_BOUND_EXCEEDED'?'fresh_proof_bound_exceeded':e.message==='conflicting_retained_event'?'conflicting_retained_event':'recipient_history_provider_or_page_unavailable'});}
  return out;
 }
 
@@ -86,14 +89,17 @@ const id=e=>`${e?.signature}:${e?.instructionIndex}:${e?.innerInstructionIndex??
  * A rotating raw cache is not the immutable fact store. Reuse the prior target
  * proof only with an exact surviving verified event and freshly reverified
  * same-mint creator. Return historical primitives, never stale current state. */
-export function retainedMaterialRecipients({mint,creator,events=[],previousObservation,supplyRaw}={}){
- if(previousObservation?.mint!==mint||previousObservation.creator?.creator!==creator||!address(mint)||!address(creator)||!uint(supplyRaw)||BigInt(supplyRaw)===0n||!Array.isArray(previousObservation.materialTransferInvestigations))return [];
+export function retainedMaterialRecipients({mint,creator,events=[],previousObservation,supplyRaw,validatedHistoricalTargets=[]}={}){
+ if(previousObservation?.mint!==mint||previousObservation.creator?.creator!==creator||!address(mint)||!address(creator)||!Array.isArray(previousObservation.materialTransferInvestigations))return [];
  const candidates=new Map(),conflicts=new Set();
  for(const t of previousObservation.materialTransferInvestigations.slice(0,16)){
-  if(t?.mint!==mint||t.creator!==creator||t.classification!=='verified_external_transfer'||t.saleEstablished!==false||t.recipientCreatorControlEstablished!==false||!uint(t.amountRaw)||BigInt(t.amountRaw)*100n<BigInt(supplyRaw)*5n||!Number.isSafeInteger(t.slot)||t.slot<0||!Number.isInteger(t.instructionIndex)||t.instructionIndex<0||t.innerInstructionIndex!=null&&(!Number.isInteger(t.innerInstructionIndex)||t.innerInstructionIndex<0)||typeof t.signature!=='string'||t.signature.length<1||t.signature.length>128||!TOKENS.has(t.tokenProgram)||!Number.isInteger(t.decimals)||t.decimals<0||t.decimals>255||![t.sourceTokenAccount,t.destinationTokenAccount,t.recipientAuthorityAtTransfer].every(address)||t.sourceTokenAccount===t.destinationTokenAccount||t.recipientAuthorityAtTransfer===creator)continue;
+  const historical=validatedHistoricalTargets.find(f=>['mint','creator','signature','slot','instructionIndex','sourceTokenAccount','destinationTokenAccount','recipientAuthorityAtTransfer','amountRaw','decimals','tokenProgram'].every(key=>f?.[key]===t?.[key])&&(f.innerInstructionIndex??null)===(t?.innerInstructionIndex??null));
+  const denominator=historical?.supplyRawAtObservation??supplyRaw;
+  if(!uint(denominator)||BigInt(denominator)===0n)continue;
+  if(t?.mint!==mint||t.creator!==creator||t.classification!=='verified_external_transfer'||t.saleEstablished!==false||t.recipientCreatorControlEstablished!==false||!uint(t.amountRaw)||BigInt(t.amountRaw)*100n<BigInt(denominator)*5n||!Number.isSafeInteger(t.slot)||t.slot<0||!Number.isInteger(t.instructionIndex)||t.instructionIndex<0||t.innerInstructionIndex!=null&&(!Number.isInteger(t.innerInstructionIndex)||t.innerInstructionIndex<0)||typeof t.signature!=='string'||t.signature.length<1||t.signature.length>128||!TOKENS.has(t.tokenProgram)||!Number.isInteger(t.decimals)||t.decimals<0||t.decimals>255||![t.sourceTokenAccount,t.destinationTokenAccount,t.recipientAuthorityAtTransfer].every(address)||t.sourceTokenAccount===t.destinationTokenAccount||t.recipientAuthorityAtTransfer===creator)continue;
   const matched=events.filter(e=>id(e)===id(t));
   if(!matched.length||matched.some(e=>e.mint!==mint||e.creator!==creator||e.type!=='EXTERNAL_TRANSFER_OUT'||e.amountRaw!==t.amountRaw||e.independentlyVerified!==true||e.instructionVerified!==true||!Number.isSafeInteger(e.timestamp)||e.timestamp<=0||(e.slot??e.evidenceProvenance?.slot)!==t.slot||e.sourceTokenAccount!==undefined&&e.sourceTokenAccount!==t.sourceTokenAccount||e.destinationTokenAccount!==undefined&&e.destinationTokenAccount!==t.destinationTokenAccount))continue;
-  const normalized={mint,creator,signature:t.signature,slot:t.slot,instructionIndex:t.instructionIndex,innerInstructionIndex:t.innerInstructionIndex??null,sourceTokenAccount:t.sourceTokenAccount,destinationTokenAccount:t.destinationTokenAccount,recipientAuthorityAtTransfer:t.recipientAuthorityAtTransfer,amountRaw:t.amountRaw,decimals:t.decimals,tokenProgram:t.tokenProgram,classification:'verified_external_transfer',saleEstablished:false,recipientCreatorControlEstablished:false};
+  const normalized={mint,creator,signature:t.signature,slot:t.slot,instructionIndex:t.instructionIndex,innerInstructionIndex:t.innerInstructionIndex??null,sourceTokenAccount:t.sourceTokenAccount,destinationTokenAccount:t.destinationTokenAccount,recipientAuthorityAtTransfer:t.recipientAuthorityAtTransfer,amountRaw:t.amountRaw,decimals:t.decimals,tokenProgram:t.tokenProgram,classification:'verified_external_transfer',saleEstablished:false,recipientCreatorControlEstablished:false,supplyRawAtObservation:denominator,materialityBasis:historical?'verified_historical_supply_observation':'current_mint_snapshot',materialityObservedAt:historical?.observedAt??null};
   const key=id(t),old=candidates.get(key);if(old&&JSON.stringify(old)!==JSON.stringify(normalized)){candidates.delete(key);conflicts.add(key);}else if(!conflicts.has(key))candidates.set(key,normalized);
  }
  return [...candidates.values()].sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);

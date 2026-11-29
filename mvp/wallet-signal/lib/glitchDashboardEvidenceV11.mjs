@@ -30,8 +30,8 @@ export function adaptDashboardEvidence({liquidity:reportedLiquidity,result,exten
   feeExtensionVerified:ext?.verified===true,feeApplicable:fee?.status==='observed'?true:fee?.status==='not_observed'?false:undefined,
   // Resolved schedule is evidence, not verified transfer behavior or a cap-adjusted score.
   feeConfigAuthorityReported:ext?.verified===true&&fee?.configAuthorityReported===true,feeConfigAuthority:fee?.configAuthority});
- const canonical=workerEvidence?.version==='1.1'&&same(workerEvidence)&&same(workerEvidence.canonicalHolder)&&workerEvidence.canonicalHolder.snapshotId==='0596510d6dc07e1dce934fba0dcf96a5594b38807383bd6d829d9d6fe441177b'&&workerEvidence.canonicalHolder.holderSetHash==='77f749040d291e057c546d1f4872f4de9432bdda4be512a0dc94bda14bc20daa'&&workerEvidence.canonicalHolder.contextSlots?.inventory===474029636&&workerEvidence.canonicalHolder.status==='canonical_observation'&&finite(workerEvidence.canonicalHolder.top20SharePct)?workerEvidence.canonicalHolder:null;
- const top20=canonical?canonical.top20SharePct:same(concentration)&&finite(concentration.top20TokenAccountSharePct)?concentration.top20TokenAccountSharePct:undefined;
+ // Stored historical canonical observations remain disclosure-only.
+ const top20=same(concentration)&&finite(concentration.top20TokenAccountSharePct)?concentration.top20TokenAccountSharePct:undefined;
  let holder=scoreHolderIntelligence({top20SharePct:top20});
  const matchedHolder=hasAlignedConcentrationContext(concentration)&&same(concentration)&&same(historicalHolders)&&same(verifiedHolderEnvelope)&&
   !!historicalHolders.jobId&&historicalHolders.jobId===verifiedHolderEnvelope.jobId&&

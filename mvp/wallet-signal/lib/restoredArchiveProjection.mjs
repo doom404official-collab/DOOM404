@@ -29,6 +29,8 @@ export function creatorArchiveSemanticKey(event){
  return JSON.stringify(canonical(proof));
 }
 export const issuanceArchiveSemanticKey=fact=>JSON.stringify(canonical(JSON.parse(JSON.stringify(fact))));
+const jupiterTargetKey=row=>JSON.stringify(canonical(Object.fromEntries(['mint','creator','escrow','tokenAccount','tokenProgram','decimals','creationProofs','withdrawalProofs'].map(k=>[k,row?.[k]??null]))));
+const dynamicJupiter=row=>row?.currentObservation?.currentAccountStateVerified===true||row?.upgradeControl?.programUpgradeAuthorityVerified===true;
 const ledgerFields=['directMintReceivedRaw','launchRaw','externalReceivedRaw','rewardReceivedRaw','ordinaryIncomingRaw','escrowDepositedRaw','protocolEscrowDepositedRaw','escrowWithdrawnRaw','protocolFeesPaidRaw','ordinaryOutgoingRaw','totalAcquiredRaw'];
 function refreshCreatorView(observation){
  const {mint,creator:record}=observation,creator=record?.creator;if(!creator)return;
@@ -36,7 +38,11 @@ function refreshCreatorView(observation){
  if(record.behaviourV2){record.behaviourV2={...record.behaviourV2,ledger,verifiedEventsRecovered:ledger.acceptedCount,historyStatus:ledger.acceptedCount?'incomplete_history_with_recovered_events':'no_matching_events_in_incomplete_history',historyComplete:false,...Object.fromEntries(ledgerFields.map(k=>[k,ledger[k]]))};}
  const wallet=observation.adaptiveCreator?.currentWallet;
  observation.creatorAccounting=reconcileCreatorHistoryWindow({mint,creator,events,closingBalanceRaw:wallet?.rawBalance,closingVerified:!!wallet});
- observation.jupiterLockAllocations=projectJupiterLockHistoricalAllocations({mint,creator,events});
+ const observedTargets=observation.jupiterLockAllocations||[];
+ observation.jupiterLockAllocations=projectJupiterLockHistoricalAllocations({mint,creator,events}).map(row=>{
+  const current=observedTargets.find(old=>dynamicJupiter(old)&&jupiterTargetKey(old)===jupiterTargetKey(row));if(!current)return row;
+  return {...row,...Object.fromEntries(['currentObservation','currentBalanceRaw','currentStateVerified','remainingBalanceVerified','upgradeControl','programUpgradeAuthorityVerified','limitations'].filter(k=>Object.hasOwn(current,k)).map(k=>[k,current[k]]))};
+ });
 }
 /** All archive variants have already been validated and merged before this view
  * projection. Keep every rejected instruction group, so a size limit cannot hide
@@ -48,8 +54,12 @@ export function boundRestoredArchiveObservation(observation,{protectedSignatures
  const out={...observation,creator:observation.creator?{...observation.creator,events:[...(observation.creator.events||[])]}:observation.creator};
  const creator=out.creator?.creator,events=out.creator?.events||[],ledger=creator?summarizeCreatorAcquisitionLedger({mint:out.mint,creator,events,historyComplete:false,attributionComplete:false}):null;
  const rejected=new Set((ledger?.rejected||[]).map(r=>r.id)),groups=new Map(),choices=[];
+ // Current controls were freshly verified during this pass. Their historical
+ // binding proofs must remain in the view; otherwise projection could erase
+ // fresh evidence or attach it to a different escrow/account/schedule.
+ const currentJupiterProofs=new Set((out.jupiterLockAllocations||[]).filter(dynamicJupiter).flatMap(row=>[...(row.creationProofs||[]),...(row.withdrawalProofs||[])].map(identity)));
  for(const event of events){const id=identity(event),group=groups.get(id)||[];group.push(event);groups.set(id,group);}
- for(const [id,group]of groups)if(!rejected.has(id)&&group.every(e=>archivedCreatorEventKeys.has(creatorArchiveSemanticKey(e))&&!protectedSignatures.has(e.signature)))choices.push({type:'creator',id,size:bytes(group)});
+ for(const [id,group]of groups)if(!rejected.has(id)&&!currentJupiterProofs.has(id)&&group.every(e=>archivedCreatorEventKeys.has(creatorArchiveSemanticKey(e))&&!protectedSignatures.has(e.signature)))choices.push({type:'creator',id,size:bytes(group)});
  const issuanceGroups=new Map();for(const fact of out.tokenIssuanceEvidence?.facts||[]){const group=issuanceGroups.get(fact.signature)||[];group.push(fact);issuanceGroups.set(fact.signature,group);}
  for(const [signature,group]of issuanceGroups)if(group.every(fact=>archivedIssuanceFactKeys.has(issuanceArchiveSemanticKey(fact)))&&!protectedSignatures.has(signature))choices.push({type:'issuance',id:signature,size:bytes(group)});
  choices.sort((a,b)=>b.size-a.size||a.type.localeCompare(b.type)||a.id.localeCompare(b.id));

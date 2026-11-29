@@ -66,6 +66,7 @@ test('normal worker cold discovery and warm raw-cache eviction retain distinct e
  const account={executable:false,owner:TOKEN,data:{parsed:{type:'account',info:{mint:targetMint,owner:targetCreator,state:'initialized',tokenAmount:{amount:'1000',decimals:6}}}}};
  let warm=false;const rpc=async(method,p)=>{
   if(method==='getTransactionsForAddress')return {data:p[0]===targetMint?[origin]:warm?[]:[deposit,claim],paginationToken:null};
+  if(method==='getMultipleAccounts')return {context:{slot},value:p[0].map(()=>null)};
   if(method==='getTokenLargestAccounts')return {context:{slot},value:[]};
   if(method==='getTokenAccountsByOwner')return {context:{slot},value:[{pubkey:ut,account}]};
   throw Error('Unexpected '+method);
@@ -73,4 +74,60 @@ test('normal worker cold discovery and warm raw-cache eviction retain distinct e
  const cold=await investigateToken({mint:targetMint,rpc,now});assert.deepEqual(cold.creator.events.filter(e=>e.protocol==='JupiterLock').map(e=>e.type).sort(),['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL']);assert.equal(cold.jupiterLockAllocations.length,1);assert.equal(cold.jupiterLockAllocations[0].historicalDepositedRaw,'200');assert.equal(cold.jupiterLockAllocations[0].observedWithdrawnRaw,'200');
  assert.ok(cold.creator.events.filter(e=>e.protocol==='JupiterLock').every(e=>e.evidenceProvenance?.transactionSignature===e.signature&&e.evidenceProvenance?.amountRaw==='200'));
  warm=true;const previous={...cold,transactionCache:[origin]};const next=await investigateToken({mint:targetMint,rpc,now,previousObservation:previous});assert.equal(next.creator.events.filter(e=>e.protocol==='JupiterLock').length,2);assert.equal(next.jupiterLockAllocations.length,1);assert.equal(next.jupiterLockAllocations[0].currentBalanceRaw,null);assert.equal(next.jupiterLockAllocations[0].historicalDepositedRaw,'200');assert.equal(next.jupiterLockAllocations[0].observedWithdrawnRaw,'200');assert.ok(next.execution.requests<=18);
+});
+import {verifyJupiterLockCurrentAllocation as verifyCurrent,verifyJupiterLockUpgradeHeader as verifyHeader,refreshJupiterLockAllocations as refresh} from '../lib/jupiterLockAllocationControls.mjs';
+const LOADER='BPFLoaderUpgradeab1e11111111111111111111111';
+function currentFixture(){
+ const target=project({mint,creator,events:run(fixture()).events})[0],b=Buffer.alloc(296),t=Buffer.alloc(170),m=Buffer.alloc(166);
+ createHash('sha256').update('account:VestingEscrow').digest().subarray(0,8).copy(b);pk(recipient).copy(b,8);pk(mint).copy(b,40);pk(creator).copy(b,72);pk(base).copy(b,104);b[136]=PublicKey.findProgramAddressSync([Buffer.from('escrow'),pk(base)],new PublicKey(LOCK))[1];b[137]=2;b[138]=1;b[139]=1;[1000n,60n,100n,50n,2n,0n,900n,0n].forEach((n,j)=>b.writeBigUInt64LE(n,144+j*8));
+ pk(mint).copy(t,0);pk(escrow).copy(t,32);t.writeBigUInt64LE(200n,64);t[108]=1;t[165]=2;t.writeUInt16LE(7,166);m.writeBigUInt64LE(10000n,36);m[44]=6;m[45]=1;m[165]=1;
+ const account=(owner,data)=>({executable:false,owner,space:data.length,data:[data.toString('base64'),'base64']}),args={target,escrowAccount:account(LOCK,b),tokenAccount:account(TOKEN,t),mintAccount:account(TOKEN,m),slot:100,observedAt:'2026-11-29T04:00:00.000Z',now:Date.parse('2026-11-29T04:00:00.000Z')};
+ const programDataAddress=pda([pk(LOCK)],LOADER),p=Buffer.alloc(36),d=Buffer.alloc(64);p.writeUInt32LE(2);pk(programDataAddress).copy(p,4);d.writeUInt32LE(3);d.writeBigUInt64LE(90n,4);d[12]=1;pk(key('upgrade admin')).copy(d,13);
+ return {args,b,t,m,programAccount:{...account(LOADER,p),executable:true},programDataAddress,programDataAccount:{...account(LOADER,d),space:90000},slot:100,observedAt:args.observedAt};
+}
+test('current full IDL state binds PDA mint and same-slot supply denominator',()=>{const f=currentFixture(),r=verifyCurrent(f.args);assert.equal(r.amountRaw,'200');assert.equal(r.supplyRaw,'10000');assert.equal(r.supplySharePct,2);assert.equal(r.recipient,recipient);assert.equal(r.currentAccountStateVerified,true);assert.equal(r.programUpgradeAuthorityVerified,false);assert.equal(r.permanentLockVerified,false);});
+for(const [name,change]of Object.entries({
+ 'stale observation':f=>f.args.now+=60001,
+ 'future observation':f=>f.args.now-=1,
+ 'wrong state owner':f=>f.args.escrowAccount.owner=SYSTEM,
+ 'wrong base':f=>f.args.target.creationProofs[0].base=key('wrong'),
+ 'wrong source schedule':f=>f.args.target.creationProofs[0].schedule.frequency='61',
+ 'unknown account extensions':f=>{f.t.writeUInt16LE(12,166);f.args.tokenAccount.data[0]=f.t.toString('base64');},
+ 'delegate present':f=>{f.t.writeUInt32LE(1,72);f.args.tokenAccount.data[0]=f.t.toString('base64');},
+ 'wrong token mint':f=>{pk(key('othermint')).copy(f.t,0);f.args.tokenAccount.data[0]=f.t.toString('base64');},
+ 'frozen account':f=>{f.t[108]=2;f.args.tokenAccount.data[0]=f.t.toString('base64');},
+ 'wrong token flag':f=>{f.b[139]=0;f.args.escrowAccount.data[0]=f.b.toString('base64');},
+ 'claimed above allocation':f=>{f.b.writeBigUInt64LE(201n,184);f.args.escrowAccount.data[0]=f.b.toString('base64');},
+ 'wrong mint decimals':f=>{f.m[44]=9;f.args.mintAccount.data[0]=f.m.toString('base64');},
+ 'zero supply':f=>{f.m.writeBigUInt64LE(0n,36);f.args.mintAccount.data[0]=f.m.toString('base64');},
+}))test('current controls fail closed: '+name,()=>{const f=currentFixture();change(f);assert.equal(verifyCurrent(f.args),null);});
+test('loader header binds exact programdata pointer, parsed authority has no identity or permanent lock claim',()=>{const f=currentFixture(),r=verifyHeader(f);assert.equal(r.upgradeAuthority,key('upgrade admin'));assert.equal(r.programUpgradeAuthorityVerified,true);assert.equal(r.permanentLockVerified,false);assert.equal(r.deployedCodeAudited,false);f.programDataAddress=key('wrong');assert.equal(verifyHeader(f),null);});
+test('normal refresh uses one allocation batch and one separately bound 64byte header within original budget',async()=>{const f=currentFixture(),calls=[],read=async(method,params)=>{calls.push({method,params});if(method==='getMultipleAccounts'){assert.deepEqual(params[0],[escrow,et,mint,LOCK]);return {context:{slot:100},value:[f.args.escrowAccount,f.args.tokenAccount,f.args.mintAccount,f.programAccount]};}assert.equal(method,'getAccountInfo');assert.equal(params[0],f.programDataAddress);assert.deepEqual(params[1].dataSlice,{offset:0,length:64});return {context:{slot:101},value:f.programDataAccount};};const rows=await refresh({allocations:[f.args.target],read,now:()=>f.args.now,minContextSlot:99,remainingRequests:2});assert.equal(calls.length,2);assert.equal(rows[0].currentBalanceRaw,'200');assert.equal(rows[0].currentStateVerified,true);assert.equal(rows[0].upgradeControl.slot,101);assert.equal(rows[0].currentObservation.slot,100);assert.equal(rows[0].programUpgradeAuthorityVerified,true);});
+test('zero refresh budget clears stale dynamic fields while retaining historical allocation proof',async()=>{const f=currentFixture();let calls=0;const rows=await refresh({allocations:[{...f.args.target,currentBalanceRaw:'999',currentStateVerified:true,currentObservation:{amountRaw:'999'},upgradeControl:{upgradeAuthority:creator}}],read:async()=>{calls++;},remainingRequests:0});assert.equal(calls,0);assert.equal(rows[0].currentBalanceRaw,null);assert.equal(rows[0].currentObservation,undefined);assert.equal(rows[0].creationProofs.length,1);});
+test('unverified current account and header preserve visible historical partial row',async()=>{const f=currentFixture();let calls=0;const rows=await refresh({allocations:[f.args.target],read:async()=>{calls++;throw Error('budget');},remainingRequests:2});assert.equal(calls,1);assert.equal(rows[0].currentStateVerified,false);assert.equal(rows[0].currentBalanceRaw,null);assert.equal(rows[0].creationProofs.length,1);});
+test('known escrow refresh reserves two reads under full creator pagination and holder receipt pressure',async()=>{
+ let origin=JSON.parse(fs.readFileSync(new URL('../docs/forensic-ri76-90/ansem-origin.json',import.meta.url))).response;if(origin?.content?.[0]?.text)origin=JSON.parse(origin.content[0].text);origin=origin.result||origin;
+ const targetMint='9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump',targetCreator=verifyBoundedCreatorOrigin(origin,targetMint).creator,newEt=pda([escrow,TOKEN,targetMint].map(k=>new PublicKey(k).toBuffer()),ATA),rebind=x=>JSON.parse(JSON.stringify(x).replaceAll(mint,targetMint).replaceAll(creator,targetCreator).replaceAll(et,newEt)),f=currentFixture(),slot=origin.slot+1000,now=()=>Date.parse('2026-11-29T04:00:00Z');
+ const retained=rebind(run(fixture()).events[0]);retained.slot=origin.slot+1;retained.timestamp=origin.blockTime+1;retained.evidenceProvenance={slot:retained.slot};
+ pk(targetMint).copy(f.b,40);pk(targetCreator).copy(f.b,72);pk(targetMint).copy(f.t,0);f.args.escrowAccount.data[0]=f.b.toString('base64');f.args.tokenAccount.data[0]=f.t.toString('base64');
+ const mintAccount={executable:false,owner:TOKEN,data:{parsed:{type:'mint',info:{isInitialized:true,supply:'10000',decimals:6}}}},holders=[key('holder-a'),key('holder-b'),key('holder-c')],accounts=[key('holder-token-a'),key('holder-token-b'),key('holder-token-c')],account=(owner,amount)=>({executable:false,owner:TOKEN,data:{parsed:{type:'account',info:{mint:targetMint,owner,state:'initialized',tokenAmount:{amount,decimals:6}}}}}),system={executable:false,owner:SYSTEM,data:['','base64']};
+ const tx=signature=>({version:0,slot,blockTime:origin.blockTime+10,transaction:{signatures:[signature],message:{accountKeys:[{pubkey:targetMint,signer:false}],instructions:[]}},meta:{err:null,preTokenBalances:[],postTokenBalances:[],innerInstructions:[]}});
+ let pages=0,receipts=0,batches=0,headers=0;const rpc=async(method,p)=>{
+  if(method==='getTokenLargestAccounts')return {context:{slot},value:accounts.map(address=>({address}))};
+  if(method==='getMultipleAccounts'){
+   if(p[1].encoding==='base64'&&p[0][0]===escrow){batches++;return {context:{slot},value:[f.args.escrowAccount,f.args.tokenAccount,f.args.mintAccount,f.programAccount]};}
+   if(p[0][0]===targetMint)return {context:{slot},value:[mintAccount,...holders.map(w=>account(w,'100'))]};return {context:{slot},value:holders.map(()=>system)};
+  }
+  if(method==='getAccountInfo'){headers++;assert.deepEqual(p[1].dataSlice,{offset:0,length:64});return {context:{slot},value:f.programDataAccount};}
+  if(method==='getSignaturesForAddress')return Array.from({length:6},(_,j)=>({signature:'holder-'+p[0]+'-'+j,err:null,blockTime:Math.floor(now()/1000)-1,slot}));
+  if(method==='getTokenAccountsByOwner')return {context:{slot},value:[{pubkey:ut,account:account(targetCreator,'800')}]};
+  if(method==='getTransactionsForAddress'){pages++;return {data:Array.from({length:12},(_,j)=>tx('history-'+pages+'-'+j)),paginationToken:'more-'+pages};}
+  if(method==='getTransaction'){receipts++;return tx(p[0]);}throw Error(method);
+ };
+ const r=await investigateToken({mint:targetMint,rpc,now,previousObservation:{mint:targetMint,creator:{creator:targetCreator,events:[retained]},transactionCache:[origin]}});
+ assert.equal(pages,3);assert.equal(batches,1);assert.equal(headers,1);assert.ok(receipts<=5);assert.ok(r.execution.requests<=18);assert.equal(r.jupiterLockAllocations[0].currentBalanceRaw,'200');assert.equal(r.jupiterLockAllocations[0].programUpgradeAuthorityVerified,true);assert.equal(r.jupiterLockControlInputs.length,2);assert.equal(r.creator.events.filter(e=>e.type==='ESCROW_DEPOSIT').length,1);
+});
+test('same strict protocol boundary supports unrelated classic SPL creation and current state',()=>{
+ const classic='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',classicEt=pda([escrow,classic,mint].map(k=>pk(k)),ATA),tx=JSON.parse(JSON.stringify(fixture()).replaceAll(TOKEN,classic).replaceAll(et,classicEt));const movement=run(tx);assert.equal(movement.verified,true);assert.equal(movement.events[0].tokenProgram,classic);
+ const f=currentFixture();f.args.target=project({mint,creator,events:movement.events})[0];f.b[139]=0;f.args.escrowAccount.data[0]=f.b.toString('base64');for(const [name,data]of [['tokenAccount',f.t.subarray(0,165)],['mintAccount',f.m.subarray(0,82)]])f.args[name]={owner:classic,executable:false,space:data.length,data:[data.toString('base64'),'base64']};assert.equal(verifyCurrent(f.args).amountRaw,'200');
 });

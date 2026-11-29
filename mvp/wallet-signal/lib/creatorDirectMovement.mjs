@@ -1,3 +1,4 @@
+import {PublicKey} from '@solana/web3.js';
 import {verifyCreatorSignedTransfer} from './creatorSignedTransferBoundary.mjs';
 const TOKEN='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',TOKEN22='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const ALLOWED=new Set([TOKEN,TOKEN22,'11111111111111111111111111111111','ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL','ComputeBudget111111111111111111111111111111']);
@@ -28,7 +29,13 @@ function verifyCreatorDirectReceipt({mint,creator,signature,transaction:tx}={}){
   const own=xs=>xs.filter(b=>b.mint===mint&&b.owner===creator);
   if([...own(pre),...own(post)].some(b=>!uint(b.uiTokenAmount?.amount)))return null;
   const sum=xs=>own(xs).reduce((n,b)=>n+BigInt(b.uiTokenAmount.amount),0n);if(sum(post)-sum(pre)!==BigInt(amount))return null;
-  return {signature,instructionIndex:p.index,innerInstructionIndex:null,mint,creator,type:isMint?'DIRECT_MINT_RECEIPT':'EXTERNAL_RECEIPT',timestamp:tx.blockTime,amountRaw:amount,independentlyVerified:true,instructionVerified:true,...(isMint?{mintInstructionVerified:true}:{}),purchaseVerified:false,acquisitionMechanism:isMint?'direct_mint_receipt':'direct_incoming_transfer'};
+  let mintProof={};
+  if(isMint){
+   const destination=i.destination||i.account;
+   if([mint,creator,authority,destination].some(value=>typeof value!=='string'||new PublicKey(value).toBase58()!==value))return null;
+   mintProof={mintInstructionVerified:true,decoderVersion:'creator-direct-mint-receipt-v1',slot:tx.slot,tokenProgram:program,decimals,destinationTokenAccount:destination,destinationOwnerAtReceipt:creator,mintAuthority:authority,mintAuthoritySignerObserved:true,mintInstructionType:p.ix.parsed.type,destinationBalanceBeforeRaw:before[0]?.uiTokenAmount.amount||'0',destinationBalanceAfterRaw:after[0].uiTokenAmount.amount,economicOwnershipEstablished:false};
+  }
+  return {signature,instructionIndex:p.index,innerInstructionIndex:null,mint,creator,type:isMint?'DIRECT_MINT_RECEIPT':'EXTERNAL_RECEIPT',timestamp:tx.blockTime,amountRaw:amount,independentlyVerified:true,instructionVerified:true,...mintProof,purchaseVerified:false,acquisitionMechanism:isMint?'direct_mint_receipt':'direct_incoming_transfer'};
  }catch{return null;}
 }
 
@@ -56,4 +63,4 @@ function verifyPlainCreatorTransfer({mint,creator,signature,transaction:tx}={}){
   return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,amountRaw:amount,independentlyVerified:true,instructionVerified:true,purchaseVerified:false,acquisitionMechanism:incoming?'direct_incoming_transfer':undefined};
  }catch{return null;}
 }
-export function verifyCreatorDirectMovement(input){return verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input)||verifyCreatorSignedTransfer(input);}
+export function verifyCreatorDirectMovement(input){return verifyCreatorSignedTransfer(input)||verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input);}

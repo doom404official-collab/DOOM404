@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {replay} from './fixtures/ui-assessment-replay.mjs';
+import {replay,criticalHolderReplay} from './fixtures/ui-assessment-replay.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:3100',dir=process.env.UI_ARTIFACT_DIR||'/tmp/doom-ri62-browser';
 fs.mkdirSync(dir+'/screenshots',{recursive:true});
@@ -14,7 +14,7 @@ const reportId='62123456-1234-4234-8234-123456789012';
 async function put(props){await page.evaluate(async({id,props})=>{await new Promise((resolve,reject)=>{const r=indexedDB.open('glitch-completed-reports',1);r.onupgradeneeded=()=>r.result.createObjectStore('reports');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('reports','readwrite');tx.objectStore('reports').put({version:1,createdAt:Date.now(),mint:props.result.mint,props},id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);};});},{id:reportId,props});}
 function snapshot(stage,revision,{initial=false,expires=false,critical=false}={}){
  const full=replay(),props=initial?{result:full.result}:full;props.liquidity=full.reportedLiquidity;props.result={...props.result,decimals:6,metadata:{name:'Deterministic Browser Fixture',symbol:'FIXTURE'}};props.evidenceRevision=revision;props.investigationProgress={stage,expiresAt:new Date(Date.now()+(expires?-1000:70000)).toISOString(),historyComplete:false};
- if(critical){props.workerEvidence=structuredClone(full.workerEvidence);props.workerEvidence.canonicalHolder.largestHolderSharePct=49.23;props.workerEvidence.canonicalHolder.top20SharePct=60.89;}
+ if(critical){const current=criticalHolderReplay();props.concentration=current.concentration;props.workerEvidence=current.workerEvidence;}
  return props;
 }
 async function checkOverflow(width,tab,state){const metrics=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,scrollX}));assert.ok(metrics.document<=width+1,JSON.stringify({width,tab,state,...metrics}));rows.push({width,tab,state,...metrics});}

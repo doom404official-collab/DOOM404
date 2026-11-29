@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {scannerContext} from '../../mvp/wallet-signal/lib/scannerRequestContext.mjs';
 import {installScannerProviderGuard} from '../../mvp/wallet-signal/lib/scannerProviderGuard.mjs';
+import {createScannerEngineeringQuotaStore} from '../../mvp/wallet-signal/lib/scannerQuotaStore.mjs';
 export const REFERENCE_LIMITS=Object.freeze({rpcCalls:18,totalBytes:1000000,receiptBytes:96000,responseBytes:1000000,assertionSignatures:1024});
 const address=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
 const signature=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(x);
@@ -119,22 +120,23 @@ export async function runIndependentReference({env=process.env,native=globalThis
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(root||'')||!e.SUPABASE_SERVICE_ROLE_KEY||!endpoint||new URL(endpoint).protocol!=='https:')throw Error('REFERENCE_CREDENTIALS_UNAVAILABLE');
  const selected=e.REFERENCE_EXPECTED_MINTS?JSON.parse(e.REFERENCE_EXPECTED_MINTS):null;if(selected&&(!Array.isArray(selected)||![10,20].includes(selected.length)||new Set(selected).size!==selected.length||selected.some(m=>!address(m))))throw Error('INVALID_REFERENCE_MINT_SET');
  async function vault(path,body){const r=await native(root+'/rest/v1/'+path,{method:body===undefined?'GET':'POST',headers:{apikey:e.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+e.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json',Prefer:'return=minimal'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('REFERENCE_VAULT_UNAVAILABLE');return r.status===204||r.headers.get('content-length')==='0'?null:r.json();}
- const rows=await vault('scanner_qualification_observations?run_id=eq.'+run+'&candidate_sha=eq.'+sha+(selected?'&mint=in.('+selected.join(',')+')':'')+'&select=mint,phase,observation,captured_at'),groups=validatePostCaptureSet({rows,selected});
+ const rows=await vault('scanner_qualification_observations?run_id=eq.'+run+'&candidate_sha=eq.'+sha+(selected?'&mint=in.('+selected.join(',')+')':'')+'&select=mint,phase,observation,captured_at&order=captured_at.asc,mint.asc,phase.asc'),groups=validatePostCaptureSet({rows,selected});
+ const capacity=createScannerEngineeringQuotaStore({env:e,fetchImpl:native});
  const retained=await vault('scanner_qualification_references?run_id=eq.'+run+'&candidate_sha=eq.'+sha+'&select=mint'),alreadyRetained=new Set(retained.map(r=>r.mint)),hash=s=>createHash('sha256').update(s).digest('hex');
  const scheduler=createReferenceMinuteScheduler();
  for(const [mint,pair]of groups){
   if(alreadyRetained.has(mint)){log(JSON.stringify({mint,status:'IMMUTABLE_REFERENCE_ALREADY_RETAINED'}));continue;}
   const scheduling=await scheduler.beforeAdmission(plannedReferenceCalls(pair)),attemptStarts=[];
-  const lease=randomUUID(),admit=await vault('rpc/scanner_admit_v1',{p_client:hash('doom404-autonomous-qualification'),p_key:hash('independent:'+run+sha+mint),p_route:'token-investigation',p_id:lease});
+  const lease=randomUUID(),admit=await capacity.admit({p_client:hash('doom404-autonomous-qualification'),p_key:hash('independent:'+run+sha+mint),p_route:'token-investigation',p_id:lease});
   if(admit.status!=='ADMITTED'){process.exitCode=1;log(JSON.stringify({mint,status:admit.status,scope:'reference_collection'}));continue;}
-  const controller=new AbortController(),ctx={lease,controller,closed:false,store:{debit:args=>vault('rpc/scanner_debit_v1',args)}},timer=setTimeout(()=>controller.abort(),34000),started=performance.now();let rpcId=0;
+  const controller=new AbortController(),ctx={lease,controller,closed:false,store:capacity,providerPolicyEnv:e},timer=setTimeout(()=>controller.abort(),34000),started=performance.now();let rpcId=0;
   try{
    const result=await scannerContext.run(ctx,()=>collectPostScanReference({mint,...pair,rpc:async(method,params)=>{controller.signal.throwIfAborted();attemptStarts.push(scheduler.recordAttempt());const id=++rpcId,response=await guardedFetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(3500)])});return readReferenceRpcResponse(response,{expectedId:id});}}));
    const reference=result.reference,status=reference.originPage?'captured_unreviewed':'retrieval_unavailable';
    await vault('scanner_qualification_references',{run_id:run,candidate_sha:sha,mint,source_provider:'helius',reference_status:status,reference,metrics:{...result.metrics,providerAttempts:ctx.attempts,referenceMinuteScheduling:{...scheduling,attemptStarts,scope:'own_logical_rpc_attempt_starts_shared_database_guard_authoritative'},durationMs:Math.round(performance.now()-started)}});
    log(JSON.stringify({mint,referenceStatus:status,requests:result.metrics.requests,originReceipts:reference.originPage?.data?.length||0,accountReceipts:reference.tokenAccountPage?.data?.length||0,assertionReceipts:reference.assertionVerification.receipts.length,unfetchedAssertions:reference.assertionVerification.unfetched.length,assertionReceiptCaptureComplete:reference.assertionVerification.complete,persisted:true}));
   }catch{log(JSON.stringify({mint,status:'REFERENCE_COLLECTION_FAILED'}));process.exitCode=1;}
-  finally{clearTimeout(timer);ctx.closed=true;controller.abort();await vault('rpc/scanner_finish_v1',{p_id:lease,p_body:null,p_status:200});}
+  finally{clearTimeout(timer);ctx.closed=true;controller.abort();await capacity.finish({p_id:lease,p_body:null,p_status:200});}
   if(mint!==[...groups.keys()].at(-1))await delay(4000);
  }
 }

@@ -5,7 +5,8 @@ const TOKENS=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNb
 const ATA='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',SYSTEM='11111111111111111111111111111111',RENT=SYSVAR_RENT_PUBKEY.toBase58();
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 /** Signed outer SPL transfer with bound-mint balances and optional ATA setup. Raw annotations
- * and at most two authority-funded third-party native outflows are authenticated.
+ * and at most two authority-funded third-party native outflows accompanying an
+ * outgoing token transfer are authenticated; their economic purpose is unresolved.
  * Native counterparty settlement and CPI beyond new ATA initialization remain unsupported.
  * Real multisig authorities remain unsupported: the source owner must sign. */
 export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:tx}={}){
@@ -27,8 +28,9 @@ export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:
   const incoming=d.owner===creator,outgoing=authority===creator;if(incoming===outgoing)return null;
   // These are factual ancillary outflows, not a claim that a recipient is a tip
   // service. Native payment to either token party/custody account is excluded.
+  // Distinct addresses do not prove economic independence or consideration.
   const native=outer.map((ix,index)=>({ix,index})).filter(p=>p.ix.programId===SYSTEM);
-  if(native.length>2)return null;
+  if(native.length>2||native.length&&!outgoing)return null;
   const tokenAccounts=new Set([...meta.preTokenBalances,...meta.postTokenBalances].map(r=>keys[r.accountIndex]?.pubkey));
   const nativeRecipients=new Set();
   for(const p of native){const ni=p.ix.parsed?.info;
@@ -67,6 +69,6 @@ export function verifyCreatorSignedTransfer({mint,creator,signature,transaction:
   if(tx.transaction.signatures.length!==header.numRequiredSignatures)return null;
   const authenticated=layouts.some(layout=>{const instructions=compiled(layout),message=tx.version===0?new MessageV0({header,staticAccountKeys:keys.map(k=>new PublicKey(k.pubkey)),recentBlockhash:m.recentBlockhash,compiledInstructions:instructions,addressTableLookups:[]}):new Message({header,accountKeys:keys.map(k=>k.pubkey),recentBlockhash:m.recentBlockhash,instructions:instructions.map(p=>({programIdIndex:p.programIdIndex,accounts:p.accountKeyIndexes,data:p.data.length?encodeBase58Bytes(p.data):''}))});const bytes=message.serialize();return tx.transaction.signatures.every((s,n)=>{const key=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),new PublicKey(keys[n].pubkey).toBuffer()]),sig=decodeBase58Bytes(s);return sig.length===64&&verify(null,bytes,{key,format:'der',type:'spki'},sig);});});
   if(!authenticated)return null;
-  return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,slot:tx.slot,amountRaw:amount,decimals,tokenProgram:program,sourceTokenAccount:i.source,destinationTokenAccount:i.destination,independentlyVerified:true,instructionVerified:true,signatureVerified:true,purchaseVerified:false,decoderVersion:native.length?'signed-token-transfer-boundary-v3':'signed-token-transfer-boundary-v2',...(native.length?{ancillaryNativeTransfers:native.map(p=>({instructionIndex:p.index,source:p.ix.parsed.info.source,destination:p.ix.parsed.info.destination,amountRaw:String(p.ix.parsed.info.lamports),economicPurposeEstablished:false}))}:{}),...(incoming?{acquisitionMechanism:'direct_incoming_transfer'}:{})};
+  return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,slot:tx.slot,amountRaw:amount,decimals,tokenProgram:program,sourceTokenAccount:i.source,destinationTokenAccount:i.destination,independentlyVerified:true,instructionVerified:true,signatureVerified:true,purchaseVerified:false,decoderVersion:'signed-token-transfer-boundary-v3',...(native.length?{nativeOutflows:native.map(p=>({instructionIndex:p.index,source:p.ix.parsed.info.source,destination:p.ix.parsed.info.destination,amountLamportsRaw:String(p.ix.parsed.info.lamports),economicRole:'unresolved'})),nativeOutflowEconomicRole:'unresolved'}:{}),...(incoming?{acquisitionMechanism:'direct_incoming_transfer'}:{})};
  }catch{return null;}
 }

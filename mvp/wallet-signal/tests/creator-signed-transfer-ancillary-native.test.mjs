@@ -32,10 +32,10 @@ function fixture({version=0,program=PROGRAMS[1],count=2,destinationKind='third_p
 for(const version of ['legacy',0])for(const program of PROGRAMS)for(const duplicateAuthority of [true,false])for(const plain of [true,false])test('unrelated signed transfer preserves authenticated ancillary outflows '+JSON.stringify({version,program,duplicateAuthority,plain}),()=>{
  const i=fixture({version,program,duplicateAuthority,plain}),event=verifyCreatorSignedTransfer(i);
  assert.equal(event?.type,'EXTERNAL_TRANSFER_OUT');assert.equal(event.amountRaw,'400');assert.equal(event.signatureVerified,true);assert.equal(event.purchaseVerified,false);assert.equal(event.decoderVersion,'signed-token-transfer-boundary-v3');
- assert.deepEqual(event.ancillaryNativeTransfers.map(p=>({index:p.instructionIndex,amount:p.amountRaw,purpose:p.economicPurposeEstablished})),[{index:2,amount:'200000',purpose:false},{index:3,amount:'200001',purpose:false}]);
- assert.equal(verifyCreatorSignedTransfer({...i,creator:i.transaction.meta.postTokenBalances[1].owner})?.type,'EXTERNAL_RECEIPT');
+ assert.deepEqual(event.nativeOutflows.map(p=>({index:p.instructionIndex,amount:p.amountLamportsRaw,purpose:p.economicRole})),[{index:2,amount:'200000',purpose:'unresolved'},{index:3,amount:'200001',purpose:'unresolved'}]);
+ assert.equal(verifyCreatorSignedTransfer({...i,creator:i.transaction.meta.postTokenBalances[1].owner}),null,'Incoming token plus companion native outflows remains outside this proof');
 });
-test('one authenticated third-party outflow is supported without tip-purpose assertion',()=>{assert.equal(verifyCreatorSignedTransfer(fixture({count:1}))?.ancillaryNativeTransfers.length,1);});
+test('one authenticated third-party outflow is supported without tip-purpose assertion',()=>{assert.equal(verifyCreatorSignedTransfer(fixture({count:1}))?.nativeOutflows.length,1);});
 
 for(const destinationKind of ['token_owner','custody','source_custody','mint','self','duplicate'])test('rejects authenticated native ambiguity '+destinationKind,()=>{assert.equal(verifyCreatorSignedTransfer(fixture({destinationKind})),null);});
 test('rejects additional authority signer funding native outflow',()=>{assert.equal(verifyCreatorSignedTransfer(fixture({foreignSource:true})),null);});
