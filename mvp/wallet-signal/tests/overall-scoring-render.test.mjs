@@ -10,7 +10,8 @@ import {adaptDashboardEvidence} from '../lib/glitchDashboardEvidenceV11.mjs';
 import {consolidate} from '../lib/glitchScoringV11.mjs';
 const require=createRequire(import.meta.url),{transformSync}=require('next/dist/build/swc');
 const dir=await mkdtemp(new URL('./.overall-render-',import.meta.url));let Dashboard;
-try{for(const name of ['TokenIntelligenceHUD','EvidenceHUD','HolderBubbleMap','PracticalAssessmentPanel','GlitchV11Dashboard']){let source=await readFile(new URL(`../app/${name}.jsx`,import.meta.url),'utf8');source=source.replaceAll("'../lib/","'../../lib/").replace('"./EvidenceHUD"','"./EvidenceHUD.mjs"').replace('"./TokenIntelligenceHUD"','"./TokenIntelligenceHUD.mjs"');
+try{for(const name of ['TokenIntelligenceHUD','EvidenceHUD','HolderBubbleMap','PracticalAssessmentPanel','TokenHistoricalFacts','GlitchV11Dashboard']){let source=await readFile(new URL(`../app/${name}.jsx`,import.meta.url),'utf8');source=source.replace('"./TokenHistoricalFacts"','"./TokenHistoricalFacts.mjs"');
+  source=source.replaceAll("'../lib/","'../../lib/").replace('"./EvidenceHUD"','"./EvidenceHUD.mjs"').replace('"./TokenIntelligenceHUD"','"./TokenIntelligenceHUD.mjs"');
   source=source.replaceAll('"../lib/','"../../lib/').replace('"./TokenIntelligenceHUD"','"./TokenIntelligenceHUD.mjs"').replace('"./HolderBubbleMap"','"./HolderBubbleMap.mjs"').replace('"./PracticalAssessmentPanel"','"./PracticalAssessmentPanel.mjs"');const {code}=transformSync(source,{filename:name+'.jsx',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'es6'}});await writeFile(`${dir}/${name}.mjs`,code);}Dashboard=(await import(`${dir}/GlitchV11Dashboard.mjs`)).default;}finally{await rm(dir,{recursive:true,force:true});}
 const mint='1'.repeat(32),creator='2'.repeat(32),now='2026-10-29T10:00:00Z';
 const result={mint,tokenProgram:'spl-token',authorityDetailsStatus:'available',mintAuthority:null,freezeAuthority:null};

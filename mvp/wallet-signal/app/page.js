@@ -1,5 +1,5 @@
 "use client";
-import {saveReport, loadReport, updateReport} from "../lib/completedReport.mjs";
+import {saveReport, loadReport, updateReport, claimReportFirstRender} from "../lib/completedReport.mjs";
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
 import {scanRequestTiming,scannerFailureMessage,reportRenderTiming} from '../lib/scanTiming.mjs';
 import {withConcentrationContext,hasAlignedConcentrationContext} from "../lib/concentrationContext.mjs";
@@ -528,22 +528,25 @@ function CreatorLookup() {
 
 function CompletedReport({id}) {
   const [report,setReport]=useState(null),[error,setError]=useState(''),[renderTiming,setRenderTiming]=useState(null);
-  const renderObservation=useRef({id,observedActive:false,initialReportRenderedMs:null});
+  const renderObservation=useRef({id,claimPromise:null,claim:{eligible:false},initialReportRenderedMs:null});
   useEffect(()=>{
     if(!report)return;let cancelled=false,second;
-    if(renderObservation.current.id!==id)renderObservation.current={id,observedActive:false,initialReportRenderedMs:null};
+    if(renderObservation.current.id!==id)return;
     const observation=renderObservation.current,stage=report.investigationProgress?.stage;
-    if(['initial_in_progress','deep_in_progress'].includes(stage))observation.observedActive=true;
     const first=requestAnimationFrame(()=>{second=requestAnimationFrame(()=>{if(cancelled)return;
-      const renderedAtUnixMs=performance.timeOrigin+performance.now(),submittedAtUnixMs=report.inspectionTiming?.submittedAtUnixMs;
+      const renderedAtUnixMs=performance.timeOrigin+performance.now(),submittedAtUnixMs=observation.claim.eligible?observation.claim.submittedAtUnixMs:report.inspectionTiming?.submittedAtUnixMs;
       if(observation.initialReportRenderedMs===null&&Number.isFinite(submittedAtUnixMs))observation.initialReportRenderedMs=renderedAtUnixMs-submittedAtUnixMs;
-      const measured=reportRenderTiming({submittedAtUnixMs,renderedAtUnixMs,initialReportRenderedMs:observation.initialReportRenderedMs,stage,observedActive:observation.observedActive});
+      const measured=reportRenderTiming({submittedAtUnixMs,renderedAtUnixMs,initialReportRenderedMs:observation.initialReportRenderedMs,stage,eligibleFirstRender:observation.claim.eligible});
       if(measured){setRenderTiming(measured);if(measured.totalEndToEndMs!==undefined)console.info('GLITCH_REPORT_RENDER',JSON.stringify(measured));}
     });});
     return()=>{cancelled=true;cancelAnimationFrame(first);if(second!==undefined)cancelAnimationFrame(second);};
   },[id,report]);
   useEffect(()=>{let active=true,timer,seenRevision;const started=Date.now();
+    if(renderObservation.current.id!==id)renderObservation.current={id,claimPromise:null,claim:{eligible:false},initialReportRenderedMs:null};
+    const observation=renderObservation.current;
     const read=async()=>{try{const data=await loadReport(id);if(!active)return;if(!data){setError('This report is unavailable in this browser. Return to the scanner to create a report.');return;}
+      if(!observation.claimPromise)observation.claimPromise=claimReportFirstRender(id).catch(()=>({eligible:false}));
+      observation.claim=await observation.claimPromise;if(!active)return;
       const progressing=['initial_in_progress','deep_in_progress'].includes(data.investigationProgress?.stage),expired=Date.parse(data.investigationProgress?.expiresAt)<=Date.now()||Date.now()-started>=75000;
       if(seenRevision!==data.evidenceRevision||seenRevision===undefined||expired){setReport(progressing&&expired?{...data,investigationProgress:{...data.investigationProgress,stage:'bounded_stopped',reason:'updates_expired'}}:data);seenRevision=data.evidenceRevision;}
       if(progressing&&!expired)timer=setTimeout(read,1000);

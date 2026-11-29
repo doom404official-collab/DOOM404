@@ -91,9 +91,9 @@ test('bounded history overlaps slow initial sources and report persistence after
  saveGate.resolve();holderGate.resolve(concentration);await run;
 });
 test('cross-tab render timing excludes reopened reports, interrupted runs and invalid clock ranges',()=>{
- const base={submittedAtUnixMs:1000000,renderedAtUnixMs:1004500,initialReportRenderedMs:800,stage:'bounded_complete',observedActive:true};
+ const base={submittedAtUnixMs:1000000,renderedAtUnixMs:1004500,initialReportRenderedMs:800,stage:'bounded_complete',eligibleFirstRender:true};
  const live=reportRenderTiming(base);assert.equal(live.totalEndToEndMs,4500);assert.equal(live.initialReportRenderedMs,800);assert.equal(live.scope,'live_scan_report_render');
- assert.equal(reportRenderTiming({...base,observedActive:false}).totalEndToEndMs,undefined);
+ assert.equal(reportRenderTiming({...base,eligibleFirstRender:false}).totalEndToEndMs,undefined);
  assert.equal(reportRenderTiming({...base,stage:'bounded_stopped'}).totalEndToEndMs,undefined);
  for(const bad of [{submittedAtUnixMs:null},{renderedAtUnixMs:999999},{renderedAtUnixMs:1120001}])assert.equal(reportRenderTiming({...base,...bad}),null);
  assert.doesNotMatch(JSON.stringify(live),/mint|http|signature/);
@@ -104,4 +104,11 @@ test('report persistence failure drains early history rejection and prevents lat
  await assert.rejects(runStagedTokenScan({mint,read:a.read,onUpdate:s=>updates.push(s),onInitial:()=>{throw failure;}}),e=>e===failure);
  const count=updates.length;history.reject(Object.assign(Error('late abort'),{name:'AbortError'}));await new Promise(r=>setImmediate(r));
  assert.equal(updates.length,count);
+});
+
+test('request timing preserves exact process-first signal without claiming platform startup measurement',()=>{
+ for(const [header,expected] of [['true',true],['false',false],['invalid',null],[null,null]]){
+  const timing=scanRequestTiming({path:'/api/token-investigation',startedAt:0,headersAt:2,finishedAt:3,response:new Response('{}',{headers:header===null?{}:{'X-Glitch-Process-First-Request':header}})});
+  assert.equal(timing.firstRequestInServerProcess,expected);assert.match(timing.serverProcessSignalScope,/excludes platform initialization/);
+ }
 });

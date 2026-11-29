@@ -12,8 +12,9 @@ const {transformSync}=require('next/dist/build/swc');
 const dir=await mkdtemp(new URL('./.holder-component-render-',import.meta.url));
 let Dashboard;
 try {
- for(const name of ['TokenIntelligenceHUD','EvidenceHUD','HolderBubbleMap','PracticalAssessmentPanel','GlitchV11Dashboard']) {
+ for(const name of ['TokenIntelligenceHUD','EvidenceHUD','HolderBubbleMap','PracticalAssessmentPanel','TokenHistoricalFacts','GlitchV11Dashboard']) {
   let source=await readFile(new URL(`../app/${name}.jsx`,import.meta.url),'utf8');
+  source=source.replace('"./TokenHistoricalFacts"','"./TokenHistoricalFacts.mjs"');
   source=source.replaceAll("'../lib/","'../../lib/").replace('"./EvidenceHUD"','"./EvidenceHUD.mjs"').replace('"./TokenIntelligenceHUD"','"./TokenIntelligenceHUD.mjs"');
   source=source.replaceAll('"../lib/','"../../lib/').replace('"./TokenIntelligenceHUD"','"./TokenIntelligenceHUD.mjs"').replace('"./HolderBubbleMap"','"./HolderBubbleMap.mjs"').replace('"./PracticalAssessmentPanel"','"./PracticalAssessmentPanel.mjs"');
   // Static label fixtures select Holder Intelligence; real default/navigation is browser-tested.

@@ -2,7 +2,7 @@ const DB='glitch-completed-reports';
 function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);const timer=setTimeout(()=>reject(Error('REPORT_STORAGE_TIMEOUT')),5000);r.onblocked=()=>{clearTimeout(timer);reject(Error('REPORT_STORAGE_BLOCKED'));};r.onupgradeneeded=()=>r.result.createObjectStore('reports');r.onsuccess=()=>{clearTimeout(timer);resolve(r.result);};r.onerror=()=>{clearTimeout(timer);reject(r.error);};});}
 export async function saveReport(props){
  const id=crypto.randomUUID(),db=await open();
- try{await new Promise((resolve,reject)=>{const tx=db.transaction('reports','readwrite');tx.objectStore('reports').put({version:1,createdAt:Date.now(),mint:props.result.mint,props},id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});return id;}finally{db.close();}
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction('reports','readwrite');tx.objectStore('reports').put({version:1,createdAt:Date.now(),mint:props.result.mint,props,...(Number.isFinite(props.inspectionTiming?.submittedAtUnixMs)&&props.inspectionTiming.submittedAtUnixMs>0?{firstRender:{version:1,submittedAtUnixMs:props.inspectionTiming.submittedAtUnixMs,claimedAt:null}}:{})},id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});return id;}finally{db.close();}
 }
 export async function loadReport(id){
  if(!/^[a-f0-9-]{36}$/.test(id))return null;
@@ -18,5 +18,20 @@ export async function updateReport(id,props){
   r.onsuccess=()=>{const previous=r.result;if(previous?.version!==1||previous.mint!==props.result.mint||previous.props?.result?.mint!==props.result.mint){reject(Error('REPORT_MINT_MISMATCH'));return;}
    store.put({...previous,updatedAt:Date.now(),props},id);written=true;};
   r.onerror=()=>reject(r.error);tx.oncomplete=()=>written?resolve(true):reject(Error('REPORT_UPDATE_UNCONFIRMED'));tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });}finally{db.close();}
+}
+
+/** One first-view measurement per newly created report. This claim lives outside
+ * progressive props, and the read/write transaction serializes concurrent tabs.
+ * Legacy records and reloads remain readable but cannot become live samples. */
+export async function claimReportFirstRender(id){
+ if(!/^[a-f0-9-]{36}$/.test(id))return {eligible:false};
+ const db=await open();try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('reports','readwrite'),store=tx.objectStore('reports'),r=store.get(id);let claim={eligible:false};
+  r.onsuccess=()=>{const row=r.result,marker=row?.firstRender;
+   if(row?.version!==1||row.mint!==row.props?.result?.mint||marker?.version!==1||marker.claimedAt!==null||!Number.isFinite(marker.submittedAtUnixMs)||marker.submittedAtUnixMs<=0)return;
+   store.put({...row,firstRender:{...marker,claimedAt:Date.now()}},id);claim={eligible:true,submittedAtUnixMs:marker.submittedAtUnixMs};
+  };
+  r.onerror=()=>reject(r.error);tx.oncomplete=()=>resolve(claim);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });}finally{db.close();}
 }

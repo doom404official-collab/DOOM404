@@ -33,7 +33,24 @@ try{
  await report.getByRole('button',{name:'Overview',exact:true}).click();await report.locator('.simple-critical-status').first().waitFor();
  assert.equal(await report.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await report.screenshot({path:out+'/complete-390.png',fullPage:true});assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,1);assert.equal(calls.filter(x=>x.extended).length,1);assert.equal(errors.length,0);
+ // Hold both real report document navigations until the genuine scan has
+ // persisted its terminal snapshot. Competing tabs must consume one IDB claim.
+ workerCompleted=false;let releaseDocuments;const documentsReady=new Promise(resolve=>{releaseDocuments=resolve;});
+ const reportPattern='**/?report=*',holdReport=async route=>{await documentsReady;await route.continue();};await context.route(reportPattern,holdReport);
+ await page.reload();await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);
+ const firstTerminalPopup=page.waitForEvent('popup');await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();
+ const reportLink=page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true});await reportLink.waitFor();const sameReportUrl=root+await reportLink.getAttribute('href');
+ const concurrent=await context.newPage(),concurrentNavigation=concurrent.goto(sameReportUrl);await sleep(3200);assert.equal(workerCompleted,true);releaseDocuments();
+ const terminalReport=await firstTerminalPopup;await concurrentNavigation;
+ for(const viewer of [terminalReport,concurrent])await viewer.locator('[data-render-timing-scope]').waitFor();
+ const scopes=await Promise.all([terminalReport,concurrent].map(viewer=>viewer.locator('[data-render-timing-scope]').getAttribute('data-render-timing-scope')));
+ assert.equal(scopes.filter(scope=>scope==='live_scan_report_render').length,1,'exactly one terminal-first viewer claims end-to-end measurement');
+ assert.equal(scopes.filter(scope=>scope==='report_render_only').length,1);
+ for(const viewer of [terminalReport,concurrent])assert.equal(await viewer.locator('[data-investigation-stage=bounded_complete]').count(),1);
+ await context.unroute(reportPattern,holdReport);
+ for(const viewer of [terminalReport,concurrent]){await viewer.reload();await viewer.locator('[data-render-timing-scope=report_render_only]').waitFor();assert.equal(await viewer.locator('[data-total-end-to-end-ms]').count(),0);}
+ assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,2);
  const normalCalls=calls.length;await context.route(/\/api\/token-current\?/,route=>route.fulfill({status:429,headers:{'content-type':'application/json','Retry-After':'120'},body:JSON.stringify({error:'RATE_LIMIT'})}));
- await page.reload();await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();await page.getByText('Scanner request limit reached. Try again in approximately 2 minute(s). No token assessment was completed.',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true}).count(),0);assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,1);
- fs.writeFileSync(out+'/acceptance.json',JSON.stringify({scope:'Local actual Next.js UI with deterministic mocked API transport; not live intelligence or hosted timing.',acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,renderTiming,calls:calls.slice(0,normalCalls),errors,quotaFailureCommunication:'PASS',savedReportReload:'PASS',progressiveEventCount:19},null,2));console.log(JSON.stringify({acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,calls:normalCalls,quotaFailureCommunication:'PASS',errors}));
+ await page.reload();await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();await page.getByText('Scanner request limit reached. Try again in approximately 2 minute(s). No token assessment was completed.',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true}).count(),0);assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,2);
+ fs.writeFileSync(out+'/acceptance.json',JSON.stringify({scope:'Local actual Next.js UI with deterministic mocked API transport; not live intelligence or hosted timing.',acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,renderTiming,calls:calls.slice(0,normalCalls),errors,quotaFailureCommunication:'PASS',savedReportReload:'PASS',terminalFirstOpenAndConcurrentClaims:'PASS',progressiveEventCount:19},null,2));console.log(JSON.stringify({acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,calls:normalCalls,quotaFailureCommunication:'PASS',errors}));
 }finally{await browser.close();server?.kill('SIGTERM');}

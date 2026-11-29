@@ -1,5 +1,6 @@
 "use client";
 import {IntelligenceIcon,AngularFrame} from "./TokenIntelligenceHUD";
+import TokenHistoricalFacts from "./TokenHistoricalFacts";
 import PracticalAssessmentPanel from "./PracticalAssessmentPanel";
 import {practicalAssessmentV2} from "../lib/practicalScoringV2.mjs";
 import {mintAuthorityEvidence,normalizeMintAuthority} from "../lib/mintAuthorityEvidence.mjs";
@@ -123,6 +124,7 @@ export default function GlitchV11Dashboard({result,extensions,concentration,crea
   {name:"Evidence coverage",detail:"Historical coverage is incomplete or unverified. Creator behavior and liquidity security require further verification."}
  ];
  const retainedEvidence=<>
+  <TokenHistoricalFacts mint={result?.mint} investigation={workerEvidence?.investigation}/>
   <details className="g11-foot"><summary>Token address and mint observation</summary><p><code>{result?.mint??'Not established'}</code></p><p>Observed {result?.observedAt??'time unavailable'} · slot {result?.contextSlot??'not established'}. Each supporting evidence section retains its own observation time.</p></details>
   <details className="g11-foot"><summary>Historical methodology and retained observations</summary>
   <div className="g11-overview"><article className="g11-panel g11-verdict"><div className="g11-kicker">GLITCH // OVERALL TOKEN ASSESSMENT</div><div className="g11-big">{overallScore===null?"Limited assessment: "+fmt(bounds.lower)+"–"+fmt(bounds.upper)+"/100":"Overall Score: "+fmt(overallScore)+"/100"}</div><div className="g11-muted" style={{fontSize:13}}>{overallScore===null?"Range reflects unresolved criteria. Evidence coverage: "+fmt(bounds.coveragePct,"%")+". Missing evidence earns no safety points. Calibration pending.":"Combined assessment of the four approved attributes."}</div></article>

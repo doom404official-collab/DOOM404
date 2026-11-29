@@ -1,3 +1,4 @@
+import {PublicKey} from '@solana/web3.js';
 import {classifyHolderAllocations} from './holderAllocationClassification.mjs';
 const TOKENS=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
@@ -77,4 +78,35 @@ export async function investigateMaterialRecipientHistory({target,read,previous=
   if(out.events.length===96)out.limitations.push('Retained movement summary is capped at96 events; not a complete account archive.');
  }catch(e){out.diagnostics.push({status:'rejected',reason:e.message==='conflicting_retained_event'?'conflicting_retained_event':'recipient_history_provider_or_page_unavailable'});}
  return out;
+}
+
+const address=x=>{try{return typeof x==='string'&&new PublicKey(x).toBase58()===x;}catch{return false;}};
+const id=e=>`${e?.signature}:${e?.instructionIndex}:${e?.innerInstructionIndex??'outer'}`;
+/** Only service-owned, automatically verified persisted targets are eligible.
+ * A rotating raw cache is not the immutable fact store. Reuse the prior target
+ * proof only with an exact surviving verified event and freshly reverified
+ * same-mint creator. Return historical primitives, never stale current state. */
+export function retainedMaterialRecipients({mint,creator,events=[],previousObservation,supplyRaw}={}){
+ if(previousObservation?.mint!==mint||previousObservation.creator?.creator!==creator||!address(mint)||!address(creator)||!uint(supplyRaw)||BigInt(supplyRaw)===0n||!Array.isArray(previousObservation.materialTransferInvestigations))return [];
+ const candidates=new Map(),conflicts=new Set();
+ for(const t of previousObservation.materialTransferInvestigations.slice(0,16)){
+  if(t?.mint!==mint||t.creator!==creator||t.classification!=='verified_external_transfer'||t.saleEstablished!==false||t.recipientCreatorControlEstablished!==false||!uint(t.amountRaw)||BigInt(t.amountRaw)*100n<BigInt(supplyRaw)*5n||!Number.isSafeInteger(t.slot)||t.slot<0||!Number.isInteger(t.instructionIndex)||t.instructionIndex<0||t.innerInstructionIndex!=null&&(!Number.isInteger(t.innerInstructionIndex)||t.innerInstructionIndex<0)||typeof t.signature!=='string'||t.signature.length<1||t.signature.length>128||!TOKENS.has(t.tokenProgram)||!Number.isInteger(t.decimals)||t.decimals<0||t.decimals>255||![t.sourceTokenAccount,t.destinationTokenAccount,t.recipientAuthorityAtTransfer].every(address)||t.sourceTokenAccount===t.destinationTokenAccount||t.recipientAuthorityAtTransfer===creator)continue;
+  const matched=events.filter(e=>id(e)===id(t));
+  if(!matched.length||matched.some(e=>e.mint!==mint||e.creator!==creator||e.type!=='EXTERNAL_TRANSFER_OUT'||e.amountRaw!==t.amountRaw||e.independentlyVerified!==true||e.instructionVerified!==true||!Number.isSafeInteger(e.timestamp)||e.timestamp<=0||(e.slot??e.evidenceProvenance?.slot)!==t.slot||e.sourceTokenAccount!==undefined&&e.sourceTokenAccount!==t.sourceTokenAccount||e.destinationTokenAccount!==undefined&&e.destinationTokenAccount!==t.destinationTokenAccount))continue;
+  const normalized={mint,creator,signature:t.signature,slot:t.slot,instructionIndex:t.instructionIndex,innerInstructionIndex:t.innerInstructionIndex??null,sourceTokenAccount:t.sourceTokenAccount,destinationTokenAccount:t.destinationTokenAccount,recipientAuthorityAtTransfer:t.recipientAuthorityAtTransfer,amountRaw:t.amountRaw,decimals:t.decimals,tokenProgram:t.tokenProgram,classification:'verified_external_transfer',saleEstablished:false,recipientCreatorControlEstablished:false};
+  const key=id(t),old=candidates.get(key);if(old&&JSON.stringify(old)!==JSON.stringify(normalized)){candidates.delete(key);conflicts.add(key);}else if(!conflicts.has(key))candidates.set(key,normalized);
+ }
+ return [...candidates.values()].sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);
+}
+
+/** Bind immutable downstream history to every historical transfer target field.
+ * This returns no previous dynamic balance/control observation. */
+export function retainedMaterialRecipientHistory({target,previousObservation}={}){
+ if(!target||previousObservation?.mint!==target.mint||previousObservation.creator?.creator!==target.creator||!Array.isArray(previousObservation.materialTransferInvestigations))return null;
+ const fields=['mint','creator','signature','slot','instructionIndex','sourceTokenAccount','destinationTokenAccount','recipientAuthorityAtTransfer','amountRaw','decimals','tokenProgram'];
+ const matches=previousObservation.materialTransferInvestigations.filter(t=>fields.every(k=>t?.[k]===target[k])&&(t.innerInstructionIndex??null)===(target.innerInstructionIndex??null));
+ if(matches.length!==1)return null;
+ const h=matches[0].recipientHistory;
+ if(h?.version!==1||h.mint!==target.mint||h.tokenAccount!==target.destinationTokenAccount||h.originSignature!==target.signature||h.decoderVersion!=='material-recipient-account-boundary-v1')return null;
+ return structuredClone(h);
 }

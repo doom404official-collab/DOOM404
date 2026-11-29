@@ -8,8 +8,8 @@ export function parseServerTiming(value){
  });
 }
 export function scanRequestTiming({path,startedAt,headersAt,finishedAt,response}={}){
- const route=typeof path==='string'?path.split('?')[0]:'';
- return {route:/^\/api\/[a-z0-9-]+$/.test(route)?route:'unknown',headersMs:Math.max(0,Math.round(headersAt-startedAt)),totalMs:Math.max(0,Math.round(finishedAt-startedAt)),status:response?.status??null,cache:response?.headers?.get?.('X-Glitch-Admission-Cache')==='HIT'?'durable_hit':'miss_or_unreported',server:parseServerTiming(response?.headers?.get?.('Server-Timing'))};
+ const route=typeof path==='string'?path.split('?')[0]:'',first=response?.headers?.get?.('X-Glitch-Process-First-Request');
+ return {route:/^\/api\/[a-z0-9-]+$/.test(route)?route:'unknown',headersMs:Math.max(0,Math.round(headersAt-startedAt)),totalMs:Math.max(0,Math.round(finishedAt-startedAt)),status:response?.status??null,firstRequestInServerProcess:first==='true'?true:first==='false'?false:null,serverProcessSignalScope:'First handler in process; excludes platform initialization before handler.',cache:response?.headers?.get?.('X-Glitch-Admission-Cache')==='HIT'?'durable_hit':'miss_or_unreported',server:parseServerTiming(response?.headers?.get?.('Server-Timing'))};
 }
 /** Admission failures describe scanner capacity, never token sellability. */
 export function scannerFailureMessage({code,retryAfterSeconds,primaryAccepted=false,cancelled=false}={}){
@@ -24,11 +24,11 @@ export function scannerFailureMessage({code,retryAfterSeconds,primaryAccepted=fa
 /** Cross-tab time uses the browser monotonic clock's epoch, never wall-clock
  * subtraction between unrelated performance.now() origins. A reopened terminal
  * report is excluded from live end-to-end samples. No token/URL is recorded. */
-export function reportRenderTiming({submittedAtUnixMs,renderedAtUnixMs,initialReportRenderedMs=null,stage,observedActive=false}={}){
+export function reportRenderTiming({submittedAtUnixMs,renderedAtUnixMs,initialReportRenderedMs=null,stage,eligibleFirstRender=false}={}){
  const elapsed=renderedAtUnixMs-submittedAtUnixMs;
  if(!Number.isFinite(submittedAtUnixMs)||!Number.isFinite(renderedAtUnixMs)||submittedAtUnixMs<=0||elapsed<0||elapsed>120000)return null;
  const terminal=stage==='bounded_complete';
- return {measurementBasis:'double_animation_frame_after_react_commit',scope:terminal&&observedActive?'live_scan_report_render':'report_render_only',
+ return {measurementBasis:'double_animation_frame_after_react_commit',scope:terminal&&eligibleFirstRender?'live_scan_report_render':'report_render_only',
   ...(Number.isFinite(initialReportRenderedMs)&&initialReportRenderedMs>=0?{initialReportRenderedMs:Math.round(initialReportRenderedMs)}:{}),
-  ...(terminal&&observedActive?{finalReportRenderedMs:Math.round(elapsed),totalEndToEndMs:Math.round(elapsed)}:{})};
+  ...(terminal&&eligibleFirstRender?{finalReportRenderedMs:Math.round(elapsed),totalEndToEndMs:Math.round(elapsed)}:{})};
 }
