@@ -4,49 +4,85 @@
   "date": "2026-11-29",
   "repository": "doom404official-collab/DOOM404",
   "integrationBranch": "integration/glitch-app-main-20261118",
-  "finalIntegratedCandidate": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
+  "finalIntegratedCandidate": "0606a721135d6386898db6ed0049d826b8c8ef31",
   "preservedParents": [
+    "10cbc507ee9719816fc98e6b9ed0fe886f1142c4",
+    "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
     "121e38f41ac5cb94666e1cfd215f2a8c82998273",
     "dad0ddc3b658ca4b7c09d8c2a35660f580a949a7"
   ],
-  "decoderEpoch": 18,
-  "investigationRevision": 18,
+  "decoderEpoch": 19,
+  "investigationRevision": 19,
   "runtimeAudit": {
     "files": 240,
     "apiRoutes": 32,
-    "digest": "a0927fef087c7e434113fa64741de43d55fca2495171711355354e4e785f5e8a",
+    "digest": "10af760a231f3b33a514abc08fdbb4fc254127a68ab6be70b0609f84afe2b815",
     "scope": "Static runtime import closure only; excludes database contents/environment/live accuracy."
   },
   "engineering": {
-    "status": "Complete and verified",
-    "regressionTests": 2886,
+    "status": "Implemented but awaiting verification",
+    "regressionTests": 2945,
     "regressionFailures": 0,
-    "focusedTests": 200,
-    "securityTests": 31,
-    "productionBuild": "passed",
+    "regressionSkipped": 0,
+    "focusedTests": 277,
+    "productionBuild": "passed locally; exit0",
     "browserChecks": {
       "tabsViewportSaved": 128,
       "historicalCurrentControls": 197,
-      "progressiveFixture": "passed",
+      "progressiveFixture": "passed on unchanged revision18 UI; revision19 grammar changed no UI source",
       "physicalAndroid": false
     },
-    "exactShaCiRun": 46229963062,
-    "postgresAtomicTargetArchiveTests": "passed in isolated PostgreSQL17 CI"
+    "exactShaCiRun": null,
+    "postgresAtomicTargetArchiveTests": "Prior48 exact-SHA isolated PostgreSQL17 CI passed; final revision19 CI pending. No live migration applied.",
+    "scope": "Local complete regression and focused checks passed; counts overlap. Await final exact-SHA CI."
   },
   "deployment": {
-    "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
-    "url": "https://doom404-wallet-signal-b2ezfr0e2-doom-404.vercel.app",
-    "state": "READY",
+    "id": null,
+    "url": null,
+    "state": "Pending verification",
     "target": "preview",
-    "ssoProtection": "all_except_custom_domains"
+    "scope": "Final revision19 deployment identity pending. Prior48 preview READY is retained separately and is not final-SHA qualification."
   },
   "liveQualification": {
     "status": "Implemented but awaiting verification",
-    "finalCandidateRun": 46230239997,
-    "stage": "queued behind existing frozen121 run; not before2026-11-29T06:00:00Z",
-    "priorCandidateRun": 46228177029,
+    "candidate": "0606a721135d6386898db6ed0049d826b8c8ef31",
+    "finalCandidateRun": null,
+    "pausedCandidate": {
+      "sha": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
+      "run": 46230239997,
+      "status": "cancelled",
+      "coldCaptures": 0,
+      "warmCaptures": 0,
+      "pauseCommit": "10cbc507ee9719816fc98e6b9ed0fe886f1142c4",
+      "scope": "Paused before provider admission/capture; untouched fresh selection remains eligible for frozen successor."
+    },
+    "priorCandidate": {
+      "sha": "121e38f41ac5cb94666e1cfd215f2a8c82998273",
+      "run": "46228177029-1",
+      "status": "Partially complete",
+      "freshHoldoutPassed": false,
+      "referenceEvents": 32,
+      "coldMatched": 31,
+      "warmMatched": 31,
+      "correctCreators": 5,
+      "incorrectCreators": 0,
+      "unresolvedCreators": 5,
+      "directIssuance": {
+        "references": 3,
+        "coldMatched": 3,
+        "warmMatched": 3
+      },
+      "precision": {
+        "coldReviewed": 47,
+        "coldAssertions": 77,
+        "warmReviewed": 63,
+        "warmAssertions": 132,
+        "allAssertionPrecision": null
+      },
+      "failure": "One accessible historical Pump sale missed in both phases; correct strict historical event grammar rather than relaxing native settlement proof."
+    },
     "selectionPath": "mvp/wallet-signal/tests/qualification/fresh-selection-integrated-archive-v18-20261129.json",
-    "scope": "Ten affected known cases plus ten distinct unseen tokens, cold/warm mint-only core; independent postscan references. Not hosted full-report evidence."
+    "scope": "Ten affected known cases plus ten distinct untouched tokens. Mint-only cold/warm core and postscan independent review remain required; not hosted full-report evidence."
   },
   "migration": {
     "status": "Blocked with specific reason",
@@ -68,5 +104,20 @@
     "observedRollbackDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
     "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078"
   },
-  "nextAction": "Monitor final frozen core run after the approved quota window, independently review retained postscan references, replace the same five sanitized Library reports. Record budget/provider failures without increasing approved caps. Request owner migration authorization and secure hosted sign-in after unaffected work is complete."
+  "nextAction": "Verify final revision19 exact-SHA CI and deployment, run the untouched mint-only cold/warm selection, independently review postscan receipts, then replace the same five sanitized reports. Preserve failed121 and untouched cancelled48 evidence. Do not apply live Vault migration through any alternate path; explicit owner authorization and hosted authentication remain required.",
+  "routedTradeProducerVersion": 6,
+  "previousCandidateDeployment": {
+    "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
+    "url": "https://doom404-wallet-signal-b2ezfr0e2-doom-404.vercel.app",
+    "state": "READY",
+    "target": "preview",
+    "ssoProtection": "all_except_custom_domains"
+  },
+  "latestCorrection": {
+    "status": "Implemented but awaiting verification",
+    "source": "0606a721135d6386898db6ed0049d826b8c8ef31",
+    "mechanism": "Strict complete291-byte official historical Pump cashback event grammar; existing native/token settlement equation preserved.",
+    "evidence": "Recorded missed-sale replay and synthetic version/boundary tests passed. Nonempty partial tails and unsupported historical names still reject.",
+    "qualification": "Recorded replay does not establish autonomous live recovery; use untouched selected fresh cohort after freezing final candidate."
+  }
 }
