@@ -35,7 +35,7 @@
     "app/api/wallet/route.js"
   ],
   "apiRoutes": 32,
-  "runtimeFileCount": 243,
+  "runtimeFileCount": 245,
   "paths": [
     "app/EvidenceHUD.jsx",
     "app/GlitchV11Dashboard.jsx",
@@ -121,6 +121,7 @@
     "lib/dbcTradeBoundary.mjs",
     "lib/decisionSummary.js",
     "lib/directHolderTransfers.mjs",
+    "lib/engineeringReferenceDownload.mjs",
     "lib/evidenceFreshnessV1.mjs",
     "lib/evidenceHudPresentation.mjs",
     "lib/externalHolderNetworkEvidence.mjs",
@@ -230,6 +231,7 @@
     "lib/pumpFunSellTokenPath.mjs",
     "lib/pumpFunSellTokenTransfers.mjs",
     "lib/pumpFunSettlementEvidenceExtractor.mjs",
+    "lib/pumpHolderRewardOrigin.mjs",
     "lib/pumpHolderRewardReceipt.mjs",
     "lib/pumpLaunchEvidence.js",
     "lib/pumpLegacyTradeLayout.mjs",
@@ -281,7 +283,7 @@
     "lib/verifiedHolderConcentrationAssessment.mjs",
     "lib/verifiedHolderConnections.mjs"
   ],
-  "sourceInventoryDigest": "5d1152ce757d1235e5d7d6f3d0c189253cd10ae33467e46a75c8ac521bcf5786",
+  "sourceInventoryDigest": "6d8b2b23e9f77a68dfc6bfe1f3961175d9c49f88eb22e65d01be60a367db5d67",
   "unresolvedLiteralRelativeImports": [],
   "newQuotedAddressOrSignatureConstantsComparedWithAuditedBaseline": [
     "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn"
@@ -290,21 +292,12 @@
   "fixtureImports": [],
   "llmImports": [],
   "newRuntimePaths": [
-    "lib/creatorArchiveRestore.mjs",
-    "lib/dashboardEvidenceDeadline.mjs",
-    "lib/dbcTradeBoundary.mjs",
-    "lib/jupiterLockAllocationControls.mjs",
-    "lib/jupiterLockAllocationPresentation.mjs",
-    "lib/jupiterLockCreatorMovement.mjs",
-    "lib/materialRecipientArchiveRestore.mjs",
-    "lib/materialTargetArchive.mjs",
-    "lib/restoredArchiveProjection.mjs",
-    "lib/scannerCapacityRequest.mjs",
-    "lib/tokenFactArchiveRestore.mjs"
+    "lib/engineeringReferenceDownload.mjs",
+    "lib/pumpHolderRewardOrigin.mjs"
   ],
   "staticAuditCorrection": "Earlier audits missed opaque known snapshot/holder-set/slot-dependent scoring exceptions without mint literals. Removed from normal runtime;not a historical audit pass.",
-  "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-  "priorInventoryDigest": "9962aec8534bde0aaacdcd5fc5d1d9e35e4e241b5a6ffe021b2db192dd68a87f",
+  "sourceSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "priorInventoryDigest": "5d1152ce757d1235e5d7d6f3d0c189253cd10ae33467e46a75c8ac521bcf5786",
   "sourceInventoryDigestMethod": "SHA256 of compact UTF8 JSON sorted array of path/sha256 objects",
   "sourceFiles": [
     {
@@ -313,7 +306,7 @@
     },
     {
       "path": "app/GlitchV11Dashboard.jsx",
-      "sha256": "2b03fe610b4e05d280fab791bd4b2f0ffbb17e14ae8af0aabc35ae8d63ca3fdd"
+      "sha256": "94df4bc33c5d3c9309cdb0a7d6c75cc25f7d2a128c52d7593d93a0d42605b7b5"
     },
     {
       "path": "app/HolderBubbleMap.jsx",
@@ -321,7 +314,7 @@
     },
     {
       "path": "app/PracticalAssessmentPanel.jsx",
-      "sha256": "e6aed41321785bf33c6a875bb07f2c0d43f4e3ec334d2e780ed41bcbf4357f3e"
+      "sha256": "ec2eb21c4478e3f1a0b1945f5a8d42f24c3d84421abf953ba0b43a692bbd0803"
     },
     {
       "path": "app/TokenHistoricalFacts.jsx",
@@ -345,11 +338,11 @@
     },
     {
       "path": "app/api/current-creator/route.js",
-      "sha256": "217083f93004ccbc8f69ca916caec8236d10d5e7d50bedbc14054303e52b6273"
+      "sha256": "3508fcb73d8331c83c1c118c00b7f203914842f88f59a14a586427f04cc22984"
     },
     {
       "path": "app/api/current-liquidity/route.js",
-      "sha256": "f20af3e3210668e345af77c8d962a62f370dd82cef66d1bc07e78aa879fa133e"
+      "sha256": "f05b2cdd45c71aae9a026e6f20f3fabe276da5ed7fd27703758774f4e6b67afe"
     },
     {
       "path": "app/api/glitch/route.js",
@@ -433,7 +426,7 @@
     },
     {
       "path": "app/api/token-concentration/route.js",
-      "sha256": "4369a185582f0c7d2873349d539ba73f0f217fcddbff316e9cf24e05aa44e3dd"
+      "sha256": "5d4dfc1a19378521f7b5dd3a04fff84abc7cb24730cf8b41a1737227c01684fa"
     },
     {
       "path": "app/api/token-current/route.js",
@@ -445,7 +438,7 @@
     },
     {
       "path": "app/api/token-investigation/route.js",
-      "sha256": "4bb84f55a8df4ef52acaf289991eef123c845c37669d7e0c5d11a459f3bf2520"
+      "sha256": "c27a9eb8fcfe7bbf1c5106c8402f821dd98c803887b59f322885ce89ef4d7d42"
     },
     {
       "path": "app/api/token-liquidity/route.js",
@@ -485,11 +478,11 @@
     },
     {
       "path": "lib/boundedCreatorOriginV2.mjs",
-      "sha256": "a38f533a540758e2522164a353d916fc6481c0c4b53dc5df166253e88a8eda40"
+      "sha256": "3b5396e02c0d4947f8559e1323904a4225f5854d7b0f984287531eb613114d8c"
     },
     {
       "path": "lib/boundedTokenInvestigation.mjs",
-      "sha256": "a2ea74caf4036915de284c2526b77cf26eb821d23488a20adb64bb8f8425a3c3"
+      "sha256": "ae88d7a5c01ed0e41b76dbe37e197460b83a93a577be0e066ecdcf11907f8f0f"
     },
     {
       "path": "lib/canonicalHolderObservation.mjs",
@@ -617,7 +610,7 @@
     },
     {
       "path": "lib/dashboardEvidenceBridge.mjs",
-      "sha256": "792e3850f1e1010129421dd21989af6e82d505ea71bbeaff1233a7000917bc45"
+      "sha256": "e1d7e4d233c929bbd586725007e86c54692c1134c6e94dc27439f8371c6cb51a"
     },
     {
       "path": "lib/dashboardEvidenceDeadline.mjs",
@@ -642,6 +635,10 @@
     {
       "path": "lib/directHolderTransfers.mjs",
       "sha256": "745ea0089e769c9cc9e524ed966fb642557e03923436e79843c3a2bb8fea34d4"
+    },
+    {
+      "path": "lib/engineeringReferenceDownload.mjs",
+      "sha256": "0fd3c665128fff1db975eea41cf8ced67ef599de141ed7ea6c2110e131b2f2f1"
     },
     {
       "path": "lib/evidenceFreshnessV1.mjs",
@@ -981,7 +978,7 @@
     },
     {
       "path": "lib/providerUsage.mjs",
-      "sha256": "0ad00b67f63e2f84c0a5abb0dcf3ec065b02addb5622ba25d1769d14d09164df"
+      "sha256": "d24ea1151c0217d48339169dc3ba56c738d2f9b174b35f860ba3cfdc02c16514"
     },
     {
       "path": "lib/publicHolderScanView.mjs",
@@ -1080,6 +1077,10 @@
       "sha256": "54142f56445e2afc6ebd8210a6270f3b58189c3076e466a00d7c92d20a73b5c4"
     },
     {
+      "path": "lib/pumpHolderRewardOrigin.mjs",
+      "sha256": "b37c9052805b4bbb3643084fcb68edd55118dd2b6cbfe199b2d680335c412c84"
+    },
+    {
       "path": "lib/pumpHolderRewardReceipt.mjs",
       "sha256": "422e3e9a089a35ea46c67ce37e74fa8ba7a396e2c746b5f46e43c94f50adf311"
     },
@@ -1157,7 +1158,7 @@
     },
     {
       "path": "lib/scannerProviderGuard.mjs",
-      "sha256": "c94106e334a57c6634456ce9bc55c959357bdea366910e9c0c71f0c5b490757a"
+      "sha256": "6c2ec452ded8486e96b6e19a35cb5b062e547fd3bcf61ff9af4ba2c406d6a58b"
     },
     {
       "path": "lib/scannerQuotaStore.mjs",
@@ -1177,7 +1178,7 @@
     },
     {
       "path": "lib/securityConfigurationV2.mjs",
-      "sha256": "4f48e08aafa0bc06db96c1f6e633f400c1a222cfa3db16bd245b4e1256910239"
+      "sha256": "a6530149a9fbfb3b8721306d970d61e9f7f062d5453da52403e563aa969e2b88"
     },
     {
       "path": "lib/selectedHolderEvidenceJob.mjs",
@@ -1193,7 +1194,7 @@
     },
     {
       "path": "lib/stagedTokenScan.mjs",
-      "sha256": "f5c8d0e3b1601897f8d00d7c858adb0b8ef1b5b581755a5324ba8619845506d8"
+      "sha256": "38d266e7c3a0209275311fb5dfe8bed3a5a46aaf152568ff2442045ef741039f"
     },
     {
       "path": "lib/stonkFunEvidence.js",
@@ -1249,7 +1250,7 @@
     },
     {
       "path": "lib/tokenInvestigationStore.mjs",
-      "sha256": "0235193f03258b98e226f21c44cd9a52a0a1be75926c92c490fea3731247608a"
+      "sha256": "89bfb168ca696031aedd2c33fa448754d772d6a42f1236a57de476ea29f13109"
     },
     {
       "path": "lib/tokenIssuanceFacts.mjs",

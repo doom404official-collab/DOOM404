@@ -1,0 +1,86 @@
+import {createHash} from 'node:crypto';
+import {ScannerDenied} from './scannerRequestContext.mjs';
+
+const address=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
+const signature=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(x);
+const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const keys=(x,allowed)=>plain(x)&&Object.keys(x).every(k=>allowed.includes(k));
+const fail=code=>{throw Object.assign(Error(code),{code});};
+export const REFERENCE_DOWNLOAD_LIMITS=Object.freeze({operations:8,responseBytes:2000000,totalRawBytes:4000000,deadlineMs:33000});
+export function engineeringReferenceEnabled(env){
+ return env.VERCEL==='1'&&env.VERCEL_ENV==='preview'&&env.VERCEL_PROJECT_ID==='prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e'&&env.VERCEL_GIT_COMMIT_REF==='integration/glitch-app-main-20261118'&&env.GLITCH_SCANNER_CAPACITY_MODE==='provider'&&env.GLITCH_SCANNER_CAPACITY_CHANNEL==='engineering';
+}
+/** Offline engineering transport only. It accepts public RPC lookup parameters,
+ * never scanner observations, classification assertions, credentials or URLs. */
+export function normalizeReferenceOperations(operations){
+ if(!Array.isArray(operations)||operations.length<1||operations.length>REFERENCE_DOWNLOAD_LIMITS.operations)fail('INVALID_REFERENCE_OPERATIONS');
+ return operations.map(op=>{
+  if(!keys(op,['method','params','provider'])||!['alchemy','helius'].includes(op.provider||'alchemy')||!Array.isArray(op.params))fail('INVALID_REFERENCE_OPERATION');
+  const [target,options]=op.params;let params;
+  if(op.method==='getTransaction'){
+   if(!signature(target)||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment','maxSupportedTransactionVersion'])||options?.encoding&&options.encoding!=='jsonParsed'||options?.commitment&&options.commitment!=='finalized'||options?.maxSupportedTransactionVersion!==undefined&&![0,1].includes(options.maxSupportedTransactionVersion))fail('INVALID_REFERENCE_TRANSACTION');
+   params=[target,{encoding:'jsonParsed',commitment:'finalized',maxSupportedTransactionVersion:options?.maxSupportedTransactionVersion??1}];
+  }else if(op.method==='getSignaturesForAddress'){
+   if(!address(target)||op.params.length>2||options!==undefined&&!keys(options,['limit','before','until','commitment'])||options?.commitment&&options.commitment!=='finalized'||options?.before!==undefined&&!signature(options.before)||options?.until!==undefined&&!signature(options.until))fail('INVALID_REFERENCE_SIGNATURE_PAGE');
+   const limit=options?.limit??100;if(!Number.isInteger(limit)||limit<1||limit>1000)fail('INVALID_REFERENCE_SIGNATURE_PAGE');
+   params=[target,{commitment:'finalized',limit,...(options?.before?{before:options.before}:{}),...(options?.until?{until:options.until}:{})}];
+  }else if(op.method==='getTransactionsForAddress'){
+   if(!address(target)||op.params.length!==2||!keys(options,['limit','sortOrder','paginationToken','transactionDetails','commitment','encoding','maxSupportedTransactionVersion','filters'])||options.transactionDetails&&options.transactionDetails!=='full'||options.commitment&&options.commitment!=='finalized'||options.encoding&&options.encoding!=='jsonParsed'||options.maxSupportedTransactionVersion!==undefined&&![0,1].includes(options.maxSupportedTransactionVersion)||options.filters!==undefined&&(!keys(options.filters,['status'])||options.filters.status!=='succeeded'))fail('INVALID_REFERENCE_INDEXED_PAGE');
+   const limit=options.limit??4;if(!Number.isInteger(limit)||limit<1||limit>12||!['asc','desc'].includes(options.sortOrder||'asc')||options.paginationToken!==undefined&&(typeof options.paginationToken!=='string'||!options.paginationToken.length||options.paginationToken.length>2048))fail('INVALID_REFERENCE_INDEXED_PAGE');
+   params=[target,{transactionDetails:'full',sortOrder:options.sortOrder||'asc',limit,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:options.maxSupportedTransactionVersion??1,filters:{status:'succeeded'},...(options.paginationToken?{paginationToken:options.paginationToken}:{})}];
+  }else if(['getAccountInfo','getTokenLargestAccounts','getTokenSupply'].includes(op.method)){
+   if(!address(target)||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment'])||options?.commitment&&options.commitment!=='finalized'||options?.encoding&&op.method!=='getAccountInfo'||options?.encoding&&!['base64','jsonParsed'].includes(options.encoding))fail('INVALID_REFERENCE_ACCOUNT');
+   params=[target,{commitment:'finalized',...(op.method==='getAccountInfo'?{encoding:options?.encoding||'jsonParsed'}:{})}];
+  }else if(op.method==='getTokenAccountsByOwner'){
+   const filter=op.params[1],config=op.params[2];
+   if(!address(target)||op.params.length!==3||!keys(filter,['mint'])||!address(filter.mint)||!keys(config,['encoding','commitment'])||config.encoding!=='jsonParsed'||config.commitment!=='finalized')fail('INVALID_REFERENCE_OWNER_ACCOUNTS');
+   params=[target,{mint:filter.mint},{encoding:'jsonParsed',commitment:'finalized'}];
+  }else fail('REFERENCE_METHOD_NOT_ALLOWED');
+  return {method:op.method,params,provider:op.provider||'alchemy'};
+ });
+}
+
+/** Retain complete wire UTF8, not JSON.stringify(JSON.parse(...)): native u64
+ * values must remain exact for the independent Python/decimal review. */
+export async function readCompleteReferenceResponse(response,{id,operation,signal,maxBytes=REFERENCE_DOWNLOAD_LIMITS.responseBytes}={}){
+ if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>REFERENCE_DOWNLOAD_LIMITS.responseBytes)fail('INVALID_REFERENCE_BYTE_LIMIT');
+ if(response?.status===429){const n=Number(response.headers.get('retry-after'));throw new ScannerDenied('REFERENCE_PROVIDER_THROTTLED',429,Number.isFinite(n)&&n>=1&&n<=60?Math.ceil(n):5);}
+ if(!response?.ok)throw new ScannerDenied('REFERENCE_PROVIDER_UNAVAILABLE',503,5);
+ const reader=response.body?.getReader();if(!reader)fail('REFERENCE_BODY_MISSING');
+ const declared=response.headers.get('content-length');if(declared!==null&&(!/^\d+$/.test(declared)||BigInt(declared)>BigInt(maxBytes))){await reader.cancel();fail('REFERENCE_RESPONSE_BYTE_LIMIT');}
+ let size=0;const chunks=[];const abort=()=>{void reader.cancel().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
+ try{for(;;){signal?.throwIfAborted();const part=await reader.read();signal?.throwIfAborted();if(part.done)break;size+=part.value.byteLength;if(size>maxBytes){await reader.cancel();fail('REFERENCE_RESPONSE_BYTE_LIMIT');}chunks.push(part.value);}}
+ finally{signal?.removeEventListener('abort',abort);reader.releaseLock();}
+ if(declared!==null&&!response.headers.get('content-encoding')&&BigInt(declared)!==BigInt(size))fail('REFERENCE_CONTENT_LENGTH_MISMATCH');
+ const rawRpcUtf8=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));let body;
+ try{body=JSON.parse(rawRpcUtf8);}catch{fail('REFERENCE_JSON_INVALID');}
+ if(!plain(body)||body.jsonrpc!=='2.0'||body.id!==id||!Object.hasOwn(body,'result')||body.error)fail('REFERENCE_RPC_ENVELOPE_INVALID');
+ const result=body.result;
+ if(operation.method==='getTransaction'&&result!==null&&(result?.transaction?.signatures?.[0]!==operation.params[0]||!Number.isSafeInteger(result.slot)||!Object.hasOwn(result.meta||{},'err')))fail('REFERENCE_RECEIPT_BINDING_FAILURE');
+ if(operation.method==='getSignaturesForAddress'&&(!Array.isArray(result)||result.length>operation.params[1].limit||result.some(x=>!signature(x?.signature)||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x,'err'))))fail('REFERENCE_SIGNATURE_PAGE_INVALID');
+ if(operation.method==='getTransactionsForAddress'&&(!Array.isArray(result?.data)||result.data.length>operation.params[1].limit||result.data.some(x=>!signature(x?.transaction?.signatures?.[0])||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x.meta||{},'err'))))fail('REFERENCE_INDEXED_PAGE_INVALID');
+ return {rawRpcUtf8,rawBytes:size,sha256:createHash('sha256').update(rawRpcUtf8).digest('hex'),available:result!==null};
+}
+
+export async function createEngineeringReferenceDownload({operations,mint,env=process.env,fetchImpl=fetch,signal,now=Date.now}={}){
+ if(!engineeringReferenceEnabled(env)||!address(mint))fail('ENGINEERING_REFERENCE_UNAVAILABLE');
+ const normalized=normalizeReferenceOperations(operations),items=[];let total=0;
+ const deadline=AbortSignal.timeout(REFERENCE_DOWNLOAD_LIMITS.deadlineMs),combined=signal?AbortSignal.any([signal,deadline]):deadline;
+ for(const [index,operation]of normalized.entries()){
+  combined.throwIfAborted();const endpoint=operation.provider==='alchemy'?(env.ALCHEMY_RPC_URL||env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL):env.HELIUS_RPC_URL;
+  let url;try{url=new URL(endpoint);}catch{fail('REFERENCE_PROVIDER_NOT_CONFIGURED');}
+  if(url.protocol!=='https:')fail('REFERENCE_PROVIDER_NOT_CONFIGURED');
+  const id=index+1,response=await fetchImpl(url.href,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method:operation.method,params:operation.params}),signal:combined,cache:'no-store'});
+  const captured=await readCompleteReferenceResponse(response,{id,operation,signal:combined});total+=captured.rawBytes;if(total>REFERENCE_DOWNLOAD_LIMITS.totalRawBytes)fail('REFERENCE_TOTAL_BYTE_LIMIT');
+  items.push({...operation,...captured,retrievedAt:new Date(now()).toISOString()});
+ }
+ combined.throwIfAborted();
+ const artifact={schemaVersion:1,kind:'independent_reference_transport',mint,network:'solana-mainnet',commitment:'finalized',sourceSha:env.VERCEL_GIT_COMMIT_SHA,deploymentId:env.VERCEL_DEPLOYMENT_ID,capturedAt:new Date(now()).toISOString(),scope:'Offline reference collection only. No classifications, scanner observations, persistence writes or qualification results are accepted by this transport.',totalRawBytes:total,items};
+ const bytes=Buffer.from(JSON.stringify(artifact)),digest=createHash('sha256').update(bytes).digest('hex');
+ return new Response(bytes,{headers:{'content-type':'application/octet-stream','content-disposition':'attachment; filename="glitch-reference-'+digest.slice(0,20)+'.json"','content-length':String(bytes.length),'cache-control':'no-store','x-content-type-options':'nosniff','x-glitch-reference-sha256':digest}});
+}
+
+export function engineeringReferenceForm(mint){
+ if(!address(mint))fail('INVALID_REFERENCE_MINT');
+ return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><title>GLITCH engineering reference transport</title><body><h1>Bounded independent reference download</h1><p>Engineering preview only. Complete finalized RPC response files; no scanner facts or qualification archives are written.</p><form method="get"><input type="hidden" name="mint" value="'+mint+'"><input type="hidden" name="reference" value="download-v1"><label>Reference operations JSON<textarea name="operations" rows="12" cols="90" required></textarea></label><p><button type="submit">Download bounded reference artifact</button></p></form></body></html>',{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",'x-content-type-options':'nosniff'}});
+}

@@ -1,3 +1,4 @@
+import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {creatorOriginPage} from '../../../lib/sharedCreatorOriginV1.mjs';
 import {traceSpan,traceEvent} from '../../../lib/scannerTrace.mjs';
 import {createTokenInvestigationStore,publicInvestigation} from '../../../lib/tokenInvestigationStore.mjs';
@@ -21,7 +22,7 @@ async function handle(request){
  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('DEADLINE'));},9000);});
  try{
   const work=(async()=>{
-   const scopedFetch=(url,init)=>fetch(url,{...init,signal:AbortSignal.any([controller.signal,init?.signal].filter(Boolean))});
+   const scopedFetch=createScannerScopedFetch({signal:controller.signal});
    const vault=createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY,fetchImpl:scopedFetch});
    let attribution;const immutable=originCache.get(mint);
    if(immutable&&Date.now()-immutable.at<7*86400000){attribution=immutable.attribution;traceEvent('creator_origin_cache_hit');}

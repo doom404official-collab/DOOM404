@@ -5,7 +5,7 @@ const slot=Symbol.for('doom404.scanner.provider-usage.v2');
 if(!globalThis[slot]){
  const storage=new AsyncLocalStorage(),original=globalThis.fetch;
  globalThis[slot]={storage,original};
- globalThis.fetch=async function(input,init){
+ const usageFetch=async function(input,init){
   const usage=storage.getStore();
   if(usage){
    let body;try{body=typeof init?.body==='string'&&init.body.length<2000000?JSON.parse(init.body):null;}catch{}
@@ -18,6 +18,11 @@ if(!globalThis[slot]){
   let span='provider_other';try{const u=new URL(typeof input==='string'?input:input.url);if(u.hostname.endsWith('.supabase.co'))span=init?.method==='POST'?'vault_write':'vault_read';else if(u.hostname==='api.dexscreener.com')span='market_data';else if(u.pathname.endsWith('/swap/v2/order'))span='executable_quote';else if(typeof init?.body==='string'&&init.body.includes('jsonrpc')){const payload=JSON.parse(init.body);const m=Array.isArray(payload)?'batch':payload.method;span=({getAccountInfo:'rpc_account',getMultipleAccounts:'rpc_account_batch',getTokenLargestAccounts:'rpc_holders',getTokenAccountsByOwner:'rpc_owner_accounts',getTransaction:'rpc_transaction',getTransactionsForAddress:'rpc_indexed_history',getSignaturesForAddress:'rpc_signatures',getAsset:'rpc_metadata'}[m]||'rpc_other');}}catch{}
   return traceSpan(span,()=>original(input,init));
  };
+ // Immutable identity for this exact transparent telemetry wrapper only. There
+ // is no registration API and arbitrary user wrappers remain unrecognized.
+ const ownership=Symbol.for('doom404.scanner.usage-transport.ownership.v1');
+ if(!Object.getOwnPropertyDescriptor(globalThis,ownership))Object.defineProperty(globalThis,ownership,{value:Object.freeze({delegateOf:fn=>fn===usageFetch?original:null}),writable:false,configurable:false});
+ globalThis.fetch=usageFetch;
 }
 export async function withProviderUsage(handler,request){
  const usage={requestId:randomUUID(),rpcHttpRequests:0,rpcLogicalCalls:0,marketDataRequests:0,quoteHttpRequests:0,providerHttpRequests:0,methods:{},providers:{}};

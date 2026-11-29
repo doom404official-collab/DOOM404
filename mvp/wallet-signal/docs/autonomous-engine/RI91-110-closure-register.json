@@ -1,188 +1,208 @@
 {
-  "candidateSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
+  "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "status": "BLOCKED",
   "releaseReady": false,
-  "updatedAt": "2026-11-29T15:11:01.321494+00:00",
+  "updatedAt": "2026-11-29T17:46:40.862057+00:00",
   "rows": [
     {
       "requirement": "RI-91",
       "title": "ANSEM material transfer",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Downstream disposition, creator relationship, historical 49.23% overlap and hosted verification remain unresolved.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "All57ANSEMreceipts corroborate35recipient/22creator boundaries;beneficialcontrol,downstreamsaleclassification andoriginal49.23%overlap unresolved.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-92",
       "title": "CATE acquisition",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Previousv20strictcashbacksourceandbothknownmissesverifiedlive. Unrelatedrealpositivecashbackgeneralization,newfresh,completehistoryandhostedpropagation remainunqualified.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-93",
       "title": "DCTY rewards",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Previousv20DCTY26/26referenceverification recorded separately;no lifetimeorhostedcompletioninference.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-94",
       "title": "Routed transactions",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Comparable newfresh/unrelated-positivecashback andhosted acceptance remain unqualified;unsupportedlayouts failclosed.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-95",
       "title": "Basket creator history",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "BLOCKED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Original eight-account membership,balances and observation timestamp/slot remain unavailable; later cohorts are not substitutes.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "BLOCKED"
     },
     {
       "requirement": "RI-96",
       "title": "Basket controls",
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "BLOCKED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Original eight-account membership,balances and observation timestamp/slot remain unavailable; later cohorts are not substitutes.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "BLOCKED"
     },
     {
       "requirement": "RI-97",
       "title": "Broader attribution",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "No economiccreator frominitializer/payer/authority. Previous2fdnewfreshattributionawaitsbudgetreset;unsupportedmechanismsremainunresolved.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-98",
       "title": "Ten-second performance",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "FAILED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Known hosted12.620s and original-source11.403s failures remain. Fast bounded samples do not close the complete-report gate.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "Latest20knownmints completed including1separate retry;completed fullrenders4.471\u20138.794s,PAID6.936s. Historical12.620s/11.403s/10.232s andnew503/concurrency interruption retained;no unconditional performance qualification.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "FAILED"
     },
     {
       "requirement": "RI-99",
       "title": "Architecture audit",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "PASSED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Fresh confirmation/install+postchecks;fresh provider baseline before activation;reviewed operational configuration and actual live qualification.",
-      "statusScope": "PASSED source inventory/audit only:243runtime files,32routes,0unresolved literal relative imports. Does not certify intelligence outcomes."
+      "statusScope": "Source inventory/audit only:245runtimefiles,32routes,0unresolved literal relativeimports;not an intelligence outcome certificate.",
+      "previousBlockerResolutionStatus": "PASSED"
     },
     {
       "requirement": "RI-100",
       "title": "Token-specific production exceptions",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "PASSED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "No source-only audit certifies all external ingestion paths or deployed environment values.",
-      "statusScope": "PASSED inspected runtime source boundary:0known qualification mint literals; no token-specific correction introduced. No universal behavior claim from literal scan alone."
+      "statusScope": "No new token-specific runtime correction. Generic strict authenticated protocol-role and native mint-schema handling.",
+      "previousBlockerResolutionStatus": "PASSED"
     },
     {
       "requirement": "RI-101",
       "title": "Protocol discovery",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Other DBC versions, Token-2022 base/trades, CPI/routed DBC, DLMM/DAMM and unknown allocation architectures are not claimed qualified.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-102",
       "title": "Creator discovery",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Unsupported creation layouts, missing historical evidence and ambiguous economic creator remain distinct.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "Original12assertedlaunchroles corroborated;2omittedholderrewardroles fixed andhostedverified.6genericinitializers remain truthfulunresolved;beneficialownership notclaimed.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-103",
       "title": "Adaptive history",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Bounded pages and unknown closed accounts do not establish lifetime history.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-104",
       "title": "Fallback hierarchy",
       "priorFinalStatus": "Implemented but awaiting verification",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "Protected browser serveridentity/readiness verification,quiescent activation/postchecks and hosted qualification. Existing internal guard active until activation.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-105",
       "title": "Autonomous allocation",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
       "remainingLimitation": "No beneficial ownership, unrestricted transferability, permanent lock, deployed-bytecode or administrative-override guarantee.",
-      "statusScope": "Overall requirement remains open"
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-106",
       "title": "Automatic persistence",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Normal revision24 persistence verified. Saved historical assessment clock corrected; complete final-candidate multi-token lifecycle remains unqualified.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "Normal revision25atomic applicationpersistence andall21uniqueoriginalevent identities retainedonce verified. Latest savedreport newtabreopen retains timestamp,scores,criticalfindings. Fullcrossdevice/session qualification outstanding.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-107",
       "title": "Blind20",
       "priorFinalStatus": "Blocked with specific reason",
-      "finalStatus": "BLOCKED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Original40captures preserved,including one failed warm.34of42assertion token-boundaries corroborated;8lack complete receipts.20independent signature pages complete;38of40receipt responses truncated/rejected. No full latest-source blind20or global precision/recall claim.",
-      "statusScope": "Overall requirement remains open"
+      "finalStatus": "NOT VERIFIED",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "BLOCKED"
     },
     {
       "requirement": "RI-108",
       "title": "Independent comparison",
       "priorFinalStatus": "Partially complete",
-      "finalStatus": "BLOCKED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Original40captures preserved,including one failed warm.34of42assertion token-boundaries corroborated;8lack complete receipts.20independent signature pages complete;38of40receipt responses truncated/rejected. No full latest-source blind20or global precision/recall claim.",
-      "statusScope": "Overall requirement remains open"
+      "finalStatus": "NOT VERIFIED",
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "BLOCKED"
     },
     {
       "requirement": "RI-109",
       "title": "Fresh holdouts",
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Original40captures preserved,including one failed warm.34of42assertion token-boundaries corroborated;8lack complete receipts.20independent signature pages complete;38of40receipt responses truncated/rejected. No full latest-source blind20or global precision/recall claim.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
     {
       "requirement": "RI-110",
       "title": "Cold/warm",
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
-      "acceptanceEvidence": "Exact-SHA CI:3,283regression,31security,actualPostgreSQL/build and353browser checks. Counts overlap; intelligence qualification remains independent.",
-      "remainingLimitation": "Original40captures preserved,including one failed warm.34of42assertion token-boundaries corroborated;8lack complete receipts.20independent signature pages complete;38of40receipt responses truncated/rejected. No full latest-source blind20or global precision/recall claim.",
-      "statusScope": "Overall requirement remains open"
+      "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
+      "remainingLimitation": "40originalcaptures preserved. All40discoveryreceipts complete;42/42event boundaries and20/20tradeconsideration boundaries corroborated;original2roleomissions and1newsecurityfalse negative corrected. Broaderindependentholder/liquidity/control boundaries,freshholdouts andcomplete20warm latestset remain unqualified.",
+      "statusScope": "Overall requirement remains open",
+      "previousBlockerResolutionStatus": "NOT VERIFIED"
     }
   ],
   "scope": "Sanitized current requirement index; detailed historical evidence remains in existing owner reports and prior checkpoints. No raw captures or provider account data copied."

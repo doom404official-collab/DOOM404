@@ -428,3 +428,116 @@ Original40capture hashes and identities remain preserved. Independent retained-r
 Read-only archive audit matched11copies' exact capture hashes,embedded observations and mint/phase/source bindings;16qualification creator rows/0qualification fact rows remain isolated from runtime readers. Prior rejection remains effective;no further manual capture inserts,raw uploads,alternate writes or deletion occurred. Provider-aware accounting and scoped engineering binding were verified active;provider telemetry renewal and launch-day credential/policy continuity remain required. Basket original-eight records remain unavailable. Full hosted lifecycle,independent intelligence,performance and physical Android acceptance remain separate release gates.
 
 Hosted saved-assessment replay on the exact protected source passed after305,603ms of natural aging:all five tabs retained captured risk/coverage/critical findings,and the full overview text was identical after reload. Provider debit accounting was unchanged. This does not certify the uncompleted20token independent qualification or erase recorded slow cases.
+
+
+## Final blocker resolution — source15f22d6
+
+{
+  "source": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "ci": {
+    "runId": 46284149885,
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46284149885",
+    "security": "PASSED",
+    "regression": "PASSED",
+    "localRegressionTests": 3342,
+    "failed": 0,
+    "skipped": 0,
+    "securityTests": 31,
+    "capacityPostgresAssertions": 151,
+    "localBrowserChecks": 353,
+    "countsOverlap": true,
+    "regressionTests": 3342,
+    "browserChecks": 353,
+    "productionBuild": "PASSED",
+    "postgres": "PASSED",
+    "unrelatedRepositoryStatus": "AI media Vercel deployment failed separately; it is not a scanner required check. Both scanner required jobs passed."
+  },
+  "engineeringPackages": [
+    {
+      "source": "164a83622c9e23647bd95d01b33603e8f3e0deb1",
+      "change": "Authenticated bounded full-response reference downloads; no Vault evidence writes."
+    },
+    {
+      "source": "eba689eb2846d6da7a7f4b4eec7f91d70bf51acb",
+      "change": "Authenticated holder-reward launch creator role; independent archive reads parallel; post-commit dashboard projection."
+    },
+    {
+      "source": "798afd542681b73075b6581d7de8657717eb7d3c",
+      "change": "Exact transparent fetch wrapper recognition with guarded conservative fallback."
+    },
+    {
+      "source": "15f22d6d18889a7785acd402e0659520a7fd6751",
+      "change": "Native default-account-state accountState field support; preserve independently verified controls alongside unknown extensions."
+    }
+  ],
+  "runtimeInventoryFiles": 245,
+  "runtimeRoutes": 32,
+  "independentBoundaries": {
+    "assertedRolesCorroborated": 12,
+    "assignedRoleConflicts": 0,
+    "originalOmissions": 2,
+    "creatorRoleIndependentlyEstablished": 14,
+    "initializerOnlyUnresolved": 6,
+    "precisionWithinEstablishedRoleBoundary": "12/12",
+    "recallWithinEstablishedRoleBoundary": "12/14",
+    "scope": "Only transaction-local launch wallet role; neither human identity nor beneficial ownership. Not global scanner accuracy."
+  },
+  "retention": {
+    "uniqueOriginalEvents": 21,
+    "retainedExactlyOnce": 21,
+    "missing": 0,
+    "duplicates": 0,
+    "readOnlyLiveDbCheckedAt": "2026-11-29T17:46:40.862057+00:00"
+  },
+  "performance": {
+    "before": "Original PAID12.620s; another original-source11.403s. IntermediateebaUSAID10.232s retained.",
+    "implemented": [
+      "Issuance archive read overlaps independent origin work. Creator and material archive reads overlap after attribution.",
+      "Fresh committed investigation projection avoids one redundant final HTTP admission/read and DB investigation-row reread.",
+      "Merge ordering, immutable persistence, provider budgets and investigation depth preserved."
+    ],
+    "residual": "Conservative provider pacing remains in actual hosted Next.js wrapped-fetch paths despite local transparent-wrapper tests. It was not bypassed.",
+    "newInterruption": {
+      "reportId": "56fb939b-2d79-4504-a8b0-8480bba626de",
+      "codes": [
+        "QUOTA_STORE_UNAVAILABLE HTTP503",
+        "CONCURRENT_LIMIT HTTP429"
+      ],
+      "timeoutMs": 2502,
+      "originalRetained": true,
+      "retry": "402a0fba-e5fb-4e3d-9c2a-31e024b36512"
+    },
+    "interpretation": "Completed bounded full renders are measured separately from first evidence and initial report. Interrupted attempts have no full-report time and are not passes. Function cold-start not established by first-pass label."
+  },
+  "archive": {
+    "copies": 11,
+    "sourceHashesMatched": 11,
+    "embeddedObservationsMatched": 11,
+    "mintPhaseCandidateBindingsMatched": 11,
+    "qualificationCreatorRows": 16,
+    "qualificationFactRows": 0,
+    "runtimeReaderNamespace": "runtime only",
+    "productionContaminationDemonstrated": false,
+    "originalManualInsertAuthorization": "NOT VERIFIED; prior approval rejection remains in force",
+    "newManualArchiveWrites": 0,
+    "recordsDeletedOrAltered": 0,
+    "rawCapturesUploaded": true,
+    "independence": "Postscan copied output is not independent blockchain truth. No copy counts as a new qualification result.",
+    "uploadScope": "Owner-authorized private file backup only; zero new manual Vault qualification/runtime writes.",
+    "rawBackup": {
+      "libraryFileId": "libfile_fde3_f-a58d4daf3fd08191b4ee285ac0abec42_bf70ebf964a081919069550adbc976b6",
+      "version": 0,
+      "files": 29,
+      "sha256": "8ec8ffbf1121c472653deb4b3d1301c5b711e88499d0a2f79e3840e2f72b44a1",
+      "bytes": 231652,
+      "purpose": "Private recovery backup, not new independent qualification evidence or runtime restoration"
+    }
+  },
+  "remaining": [
+    "Obtain fresh native Helius subscription,usage,reset and billing-period telemetry; renew existing engineering policy/principal before30November08:31UTC/2:01PMIST within verified remaining capacity and unchanged paid commitments.",
+    "Complete unresolved independent holder/liquidity/control evidence boundaries and fresh holdouts; preserve original40results and new interruptions.",
+    "Complete remaining latest-source warm replays within retained HTTP admission headroom; do not replace failed attempts.",
+    "Recover Basket original eight-account source if owner retains it; otherwise retain the historical limitation.",
+    "Physical Android acceptance of exact protected candidate,then separate explicit owner production-promotion authorization."
+  ]
+}

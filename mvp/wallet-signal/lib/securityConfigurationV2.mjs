@@ -13,7 +13,14 @@ export function projectSecurityConfiguration(info,{slot,commitment='confirmed'}=
    if(t==='permanentDelegate')permissions.delegate=authority('delegate');
    else if(t==='transferHook')permissions.hook={authority:authority('authority'),programId:authority('programId')};
    else if(t==='pausableConfig'){if(typeof s?.paused!=='boolean')throw Error();permissions.pause={authority:authority('authority'),paused:s.paused};}
-   else if(t==='defaultAccountState'){const v=s?.state;if(!['initialized','frozen',1,2].includes(v))throw Error();permissions.defaultFrozen=v==='frozen'||v===2;}
+   else if(t==='defaultAccountState'){
+    // Native parsed RPC names this accountState; our validated binary decoder
+    // emits state. Accept only these exact enum shapes and reject conflicts.
+    const state=v=>v==='initialized'||v===1?1:v==='frozen'||v===2?2:null;
+    const values=['accountState','state'].filter(k=>Object.hasOwn(s||{},k)).map(k=>state(s[k]));
+    if(!values.length||values.some(v=>v===null)||new Set(values).size!==1)throw Error();
+    permissions.defaultFrozen=values[0]===2;
+   }
    else if(t==='nonTransferable')permissions.nonTransferable=true;
    else if(t==='confidentialTransferMint'){permissions.confidentialAuthority=authority('authority');if(typeof s?.autoApproveNewAccounts!=='boolean')throw Error();}
    else if(t==='confidentialTransferFeeConfig'){permissions.confidentialFeeAuthority=authority('authority');if(typeof s?.harvestToMintEnabled!=='boolean')throw Error();}

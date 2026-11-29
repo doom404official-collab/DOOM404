@@ -1,53 +1,61 @@
 {
   "status": "BLOCKED",
-  "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-  "sourceTree": "eb9b9284df16d069598d94bd52bcd1af6b244588",
-  "decoderEpoch": "creator-history-decoders-v24",
-  "investigationRevision": 24,
+  "sourceSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "sourceTree": "143d72347fbb0b62dc0168e143f1910c50e6f4b6",
+  "decoderEpoch": "creator-history-decoders-v25",
+  "investigationRevision": 25,
   "engineering": {
-    "status": "PASSED",
-    "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-    "regressionTests": 3283,
-    "failed": 0,
-    "skipped": 0,
-    "securityTests": 31,
-    "browserChecks": 353,
-    "runId": 46275951526,
-    "productionBuild": "PASSED",
-    "postgres": "PASSED",
-    "scope": "Engineering verification only;release unqualified."
-  },
-  "ci": {
-    "runId": 46275951526,
-    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46275951526",
+    "runId": 46284149885,
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46284149885",
     "security": "PASSED",
     "regression": "PASSED",
-    "localRegressionTests": 3283,
+    "localRegressionTests": 3342,
     "failed": 0,
     "skipped": 0,
     "securityTests": 31,
     "capacityPostgresAssertions": 151,
     "localBrowserChecks": 353,
     "countsOverlap": true,
-    "regressionTests": 3283,
+    "regressionTests": 3342,
     "browserChecks": 353,
     "productionBuild": "PASSED",
-    "postgres": "PASSED"
+    "postgres": "PASSED",
+    "unrelatedRepositoryStatus": "AI media Vercel deployment failed separately; it is not a scanner required check. Both scanner required jobs passed.",
+    "status": "PASSED",
+    "sourceSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "scope": "Required exact-SHA engineering checks only;release unqualified."
+  },
+  "ci": {
+    "runId": 46284149885,
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46284149885",
+    "security": "PASSED",
+    "regression": "PASSED",
+    "localRegressionTests": 3342,
+    "failed": 0,
+    "skipped": 0,
+    "securityTests": 31,
+    "capacityPostgresAssertions": 151,
+    "localBrowserChecks": 353,
+    "countsOverlap": true,
+    "regressionTests": 3342,
+    "browserChecks": 353,
+    "productionBuild": "PASSED",
+    "postgres": "PASSED",
+    "unrelatedRepositoryStatus": "AI media Vercel deployment failed separately; it is not a scanner required check. Both scanner required jobs passed."
   },
   "runtimeAudit": {
-    "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-    "runtimeFiles": 243,
-    "apiRoutes": 32,
-    "unresolvedLiteralRelativeImports": 0,
-    "knownQualificationMintLiteralFiles": 0,
-    "inventoryDigest": "5d1152ce757d1235e5d7d6f3d0c189253cd10ae33467e46a75c8ac521bcf5786",
-    "digestMethod": "SHA256compactJSONsortedpath/sha256objects"
+    "fileCount": 245,
+    "routes": 32,
+    "relativeImportsUnresolved": 0,
+    "qualificationMintLiteralFiles": 0,
+    "inventoryDigest": "6d8b2b23e9f77a68dfc6bfe1f3961175d9c49f88eb22e65d01be60a367db5d67"
   },
   "deployment": {
-    "id": "dpl_EckUsgTBib1mXdcDLiVfRrXvLWms",
-    "url": "https://doom404-wallet-signal-qmpl9xqjn-doom-404.vercel.app",
+    "id": "dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB",
+    "url": "https://doom404-wallet-signal-lta4cahal-doom-404.vercel.app/",
     "state": "READY",
-    "target": "preview"
+    "target": "preview",
+    "sourceSha": "15f22d6d18889a7785acd402e0659520a7fd6751"
   },
   "offlineEvidence": {
     "qualifiedPurchase": "Actual saved proof survives three empty-receipt warm restorations;exact raw amount retained privately.",
@@ -101,7 +109,7 @@
     "scope": "All40captured is not40successes or intelligence qualification. No cold-start,global precision/recall or complete lifetime claim."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Finish full-response independent20token comparison and slow full-report path; verify provider-policy/principal continuity before expiry; preserve Basket original-eight limitation; physical Android then separate owner production authorization. Never resume manual qualification capture inserts or raw upload workarounds.",
+  "nextAction": "Obtain fresh native Helius subscription,usage,reset and billing-period telemetry; renew existing engineering policy/principal before30November08:31UTC/2:01PMIST within verified remaining capacity and unchanged paid commitments.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
@@ -175,9 +183,9 @@
   },
   "releaseReady": false,
   "productionPromoted": false,
-  "latestIntegrationSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-  "previousCheckpoint": "76a8f09c7d6aa2e144e4bec1293bdb5b120f018d",
-  "updatedAt": "2026-11-29T15:11:01.386383+00:00",
+  "latestIntegrationSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "previousCheckpoint": "52b6488a2ab14a048bdebd3ad55bd379cc1df964",
+  "updatedAt": "2026-11-29T17:46:40.862057+00:00",
   "recovery": {
     "workingTreeRecovered": true,
     "uncommittedCorrectionsRecovered": true,
@@ -212,41 +220,1733 @@
     "retryAdmissionHeadroomVerified": true
   },
   "qualificationIndependentReview": {
-    "tokens": 20,
-    "assertedCreatorTokens": 12,
-    "unresolvedCreatorTokens": 8,
-    "creatorRoleChecksCompleted": 4,
-    "assertionsAcrossPhases": 42,
-    "tokenBoundariesCorroborated": 34,
-    "unreviewableAssertionsMissingReceipts": 8,
-    "missingUniqueReceipts": 4,
-    "independentSignaturePagesComplete": 20,
-    "signaturesPerPageLimit": 15,
-    "independentReceiptAttempts": 40,
-    "completeReceipts": 2,
-    "truncatedReceiptsRejected": 38,
-    "originalColdIdentityLossInWarm": 0,
-    "precision": null,
-    "recall": null,
-    "scope": "Token-boundary checks do not certify all creator attribution, exact settlement economics, material recipients, holders, liquidity, false-negative rate or lifetime history."
+    "status": "NOT VERIFIED for full release scope",
+    "transport": "PASSED: all40independently selected discovery receipts complete and byte/hash/signature bound;745315raw response bytes. Original38/40truncated text outputs remain historical failures.",
+    "rootCause": "Tool text output serialization/display limit at8000characters; structuredContent absent. Actual complete provider responses exceed that boundary. No evidence of provider truncation in replacement raw responses.",
+    "implementation": "Existing authenticated engineering route: at most8operations,2MBper response,4MBper artifact,33seconds,whitelist and strict envelope/request/signature checks; provider credentials remain server-side. Browser attachment download preserves raw UTF8 bytes and hashes.",
+    "comparison": {
+      "sourceSha": "164a83622c9e23647bd95d01b33603e8f3e0deb1",
+      "originalCaptureSha": "3ffc1d789e883975542f3ebaeef09934a308c651",
+      "completeDiscoveryReceipts": 40,
+      "rows": [
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 3,
+          "verifiedTokenBoundaries": 3,
+          "missingReceipts": 0
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 3,
+          "verifiedTokenBoundaries": 3,
+          "missingReceipts": 0
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 7,
+          "verifiedTokenBoundaries": 7,
+          "missingReceipts": 0
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 7,
+          "verifiedTokenBoundaries": 7,
+          "missingReceipts": 0
+        },
+        {
+          "index": 4,
+          "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 4,
+          "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 6,
+          "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 6,
+          "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 8,
+          "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 8,
+          "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 9,
+          "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 9,
+          "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 10,
+          "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 10,
+          "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 2,
+          "verifiedTokenBoundaries": 2,
+          "missingReceipts": 0
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 1,
+          "verifiedTokenBoundaries": 1,
+          "missingReceipts": 0
+        },
+        {
+          "index": 15,
+          "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 15,
+          "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 16,
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 16,
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 17,
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 17,
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 18,
+          "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 18,
+          "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+          "phase": "warm",
+          "originalUiOutcome": "FAILED interrupted final render",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 19,
+          "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 19,
+          "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 20,
+          "mint": "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd",
+          "phase": "cold",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        },
+        {
+          "index": 20,
+          "mint": "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd",
+          "phase": "warm",
+          "originalUiOutcome": "terminal partial coverage",
+          "assertions": 0,
+          "verifiedTokenBoundaries": 0,
+          "missingReceipts": 0
+        }
+      ],
+      "assertionChecks": [
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "cold",
+          "signature": "2LYeMvNRZPsy4aWhaFeowWBqA1b19KcEFXy3kDXJL69k1Ek5YmDvTea1Lr1zT4ySogaUs5r3R64Rqe9UiFog8Y2n",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "cold",
+          "signature": "4uxHWXibs7UsuqJht3wUeYhDixfWxB17CFKKyZTryDmVxYvGuC49oq4Sx1T1Knc2ipVpTmiPvFMMqaQxhvSJ1Edb",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "warm",
+          "signature": "2LYeMvNRZPsy4aWhaFeowWBqA1b19KcEFXy3kDXJL69k1Ek5YmDvTea1Lr1zT4ySogaUs5r3R64Rqe9UiFog8Y2n",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "phase": "warm",
+          "signature": "4uxHWXibs7UsuqJht3wUeYhDixfWxB17CFKKyZTryDmVxYvGuC49oq4Sx1T1Knc2ipVpTmiPvFMMqaQxhvSJ1Edb",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "cold",
+          "signature": "2xCfw35tsP2gBzFMQvoB2ma4BRexoBsCDm6vXNVQsJu3QSufDFTxWoQvJyNJshuHcde2nbC7Jpt787WDjnX29EXS",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "cold",
+          "signature": "3m1yAyzMSRbjpNux2xwuyKs2Mjn91W14HKeQnLVjCnQhomRLrTP4TY9E2AkchZLvGUw81YbK6pg9CZx5qyRJR5tR",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_exact_quote_in_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "cold",
+          "signature": "4E7wFF2ZDZutPdziMbeMZ4kLiqvqnCfuiJKweDm8EXAe3hqJN3MqddVnBkG8ZjnRBVPxidc83UbX4TdKK9reE7UR",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "warm",
+          "signature": "2xCfw35tsP2gBzFMQvoB2ma4BRexoBsCDm6vXNVQsJu3QSufDFTxWoQvJyNJshuHcde2nbC7Jpt787WDjnX29EXS",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "warm",
+          "signature": "3m1yAyzMSRbjpNux2xwuyKs2Mjn91W14HKeQnLVjCnQhomRLrTP4TY9E2AkchZLvGUw81YbK6pg9CZx5qyRJR5tR",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_exact_quote_in_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "phase": "warm",
+          "signature": "4E7wFF2ZDZutPdziMbeMZ4kLiqvqnCfuiJKweDm8EXAe3hqJN3MqddVnBkG8ZjnRBVPxidc83UbX4TdKK9reE7UR",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "3rnHsEQF6n53GB7n6Zuu2KfXXYwDjF7bgvDxXTeivkNCqnkw71Z7cJMpP24xG8VXdLZAhqc68PEGFDjrSPLUzvqx",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v3",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "5pKwtfgs7cENd1GzmedChuaYxWJFVVKXXA24az6mpfehw4Tj4nNcCeYPL9HSETAPbya1b5AtF5RHA4eu6HYRfru5",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "5yNNpHLHKCkL8PG1mmt13svcxXprdRWE32ZLcLLvZ73cKJ7Gtigdb8MWxSry2KCkC1JeqreS7AFvSBNPV4tKocAd",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "41FQw2Rz1XbsBkPba1E4jbgQc8gsvQQ2jkDamLTmzXqJcL9Nh6Hz7KMcCpnyVL8gejycpfvPa88SPGHiz6xYwMHT",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "3VhxKrDBKgi8exdPVcvsEyzgaRiYveJB8YijZum739PmjHD8S32idgkMffvdBZtXm9Zi937jW6B4CU1HqdsLYZ29",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "5hcKLf9FcvU4HuTdJupsGMJu1PoH3WT4muCSN9Mt7TXvgkrnLTA8D2UR4BDkWmpgMJCbKcSscAuJ4GSUhEK58cQH",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "cold",
+          "signature": "aK7RrgShHHSP4Qo9ZhUoSRs7jE1sgnV6TJqGUXkcTMtXqpqVYfto16w4u515jaxf2s9W5bhn4zrVsCBTqKLTxDU",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "3rnHsEQF6n53GB7n6Zuu2KfXXYwDjF7bgvDxXTeivkNCqnkw71Z7cJMpP24xG8VXdLZAhqc68PEGFDjrSPLUzvqx",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v3",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "5pKwtfgs7cENd1GzmedChuaYxWJFVVKXXA24az6mpfehw4Tj4nNcCeYPL9HSETAPbya1b5AtF5RHA4eu6HYRfru5",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "5yNNpHLHKCkL8PG1mmt13svcxXprdRWE32ZLcLLvZ73cKJ7Gtigdb8MWxSry2KCkC1JeqreS7AFvSBNPV4tKocAd",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "41FQw2Rz1XbsBkPba1E4jbgQc8gsvQQ2jkDamLTmzXqJcL9Nh6Hz7KMcCpnyVL8gejycpfvPa88SPGHiz6xYwMHT",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "3VhxKrDBKgi8exdPVcvsEyzgaRiYveJB8YijZum739PmjHD8S32idgkMffvdBZtXm9Zi937jW6B4CU1HqdsLYZ29",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "5hcKLf9FcvU4HuTdJupsGMJu1PoH3WT4muCSN9Mt7TXvgkrnLTA8D2UR4BDkWmpgMJCbKcSscAuJ4GSUhEK58cQH",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "phase": "warm",
+          "signature": "aK7RrgShHHSP4Qo9ZhUoSRs7jE1sgnV6TJqGUXkcTMtXqpqVYfto16w4u515jaxf2s9W5bhn4zrVsCBTqKLTxDU",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "cold",
+          "signature": "y8HEVU3PhgHSVH2tvZ4uX6CHsdon3HPegaEMd6RYQB4JAprWW9RbnEjMkkRTFbnAwvRcK9CzXpS7Yo6gRnFZZY1",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "cold",
+          "signature": "39WQuYrbSLdz68TtLv78g7w2JUosPiEcmcxy3cWvDG79TbaPFbEduSsjD3ng4TckpAHtD6zTgKhb3Wrf9nCgcfxu",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "warm",
+          "signature": "y8HEVU3PhgHSVH2tvZ4uX6CHsdon3HPegaEMd6RYQB4JAprWW9RbnEjMkkRTFbnAwvRcK9CzXpS7Yo6gRnFZZY1",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buy_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "phase": "warm",
+          "signature": "39WQuYrbSLdz68TtLv78g7w2JUosPiEcmcxy3cWvDG79TbaPFbEduSsjD3ng4TckpAHtD6zTgKhb3Wrf9nCgcfxu",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sell_v2",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "phase": "cold",
+          "signature": "4SywUB26hWQDt1nvpSN3gYRY7pN71kvD1gnmcEotSfVcBHESgJ1XXdSoyGEx27Mj6jH9Qv1gbu5E2xWjwPoKngmo",
+          "type": "EXTERNAL_RECEIPT",
+          "tokenBoundary": "verified",
+          "protocolSide": null,
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "phase": "warm",
+          "signature": "4SywUB26hWQDt1nvpSN3gYRY7pN71kvD1gnmcEotSfVcBHESgJ1XXdSoyGEx27Mj6jH9Qv1gbu5E2xWjwPoKngmo",
+          "type": "EXTERNAL_RECEIPT",
+          "tokenBoundary": "verified",
+          "protocolSide": null,
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "phase": "cold",
+          "signature": "27t31JmbSLxJ387Co5ZkPg3oYFzy3iLxWxXjfwtLodki5XERqCnUGFLY7wypeMWuwfSfaBwHCQfdTZNDCKw2PDhB",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "phase": "warm",
+          "signature": "27t31JmbSLxJ387Co5ZkPg3oYFzy3iLxWxXjfwtLodki5XERqCnUGFLY7wypeMWuwfSfaBwHCQfdTZNDCKw2PDhB",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "cold",
+          "signature": "31KoGbNxL3JqZCHZaAprbBWyikghP8YCrqatM8QMZ85DDa73ypEiiC7e4zTARkYnfjpDAXr6JERT715GocbZoARW",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "cold",
+          "signature": "2D6AyVPR31EJ8z326CQAt1EcCcgz4gmtsxUN4tQkgXiekE2QThZV6j9RPKw1NE3cAS57k1q2fdZ6fjVMYHec2ErV",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sellExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "warm",
+          "signature": "31KoGbNxL3JqZCHZaAprbBWyikghP8YCrqatM8QMZ85DDa73ypEiiC7e4zTARkYnfjpDAXr6JERT715GocbZoARW",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "phase": "warm",
+          "signature": "2D6AyVPR31EJ8z326CQAt1EcCcgz4gmtsxUN4tQkgXiekE2QThZV6j9RPKw1NE3cAS57k1q2fdZ6fjVMYHec2ErV",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sellExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "cold",
+          "signature": "EqcDMJx2sVk5VqESxSFKGahtadE6CTVzZ1ubC8qncKA6Y7rceTs8caC4HCWx9t7EVdBoD9twU9SD7zag5a4aRd8",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "cold",
+          "signature": "538q8gcNz9jtTgMC5jvcdUuXNiCxwosYotJcMP3g8r5eHchxFWd1VKdHRvDmMRghn9t6mPPGYN6gBqgvxGMowB3Z",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sellExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "warm",
+          "signature": "EqcDMJx2sVk5VqESxSFKGahtadE6CTVzZ1ubC8qncKA6Y7rceTs8caC4HCWx9t7EVdBoD9twU9SD7zag5a4aRd8",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "phase": "warm",
+          "signature": "538q8gcNz9jtTgMC5jvcdUuXNiCxwosYotJcMP3g8r5eHchxFWd1VKdHRvDmMRghn9t6mPPGYN6gBqgvxGMowB3Z",
+          "type": "VERIFIED_SALE",
+          "tokenBoundary": "verified",
+          "protocolSide": "sellExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "phase": "cold",
+          "signature": "2FGXUz6ukPt794fmzLeoVHngfbCqdNq3Z954yKg67VatLcYGUQKXBb25yLgXSUr21yk5qRrt6kGaZg2cKaBfCKqC",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "phase": "warm",
+          "signature": "2FGXUz6ukPt794fmzLeoVHngfbCqdNq3Z954yKg67VatLcYGUQKXBb25yLgXSUr21yk5qRrt6kGaZg2cKaBfCKqC",
+          "type": "PURCHASE",
+          "tokenBoundary": "verified",
+          "protocolSide": "buyExactIn",
+          "scope": "Instruction amount/mint/creator direction and whole-wallet token delta; independent full routed consideration economics not recertified."
+        }
+      ],
+      "creatorChecks": [
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "assertedCreator": "9QoinhnnPMiX77P9zgDoqUPhCt4C4povK3Uwo8iPY4TR",
+          "pumpIndependentRoles": [
+            "9QoinhnnPMiX77P9zgDoqUPhCt4C4povK3Uwo8iPY4TR"
+          ],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "9QoinhnnPMiX77P9zgDoqUPhCt4C4povK3Uwo8iPY4TR"
+          ],
+          "proofs": [
+            {
+              "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+              "creator": "9QoinhnnPMiX77P9zgDoqUPhCt4C4povK3Uwo8iPY4TR",
+              "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "signature": "2LYeMvNRZPsy4aWhaFeowWBqA1b19KcEFXy3kDXJL69k1Ek5YmDvTea1Lr1zT4ySogaUs5r3R64Rqe9UiFog8Y2n",
+              "slot": 475263980,
+              "instructionIndex": 2,
+              "innerInstructionIndex": null,
+              "protocol": "Pump.fun",
+              "instruction": "create_v2",
+              "role": "protocol-designated creator argument",
+              "beneficialOwnershipEstablished": false
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "assertedCreator": "7HBaBqT9KiLciy9bJPcDnUABYtZyQWVXT8NGp3FddfzH",
+          "pumpIndependentRoles": [
+            "7HBaBqT9KiLciy9bJPcDnUABYtZyQWVXT8NGp3FddfzH"
+          ],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "7HBaBqT9KiLciy9bJPcDnUABYtZyQWVXT8NGp3FddfzH"
+          ],
+          "proofs": [
+            {
+              "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+              "creator": "7HBaBqT9KiLciy9bJPcDnUABYtZyQWVXT8NGp3FddfzH",
+              "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "signature": "2xCfw35tsP2gBzFMQvoB2ma4BRexoBsCDm6vXNVQsJu3QSufDFTxWoQvJyNJshuHcde2nbC7Jpt787WDjnX29EXS",
+              "slot": 475264058,
+              "instructionIndex": 2,
+              "innerInstructionIndex": null,
+              "protocol": "Pump.fun",
+              "instruction": "create_v2",
+              "role": "protocol-designated creator argument",
+              "beneficialOwnershipEstablished": false
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "assertedCreator": "4TC62iMh6fKF31tXgPimvJxz3u9qHKytifwaJw5hzJA4",
+          "pumpIndependentRoles": [
+            "4TC62iMh6fKF31tXgPimvJxz3u9qHKytifwaJw5hzJA4"
+          ],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "4TC62iMh6fKF31tXgPimvJxz3u9qHKytifwaJw5hzJA4"
+          ],
+          "proofs": [
+            {
+              "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+              "creator": "4TC62iMh6fKF31tXgPimvJxz3u9qHKytifwaJw5hzJA4",
+              "protocolFeeRecipient": "8KK9ox9dMrQT8zdwCJePX4hXqZXAB5FXfxQKo1SX7oSV",
+              "launchUser": "4TC62iMh6fKF31tXgPimvJxz3u9qHKytifwaJw5hzJA4",
+              "protocol": "Pump.fun",
+              "role": "launch creator argument; separate authenticated holder-reward fee-recipient PDA",
+              "signature": "3rnHsEQF6n53GB7n6Zuu2KfXXYwDjF7bgvDxXTeivkNCqnkw71Z7cJMpP24xG8VXdLZAhqc68PEGFDjrSPLUzvqx"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 4,
+          "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [
+            "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA"
+          ],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA"
+          ],
+          "proofs": [
+            {
+              "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+              "creator": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+              "protocolFeeRecipient": "43zB885gEvwwUNYZX8ZfP7Dv3DXbLg74bqgxi6bUuQwa",
+              "launchUser": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+              "protocol": "Pump.fun",
+              "role": "launch creator argument; separate authenticated holder-reward fee-recipient PDA",
+              "signature": "2uPvgRwjRcKCKDWzCuouer84TbL3pQAdery2ZjA6Y6KVKc6EJDbr2uqxUkbvXVUSKhDMutdJyXgRM2t5ECxfSXbw"
+            }
+          ],
+          "originalOmission": true
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "assertedCreator": "2t4KskQ2R2PhMcADZakJDp1tXuxBcUaiTk2MCYa4zQkQ",
+          "pumpIndependentRoles": [
+            "2t4KskQ2R2PhMcADZakJDp1tXuxBcUaiTk2MCYa4zQkQ"
+          ],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "2t4KskQ2R2PhMcADZakJDp1tXuxBcUaiTk2MCYa4zQkQ"
+          ],
+          "proofs": [
+            {
+              "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+              "creator": "2t4KskQ2R2PhMcADZakJDp1tXuxBcUaiTk2MCYa4zQkQ",
+              "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+              "signature": "y8HEVU3PhgHSVH2tvZ4uX6CHsdon3HPegaEMd6RYQB4JAprWW9RbnEjMkkRTFbnAwvRcK9CzXpS7Yo6gRnFZZY1",
+              "slot": 475250151,
+              "instructionIndex": 2,
+              "innerInstructionIndex": null,
+              "protocol": "Pump.fun",
+              "instruction": "create_v2",
+              "role": "protocol-designated creator argument",
+              "beneficialOwnershipEstablished": false
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 6,
+          "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [
+            "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ"
+          ],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ"
+          ],
+          "proofs": [
+            {
+              "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+              "creator": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ",
+              "protocolFeeRecipient": "FyxWspt3rNkA8m13motHixrt8E4EZTE9TfCkhbwC57iU",
+              "launchUser": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ",
+              "protocol": "Pump.fun",
+              "role": "launch creator argument; separate authenticated holder-reward fee-recipient PDA",
+              "signature": "427NryjNDhsnVSYDYi2QngyX4RRM9hDXvDVnDyi4JrLYaoX1C6FPhJAP43sSWgh3zAeXz6XZPutkY8QesYWZS9U8"
+            }
+          ],
+          "originalOmission": true
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "assertedCreator": "9Wdsvm7miVX77WmntQN4aaAZ2G2BYDwWLMN7YZBVy9Us",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "9Wdsvm7miVX77WmntQN4aaAZ2G2BYDwWLMN7YZBVy9Us"
+          ],
+          "proofs": [
+            {
+              "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+              "creator": "9Wdsvm7miVX77WmntQN4aaAZ2G2BYDwWLMN7YZBVy9Us",
+              "protocol": "Meteora DBC",
+              "role": "creator signer corroborated by initialization event",
+              "signature": "2miv68Wg58GnYchWKLeFWEqRTFxeRuRhXr7LaR3F4Ep6CM7TqiK3PL6V9r98xSpbZa48uZXQmdzhFY43TGsLeyYn"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 8,
+          "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+          "assertedCreator": "2YJNHbMD5kVuF2bWWFP2yrGwUYxdUwfMxtVL1HttQQAs",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "2YJNHbMD5kVuF2bWWFP2yrGwUYxdUwfMxtVL1HttQQAs"
+          ],
+          "proofs": [
+            {
+              "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+              "creator": "2YJNHbMD5kVuF2bWWFP2yrGwUYxdUwfMxtVL1HttQQAs",
+              "protocol": "Meteora DBC",
+              "role": "creator signer corroborated by initialization event",
+              "signature": "5W8dVgwkyLUwbamAuvtE3UQrNKB2Lh2e828heTa2rNCtbezyBEi8NaoJ92dx3zTHQ6z2oPcEKC2mt7UFCMw8haGK"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 9,
+          "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+          "assertedCreator": "CB6xrPC8CBrwtnGqnqKoseLpFtRddA7n6mzEfLLQKQzL",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "CB6xrPC8CBrwtnGqnqKoseLpFtRddA7n6mzEfLLQKQzL"
+          ],
+          "proofs": [
+            {
+              "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+              "creator": "CB6xrPC8CBrwtnGqnqKoseLpFtRddA7n6mzEfLLQKQzL",
+              "protocol": "Meteora DBC",
+              "role": "creator signer corroborated by initialization event",
+              "signature": "2np2regmEkjoFiAhZKQnB6UUEiyEvsfmDUbwxn2qWjr8Fv8SS9hJL7qNFhgspBvsLqCpkbbhDJwB5nMhKN5Wpf4T"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 10,
+          "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+          "assertedCreator": "6VfFJRn1jojD8hSeEggviU7aFKovBi8jSC3theBo99nK",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "6VfFJRn1jojD8hSeEggviU7aFKovBi8jSC3theBo99nK"
+          ],
+          "proofs": [
+            {
+              "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+              "creator": "6VfFJRn1jojD8hSeEggviU7aFKovBi8jSC3theBo99nK",
+              "protocol": "Meteora DBC",
+              "role": "creator signer corroborated by initialization event",
+              "signature": "5Rjxvwh8ZxSusfUT6erRkv2V9KUa2eSsULDByG3zCmywbgqwJtzAPAeaomwtUi5Rfm3oQZb7f3jaoC6Zpp197Ace"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "assertedCreator": "BJamCRMrazVgDJLy7nacckQWXPH6h94gzJZKYsndtU8G",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "BJamCRMrazVgDJLy7nacckQWXPH6h94gzJZKYsndtU8G"
+          ],
+          "proofs": [
+            {
+              "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+              "creator": "BJamCRMrazVgDJLy7nacckQWXPH6h94gzJZKYsndtU8G",
+              "protocol": "Raydium LaunchLab",
+              "role": "designated creator distinct from payer",
+              "signature": "27t31JmbSLxJ387Co5ZkPg3oYFzy3iLxWxXjfwtLodki5XERqCnUGFLY7wypeMWuwfSfaBwHCQfdTZNDCKw2PDhB"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "assertedCreator": "FLZXxjF2PoNa9rJyTMH7QLdCmXTpMvmfb4RLFuiBUvZy",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "FLZXxjF2PoNa9rJyTMH7QLdCmXTpMvmfb4RLFuiBUvZy"
+          ],
+          "proofs": [
+            {
+              "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+              "creator": "FLZXxjF2PoNa9rJyTMH7QLdCmXTpMvmfb4RLFuiBUvZy",
+              "protocol": "Raydium LaunchLab",
+              "role": "designated creator distinct from payer",
+              "signature": "31KoGbNxL3JqZCHZaAprbBWyikghP8YCrqatM8QMZ85DDa73ypEiiC7e4zTARkYnfjpDAXr6JERT715GocbZoARW"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "assertedCreator": "D5JXQYF1Zo2KNfSH7w4rMrjPqy5YFUU6D9a63Ngueqv5",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "D5JXQYF1Zo2KNfSH7w4rMrjPqy5YFUU6D9a63Ngueqv5"
+          ],
+          "proofs": [
+            {
+              "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+              "creator": "D5JXQYF1Zo2KNfSH7w4rMrjPqy5YFUU6D9a63Ngueqv5",
+              "protocol": "Raydium LaunchLab",
+              "role": "designated creator distinct from payer",
+              "signature": "EqcDMJx2sVk5VqESxSFKGahtadE6CTVzZ1ubC8qncKA6Y7rceTs8caC4HCWx9t7EVdBoD9twU9SD7zag5a4aRd8"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "assertedCreator": "3UxqqBUhf7PGTHyHgNeNVF6MazEdqk66QyzV1Qs9yGxS",
+          "pumpIndependentRoles": [],
+          "match": true,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [
+            "3UxqqBUhf7PGTHyHgNeNVF6MazEdqk66QyzV1Qs9yGxS"
+          ],
+          "proofs": [
+            {
+              "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+              "creator": "3UxqqBUhf7PGTHyHgNeNVF6MazEdqk66QyzV1Qs9yGxS",
+              "protocol": "Raydium LaunchLab",
+              "role": "designated creator distinct from payer",
+              "signature": "2eS8484iyVm1gyATAh9QV6V2iXzrfs3g95hqwBTLxpZqFKLNxirKqqoxrfr8j5SsYfgr5abB3eoLboioAEEedL7q"
+            }
+          ],
+          "originalOmission": false
+        },
+        {
+          "index": 15,
+          "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        },
+        {
+          "index": 16,
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        },
+        {
+          "index": 17,
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        },
+        {
+          "index": 18,
+          "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        },
+        {
+          "index": 19,
+          "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        },
+        {
+          "index": 20,
+          "mint": "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd",
+          "assertedCreator": null,
+          "pumpIndependentRoles": [],
+          "match": null,
+          "originPageCount": 2,
+          "originPageHasMore": true,
+          "independentAssignedCreators": [],
+          "proofs": [],
+          "originalOmission": false
+        }
+      ],
+      "discovery": [
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "signature": "fzkiW8sZWZ1Nwi4wPAWkRCFomo4Mzypi9ufKDEXGcZD4NFuHxWJZpWGXx71uCvpbxJy1J9Wk6pmChiLD4DX1bKD",
+          "slot": 475367025,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 1,
+          "mint": "DdrP5YoznTnb93cjWhRyChUsad1NtnSAFGzhFfw2pump",
+          "signature": "27phQteiDJWUbUBhkDeRknixtuaRZqmkFrB1ZLSx2nAB7FXt8WcMUrG2Hz23W6TekPeas2MdqA9VAfWp3uojT5Xx",
+          "slot": 475264141,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "signature": "5hmHC3BAfghH1MuaDQpM5p9EPzdq6frBn4eTz3DaZv4wvM5CG82GCoQQpVJ2ZL9thdGQqRtmyqXJtmHS8WDEb65A",
+          "slot": 475268226,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 2,
+          "mint": "CYCg4Q4bL98icAPyh3pLsPs3gBVTRXMm867CTSaupump",
+          "signature": "4opRSoHEjV7vMVgBYxUFa9RqcsPbbVKNq2XTtsnY6ui4Q3LwiyFjzyMwPJDPZLjRAGNjVShp6tnJvd5bsj6HwyU1",
+          "slot": 475264476,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "signature": "2ZHexew2iEXyeFxBkMnwxsgh84a9cdr612gz4eK6U4kfEaGMcpCUwxo3MfwYLtFW8hQBaXSCgTr8rhurY31DB566",
+          "slot": 475272226,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 3,
+          "mint": "78cs9a89UpPcuPSWBFHLGHWGHNG2vB7EiiWv9xCipump",
+          "signature": "4kpyzTiDfYzPxoLYM1UgHjJNrK6Fq2vi4nSB3edMovBWx6ErkGYWHrvrLKJNfvDeUTNVdN4534TemFJhdxWBizzr",
+          "slot": 475270169,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 4,
+          "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+          "signature": "2qmwJGJ8Vt43xa1fmpeQ1XoCeeat5puMF5D72iHw9iUb32AdPo3tvCgmxsDgVyEDnYScSicjreepC7A8Gwj9UcEx",
+          "slot": 475394716,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 4,
+          "mint": "EBXAiUf1WnxTEFCcnNK2xjxh9bDhZV8dPA7EnXqoLsPN",
+          "signature": "5tJbvxASQS7ovtYy45VkjUzHSLhmW1N8HJCGZX21s7QZxiWk4c9vGYbDpn3xss1PMsgDwuPmVDMYCKiRYBAgxuzi",
+          "slot": 475273057,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "signature": "4RiYrAaEmR1D5cLhEYqSEWf2br5ffUEkRg3bv1rUmqzbGebEFUspNGFV7Urn2daRMF3AKdWejiRnHW3utgA3PAs5",
+          "slot": 475251411,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 5,
+          "mint": "AxDWnuHGX8pDh28hkKFFFLUuS7oHTCnmYF2t6pCSpump",
+          "signature": "43Y7gRwgYQMkXnfo6gfKhMHxYniDMwNaAK3hzithwFdvLtfjEFSf4pwtKKDHRw1q6zbUqzy7GfGXGgLju9gNxaqx",
+          "slot": 475250853,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 6,
+          "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+          "signature": "2L3EhbjPChrYLEU6CrD2X437ivP1eBGiE6vEXbC7WoWpLCu8UFyN2Cchym2hRuVqRAJJNpdgqRgtc5ihSWucJDhx",
+          "slot": 475386538,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 6,
+          "mint": "AvyRTxeGbgQo8TM1HNwdUcdUeiLiwVUVi2ttv8yxpump",
+          "signature": "3wHLk5GbBWazVC8BcDeffEfHrtiG1SymRTnK45TPhmSGKFMKZnQJksmoq3xmpmtNxGxT8KsrNVSnH8WvdQgnKdFL",
+          "slot": 475252944,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "signature": "5vwpzjPhHzgRx4FNetRw8mZhDQ7jVwGnRP2YBTHkaZ3PgLpnVAUNodYKMB2Ajs8p9oYZtMyxit6ERuWb8tAQhbtZ",
+          "slot": 432950394,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 7,
+          "mint": "CyA48JayGbbN3L2FKzURLyorcHYdPPfVokQFSayrEKby",
+          "signature": "25kVGBXQXgXwjFn3jjzXd5hCX4fK9bn6vJ8VQWTh3ALktixxoUMNM1iMfHfCejkAU31b7QmQZ16w99VpwzrBvURA",
+          "slot": 415105934,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 8,
+          "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+          "signature": "5NRRcdgVCCQUQWmxCTUtQdqbe76yztz2WqJrvghyumShHyrhyhq7mUUc6ubW54af1f225S5JPgjREztw5vDkng5r",
+          "slot": 420820064,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 8,
+          "mint": "S2p4dM9F5Pi37fTbnn8y6eoBXR6VPJ2GA1usT4Ldaos",
+          "signature": "3ZnPMsiVF7L1wFEmmG7uqr34ZGypQQy2Ngd97YBS84k6bqREgCZFs8omvoUsfwQQ2GZw8PVLAVWUfgVeaqEFgtdc",
+          "slot": 381952215,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 9,
+          "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+          "signature": "4ybkapgY5vZYjpCrh5AYU2sRxdjWW1ZqeGkfXa2qkeYwtBeVn4tj8vCi1BA8puoLdyR7Q28iXGTqYms9TdAB6B86",
+          "slot": 448892609,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 9,
+          "mint": "CDtTdE52oUGnkjNgi5BFeRZzNDD8ZzkpZ8AerfhJpump",
+          "signature": "Bs7wWAZdrDWMPFw48187FcjLMbzZpJ1yFeojWVpJyjvEqB9PcAD5gh7MW8VZL8zDhRSWncqptHVx4nxnQ8SiMRp",
+          "slot": 385317406,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 10,
+          "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+          "signature": "42fUEaszdYNgEaqCzJx3dHNAHPQmFNBKKY1JUAANmSk8HySkXoA66MkYu7Gx5qgmaaNjRC7jMchy8s8P5t4tQbSh",
+          "slot": 427406795,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 10,
+          "mint": "8KBPVpUJRzr4SC69ZzVnZukeEwuLY9agy5yZYGXe33g",
+          "signature": "4LTAV5DZk2PCZvfxwyfuxwquTqia5UVXDUBdfDkwcY16fCRqosw5YSXU9Uj6mdPoRnUAqpLPiCqEcbVvgbDDpzLQ",
+          "slot": 364424127,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "signature": "3G2KZFFTVFrDtMgzn24N3ZUshjV5DzuSxp3Ao8pGtrpP8tnoXpURh7bqR8djEaVJ1UU2Hkgyo8cdLzG2D7ECQkgy",
+          "slot": 475250453,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "-1060679137819",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 11,
+          "mint": "BiyKDMHjfeJh1QWwUgMxv3j3SxTvgwUYB24Dhde3dray",
+          "signature": "27t31JmbSLxJ387Co5ZkPg3oYFzy3iLxWxXjfwtLodki5XERqCnUGFLY7wypeMWuwfSfaBwHCQfdTZNDCKw2PDhB",
+          "slot": 475249179,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "1060679137819",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "signature": "2D6AyVPR31EJ8z326CQAt1EcCcgz4gmtsxUN4tQkgXiekE2QThZV6j9RPKw1NE3cAS57k1q2fdZ6fjVMYHec2ErV",
+          "slot": 475202752,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "-353792860634",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 12,
+          "mint": "12HMm9yJ7q9r7ZTqX53UryuYhVikUjesFgFY4LEfkray",
+          "signature": "31KoGbNxL3JqZCHZaAprbBWyikghP8YCrqatM8QMZ85DDa73ypEiiC7e4zTARkYnfjpDAXr6JERT715GocbZoARW",
+          "slot": 475202697,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "353792860634",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "signature": "538q8gcNz9jtTgMC5jvcdUuXNiCxwosYotJcMP3g8r5eHchxFWd1VKdHRvDmMRghn9t6mPPGYN6gBqgvxGMowB3Z",
+          "slot": 475155549,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "-26947335448889",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 13,
+          "mint": "698PBTkymdropJ29REKE5iAeXY2i2VonDkup8gNd6f7w",
+          "signature": "2dJugRnE1fdhh4E8VdEKTkM8uvGkPafFED5sfeUCdiu2VqoCbAj73jVM2JECz3bikY3MxbZDem1FmgZU7TeupyJS",
+          "slot": 475155431,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "signature": "2FGXUz6ukPt794fmzLeoVHngfbCqdNq3Z954yKg67VatLcYGUQKXBb25yLgXSUr21yk5qRrt6kGaZg2cKaBfCKqC",
+          "slot": 475167796,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "3736457499",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 14,
+          "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+          "signature": "2eS8484iyVm1gyATAh9QV6V2iXzrfs3g95hqwBTLxpZqFKLNxirKqqoxrfr8j5SsYfgr5abB3eoLboioAEEedL7q",
+          "slot": 475155642,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": "0",
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 15,
+          "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+          "signature": "3hroLuuogijpBgf95tNC5eg6EjcUTWTswNhmh81uGpd9vRbD5So4xjNcRdTGzgPnN8LMpefZSpS9Xe4mLq9fggxU",
+          "slot": 475396423,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 15,
+          "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+          "signature": "5dtoZyNexjE6LWtSGQzN59DSKmEBD4vncGkZqaX2taQ1H9Y555StL2xMpgyAsTg2KkuVoyVos2JQzB88PuNR49X9",
+          "slot": 475393157,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 16,
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "signature": "pyXSqiGK7YEcx5RACiwZzymWzUZ61F1RZy7YFtyhqZ4Yjg9cRcXbW9KSpRk1DRJscbwxjtJnbw9Binih8edb1tG",
+          "slot": 475393156,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 16,
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "signature": "8HzSe2QJQFusTc7nJiHQJyq1AEYs77Pzpp6LMbaviW2Bssc8rmDHbNm3XRi4uZBq4yijqw3jnk7CyxQAkWJVD3D",
+          "slot": 475317881,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 17,
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "signature": "3JoopT7hNsVMo4KzUo1Xa4EmmTk5uAUbqFs6ZNt15Uf5QxW5ceht2zoCuhLKg8t5eB9SpQW6qCkjGdgJcxTx8764",
+          "slot": 475395003,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 17,
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "signature": "3oBvRoSzDyJkjVrCSWwNBcNvW7aN2CJbvAScvuxT75SsAhvurHizpA5MmfmzYfWowbvMLiLop85NxpFdh5aoJygg",
+          "slot": 475382936,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 18,
+          "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+          "signature": "2zsiSGDLypEyT1LRtmAvfUFCpgYbRtkgFwqyjjDExC2981nyjERK8BasYpAWr4H18o7fxiRB9bQdxWZBPQq4nkY4",
+          "slot": 456492631,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 18,
+          "mint": "9pCWprxbZMW2rYSMhPTeoyLMV2sN2WJqshdT7DQVt6hS",
+          "signature": "5NzY6fGjxscbHyxePNDqrVALkvzQAEKEozXBfvddqbV3NW2HyiZcbKe17AHSfc9SGrYYtLe5ix6Shm3v4zwYvDey",
+          "slot": 456405816,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 19,
+          "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+          "signature": "4jfkdoKvtmuBN6Rf1A6XeKLGekZs5qdQySWtTmjSbeFqfY6R7LoQ3yXWaBH5fHzG3fPSfkw3ZwzwZJiwkBSFXxTw",
+          "slot": 473040382,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 19,
+          "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+          "signature": "6n7gMz54iYKzFQJXBZ7XrkdRTFZLBzXnVyY4KjdJ8VodCcRMHvL5XYMA3AxnwRttmBw37oSNXr4NYiVJT1Buxog",
+          "slot": 472009662,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 20,
+          "mint": "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd",
+          "signature": "4S9KRBSeZr644i4Ekw9phth5EnuTsJPx3JfktKMEE1SoJf41WjkWLER6iFzfkkALs48oTGM9MnXELTAjG7rjrzKE",
+          "slot": 475394637,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        },
+        {
+          "index": 20,
+          "mint": "WingsAYbfs4qnEgcw8jpSvetqp8XHM3GkKvow54WLcd",
+          "signature": "3KKexCv3CNUxUe92CY7P3YNfDcqcrxfa2QvEE72doL4jwqBfUF6Ggo1jRkF4VwLLpHTfmxGee7rkUrKKKzEuXTgs",
+          "slot": 475391001,
+          "successful": true,
+          "mintMentioned": true,
+          "assertedCreatorTokenDeltaRaw": null,
+          "referenceBasis": "independently selected newest15 endpoints; post-original-capture, no lifetime recall inference"
+        }
+      ],
+      "summary": {
+        "samples": 20,
+        "originalAttempts": 40,
+        "assertions": 42,
+        "verifiedTokenBoundaries": 42,
+        "missingReceipts": 0,
+        "unverified": 0,
+        "creatorPumpRoleMatches": 4,
+        "creatorPumpConflicts": 0,
+        "precision": null,
+        "recall": null,
+        "independentlyCorroboratedAssertedCreatorRoles": 12,
+        "originalCreatorOmissions": 2,
+        "assignedRoleConflicts": 0,
+        "notEstablishedCreatorRoles": 6
+      },
+      "limitations": [
+        "Newest reference transactions are later than original captures; differences cannot be called original false negatives.",
+        "Two oldest finalized receipts per mint define the origin reference boundary. Six generic mint-initializer histories do not establish project creator roles.",
+        "Token boundary checks do not certify all routed settlement economics, connected-wallet control, holder concentration or historical liquidity.",
+        "Original warm18 failure retained. Independent full intelligence qualification remains unresolved."
+      ],
+      "tradeSettlementReview": {
+        "uniqueTrades": 20,
+        "coldWarmAssertions": 40,
+        "nativeSales": 9,
+        "allNativeActorNetBoundariesMatch": true,
+        "explicitPoolLegMatches": 11,
+        "scope": "All20 trade consideration amounts corroborated using explicit pool transfers or native actor balance plus actual transaction fee and explicit wallet debits; holder-reward trade event net additionally corroborates6native sales. No lifetime economics claim."
+      }
+    },
+    "settlements": {
+      "uniqueTrades": 20,
+      "allConsiderationBoundariesCorroborated": true,
+      "explicitPoolLegs": 11,
+      "nativeSales": 9,
+      "scope": "Consideration boundaries, not lifetime wallet profit; native actor balance adjusted for actual transaction fee and explicit wallet debits;6holder-reward native sales also reconcile official event net."
+    },
+    "originalCreatorRoleBoundary": {
+      "assertedRolesCorroborated": 12,
+      "assignedRoleConflicts": 0,
+      "originalOmissions": 2,
+      "creatorRoleIndependentlyEstablished": 14,
+      "initializerOnlyUnresolved": 6,
+      "precisionWithinEstablishedRoleBoundary": "12/12",
+      "recallWithinEstablishedRoleBoundary": "12/14",
+      "scope": "Only transaction-local launch wallet role; neither human identity nor beneficial ownership. Not global scanner accuracy."
+    },
+    "latestCorrection": "Both omitted holder-reward launch roles restored; fee-recipient PDA explicitly separate. Hosted sample4and6 verified.",
+    "securityComparison": {
+      "nativeMintAccounts": 20,
+      "earlierHostedMatches": 19,
+      "earlierFalseNegativeSample": 19,
+      "defect": "defaultAccountState.accountState field was not accepted; known controls were lost with failed configuration parse.",
+      "correctedHostedSecurityRisk": 100,
+      "correctedHostedCriticalControlsVisible": true,
+      "unknownScaledUiExtensionStillUnresolved": true,
+      "scope": "Near-current companion observations, not reconstructed original historical security snapshots."
+    },
+    "eventRetention": {
+      "uniqueOriginalEvents": 21,
+      "retainedExactlyOnce": 21,
+      "missing": 0,
+      "duplicates": 0,
+      "readOnlyLiveDbCheckedAt": "2026-11-29T17:46:40.862057+00:00"
+    },
+    "remainingBoundaries": [
+      "Original raw40captures omit original client security/liquidity/holder snapshots. These cannot be reconstructed as identical historical observations.",
+      "Independent historical holder concentration, connected-wallet control, complete protocol liquidity and execution-cost coverage remain unqualified.",
+      "Known-mint post-correction reruns are not fresh blind holdouts.",
+      "Signature pages are bounded; newer chain events cannot be relabelled original false negatives."
+    ]
   },
   "nextActions": [
-    "Restore a complete-response authorized reference-execution path; finish independent20token creator, settlement, recipient, holder and liquidity comparisons without copying rejected archives.",
-    "Resolve the remaining slow full-report path without dropping evidence or changing the ten-second definition.",
-    "Refresh Helius provider telemetry and review capacity/principal renewal before the launch-day expiry.",
-    "Recover Basket original-eight evidence if available; preserve the explicit limitation otherwise.",
-    "Obtain physical Android acceptance after mandatory engineering and evidence gates pass. Production promotion still requires explicit owner authorization."
+    "Obtain fresh native Helius subscription,usage,reset and billing-period telemetry; renew existing engineering policy/principal before30November08:31UTC/2:01PMIST within verified remaining capacity and unchanged paid commitments.",
+    "Complete unresolved independent holder/liquidity/control evidence boundaries and fresh holdouts; preserve original40results and new interruptions.",
+    "Complete remaining latest-source warm replays within retained HTTP admission headroom; do not replace failed attempts.",
+    "Recover Basket original eight-account source if owner retains it; otherwise retain the historical limitation.",
+    "Physical Android acceptance of exact protected candidate,then separate explicit owner production-promotion authorization."
   ],
   "capacityRecoveryVerification": {
     "active": true,
-    "providerAware": true,
-    "separateAuthenticatedEngineeringLane": true,
+    "configurationReady": true,
+    "legacyAggregateRpcCapsActive": false,
+    "separateEngineeringAllocation": true,
     "productionReservesProtected": true,
-    "securityControlsRetained": true,
-    "legacyAggregateRpcCapsDisabled": true,
-    "paidCommitmentIncrease": false,
-    "renewalBeforeLaunchRequired": true,
-    "freshHeliusTelemetry": "NOT VERIFIED"
+    "abuseConcurrencyCostControlsRetained": true,
+    "paidCommitmentsIncreased": false,
+    "alchemyNativeTelemetry": {
+      "dataThrough": "2026-11-29T17:33:00Z",
+      "monthToDateCU": 791000,
+      "spentUSD": "0.42",
+      "limitUSD": "10",
+      "remainingUSD": "9.58"
+    },
+    "heliusNativeUsage": "NOT VERIFIED: secure sign-in request did not complete; no automatic retry after cancellation. Internal guarded debits are not native provider telemetry.",
+    "accountedEngineeringHeadroom": {
+      "alchemyCU": 1927440,
+      "heliusCredits": 149117
+    },
+    "productionReserves": {
+      "alchemyCU": 15000000,
+      "heliusCredits": 800000
+    },
+    "earliestPolicyAndPrincipalExpiry": "2026-11-30T08:31:00Z",
+    "expiryIST": "30 November 2026, 2:01 PM IST",
+    "rolloverReady": false,
+    "verifiedAt": "2026-11-29T17:39:51Z",
+    "engineeringPrincipal": {
+      "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+      "runId": "hosted:dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB",
+      "expiresAt": "2026-11-30T08:31:00Z",
+      "expiryExtended": false
+    },
+    "httpAdmissionPolicy": "60client requests/minute,360/hour,1500/day retained as HTTP abuse protection; distinct from provider RPC policies. No identity rotation or limit removal."
   },
   "archiveReadOnlyAudit": {
     "copies": 11,
@@ -255,25 +1955,59 @@
     "mintPhaseCandidateBindingsMatched": 11,
     "qualificationCreatorRows": 16,
     "qualificationFactRows": 0,
+    "runtimeReaderNamespace": "runtime only",
+    "productionContaminationDemonstrated": false,
+    "originalManualInsertAuthorization": "NOT VERIFIED; prior approval rejection remains in force",
     "newManualArchiveWrites": 0,
     "recordsDeletedOrAltered": 0,
-    "rawCapturesUploaded": false
+    "rawCapturesUploaded": true,
+    "independence": "Postscan copied output is not independent blockchain truth. No copy counts as a new qualification result.",
+    "uploadScope": "Owner-authorized private file backup only; zero new manual Vault qualification/runtime writes.",
+    "rawBackup": {
+      "libraryFileId": "libfile_fde3_f-a58d4daf3fd08191b4ee285ac0abec42_bf70ebf964a081919069550adbc976b6",
+      "version": 0,
+      "files": 29,
+      "sha256": "8ec8ffbf1121c472653deb4b3d1301c5b711e88499d0a2f79e3840e2f72b44a1",
+      "bytes": 231652,
+      "purpose": "Private recovery backup, not new independent qualification evidence or runtime restoration"
+    }
   },
-  "fiveExistingReportsWriteback": {
-    "status": "PASSED",
-    "sameFiveIdentities": true,
-    "architectureVersion": 8,
-    "blindValidationVersion": 8,
-    "independentComparisonVersion": 8,
-    "holdoutQualificationVersion": 8,
-    "consolidatedHandoverVersion": 10,
-    "newDuplicateReportsCreated": false
-  },
+  "fiveExistingReportsWriteback": [
+    {
+      "file_name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
+      "library_file_id": "libfile_fde3_f-45d0690401d08191becf3d4ea621ddc6_bf70ebf964a081919069550adbc976b6",
+      "current_version_number": 9,
+      "status": "succeeded"
+    },
+    {
+      "file_name": "DOOM404_Blind_Token_Validation.json",
+      "library_file_id": "libfile_fde3_f-0e13b893b04081919d65e880f1959242_bf70ebf964a081919069550adbc976b6",
+      "current_version_number": 9,
+      "status": "succeeded"
+    },
+    {
+      "file_name": "DOOM404_Final_Holdout_Qualification.html",
+      "library_file_id": "libfile_fde3_f-1aee0915970c8191aba6205e01d10a21_bf70ebf964a081919069550adbc976b6",
+      "current_version_number": 9,
+      "status": "succeeded"
+    },
+    {
+      "file_name": "DOOM404_Independent_Evidence_Comparison.json",
+      "library_file_id": "libfile_fde3_f-f68b187f41b081918110299c30bed9e4_bf70ebf964a081919069550adbc976b6",
+      "current_version_number": 9,
+      "status": "succeeded"
+    },
+    {
+      "file_name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
+      "library_file_id": "libfile_fde3_f-cafdf27851b88191943682462fb1ee40_bf70ebf964a081919069550adbc976b6",
+      "current_version_number": 12,
+      "status": "succeeded"
+    }
+  ],
   "rawCaptureRetention": {
-    "originalCaptures": 40,
-    "verifiedQualificationCopies": 11,
-    "remainingRawCapturesLocalOnly": 29,
-    "restriction": "Prior approval rejection remains effective. No further manual inserts,alternative raw-copy writes,raw uploads,or deletion authorized. Sanitized results/checksums remain in checkpoint."
+    "29remainingRawCapturesBackedUp": true,
+    "privateBackupId": "libfile_fde3_f-a58d4daf3fd08191b4ee285ac0abec42_bf70ebf964a081919069550adbc976b6",
+    "noVaultWriteBypass": true
   },
   "priorEngineeringAtRecovery": {
     "exactShaRegressionPassed": 3236,
@@ -282,5 +2016,526 @@
     "browserFixtures": 325,
     "securityPostgresBuild": "passed",
     "scope": "Required scanner exact-SHA CI success;not intelligence accuracy certificate."
+  },
+  "releaseGates": [
+    {
+      "gate": "Engineering state recovery",
+      "status": "PASSED",
+      "evidence": "Recovered latest source without overwriting newer work; source packages all committed on integration."
+    },
+    {
+      "gate": "Exact source and CI",
+      "status": "PASSED",
+      "evidence": "15f22d6;CI46284149885;3342passed/0failed/0skipped;31security overlap."
+    },
+    {
+      "gate": "PostgreSQL and security",
+      "status": "PASSED",
+      "evidence": "Exact-SHA actual PostgreSQL including151capacity assertions; cross-instance,permission,replay,reserve and atomicity suites."
+    },
+    {
+      "gate": "Production build",
+      "status": "PASSED",
+      "evidence": "Exact-SHA production build passed."
+    },
+    {
+      "gate": "Browser regression",
+      "status": "PASSED",
+      "evidence": "353browser checks:128responsive,197historical,28delivery/replay;plus staged suite."
+    },
+    {
+      "gate": "Protected preview identity/authentication",
+      "status": "PASSED",
+      "evidence": "READY protected15f/4bFj deployment; authenticated engineering binding and actual browser access."
+    },
+    {
+      "gate": "RPC capacity restructuring",
+      "status": "PASSED",
+      "evidence": "Provider-aware accounting active; legacy aggregate RPC caps disabled; separate engineering lane/reserves/security retained."
+    },
+    {
+      "gate": "Fresh Alchemy capacity",
+      "status": "PASSED",
+      "evidence": "Alchemy17:33UTC:791000CU;$0.42/$10;$9.58remaining;no paid increase."
+    },
+    {
+      "gate": "Fresh Helius capacity",
+      "status": "NOT VERIFIED",
+      "evidence": "Fresh native Helius usage/reset unavailable; sign-in did not complete."
+    },
+    {
+      "gate": "Launch-day capacity and credential continuity",
+      "status": "BLOCKED",
+      "evidence": "Existing engineering policy/principal expires30November2:01PMIST; no unsupported renewal."
+    },
+    {
+      "gate": "Original40capture integrity",
+      "status": "PASSED",
+      "evidence": "40hashes/40unique identities verified; original interrupted warm18 retained."
+    },
+    {
+      "gate": "Original warm18 final rendering",
+      "status": "FAILED",
+      "evidence": "Original HTTP429 interruption has null full-render time; never replaced."
+    },
+    {
+      "gate": "Exact historical429 correlation",
+      "status": "NOT VERIFIED",
+      "evidence": "Client-minute admission is strongest supported explanation; raw failed response/request timestamp unavailable."
+    },
+    {
+      "gate": "Separate affected-sample retry",
+      "status": "PASSED",
+      "evidence": "Latest warm18separate retry3.984s;original failed attempt retained. New sample2timeout/concurrency interruption also retained;retry6.055s."
+    },
+    {
+      "gate": "Archive provenance and isolation audit",
+      "status": "PASSED",
+      "evidence": "11exact hashes/embedded observations/bindings;16qualification creator rows/0fact rows;runtime namespace isolated."
+    },
+    {
+      "gate": "Original manual archive authorization",
+      "status": "NOT VERIFIED",
+      "evidence": "Original manual-insert authorization unresolved;rejection respected. Authorized private recovery backups are not Vault inserts."
+    },
+    {
+      "gate": "Independent20token intelligence qualification",
+      "status": "NOT VERIFIED",
+      "evidence": "All42token boundaries and20trade consideration boundaries corroborated;12originalroles match,2omissions corrected. Broader independent holder/liquidity/control scope unresolved."
+    },
+    {
+      "gate": "Precision/recall and false-negative boundary",
+      "status": "NOT VERIFIED",
+      "evidence": "Bounded originalcreator role precision12/12andrecall12/14;no globaldenominator or globalaccuracy claim. Newsecurityfalse negative corrected and hosted verified."
+    },
+    {
+      "gate": "ANSEM forensic closure",
+      "status": "NOT VERIFIED",
+      "evidence": "All57ANSEMreceipts corroborate35recipient and22creator boundaries;beneficialcontrol/disposition/overlap unresolved."
+    },
+    {
+      "gate": "Basket original-eight reconstruction",
+      "status": "BLOCKED",
+      "evidence": "Exact original eight-account cohort,balances and timestamp/slot unavailable;later cohorts are not substitutes."
+    },
+    {
+      "gate": "Actual runtime database persistence",
+      "status": "PASSED",
+      "evidence": "Normal application revision25 persistence;all21unique originalevents retained once,0missing/duplicates."
+    },
+    {
+      "gate": "Saved assessment consistency",
+      "status": "PASSED",
+      "evidence": "Natural-age previous verification retained;latest new-tab reopening preserves savedtime100securityrisk/coverage andcriticalfindings without invented scan timing."
+    },
+    {
+      "gate": "Full hosted lifecycle/cross-session qualification",
+      "status": "NOT VERIFIED",
+      "evidence": "Latest hosted allfive tabs andsame-browser new-tab reopen verified;complete cross-session/device multi-token lifecycle remains unqualified."
+    },
+    {
+      "gate": "Ten-second full-report requirement",
+      "status": "FAILED",
+      "evidence": "Historical12.620s/11.403s/10.232s preserved. Latest completed renders are under10s but a new503/concurrency interruption prevents an unconditional qualification pass."
+    },
+    {
+      "gate": "Latest candidate cold/warm20token set",
+      "status": "NOT VERIFIED",
+      "evidence": "Latest20knownmints each completed including separately recordedretry;new interruption preserved. Full20warm/freshblind final-candidate set remains incomplete."
+    },
+    {
+      "gate": "Approved dashboard and scoring semantics",
+      "status": "PASSED",
+      "evidence": "Frozen design/15-30-35-20weights;critical known controls preserved alongside unknown extensions;zero versus unavailable retained."
+    },
+    {
+      "gate": "Backup/recovery for a further migration",
+      "status": "NOT VERIFIED",
+      "evidence": "No migration applied in this recovery;any later gated migration requires backup/recovery verification."
+    },
+    {
+      "gate": "Physical Android acceptance",
+      "status": "NOT VERIFIED",
+      "evidence": "Owner acceptance of this exact protected candidate remains outstanding."
+    },
+    {
+      "gate": "Production left unpromoted",
+      "status": "PASSED",
+      "evidence": "No production promotion performed."
+    },
+    {
+      "gate": "V1.0 production promotion readiness",
+      "status": "BLOCKED",
+      "evidence": "Capacity renewal,independent evidence boundaries,freshholdouts,hosted reliability andAndroid acceptance remain open."
+    }
+  ],
+  "hostedCurrent": {
+    "source": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "columns": [
+      "sample",
+      "reportId",
+      "ackMs",
+      "firstEvidenceMsApprox",
+      "initialRenderMs",
+      "fullRenderMs",
+      "pipelineMsApprox"
+    ],
+    "rows": [
+      [
+        19,
+        "8d87d2ef-0df9-4a68-8a2e-9388790c4b2b",
+        31,
+        2200,
+        2373,
+        8769,
+        8700
+      ],
+      [
+        "PAID",
+        "b8b1ae2c-145b-4029-8374-671693c64201",
+        31,
+        2340,
+        3238,
+        6936,
+        6790
+      ],
+      [
+        4,
+        "b75f5fdb-4ef2-4447-be8a-732b3ce7da18",
+        25,
+        1170,
+        2274,
+        4973,
+        4890
+      ],
+      [
+        6,
+        "67475f25-3201-49e8-9d25-801e76ca0c95",
+        24,
+        1170,
+        2314,
+        5751,
+        5670
+      ],
+      [
+        18,
+        "1f35ca77-bcd4-4ead-8c0f-aa69c5bd510b",
+        30,
+        2090,
+        2308,
+        8584,
+        8510
+      ],
+      [
+        1,
+        "fe7c8f22-91c8-4223-90e2-4df88b947fcd",
+        48,
+        3430,
+        5663,
+        8794,
+        8700
+      ],
+      [
+        2,
+        "56fb939b-2d79-4504-a8b0-8480bba626de",
+        23,
+        4190,
+        5064,
+        null,
+        8080
+      ],
+      [
+        "2_RETRY",
+        "402a0fba-e5fb-4e3d-9c2a-31e024b36512",
+        51,
+        2990,
+        3858,
+        6055,
+        5940
+      ],
+      [
+        3,
+        "b1106481-f1e2-4f31-839d-b9240a6359fd",
+        28,
+        1040,
+        2488,
+        4899,
+        4810
+      ],
+      [
+        5,
+        "022a4023-19d8-4ab5-b857-ac429c87b517",
+        27,
+        1090,
+        2301,
+        4471,
+        4370
+      ],
+      [
+        7,
+        "6efbb762-7756-4395-a2d1-b08528ecbca0",
+        22,
+        1960,
+        3024,
+        5444,
+        5350
+      ],
+      [
+        8,
+        "31b38e4a-2e77-4ca7-bf1e-346759caa8db",
+        45,
+        1010,
+        2340,
+        4483,
+        4360
+      ],
+      [
+        9,
+        "cd1f0641-5fd7-4eec-964a-f34b62408d10",
+        25,
+        1310,
+        2514,
+        5565,
+        5390
+      ],
+      [
+        10,
+        "85a4f2e2-3bdc-483a-a263-5f5e6156704d",
+        28,
+        1050,
+        2231,
+        4638,
+        4530
+      ],
+      [
+        11,
+        "fc5085c2-6bbd-4fc0-890f-914c2c426498",
+        34,
+        1410,
+        2563,
+        5076,
+        4990
+      ],
+      [
+        12,
+        "fe810e77-e743-4837-88df-43759bb9377b",
+        29,
+        1110,
+        2229,
+        4619,
+        4500
+      ],
+      [
+        13,
+        "f7471446-8339-4c63-bf8e-eefe0c418b20",
+        54,
+        2050,
+        3262,
+        7395,
+        7260
+      ],
+      [
+        14,
+        "5c2c61ff-f18d-477d-b3b1-f7babef6e253",
+        61,
+        1060,
+        2304,
+        4471,
+        4340
+      ],
+      [
+        15,
+        "9064eda8-c2cc-4830-8136-8cba0c10bce2",
+        29,
+        1190,
+        2413,
+        5417,
+        5350
+      ],
+      [
+        16,
+        "87289cea-2bc3-4c1f-a016-fa1234ece30c",
+        28,
+        1070,
+        2261,
+        5193,
+        5100
+      ],
+      [
+        17,
+        "d884e25e-ff28-46e9-8065-00b24e9500fd",
+        30,
+        1940,
+        3142,
+        7105,
+        7040
+      ],
+      [
+        20,
+        "cdd9dc8e-acbc-4530-9eac-d8b1ec1fa219",
+        24,
+        1380,
+        2471,
+        6001,
+        5930
+      ],
+      [
+        "18_WARM",
+        "5863f00b-29a4-49ba-b416-a40228ad1477",
+        28,
+        1040,
+        1187,
+        3984,
+        3910
+      ],
+      [
+        "19_WARM",
+        "56e321a1-1fe1-4025-93db-2aa903609bfa",
+        25,
+        1070,
+        1234,
+        4098,
+        4010
+      ],
+      [
+        "4_WARM",
+        "4819e2e6-8b46-47a7-8d62-2d12c04996d4",
+        31,
+        2340,
+        3637,
+        6081,
+        5960
+      ],
+      [
+        "6_WARM",
+        "1ae2a8c8-fa1d-4b9d-a1a9-a9fcad198276",
+        29,
+        1110,
+        2589,
+        4739,
+        4630
+      ],
+      [
+        "PAID_WARM",
+        "3be34328-63b0-4672-8cd3-7ecd08252741",
+        43,
+        1140,
+        2532,
+        4948,
+        4820
+      ],
+      [
+        "13_WARM",
+        "7ba007b7-b19d-4c2d-a9fa-d0fe925113bf",
+        31,
+        1070,
+        2235,
+        4352,
+        4270
+      ],
+      [
+        "2_WARM",
+        "6f93cb62-9e37-44cf-8e9a-6f949c252a0d",
+        30,
+        3320,
+        4677,
+        6871,
+        6780
+      ],
+      [
+        "1_WARM",
+        "f8d48f21-13e9-4878-9bf4-ff8bc2022560",
+        34,
+        1150,
+        2491,
+        4540,
+        4440
+      ],
+      [
+        "3_WARM",
+        "0325daba-f597-42b3-ac89-9d07d3d62eff",
+        24,
+        1060,
+        2398,
+        4498,
+        4410
+      ],
+      [
+        "5_WARM",
+        "442ee552-d978-420f-ba95-295e868c6c8a",
+        30,
+        1020,
+        2316,
+        4420,
+        4340
+      ]
+    ],
+    "interruptedAttempt": {
+      "reportId": "56fb939b-2d79-4504-a8b0-8480bba626de",
+      "codes": [
+        "QUOTA_STORE_UNAVAILABLE HTTP503",
+        "CONCURRENT_LIMIT HTTP429"
+      ],
+      "timeoutMs": 2502,
+      "originalRetained": true,
+      "retry": "402a0fba-e5fb-4e3d-9c2a-31e024b36512"
+    },
+    "firstPassMeaning": "Known-mint post-correction replay, not fresh blind selection or guaranteed function cold start",
+    "savedReopen": {
+      "reportId": "8d87d2ef-0df9-4a68-8a2e-9388790c4b2b",
+      "savedAt": "2026-11-29T17:31:16.233Z",
+      "newTabSameTimestamp": true,
+      "securityRisk": 100,
+      "securityCoverage": 100,
+      "criticalPreserved": true,
+      "newScanTimingNotInvented": true,
+      "fiveTabsVisited": true,
+      "crossDeviceTest": false
+    },
+    "roleVerification": {
+      "sample6": {
+        "creator": "8YcbyX92UHTU23HZv3ccP9o13qibErQkKaUjoxqxd7SJ",
+        "protocolFeeRecipient": "FyxWspt3rNkA8m13motHixrt8E4EZTE9TfCkhbwC57iU",
+        "separationVisible": true,
+        "noUnsupportedOwnershipClaim": true,
+        "zeroHistoryExplicitlyBounded": true
+      }
+    }
+  },
+  "noManualArchiveWriteBypass": true,
+  "latestCandidateHostInterruption": {
+    "sample": 2,
+    "reportId": "56fb939b-2d79-4504-a8b0-8480bba626de",
+    "firstAdmissionFailures": "QUOTA_STORE_UNAVAILABLE HTTP503;2502ms",
+    "subsequentFailure": "CONCURRENT_LIMIT HTTP429",
+    "laterSeparateRetryMs": 6055,
+    "ambiguousAdmissionRetry": false,
+    "leaseExpiryRecovery": "Verified no active leases before retry",
+    "hourHeadroomAsOf1748UTC": 12,
+    "httpLimitPerHour": 360,
+    "remainingWarmKnownMints": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      20
+    ],
+    "nextHourUtc": "2026-11-29T18:00:00Z"
+  },
+  "rawReferenceArtifactsBackup": {
+    "path": "/workspace/scratch/39adedd900c7/DOOM404_Complete_Reference_Artifacts_20261129.tar.gz",
+    "bytes": 437020,
+    "sha256": "3bd7f14e2c8eaee4e74e3c8eea98a2d60fd7043e87b1ca4f6614c95b0401a401",
+    "files": 33,
+    "libraryFileId": "libfile_fde3_f-5cbd9e3ff68c81919ed0ab6798baace4_bf70ebf964a081919069550adbc976b6",
+    "expectedVersion": 0,
+    "currentVersion": 1,
+    "status": "succeeded"
   }
 }
