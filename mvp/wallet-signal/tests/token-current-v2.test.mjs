@@ -12,3 +12,7 @@ test('mint, executable state and program validation fail closed before scoring',
  assert.equal((await handler(a).call('bad')).status,400);
  for(const value of [null,{...a,executable:true},{...a,owner:new PublicKey(f.mint)}])assert.equal((await handler(value).call(f.mint)).status,422);
 });
+
+test('actual parsed-RPC route retains delegate/pause controls alongside native accountState and unsupported scaling',async()=>{
+ const f=JSON.parse(fs.readFileSync(new URL('./fixtures/default-account-state-native-rpc.json',import.meta.url))),a={...f.value,owner:new PublicKey(f.value.owner)},r=await handler(a).call(f.mint);assert.equal(r.status,undefined);const c=r.body.currentExtensions.configuration;assert.ok(c);assert.ok(c.permissions.delegate);assert.equal(c.permissions.defaultFrozen,false);assert.ok(c.permissions.pause.authority);assert.ok(c.unknownExtensions.includes('scaledUiAmountConfig'));const score=assessSecurityV2({tokenProgram:r.body.tokenProgram,authoritiesParsed:true,mintAuthority:r.body.mintAuthority,freezeAuthority:r.body.freezeAuthority,extensions:r.body.currentExtensions});assert.equal(score.riskScore,100);assert.ok(score.flags.some(f=>f.id==='permanent_delegate'));
+});

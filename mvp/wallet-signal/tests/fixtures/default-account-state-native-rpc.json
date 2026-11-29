@@ -1,0 +1,78 @@
+{
+  "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+  "context": {
+    "slot": 475423932
+  },
+  "value": {
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "executable": false,
+    "data": {
+      "parsed": {
+        "type": "mint",
+        "info": {
+          "mintAuthority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+          "freezeAuthority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+          "isInitialized": true,
+          "supply": "1190994863232",
+          "decimals": 9,
+          "extensions": [
+            {
+              "extension": "metadataPointer",
+              "state": {
+                "authority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+                "metadataAddress": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu"
+              }
+            },
+            {
+              "extension": "scaledUiAmountConfig",
+              "state": {
+                "authority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+                "multiplier": "1",
+                "newMultiplier": "1",
+                "newMultiplierEffectiveTimestamp": 0
+              }
+            },
+            {
+              "extension": "pausableConfig",
+              "state": {
+                "authority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+                "paused": false
+              }
+            },
+            {
+              "extension": "permanentDelegate",
+              "state": {
+                "delegate": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb"
+              }
+            },
+            {
+              "extension": "defaultAccountState",
+              "state": {
+                "accountState": "initialized"
+              }
+            },
+            {
+              "extension": "confidentialTransferMint",
+              "state": {
+                "auditorElgamalPubkey": null,
+                "authority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+                "autoApproveNewAccounts": false
+              }
+            },
+            {
+              "extension": "tokenMetadata",
+              "state": {
+                "additionalMetadata": [],
+                "mint": "ALTP6gug9wv5mFtx2tSU1YYZ1NrEc2chDdMPoJA8f8pu",
+                "name": "NVIDIA rStock",
+                "symbol": "NVDAr",
+                "updateAuthority": "DQSTm2WtpKBdpKx9t2cYL9Ja8fe7v4yEVEtA7NnSsdqb",
+                "uri": "https://remora-public.s3.us-east-2.amazonaws.com/solana/tokens/nvdar.json"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

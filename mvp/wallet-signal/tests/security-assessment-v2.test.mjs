@@ -40,3 +40,11 @@ test('malformed permission projections cannot certify absence',()=>{
  const a=args();delete a.extensions.configuration.permissions;
  const r=assessSecurityV2(a);assert.equal(r.coveragePct,30);assert.ok(r.flags.some(f=>f.id==='unverified_extensions'));
 });
+
+for(const v of ['initialized','frozen',1,2])test('native accountState enum matches validated binary state: '+v,()=>{
+ const native=projectSecurityConfiguration({...base,extensions:[{extension:'defaultAccountState',state:{accountState:v}}]},{slot:1});const binary=projectSecurityConfiguration({...base,extensions:[{extension:'defaultAccountState',state:{state:v}}]},{slot:1});assert.deepEqual(native,binary);assert.equal(native.permissions.defaultFrozen,v==='frozen'||v===2);
+});
+for(const state of [{},{accountState:'uninitialized'},{accountState:0},{accountState:1.1},{accountState:true},{accountState:'initialized',state:'frozen'},{accountState:'initialized',state:undefined}])test('invalid/conflicting default-state encoding stays unverified: '+JSON.stringify(state),()=>{assert.equal(projectSecurityConfiguration({...base,extensions:[{extension:'defaultAccountState',state}]},{slot:1}),null);});
+test('known seizure control survives a valid native default state and unrelated unsupported scaled extension',()=>{
+ const info={...base,mintAuthority:mint,freezeAuthority:mint,extensions:[{extension:'scaledUiAmountConfig',state:{authority:mint,multiplier:'1'}},{extension:'permanentDelegate',state:{delegate:mint}},{extension:'defaultAccountState',state:{accountState:'initialized'}}]},c=projectSecurityConfiguration(info,{slot:1});assert.ok(c);assert.deepEqual(c.unknownExtensions,['scaledUiAmountConfig']);const result=assessSecurityV2(args(info));assert.ok(result.flags.some(f=>f.id==='permanent_delegate'&&f.severity==='critical'));assert.ok(result.flags.some(f=>f.id==='unsupported_extensions'));assert.equal(result.riskScore,100);assert.equal(result.calibrated,false);assert.equal(result.components.find(c=>c.id==='holder_asset_seizure').riskPoints,35);
+});
