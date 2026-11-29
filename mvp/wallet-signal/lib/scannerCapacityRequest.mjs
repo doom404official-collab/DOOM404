@@ -3,6 +3,28 @@ import {ScannerDenied} from './scannerRequestContext.mjs';
 const endpointNames={alchemy:['ALCHEMY_RPC_URL','ALCHEMY_SOLANA_ARCHIVE_RPC_URL'],helius:['HELIUS_RPC_URL'],configured_rpc:['SOLANA_RPC_URL','RPC_URL']};
 const maxBytes=2000000;
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const base58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function quoteMint(value){
+ if(typeof value!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value))return false;
+ let n=0n,bytes=0;for(const c of value)n=n*58n+BigInt(base58.indexOf(c));
+ while(n){bytes++;n>>=8n;}return bytes+(value.match(/^1*/)?.[0].length||0)===32;
+}
+function configuredQuote(url,input,init,env){
+ const matches=[...endpointNames.alchemy,...endpointNames.configured_rpc].some(name=>{
+  try{const rpc=new URL(env[name]);return rpc.protocol==='https:'&&rpc.hostname==='solana-mainnet.g.alchemy.com'&&!rpc.port&&!rpc.username&&!rpc.password&&!rpc.search&&!rpc.hash&&/^\/v2\/[^/]+\/?$/.test(rpc.pathname)&&url.origin===rpc.origin&&url.pathname===rpc.pathname.replace(/\/$/,'')+'/swap/v2/order';}catch{return false;}
+ });
+ if(!matches)return null;
+ const method=init?.method??(typeof input==='object'?input.method:undefined)??'GET';
+ if(typeof method!=='string'||method.toUpperCase()!=='GET'||init?.body!==undefined||url.username||url.password||url.hash)throw new ScannerDenied('INVALID_QUOTE_REQUEST',400);
+ const keys=[...url.searchParams.keys()];
+ if(new Set(keys).size!==keys.length||keys.some(k=>!['inputMint','outputMint','amount','slippageBps'].includes(k)))throw new ScannerDenied('INVALID_QUOTE_REQUEST',400);
+ const amount=url.searchParams.get('amount'),slippage=url.searchParams.get('slippageBps');
+ if(!quoteMint(url.searchParams.get('inputMint'))||!quoteMint(url.searchParams.get('outputMint'))||!/^[1-9][0-9]{0,19}$/.test(amount||'')||BigInt(amount)>18446744073709551615n||slippage!==null&&(!/^(0|[1-9][0-9]{0,4})$/.test(slippage)||Number(slippage)>10000))throw new ScannerDenied('INVALID_QUOTE_REQUEST',400);
+ // The existing quote-only REST endpoint consumes the same provider account:
+ // verified configuration prices it at100CU/80TCU before transport. It is never
+ // an unmetered HTTP exception and cannot build or execute a transaction.
+ return {kind:'rpc',provider:'alchemy',calls:1,methods:[{method:'alchemySwapQuoteOrder',calls:1}],transportKind:'quote'};
+}
 function endpointProvider(url,env,strict){
  for(const [provider,names]of Object.entries(endpointNames))for(const name of names){
   if(!env[name])continue;
@@ -19,9 +41,10 @@ function operations(body){
  if(!batch.length||batch.length>100)throw new ScannerDenied('INVALID_RPC_BATCH',400);
  const grouped=new Map();
  for(const operation of batch){
-  if(!plain(operation)||operation.jsonrpc!=='2.0'||typeof operation.method!=='string'||!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(operation.method)||operation.params!==undefined&&!Array.isArray(operation.params))throw new ScannerDenied('INVALID_RPC_OPERATION',400);
+  if(!plain(operation)||operation.jsonrpc!=='2.0'||typeof operation.method!=='string'||!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(operation.method)||operation.params!==undefined&&!Array.isArray(operation.params)&&!plain(operation.params))throw new ScannerDenied('INVALID_RPC_OPERATION',400);
   const item={method:operation.method,calls:1};
   if(operation.method==='getTransactionsForAddress'){
+   if(operation.params!==undefined&&!Array.isArray(operation.params))throw new ScannerDenied('INVALID_RPC_OPERATION',400);
    const options=operation.params?.[1]??{};
    if(!plain(options))throw new ScannerDenied('INVALID_RPC_OPERATION',400);
    const limit=options.limit??1000;
@@ -46,6 +69,8 @@ export function classifyCapacityRequest(input,init,{env=process.env,strict=false
   if(vault?.origin===url.origin&&/^\/(rest|auth|storage)\/v1\//.test(url.pathname))return null;
   throw new ScannerDenied('PROVIDER_NOT_CONFIGURED');
  }
+ const quote=configuredQuote(url,input,init,env);if(quote)return quote;
+ if(/\/swap\/v2\/order\/?$/.test(url.pathname))throw new ScannerDenied('PROVIDER_NOT_CONFIGURED');
  const provider=endpointProvider(url,env,strict);
  const recognizableRpcHost=endpointProvider(url,{},false)!==null;
  let body;

@@ -27,7 +27,7 @@ export async function guardedProviderFetch(original,input,init){
    if(result.status!=='ADMITTED')throw new ScannerDenied(result.status||'PROVIDER_BUDGET',['LEASE_EXPIRED','POLICY_UNAVAILABLE','CAPACITY_POLICY_UNAVAILABLE','CAPACITY_NOT_ACTIVE','SERVER_AUTH_REQUIRED','INVALID'].includes(result.status)?503:429,result.retryAfter||5);
   }
   check();
-  if(charge){const usage=ctx.attempts||(ctx.attempts={rpcHttp:0,rpcCalls:0,market:0,quotes:0,other:0});if(charge.kind==='rpc'){usage.rpcHttp++;usage.rpcCalls+=charge.calls;}else if(charge.kind==='market')usage.market++;else if(new URL(typeof input==='string'||input instanceof URL?input:input.url).pathname.endsWith('/swap/v2/order'))usage.quotes++;else usage.other++;}
+  if(charge){const usage=ctx.attempts||(ctx.attempts={rpcHttp:0,rpcCalls:0,market:0,quotes:0,other:0});if(charge.transportKind==='quote')usage.quotes++;else if(charge.kind==='rpc'){usage.rpcHttp++;usage.rpcCalls+=charge.calls;}else if(charge.kind==='market')usage.market++;else if(new URL(typeof input==='string'||input instanceof URL?input:input.url).pathname.endsWith('/swap/v2/order'))usage.quotes++;else usage.other++;}
   return await original(input,{...init,signal});
  }catch(error){
   if(isScannerDenied(error)){ctx.denial=error;ctx.controller.abort(error);}
