@@ -1,51 +1,55 @@
 {
   "status": "Partially complete",
-  "sourceSha": "1e9052337ac8c7f21e8ddd255039064351d77c88",
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46254877831",
+  "sourceSha": "5f3dd38c4204e3387b083ca58ad2fe256677eb1a",
+  "sourceTree": "35f473f548deb055e38468326e7a47e4d25e9f7b",
+  "previousHostedSource": "1e9052337ac8c7f21e8ddd255039064351d77c88",
   "engineering": {
-    "requiredScannerChecks": "passed",
-    "fullRegression": 3101,
-    "browserFixtures": 325,
-    "securityPostgresBuild": "passed"
+    "localRegressionPassed": 3146,
+    "failed": 0,
+    "skipped": 0,
+    "productionBuild": "passed exit0",
+    "syntheticFixtureFocused": 43,
+    "scope": "Local evidence only;exact-SHA CI still in progress."
+  },
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46257814818",
+  "runtimeAudit": {
+    "files": 242,
+    "routes": 32,
+    "digest": "ca8790c2c98f65c5516fff6bf85cb8e562a7a7e254180e2726f07e4074b0b41f",
+    "unresolvedImports": 0,
+    "auditCorrection": "Prior static audits missed an opaque known snapshot/holder-set/slot scoring exception;removed from normal runtime. Offline constrained controls unchanged."
+  },
+  "corrections": {
+    "archive": "Revision21 two-read queue,material-target priority,15-second CAS window,strict current observation separation;immutable old proof objects retained verbatim without false freshness.",
+    "pacing": "Provider pacing correction independently reviewed.",
+    "scoring": "Opaque known-snapshot scoring exception removed;generic proof boundary retained.",
+    "uiClock": "Shared assessment clock and typed60s/300s expiry scheduling with legacy1h display guards;no RPC or TTL weakening."
   },
   "deployment": {
-    "id": "dpl_GVp9CTyndaCtjndquAqypAYpsZG7",
-    "url": "https://doom404-wallet-signal-l9g7222bi-doom-404.vercel.app",
-    "state": "READY",
-    "protected": true
+    "id": "dpl_HxfYQ2g1Pd3eRg5rhMSDxueKuG25",
+    "url": "https://doom404-wallet-signal-bh40d343t-doom-404.vercel.app",
+    "state": "INITIALIZING",
+    "principalRebound": false,
+    "liveValidated": false
+  },
+  "preservedHostedOutcomes": {
+    "source": "1e9052337ac8c7f21e8ddd255039064351d77c88",
+    "DCTY": "One eligible warm9.012s final-render sample;8.06s bounded completion. Earlier hosted interruptions retained;not cold/P95/generalization.",
+    "ANSEM": "11.61s bounded completion;no eligible final-render capture. Creator projection issue retained as failure under successor correction;not qualified.",
+    "savedReport": "Prior mounted/reopened score discrepancy attributed to typed TTL scheduling mismatch;no record-loss conclusion."
+  },
+  "freshHoldout": {
+    "selected20Untouched": true,
+    "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
+    "hold": "No fresh scan until successor CI/deployment/binding and affected known-hosted validation pass."
   },
   "database": {
-    "materialArchiveMigration": "20261129082328",
-    "capacityMigration": "20261129101915",
+    "materialArchiveApplied": true,
+    "capacitySchemaInstalled": true,
     "capacityActive": true,
     "evidenceIntegrityPreserved": true
   },
-  "hosted": {
-    "DCTY": {
-      "boundedCompletionMs": 8060,
-      "eligibleWarmFinalRenderMs": 9012,
-      "initialRenderMs": 5046,
-      "scope": "One retained/warm known-token sample;not cold-cache/P95/generalization qualification.",
-      "savedReport": "Reopened score changed after current-evidence TTL;live view may retain stale score. Investigating clock alignment;record loss not established."
-    },
-    "ANSEM": {
-      "boundedCompletionMs": 11610,
-      "scope": "Known-token bounded scan and saved reopen;eligible final-render scope lost by reload,so full-render timing unqualified.",
-      "creatorProjection": "Zero verified creator events despite retained signatures and prior events;projection identity mismatch under investigation."
-    }
-  },
-  "newDefects": {
-    "opaqueSnapshotException": "Earlier static audits missed a known opaque snapshot/holder-set/slot-specific normal-runtime scoring exception. Current engineering review requires generic fail-closed replacement;do not widen allowlists.",
-    "uiFreshnessClock": "Live dashboard scheduling may use one-hour timestamps while typed current evidence expires after60/300seconds. Read-only diagnosis pending;no evidence TTL weakening or automatic saved-report RPC."
-  },
-  "freshHoldout": {
-    "status": "Implemented but awaiting verification",
-    "selectionUnchanged": true,
-    "scansStarted": false,
-    "hold": "Do not scan until demonstrated projection/clock/canonical defects corrected,source frozen and exact-SHA CI passed.",
-    "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "executionManifestSha256": "4e523d72a3035eaec9758a63109f44a82c6e0c0baea853830320145e83107e07"
-  },
-  "nextAction": "Correct reusable creator projection/archive continuation,remove opaque normal-runtime snapshot scoring exception,and align UI freshness clock to typed deadlines without weakening TTLs or saved-report RPC. Re-audit stable source,freeze successor,run exact-SHA CI,affected known hosted replay and then prespecified untouched fresh qualification. Preserve earlier failed attempts. Production application/environment unchanged;no promotion.",
-  "reportUpdates": "Five existing reports held pending corrected candidate and live outcomes."
+  "productionApplicationChanged": false,
+  "nextAction": "Wait exact-SHA CI and preview READY;verify protected preview and approved deployment-bound engineering identity before any provider-backed replay. Replay affected known DCTY/ANSEM,independently compare full event identities,persistence/reopen and expiry behavior. Correct failures before untouched20-token cold/warm fresh cohort;all40 captures before independent reference investigation. Preserve historical results and budgets;no production promotion.",
+  "reportUpdates": "Prepare same-five-original-identity replacements;hold writes until successor live outcomes."
 }
