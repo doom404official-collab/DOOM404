@@ -1,141 +1,51 @@
 {
   "status": "Partially complete",
-  "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
-  "previousEngineeringCheckpointCommit": "3d1b38216c07cb0a04b2c15fa563dd76dc04a4a9",
-  "engine": {
-    "decoderEpoch": 20,
-    "investigationRevision": 20
-  },
+  "sourceSha": "1e9052337ac8c7f21e8ddd255039064351d77c88",
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46254877831",
   "engineering": {
-    "status": "Complete and verified",
-    "ciRun": 46243644035,
-    "regressionPassed": 3040,
-    "securityTests": 31,
-    "newActualPostgresAssertions": 151,
-    "existingPostgresSuites": "passed",
-    "productionBuild": "passed",
-    "browserFixtureChecks": 325
-  },
-  "runtimeAudit": {
-    "files": 241,
-    "routes": 32,
-    "digest": "ed43057690067aa367a146ec02b48020a77a51afe5567308507416de341a86ef"
+    "requiredScannerChecks": "passed",
+    "fullRegression": 3101,
+    "browserFixtures": 325,
+    "securityPostgresBuild": "passed"
   },
   "deployment": {
-    "id": "dpl_C6mvanjDwNsvK8Piie4Xw2x2naFK",
-    "url": "https://doom404-wallet-signal-p9lqlj4i9-doom-404.vercel.app",
+    "id": "dpl_GVp9CTyndaCtjndquAqypAYpsZG7",
+    "url": "https://doom404-wallet-signal-l9g7222bi-doom-404.vercel.app",
     "state": "READY",
-    "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
     "protected": true
   },
-  "capacity": {
-    "status": "Implemented but awaiting verification",
-    "liveActivation": false,
-    "migration": "20261129073933_scanner_provider_capacity_allocations.sql",
-    "migrationSha256": "dab590ffc5bdfec2fa2e5ba3849069d35ae13383ff7ab62391e2963958cfd941",
-    "scope": "Installed configured ready-but-inactive;protected browser serveridentity/readiness remains required.",
-    "limiterBoundary": "Configured fixed buckets are not equivalent to vendor rolling/token-bucket limits. Actual provider limits must be independently verified and conservatively honored before activation.",
-    "schemaInstalled": true
+  "database": {
+    "materialArchiveMigration": "20261129082328",
+    "capacityMigration": "20261129101915",
+    "capacityActive": true,
+    "evidenceIntegrityPreserved": true
   },
-  "gates": {
-    "ownerMigrationAuthorizationGranted": true,
-    "backupRecoveryAvailabilityVerified": true,
-    "actualAccountThroughputVerified": true,
-    "heliusAllowanceVerified": true,
-    "operationalAllocationsConfigured": true,
-    "hostedQualified": false,
-    "finalBroadFreshHoldoutQualified": false,
-    "tenSecondHostedFullReportQualified": false,
-    "productionApplicationChanged": false,
-    "authorizedSharedVaultChanged": true
-  },
-  "reportReplacements": {
-    "status": "Complete and verified",
-    "sameFiveOriginalIdentities": true,
-    "newIdentities": 0,
-    "readbackBytesMatch": true,
-    "reports": [
-      {
-        "name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
-        "version": "7",
-        "size_bytes": 100376
-      },
-      {
-        "name": "DOOM404_Blind_Token_Validation.json",
-        "version": "7",
-        "size_bytes": 222695
-      },
-      {
-        "name": "DOOM404_Independent_Evidence_Comparison.json",
-        "version": "7",
-        "size_bytes": 216564
-      },
-      {
-        "name": "DOOM404_Final_Holdout_Qualification.html",
-        "version": "7",
-        "size_bytes": 285645
-      },
-      {
-        "name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
-        "version": "9",
-        "size_bytes": 192389
-      }
-    ]
-  },
-  "nextAction": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation.",
-  "continuation": {
-    "scheduledUtc": "2026-11-30T00:05:00Z",
-    "scope": "Existing one-off task; recheck current state and approved capacity before work. No automation identifier disclosed."
-  },
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46243644035",
-  "materialArchiveApplication": {
-    "status": "Complete and verified",
-    "scope": "Approved material archive migration application and bounded checks only; no hosted lifecycle qualification.",
-    "migrationVersion": "20261129082328",
-    "reviewedSqlSha256": "5c1b5dde059a43c0831ea197305e7d52dc80032f97c5c11bcd032f27cd8dda20",
-    "backupAvailability": {
-      "verified": true,
-      "provenance": "Owner-provided screenshot and explicit target-project confirmation.",
-      "recoveryPointUtc": "2026-11-28T18:38:52Z",
-      "physicalRestoreAvailable": true,
-      "independentRestoreTest": false
+  "hosted": {
+    "DCTY": {
+      "boundedCompletionMs": 8060,
+      "eligibleWarmFinalRenderMs": 9012,
+      "initialRenderMs": 5046,
+      "scope": "One retained/warm known-token sample;not cold-cache/P95/generalization qualification.",
+      "savedReport": "Reopened score changed after current-evidence TTL;live view may retain stale score. Investigating clock alignment;record loss not established."
     },
-    "boundedPostChecks": {
-      "existingEvidenceUnchanged": true,
-      "rlsPreserved": true,
-      "aclPreserved": true,
-      "anonymousAuthenticatedNoAccess": true,
-      "twoInvokerFunctionsServiceExecuteOnly": true,
-      "searchPath": "pg_catalog",
-      "twoArchiveTriggersEnabled": true,
-      "threeEvidenceTypes": true,
-      "admissionDebitFinishFunctionsUnchanged": true,
-      "legacyObservationWithoutMaterialFactsReturnsZero": true,
-      "invalidNamespaceAndNonArrayRejected": true,
-      "serviceRoleProbeRolledBack": true,
-      "syntheticQualificationEvidencePersisted": false,
-      "postChangeHealthLints": 0
-    },
-    "appliedAtUtcApprox": "2026-11-29T08:23Z",
-    "timePrecision": "Minute; application recorded by migration version20261129082328. No exact apply-second claim."
+    "ANSEM": {
+      "boundedCompletionMs": 11610,
+      "scope": "Known-token bounded scan and saved reopen;eligible final-render scope lost by reload,so full-render timing unqualified.",
+      "creatorProjection": "Zero verified creator events despite retained signatures and prior events;projection identity mismatch under investigation."
+    }
   },
-  "finalIntegratedCandidate": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
-  "connectorInstallBlock": "Historical expired-confirmation block resolved by owner approval and successful schema installation.",
-  "previewProvisioning": "Intended sensitive preview-only credentials present and unused;no values/hashes/environment identifiers public. Earlier ignored build canceled;current same-SHA preview built with reviewed intended environment;production unchanged.",
-  "installedCapacityConfiguration": {
+  "newDefects": {
+    "opaqueSnapshotException": "Earlier static audits missed a known opaque snapshot/holder-set/slot-specific normal-runtime scoring exception. Current engineering review requires generic fail-closed replacement;do not widen allowlists.",
+    "uiFreshnessClock": "Live dashboard scheduling may use one-hour timestamps while typed current evidence expires after60/300seconds. Read-only diagnosis pending;no evidence TTL weakening or automatic saved-report RPC."
+  },
+  "freshHoldout": {
     "status": "Implemented but awaiting verification",
-    "capacityMigrationVersion": "20261129101915",
-    "migrationSha256": "dab590ffc5bdfec2fa2e5ba3849069d35ae13383ff7ab62391e2963958cfd941",
-    "installed": true,
-    "configurationCommitted": true,
-    "ready": true,
-    "active": false,
-    "connectorConfirmation": "Prior expiry resolved by fresh owner approval;installation succeeded.",
-    "checks": "Reviewed configuration passed fresh PostgreSQL and rolled-back live dry-run;identical configuration committed and read back. Service-only RPC permissions,RLS and existing evidence preserved;no providerRPC used.",
-    "operationalScope": "Scoped production reserve and deployment-bound hosted-engineering configuration;no CI principal or CI credential provisioned. No public account,credit,financial,principal,credential or private-script identifiers.",
-    "baselineBoundary": "Allowance anchors remain historical owner evidence,not fresh snapshots or native billing boundaries. Temporary policy expiry preserves the reviewed safety window;external key usage unverified and guard guarantee scoped.",
-    "remaining": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation.",
-    "productionApplicationChanged": false,
-    "productionEnvironmentChanged": false
-  }
+    "selectionUnchanged": true,
+    "scansStarted": false,
+    "hold": "Do not scan until demonstrated projection/clock/canonical defects corrected,source frozen and exact-SHA CI passed.",
+    "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
+    "executionManifestSha256": "4e523d72a3035eaec9758a63109f44a82c6e0c0baea853830320145e83107e07"
+  },
+  "nextAction": "Correct reusable creator projection/archive continuation,remove opaque normal-runtime snapshot scoring exception,and align UI freshness clock to typed deadlines without weakening TTLs or saved-report RPC. Re-audit stable source,freeze successor,run exact-SHA CI,affected known hosted replay and then prespecified untouched fresh qualification. Preserve earlier failed attempts. Production application/environment unchanged;no promotion.",
+  "reportUpdates": "Five existing reports held pending corrected candidate and live outcomes."
 }
