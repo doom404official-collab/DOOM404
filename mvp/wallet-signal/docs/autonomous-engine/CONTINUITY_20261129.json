@@ -1,54 +1,74 @@
 {
   "status": "Partially complete",
   "sourceSha": "a2c1a14619292abb5b7b8ea76c2b9e9deb083ec1",
-  "sourceTree": "2965a3cffb7a5917d8d62153f0290a6a8dff33c5",
   "decoderEpoch": 22,
   "investigationRevision": 22,
-  "engineering": {
-    "localRegressionPassed": 3182,
-    "failed": 0,
-    "skipped": 0,
-    "productionBuild": "passed",
-    "scope": "Local validation only;exact-SHA CI pending."
+  "ci": {
+    "url": "https://github.com/doom404official-collab/DOOM404/actions/runs/46259121384",
+    "requiredChecks": "all success",
+    "regression": 3182,
+    "browserFixtures": 325,
+    "securityPostgresBuild": "passed"
   },
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46259121384",
+  "deployment": {
+    "id": "dpl_2CXp31VpvPypz4MEzBiY8wwHW5UU",
+    "url": "https://doom404-wallet-signal-6zgyav4n6-doom-404.vercel.app",
+    "state": "READY",
+    "approvedEngineeringIdentityBound": true
+  },
   "runtimeAudit": {
     "files": 242,
     "routes": 32,
     "digest": "92d5f7b15f3af0022f64c2a1037a84280d4fcdbeabd6e53898e0e3771aa13590"
   },
-  "deployment": {
-    "id": "dpl_2CXp31VpvPypz4MEzBiY8wwHW5UU",
-    "url": "https://doom404-wallet-signal-6zgyav4n6-doom-404.vercel.app",
-    "state": "INITIALIZING",
-    "principalRebound": false,
-    "hostedValidated": false
+  "hostedOutcomes": {
+    "DCTY": {
+      "firstFullRenderMs": 9960,
+      "firstBoundedMs": 9410,
+      "warmFullRenderMs": 8072,
+      "warmBoundedMs": 7840,
+      "rewardReferences": "26exact preserved",
+      "acceptedEvents": 31,
+      "pending": 0,
+      "scope": "Known-token retained/warm hosted evidence;not isolated cold/P95/fresh-generalization qualification."
+    },
+    "ANSEM": {
+      "firstFullRenderMs": 11513,
+      "firstBoundedMs": 10920,
+      "creatorAcceptedEvents": 10,
+      "materialTargetRetained": true,
+      "recipientHistoryContinued": true,
+      "automaticArchiveRestored": true,
+      "savedReopen": "verified within observed scope",
+      "warm": {
+        "status": "Partially complete",
+        "uiTerminal": "Scan complete",
+        "consistency": "failed",
+        "fullRenderMs": 6579,
+        "boundedMs": 6260,
+        "performanceQualified": false,
+        "failures": [
+          "Holder batch snapshot failure produced zero observed holders and missing supply;historical material target disappeared despite archive restore.",
+          "Initial purchase proof quarantined again because legacy producer alias priority/dedup discarded a current proof."
+        ]
+      }
+    }
   },
-  "correction": "Existing direct MintTo/Checked and supported Token-2022 initial purchase facts now retain strict stable producer contracts across cold/warm persistence. No generic trust whitelist,cryptographic signature/economic-owner inference or protocol breadth expansion.",
-  "priorCandidateFailure": {
-    "source": "5f3dd38c4204e3387b083ca58ad2fe256677eb1a",
-    "securityPostgresUnitBuild": "passed",
-    "browser": "failed obsolete canonical-only concentration fixture",
-    "correction": "Test-only fixture now supplies valid generic atomic raw sample;all eight width assertions retained. Prior failure remains a failure."
-  },
-  "preservedLiveEvidence": {
-    "source": "1e9052337ac8c7f21e8ddd255039064351d77c88",
-    "DCTY": "One warm eligible9.012second final render;bounded8.06seconds,not cold/P95/fresh qualification.",
-    "ANSEM": "11.61second bounded completion,no eligible finalrender. Creator projection issues preserved.",
-    "newSourceScans": 0
+  "nextCorrection": {
+    "revision": 23,
+    "status": "Implemented but awaiting verification",
+    "scope": "Reusable historical-target retention under missing current holder/supply observations,and strict producer contract alias dedup. Preserve numeric/account conflicts;do not manufacture fresh metrics or discard failures.",
+    "assigned": "Engineering correction underway;not published or live-qualified."
   },
   "freshHoldout": {
     "selected20Untouched": true,
+    "scansStarted": 0,
     "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "preflight": "Prior identifier-only zero matching cache records;recheck before start and bind operational manifest to new source after CI.",
-    "scansStarted": false
-  },
-  "database": {
-    "materialArchiveApplied": true,
-    "capacityInstalledAndActive": true,
-    "evidenceIntegrityPreserved": true
+    "executionManifestSha256": "f1ea416aeca05b0393de071d51ffb76d2e9b7ffc27cd93dbfcf5f1e1c3c5671e",
+    "preflight": "All16 identifier columns zero matches at11:57UTC;recheck/bind revised frozen successor before start.",
+    "all40CapturesBeforeReferences": true,
+    "hold": "No fresh scans until affected consistency defects corrected and successor known-hosted acceptance passes."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Complete exact-SHA CI,verify preview READY and ordinary protected access,then approved current-source deployment identity binding before any hosted scan. Run affected known-token cold/warm/reopen/expiry/creator-event preservation acceptance;retain all failures. Update metadata-only holdout execution manifest and cache preflight before consuming untouched20-token selection;capture all cold/warm results before independent reference work. No extra changes without demonstrated material defect;no production promotion.",
-  "reportUpdates": "Prepare same five original report identities;hold rewrites until first new hosted outcomes."
+  "nextAction": "Complete strict revision23 correction and regressions;re-audit frozen source,local full/build and exact-SHA CI,new protected preview and approved identity binding. Repeat affected DCTY/ANSEM first/warm/reopen consistency before untouched20-token qualification. Do not treat a terminal UI label or failed-consistency fast timing as acceptance. Keep five existing report writes held until corrected successor hosted outcomes;preserve all prior failed attempts."
 }
