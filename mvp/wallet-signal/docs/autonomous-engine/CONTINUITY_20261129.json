@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "Partially complete",
+  "date": "2026-11-29",
+  "repository": "doom404official-collab/DOOM404",
+  "integrationBranch": "integration/glitch-app-main-20261118",
+  "finalIntegratedCandidate": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
+  "preservedParents": [
+    "121e38f41ac5cb94666e1cfd215f2a8c82998273",
+    "dad0ddc3b658ca4b7c09d8c2a35660f580a949a7"
+  ],
+  "decoderEpoch": 18,
+  "investigationRevision": 18,
+  "runtimeAudit": {
+    "files": 240,
+    "apiRoutes": 32,
+    "digest": "a0927fef087c7e434113fa64741de43d55fca2495171711355354e4e785f5e8a",
+    "scope": "Static runtime import closure only; excludes database contents/environment/live accuracy."
+  },
+  "engineering": {
+    "status": "Complete and verified",
+    "regressionTests": 2886,
+    "regressionFailures": 0,
+    "focusedTests": 200,
+    "securityTests": 31,
+    "productionBuild": "passed",
+    "browserChecks": {
+      "tabsViewportSaved": 128,
+      "historicalCurrentControls": 197,
+      "progressiveFixture": "passed",
+      "physicalAndroid": false
+    },
+    "exactShaCiRun": 46229963062,
+    "postgresAtomicTargetArchiveTests": "passed in isolated PostgreSQL17 CI"
+  },
+  "deployment": {
+    "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
+    "url": "https://doom404-wallet-signal-b2ezfr0e2-doom-404.vercel.app",
+    "state": "READY",
+    "target": "preview",
+    "ssoProtection": "all_except_custom_domains"
+  },
+  "liveQualification": {
+    "status": "Implemented but awaiting verification",
+    "finalCandidateRun": 46230239997,
+    "stage": "queued behind existing frozen121 run; not before2026-11-29T06:00:00Z",
+    "priorCandidateRun": 46228177029,
+    "selectionPath": "mvp/wallet-signal/tests/qualification/fresh-selection-integrated-archive-v18-20261129.json",
+    "scope": "Ten affected known cases plus ten distinct unseen tokens, cold/warm mint-only core; independent postscan references. Not hosted full-report evidence."
+  },
+  "migration": {
+    "status": "Blocked with specific reason",
+    "path": "mvp/wallet-signal/db/migrations/20261129045902_scanner_material_target_archive.sql",
+    "applied": false,
+    "blocker": "Automatic approval review rejected persistent live Supabase schema/trigger application affecting shared runtime/qualification persistence and requires explicit owner authorization. Exact-SHA isolated PostgreSQL checks passed; hosted compatibility remains unverified.",
+    "constraint": "Do not execute through execute_sql, CI or another path as a workaround. Obtain explicit owner approval for this live Vault migration."
+  },
+  "remaining": {
+    "hostedApplication": "Blocked with specific reason: protected browser redirects to Vercel sign-in; authenticated session unavailable.",
+    "hostedPersistence": "Blocked with specific reason: live archive migration authorization and hosted access required.",
+    "hostedFullReportTiming": "Implemented but awaiting verification: no full hosted cold/warm measurements.",
+    "basketOriginalEight": "Blocked with specific reason: exact original cohort identities/balances not retained; later five-account sample is not a substitute.",
+    "physicalAndroid": "Blocked with specific reason: reserved for owner after engineering gates.",
+    "production": "Blocked with specific reason: owner authorization and release qualification outstanding."
+  },
+  "production": {
+    "promoted": false,
+    "observedRollbackDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
+    "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078"
+  },
+  "nextAction": "Monitor final frozen core run after the approved quota window, independently review retained postscan references, replace the same five sanitized Library reports. Record budget/provider failures without increasing approved caps. Request owner migration authorization and secure hosted sign-in after unaffected work is complete."
+}
