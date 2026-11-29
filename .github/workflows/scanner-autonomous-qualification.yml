@@ -35,5 +35,6 @@ jobs:
           HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN: ${{ secrets.GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN }}
           QUALIFICATION_MINTS: '["Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","CQpb2WSz3GiS3geRyxukRrE1DyxxV8XBFwCaWuNwpump","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump"]'
         run: node scripts/qualification/live-core.mjs

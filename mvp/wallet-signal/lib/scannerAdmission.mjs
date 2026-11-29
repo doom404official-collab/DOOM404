@@ -68,16 +68,16 @@ async function cacheBody(response){
 }
 export function makeScannerAdmission({env=process.env,store,identify=trustedScannerClient,reportUsage=withProviderUsage}={}){
  return async function run(request,handler,route){return withScannerTrace(route,async()=>{
-  let admission,ctx,timer;
-  const db=store||createScannerQuotaStore({env});
+  let admission,ctx,timer,db;
   try{
+   db=store||createScannerQuotaStore({env});
    if(!authorized(request,route,env))return identityHeaders(zeroUsage(json({error:'Unauthorized'},401)),env);
    let inputTimer;const key=await Promise.race([inputKey(request,route,env),new Promise((_,reject)=>{inputTimer=setTimeout(()=>reject(new ScannerDenied('INPUT_DEADLINE',400)),2000)})]).finally(()=>clearTimeout(inputTimer));const client=identify(request,env),id=randomUUID();
    admission=await traceSpan('admission',()=>db.admit({p_client:client,p_key:key,p_route:route,p_id:id,p_environment:scannerEnvironment(request,env),p_sha:env.VERCEL_GIT_COMMIT_SHA,p_deployment:env.VERCEL_DEPLOYMENT_ID}));
    if(admission.status==='CACHED'){traceEvent('admission_cache_hit');const response=zeroUsage(json(admission.body,admission.httpStatus));response.headers.set('X-Glitch-Admission-Cache','HIT');return identityHeaders(response,env);}
    if(admission.status!=='ADMITTED')throw new ScannerDenied(admission.status||'QUOTA_STORE_UNAVAILABLE',['RATE_LIMIT','DUPLICATE','CONCURRENT_LIMIT'].includes(admission.status)?429:admission.status==='RELEASE_NOT_AUTHORIZED'?403:503,admission.retryAfter||5);
    if(admission.lease!==id||!Number.isInteger(admission.deadlineMs)||admission.deadlineMs<1||admission.deadlineMs>60000)throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');
-   ctx={store:db,lease:id,controller:new AbortController(),closed:false,denial:null};
+   ctx={store:db,lease:id,controller:new AbortController(),closed:false,denial:null,providerPolicyEnv:env};
    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{const error=new ScannerDenied('REQUEST_DEADLINE');ctx.denial=error;ctx.closed=true;ctx.controller.abort(error);reject(error);},admission.deadlineMs);});
    const task=traceSpan('handler',()=>scannerContext.run(ctx,()=>wrappedUsage.has(route)?handler(request):reportUsage(handler,request)));
    const response=await Promise.race([task,deadline]);

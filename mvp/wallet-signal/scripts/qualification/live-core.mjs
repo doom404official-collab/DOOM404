@@ -7,6 +7,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {investigateToken} from '../../lib/boundedTokenInvestigation.mjs';
 import {scannerContext} from '../../lib/scannerRequestContext.mjs';
 import {installScannerProviderGuard} from '../../lib/scannerProviderGuard.mjs';
+import {createScannerEngineeringQuotaStore} from '../../lib/scannerQuotaStore.mjs';
 const env=process.env,native=globalThis.fetch,sha=env.GITHUB_SHA,run=env.GITHUB_RUN_ID+'-'+env.GITHUB_RUN_ATTEMPT;
 if(env.GITHUB_REPOSITORY!=='doom404official-collab/DOOM404'||!/^refs\/heads\/(qualification\/autonomous-engine-20261128|integration\/glitch-app-main-20261118)$/.test(env.GITHUB_REF||'')||!/^[a-f0-9]{40}$/.test(sha||'')||!/^\d+-\d+$/.test(run))throw Error('TRUSTED_QUALIFICATION_CONTEXT_REQUIRED');
 const mints=JSON.parse(env.QUALIFICATION_MINTS||'[]');
@@ -17,6 +18,7 @@ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(root||'')||!env.SUPABASE_SERVICE
 for(const url of [endpoint,secondary].filter(Boolean))if(new URL(url).protocol!=='https:')throw Error('HTTPS_REQUIRED');
 async function vault(path,body){const response=await native(root+'/rest/v1/'+path,{method:body===undefined?'GET':'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json',Prefer:'return=minimal'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(4000)});if(!response.ok)throw Error('QUALIFICATION_VAULT_UNAVAILABLE');return response.status===204||response.headers.get('content-length')==='0'?null:response.json();}
 const hash=x=>createHash('sha256').update(x).digest('hex');
+const capacity=createScannerEngineeringQuotaStore({env,fetchImpl:native});
 installScannerProviderGuard();
 for(const mint of mints){
  const key='scanner_qualification_observations?run_id=eq.'+run+'&candidate_sha=eq.'+sha+'&mint=eq.'+mint;
@@ -24,9 +26,9 @@ for(const mint of mints){
  for(const phase of ['cold','warm']){
   const rows=phase==='warm'?await vault(key+'&phase=eq.cold&select=observation'):[];
   if(phase==='warm'&&rows.length!==1)throw Error('AUTOMATIC_COLD_PERSISTENCE_UNCONFIRMED');
-  const lease=randomUUID(),admit=await vault('rpc/scanner_admit_v1',{p_client:hash('doom404-autonomous-qualification'),p_key:hash(run+sha+mint+phase),p_route:'token-investigation',p_id:lease});
+  const lease=randomUUID(),admit=await capacity.admit({p_client:hash('doom404-autonomous-qualification'),p_key:hash(run+sha+mint+phase),p_route:'token-investigation',p_id:lease});
   if(admit?.status!=='ADMITTED'){process.exitCode=1;console.log(JSON.stringify({mint,phase,status:admit?.status||'ADMISSION_FAILED',candidateSha:sha}));break;}
-  const controller=new AbortController(),ctx={lease,controller,closed:false,store:{debit:args=>vault('rpc/scanner_debit_v1',args)}};
+  const controller=new AbortController(),ctx={lease,controller,closed:false,store:capacity,providerPolicyEnv:env};
   const timer=setTimeout(()=>controller.abort(),34000),start=performance.now();let calls=0;
   try{
    const observation=await scannerContext.run(ctx,()=>investigateToken({mint,previousObservation:rows[0]?.observation,providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':'helius',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
@@ -39,7 +41,7 @@ for(const mint of mints){
    // Only sanitized aggregate status is public. No Vault receipts or raw cache.
    console.log(JSON.stringify({candidateSha:sha,run,mint,phase,metrics,creatorEstablished:!!observation.creator?.attribution?.verified,eventCount:observation.creator?.events?.length||0,rewards:observation.creator?.events?.filter(e=>e.acquisitionMechanism==='protocol_holder_reward_distribution').length||0,failures:observation.execution?.failures,stopReason:observation.execution?.stopReason,persisted:true}));
   }catch(error){console.log(JSON.stringify({candidateSha:sha,run,mint,phase,status:'failed',code:/^[A-Z_]+$/.test(error.code||error.message)?error.code||error.message:'EXECUTION_FAILED'}));process.exitCode=1;break;}
-  finally{clearTimeout(timer);ctx.closed=true;controller.abort();await vault('rpc/scanner_finish_v1',{p_id:lease,p_body:null,p_status:200});}
+  finally{clearTimeout(timer);ctx.closed=true;controller.abort();await capacity.finish({p_id:lease,p_body:null,p_status:200});}
  }
  if(mint!==mints.at(-1))await delay(20000);
 }

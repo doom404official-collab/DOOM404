@@ -35,7 +35,7 @@
     "app/api/wallet/route.js"
   ],
   "apiRoutes": 32,
-  "runtimeFileCount": 240,
+  "runtimeFileCount": 241,
   "paths": [
     "app/EvidenceHUD.jsx",
     "app/GlitchV11Dashboard.jsx",
@@ -246,6 +246,7 @@
     "lib/scanReadScheduler.mjs",
     "lib/scanTiming.mjs",
     "lib/scannerAdmission.mjs",
+    "lib/scannerCapacityRequest.mjs",
     "lib/scannerProviderGuard.mjs",
     "lib/scannerQuotaStore.mjs",
     "lib/scannerRequestContext.mjs",
@@ -278,7 +279,7 @@
     "lib/verifiedHolderConcentrationAssessment.mjs",
     "lib/verifiedHolderConnections.mjs"
   ],
-  "sourceInventoryDigest": "ea6fb61d1dea7ae742b9fe0346636a113192670285ba26df219b42a11201247c",
+  "sourceInventoryDigest": "ed43057690067aa367a146ec02b48020a77a51afe5567308507416de341a86ef",
   "unresolvedLiteralRelativeImports": [],
   "newQuotedAddressOrSignatureConstantsComparedWithAuditedBaseline": [
     "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn"
@@ -294,6 +295,7 @@
     "lib/jupiterLockCreatorMovement.mjs",
     "lib/materialTargetArchive.mjs",
     "lib/restoredArchiveProjection.mjs",
+    "lib/scannerCapacityRequest.mjs",
     "lib/tokenFactArchiveRestore.mjs"
   ]
 }
