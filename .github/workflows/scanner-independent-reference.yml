@@ -2,7 +2,7 @@ name: Scanner independent post-scan reference collection
 on:
   push:
     branches: [qualification/autonomous-engine-20261128]
-    paths: ['tooling/glitch-qualification/independent-reference.mjs', '.github/workflows/scanner-independent-reference.yml']
+    paths: ['tooling/glitch-qualification/independent-reference.mjs', 'tooling/glitch-qualification/supplement-assertion-references.mjs', 'mvp/wallet-signal/tests/assertion-reference-supplement.test.mjs', '.github/workflows/scanner-independent-reference.yml']
 permissions:
   contents: read
 concurrency:
@@ -26,11 +26,13 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:smoke
-      - name: Collect existing-provider reference receipts after frozen captures
+      - name: Append missing assertion receipts for the frozen failed source
         env:
           HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          REFERENCE_RUN_ID: '46172617077-1'
-          REFERENCE_CANDIDATE_SHA: aceadc0db3ef9a29234be41101f2857426a6945d
-        run: node ../../tooling/glitch-qualification/independent-reference.mjs
+          SUPPLEMENT_REFERENCE_ONLY: '1'
+          SOURCE_OBSERVATION_RUN_ID: '46223373029-1'
+          SOURCE_CANDIDATE_SHA: ade5955d22f0d429c44995af3f8cdadcf02445b8
+          SOURCE_EXPECTED_REFERENCE_TOKENS: '10'
+        run: node ../../tooling/glitch-qualification/supplement-assertion-references.mjs
