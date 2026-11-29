@@ -112,3 +112,11 @@ test('request timing preserves exact process-first signal without claiming platf
   assert.equal(timing.firstRequestInServerProcess,expected);assert.match(timing.serverProcessSignalScope,/excludes platform initialization/);
  }
 });
+
+test('committed embedded dashboard avoids final HTTP round trip while preserving projection',async()=>{
+ const evidence={version:'1.1',mint,creator:{creator:'creator'},investigation:{mint,status:'investigation_completed'}},a=adapter({'/api/token-investigation':{mint,status:'investigation_completed',creator:{creator:'creator'},dashboardEvidence:evidence}});
+ const out=await runStagedTokenScan({mint,read:a.read});assert.deepEqual(out.workerEvidence,evidence);assert.equal(a.calls.filter(p=>p.startsWith('/api/scoring-evidence')).length,1);assert.ok(a.calls.some(p=>p.includes('run=1&dashboard=1')));
+});
+test('mismatched embedded investigation falls back to final durable projection',async()=>{
+ const a=adapter({'/api/token-investigation':{mint,status:'investigation_completed',dashboardEvidence:{version:'1.1',mint,investigation:{mint:'other',status:'investigation_completed'}}}});await runStagedTokenScan({mint,read:a.read});assert.ok(a.calls.some(p=>p.includes('phase=bounded_final')));
+});

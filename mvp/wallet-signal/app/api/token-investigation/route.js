@@ -1,3 +1,4 @@
+import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
 import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
@@ -16,12 +17,13 @@ export async function GET(request){
    let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}
    return createEngineeringReferenceDownload({operations,mint,signal:request.signal});
   }
+  const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
   const store=createTokenInvestigationStore();
   if(u.searchParams.get('run')!=='1')return Response.json({mint,...publicInvestigation(await store.read(mint))});
   const previous=await store.read(mint);
   await store.expirePriorRevision(mint,previous);
   const claim=await store.claim(mint);
-  if(claim.status==='cached')return Response.json({...publicTokenObservation(claim.observation),cached:true});
+  if(claim.status==='cached')return Response.json({...await responseFor(claim.observation),cached:true});
   if(claim.status!=='claimed')return Response.json({mint,status:claim.status},{status:202});
   const endpoint=process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL;
   const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
@@ -36,7 +38,7 @@ export async function GET(request){
     if(!r.ok)throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(x.value);}}finally{reader.releaseLock();}const payload=JSON.parse(Buffer.concat(chunks).toString());if(payload.error){const e=Error('RPC_METHOD_ERROR');e.code=payload.error.code;throw e;}return payload.result;
    }});
    await store.finish(mint,claim.owner,observation);
-   return Response.json(publicTokenObservation(observation),{headers:{'Cache-Control':'no-store'}});
+   return Response.json(await responseFor(observation),{headers:{'Cache-Control':'no-store'}});
   }finally{clearTimeout(timer);controller.abort();}
  },'token-investigation');
 }

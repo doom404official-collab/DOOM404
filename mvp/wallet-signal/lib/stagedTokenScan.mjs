@@ -76,7 +76,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // It uses the same six-slot scheduler and durable admission as every source;
   // initial publication and report storage never wait for this task.
   const deep=task('bounded_history',async()=>{
-   let investigation=await get('/api/token-investigation?run=1');
+   let investigation=await get('/api/token-investigation?run=1&dashboard=1');
    while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(5000);check();investigation=await get('/api/token-investigation');}
    return investigation;
   },value=>{snapshot.investigationState=value;});
@@ -95,7 +95,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // Exactly one final read-back after worker completion; no new worker on reload.
   if(snapshot.investigationState?.status==='investigation_completed')await Promise.allSettled([
    snapshot.currentCreator?.status==='verified_current_wallet'&&snapshot.currentCreator.creator===(snapshot.investigationState.creator?.creator||snapshot.investigationState.creator?.attribution?.creator)?Promise.resolve():task('final_creator_evidence',()=>get('/api/current-creator'),value=>{if(value?.version===2)snapshot.currentCreator=value;}),
-   task('final_retained_evidence',()=>get('/api/scoring-evidence?phase=bounded_final'),value=>{snapshot.workerEvidence=value;})
+   task('final_retained_evidence',()=>snapshot.investigationState?.dashboardEvidence?.mint===mint&&snapshot.investigationState.dashboardEvidence?.version==='1.1'&&snapshot.investigationState.dashboardEvidence?.investigation?.mint===mint&&snapshot.investigationState.dashboardEvidence?.investigation?.status==='investigation_completed'?Promise.resolve(snapshot.investigationState.dashboardEvidence):get('/api/scoring-evidence?phase=bounded_final'),value=>{snapshot.workerEvidence=value;})
   ]);
   check();timing.boundedReportMs=Math.round(now()-started);closed=true;
   const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:readiness().decision}};

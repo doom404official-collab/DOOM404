@@ -92,7 +92,7 @@ export function projectLiquidityCheckpoint(row,mint){
   ...(scoring?{scoringEvidence:{...scoring,mint,provenance:scoring.provenance.map(p=>({...p,mint,validated:true,coverageComplete:true}))},finalScore:e.finalScore,verifiedDepth:e.verifiedDepth,lpSecurityVerified:e.lpSecurityVerified}:{}),
   missing:scoring?scoring.assessment.components.filter(c=>c.points===null).map(c=>c.id):['Verified executable depth and market cap','Verified LP withdrawal control','Independent pool concentration','Verified reference sell impact','30-day reserve history']};
 }
-export async function readDashboardEvidence({mint,url,key,fetchImpl=fetch}={}){
+export async function readDashboardEvidence({mint,url,key,fetchImpl=fetch,committedInvestigation=null}={}){
  if(!address.test(mint||''))throw Error('INVALID_MINT');
  if(!/^https:\/\//.test(url||'')||!key)throw Error('EVIDENCE_STORAGE_UNAVAILABLE');
  async function read(table,select,project,extra=''){
@@ -119,7 +119,7 @@ export async function readDashboardEvidence({mint,url,key,fetchImpl=fetch}={}){
   read('liquidity_evidence_checkpoints','mint,evidence,updated_at',projectLiquidityCheckpoint),
   read('glitch_top20_snapshots','id,mint,status,snapshot_slot,supply_raw,holder_ranking,observation',projectCanonicalHolderObservation,'&status=eq.frozen&observation->>schemaVersion=eq.2&order=snapshot_slot.desc'),
   read('glitch_holder_scan_jobs','mint,holder_set_hash,version,checkpoint,updated_at',projectHolderRelationshipsV2,'&checkpoint->snapshot->>canonicalSchemaVersion=eq.2&order=updated_at.desc'),
-  read('scanner_token_investigations','mint,status,observation,updated_at,lease_until,expires_at',row=>publicInvestigation(row))]);
+  committedInvestigation?.mint===mint&&committedInvestigation.status==='investigation_completed'?Promise.resolve(committedInvestigation):read('scanner_token_investigations','mint,status,observation,updated_at,lease_until,expires_at',row=>publicInvestigation(row))]);
  const freshCreator=investigation?.mint===mint&&investigation.creator?.attribution?.verified===true&&(!creator.creator||creator.creator===investigation.creator.creator)?investigation.creator:null;
  const mergedBehaviour=freshCreator?projectCreatorBehaviourV2({...retainedCreatorRow?.state,creatorVerifiedAcquisitionEvents:[...(retainedCreatorRow?.state?.creatorVerifiedAcquisitionEvents||[]),...(freshCreator.events||[])],creatorProcessedSignatures:[...new Set([...(retainedCreatorRow?.state?.creatorProcessedSignatures||[]),...(freshCreator.behaviourV2?.signatures||[])])]},mint,freshCreator.creator):null;
  if(mergedBehaviour){mergedBehaviour.investigationStopReason=freshCreator.behaviourV2?.investigationStopReason||investigation.execution?.stopReason;mergedBehaviour.creatorInvestigation=investigation.creatorInvestigation;mergedBehaviour.creatorAccounting=projectCreatorHistoryAccounting(investigation.creatorAccounting,mint,freshCreator.creator);}
