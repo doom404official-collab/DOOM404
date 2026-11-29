@@ -46,7 +46,8 @@
     "hostedQualified": false,
     "finalBroadFreshHoldoutQualified": false,
     "tenSecondHostedFullReportQualified": false,
-    "productionChanged": false
+    "productionApplicationChanged": false,
+    "authorizedSharedVaultChanged": true
   },
   "reportReplacements": {
     "status": "Complete and verified",
@@ -91,7 +92,6 @@
     "status": "Complete and verified",
     "scope": "Approved material archive migration application and bounded checks only; no hosted lifecycle qualification.",
     "migrationVersion": "20261129082328",
-    "appliedAtUtc": "2026-11-29T08:23:00Z",
     "reviewedSqlSha256": "5c1b5dde059a43c0831ea197305e7d52dc80032f97c5c11bcd032f27cd8dda20",
     "backupAvailability": {
       "verified": true,
@@ -115,6 +115,8 @@
       "serviceRoleProbeRolledBack": true,
       "syntheticQualificationEvidencePersisted": false,
       "postChangeHealthLints": 0
-    }
+    },
+    "appliedAtUtcApprox": "2026-11-29T08:23Z",
+    "timePrecision": "Minute; application recorded by migration version20261129082328. No exact apply-second claim."
   }
 }
