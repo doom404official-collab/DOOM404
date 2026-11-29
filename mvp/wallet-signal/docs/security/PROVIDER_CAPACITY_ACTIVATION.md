@@ -100,7 +100,7 @@ COMMIT;
 
 Activation refuses incomplete configuration, active leases and a still-used legacy rate window. It does not reset old counters or certify backups. It atomically revokes service-role mutation of leases/counters/cache; legacy RPCs then deny requests. Only the credential-bound security-definer entry points can charge or finish the matching principal's lease.
 
-Verify anonymous/authenticated execution denial, service-role direct-DML denial, production release enforcement and one protected engineering request before qualification. Verify successful audit charges and authenticated status without publishing keys. Monthly billing usage and alert deduplication records have no two-day cleanup. Only abuse counters and expired response-cache records receive bounded maintenance.
+Verify anonymous/authenticated execution denial, service-role direct-DML denial, production release enforcement and one protected engineering request before qualification. Verify successful audit charges and authenticated status without publishing keys. Monthly billing usage, debit logs and alert deduplication records have no two-day cleanup. Private canonical rate receipts enforce true sliding windows across billing periods and rate-duration changes; successful debits delete at most100 indexed rate receipts strictly older than3600seconds, outside every permitted rate window. Billing records and blockchain evidence are untouched. Abuse counters and expired response-cache records retain bounded maintenance. Activation waits current and preceding legacy rate buckets.
 
 ## Configure more capacity without resetting usage
 

@@ -104,6 +104,34 @@ try{
  await b.query('reset role');await b.query('set role service_role');
  eq(await scalar(admin,`select bool_and(prosecdef and proconfig @>array['search_path=pg_catalog']) from pg_proc where pronamespace='public'::regnamespace and proname in('capacity_test_admit_v3','capacity_test_admit_engineering_v1','capacity_test_debit_v2','capacity_test_finish_v2','capacity_test_capacity_status_v1')`),true);
 
+ // Trailing windows cross fixed bucket boundaries without permitting a 2x burst.
+ await admin.query(`insert into ${schema}.provider_method_weights(window_id,method,billing_base_units,tcu_base_units,verified,verification_source,rate_group) values($1,'getBoundaryFixture',1,1,true,'synthetic-disposable-fixture','boundary')`,[helius]);
+ await admin.query(`insert into ${schema}.provider_rate_windows(window_id,window_seconds,max_requests,production_reserved_requests,engineering_max_requests,max_tcu,production_reserved_tcu,engineering_max_tcu,verified,verification_source,rate_group) values($1,1,2,1,1,2,1,1,true,'synthetic-disposable-fixture','boundary')`,[helius]);
+ await assert.rejects(a.query(`insert into ${schema}.rate_debit_events(window_id,rate_group,window_seconds,lane,principal_id,requests,tcu,charged_at) values($1,'boundary',1,'engineering',$2,1,1,clock_timestamp())`,[helius,eng]),/permission denied/);checks++;
+ // Align once to prove a prior-bucket receipt is still inside the trailing second.
+ await admin.query(`select pg_sleep((1-extract(epoch from clock_timestamp())%1+0.05)::double precision)`);
+ await admin.query(`insert into ${schema}.rate_debit_events(window_id,rate_group,window_seconds,lane,principal_id,requests,tcu,charged_at) values($1,'boundary',1,'engineering',$2,1,1,date_trunc('second',clock_timestamp())-interval '0.01 seconds')`,[helius,eng]);
+ eq(await scalar(admin,`select bool_and(floor(extract(epoch from charged_at))<floor(extract(epoch from clock_timestamp()))) from ${schema}.rate_debit_events where rate_group='boundary'`),true,'proof receipt belongs to preceding fixed bucket');
+ const boundaryId=randomUUID(),boundaryProdId=randomUUID();eq((await admitEng(boundaryId,'e'.repeat(64))).status,'ADMITTED');eq((await admitProd(boundaryProdId,'f'.repeat(64))).status,'ADMITTED');
+ let rejected=await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}]);eq(rejected.status,'CAPACITY_RATE_LIMIT');eq(rejected.quotaWindowSeconds,1);eq(rejected.retryAfter,1);
+ eq((await debit(a,boundaryProdId,'helius',[{method:'getBoundaryFixture',calls:1}],prodToken)).status,'ADMITTED','2/s DAS-like family permits production1 plus engineering1');
+ eq((await debit(a,boundaryProdId,'helius',[{method:'getBoundaryFixture',calls:1}],prodToken)).status,'CAPACITY_RATE_LIMIT','cannot burst across a fixed bucket boundary');
+ await admin.query(`update ${schema}.rate_debit_events set charged_at=clock_timestamp()-interval '1.01 seconds' where window_id=$1 and rate_group='boundary'`,[helius]);
+ eq((await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}])).status,'ADMITTED','elapsed full trailing window restores engineering capacity');
+ eq((await debit(a,boundaryProdId,'helius',[{method:'getBoundaryFixture',calls:1}],prodToken)).status,'ADMITTED');
+ eq((await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}])).status,'CAPACITY_RATE_LIMIT');
+ const previousBillingWindow=randomUUID();
+ await admin.query(`insert into ${schema}.provider_billing_windows(id,provider,starts_at,ends_at,valid_until,total_units,baseline_used_units,production_reserved_units,engineering_max_units,verified_at,verification_source,enabled) values($1,'helius',clock_timestamp()-interval '2 days',clock_timestamp()-interval '0.05 seconds',clock_timestamp()-interval '0.1 seconds',100000,1000,20000,50000,clock_timestamp()-interval '1 day','synthetic-prior-billing-window',false)`,[previousBillingWindow]);
+ await admin.query(`update ${schema}.rate_debit_events set charged_at=clock_timestamp()-interval '3 seconds' where rate_group='boundary'`);
+ await admin.query(`insert into ${schema}.rate_debit_events(window_id,rate_group,window_seconds,lane,principal_id,requests,tcu,charged_at) values($1,'boundary',1,'engineering',$2,1,1,clock_timestamp()-interval '0.1 seconds')`,[previousBillingWindow,eng]);
+ eq((await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}])).status,'CAPACITY_RATE_LIMIT','financial window rollover cannot reset provider rolling capacity');
+ await admin.query(`insert into ${schema}.provider_rate_windows select window_id,2,max_requests,production_reserved_requests,engineering_max_requests,max_tcu,production_reserved_tcu,engineering_max_tcu,verified,verification_source,rate_group,request_counting from ${schema}.provider_rate_windows where window_id=$1 and rate_group='boundary' and window_seconds=1`,[helius]);
+ eq((await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}])).status,'CAPACITY_RATE_LIMIT','changing policy duration retains prior dispatch charges');
+ await admin.query(`update ${schema}.rate_debit_events set charged_at=clock_timestamp()-interval '2.01 seconds' where rate_group='boundary'`);
+ eq((await debit(a,boundaryId,'helius',[{method:'getBoundaryFixture',calls:1}])).status,'ADMITTED');
+ const slidingStatus=await scalar(a,'select public.capacity_test_capacity_status_v1($1)',[engToken]);eq(slidingStatus.providers.find(x=>x.provider==='helius').rates.find(x=>x.group==='boundary').enforcement,'sliding');
+ eq(await finish(boundaryId,engToken),true);eq(await finish(boundaryProdId,prodToken),true);
+
  const ledgerCount=await scalar(admin,`select count(*) from ${schema}.capacity_debit_log`);
  await admin.query(`update ${schema}.capacity_debit_log set charged_at=clock_timestamp()-interval '3 days'`);
  await admin.query(`insert into ${schema}.counters values('http','old-fixture',60,floor(extract(epoch from clock_timestamp()-interval '3 days'))::bigint/60,1)`);
