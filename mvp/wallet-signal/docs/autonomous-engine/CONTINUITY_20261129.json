@@ -4,90 +4,60 @@
   "date": "2026-11-29",
   "repository": "doom404official-collab/DOOM404",
   "integrationBranch": "integration/glitch-app-main-20261118",
-  "finalIntegratedCandidate": "0606a721135d6386898db6ed0049d826b8c8ef31",
+  "finalIntegratedCandidate": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
   "preservedParents": [
     "10cbc507ee9719816fc98e6b9ed0fe886f1142c4",
     "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
     "121e38f41ac5cb94666e1cfd215f2a8c82998273",
     "dad0ddc3b658ca4b7c09d8c2a35660f580a949a7"
   ],
-  "decoderEpoch": 19,
-  "investigationRevision": 19,
+  "decoderEpoch": 20,
+  "investigationRevision": 20,
   "runtimeAudit": {
     "files": 240,
     "apiRoutes": 32,
-    "digest": "10af760a231f3b33a514abc08fdbb4fc254127a68ab6be70b0609f84afe2b815",
+    "digest": "ea6fb61d1dea7ae742b9fe0346636a113192670285ba26df219b42a11201247c",
     "scope": "Static runtime import closure only; excludes database contents/environment/live accuracy."
   },
   "engineering": {
-    "status": "Complete and verified",
-    "regressionTests": 2945,
+    "status": "Implemented but awaiting verification",
+    "regressionTests": 2964,
     "regressionFailures": 0,
     "regressionSkipped": 0,
-    "focusedTests": 277,
-    "productionBuild": "passed exact-SHA CI;exit0;compile8.8seconds",
+    "focusedCashbackTests": 152,
+    "focusedArchiveTests": 55,
+    "securityTests": 31,
+    "productionBuild": "Localpassed;exit0;compile8.1seconds. FinalCIregression/build/browserpending.",
     "browserChecks": {
       "tabsViewportSaved": 128,
       "historicalCurrentControls": 197,
-      "progressiveFixture": "passed on unchanged revision18 UI; revision19 grammar changed no UI source",
+      "progressiveFixture": "Priorchecks passed onunchangedUI;newexactCIbrowserpending.",
       "physicalAndroid": false
     },
-    "exactShaCiRun": 46231641551,
-    "postgresAtomicTargetArchiveTests": "Final0606 actual disposable PostgreSQL17 atomic target archive,grants,conflicts and JSONB-byte equality checks passed.",
-    "scope": "Final0606 exact-SHA CI2945regression/31security/build/database/browser and five auxiliary workflows passed. Engineering evidence does not qualify live intelligence or hosted lifecycle.",
-    "securityTests": 31
+    "exactShaCiRun": 46233533402,
+    "securityCi": "passed including actual disposable PostgreSQL migration/grants/atomicity/conflict/JSONB-byte checks",
+    "regressionCi": "pending",
+    "scope": "Local2964complete regression;focused/securitychecks overlap. Newsecurity/actualPGpassed;awaitregression/build/browserfinaloutcome."
   },
   "deployment": {
-    "id": "dpl_3X9wckrkDiQNuwKXfYxX5vdZR14z",
-    "url": "https://doom404-wallet-signal-khskqhqal-doom-404.vercel.app",
-    "state": "READY",
+    "id": null,
+    "url": null,
+    "state": "Pending verification",
     "target": "preview",
-    "ssoProtection": "all_except_custom_domains",
-    "ssoProtectionEnabled": true,
-    "scope": "Final0606 protected preview READY;actual project SSO enabled. Hosted scan/evidence lifecycle qualification remains separate."
+    "scope": "Revision20deploymentpending;prior0606protectedREADYpreviewretainedseparately.Authenticationnotweakened."
   },
   "liveQualification": {
     "status": "Implemented but awaiting verification",
-    "candidate": "0606a721135d6386898db6ed0049d826b8c8ef31",
-    "finalCandidateRun": 46231912544,
-    "pausedCandidate": {
-      "sha": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
-      "run": 46230239997,
-      "status": "cancelled",
-      "coldCaptures": 0,
-      "warmCaptures": 0,
-      "pauseCommit": "10cbc507ee9719816fc98e6b9ed0fe886f1142c4",
-      "scope": "Paused before provider admission/capture; untouched fresh selection remains eligible for frozen successor."
-    },
-    "priorCandidate": {
-      "sha": "121e38f41ac5cb94666e1cfd215f2a8c82998273",
-      "run": "46228177029-1",
-      "status": "Partially complete",
-      "freshHoldoutPassed": false,
-      "referenceEvents": 32,
-      "coldMatched": 31,
-      "warmMatched": 31,
-      "correctCreators": 5,
-      "incorrectCreators": 0,
-      "unresolvedCreators": 5,
-      "directIssuance": {
-        "references": 3,
-        "coldMatched": 3,
-        "warmMatched": 3
-      },
-      "precision": {
-        "coldReviewed": 47,
-        "coldAssertions": 77,
-        "warmReviewed": 63,
-        "warmAssertions": 132,
-        "allAssertionPrecision": null
-      },
-      "failure": "One accessible historical Pump sale missed in both phases; correct strict historical event grammar rather than relaxing native settlement proof."
-    },
-    "selectionPath": "mvp/wallet-signal/tests/qualification/fresh-selection-integrated-archive-v18-20261129.json",
-    "scope": "Ten affected known cases plus ten distinct untouched tokens. Mint-only cold/warm core and postscan independent review remain required; not hosted full-report evidence.",
-    "runAttempt": "46231912544-1",
-    "stage": "Running20mint-onlytokens:10targetedregressions+10untouchedfresh;independentreferences after cold/warm captures."
+    "candidate": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "finalCandidateRun": null,
+    "stage": "Three targeted known mints CATE/legacy/DCTY planned after exact-SHA CI completes;do not exceed existing global budgets.",
+    "scope": "Targetedcold/warmknownregressioncannotestablishnewfreshbreadth.",
+    "previous0606Run": "46231912544-1",
+    "fresh": {
+      "status": "Blocked with specific reason",
+      "reason": "Sharedapproveddaybudget5839/6000used,161remainingatcheckpoint;conservative comparable10-tokencold/warm+postscanplanexceedsheadroom.No limits increased and no outcome-selectedcheapercohort.",
+      "nextAction": "Waitexistingapprovedbudgetwindowresetbeforecomparablefreshqualification;do not reuse0606cohortasunseen."
+    }
   },
   "migration": {
     "status": "Blocked with specific reason",
@@ -110,8 +80,8 @@
     "observedProductionSha": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
     "scope": "Production aliases reverified unchanged;READY production deployment and observed rollback candidate retained. Reverify at any actual authorized promotion."
   },
-  "nextAction": "Complete immutable final0606 core run and independent postscan review,then replace the same five Library identities with version guards. Final preview READY and SSO verified. Live material-target migration remains automatic-review rejected:explicit owner authorization and hosted compatibility required,no alternate path. Protected browser sign-in,physical Android and production promotion remain separate owner gates.",
-  "routedTradeProducerVersion": 6,
+  "nextAction": "Monitor exact-SHA CI46233533402 regression/build/browser after security/actualPGpass;verify finalprotectedpreview;runplannedCATE/legacy/DCTYcold/warmwithin161remainingapprovedcalls and independently compare exact events. Record any denial,do not raisebudget. Comparablefresh10blockeduntilapprovedwindowreset. Replace samefiveLibraryreports onlyafterfinalcheckpoint;preserve versionguards. LiveVaultmigrationremainsautomatic-reviewrejected andnotapplied;explicitownerauthorization/hostedauthentication required. Productionunchanged.",
+  "routedTradeProducerVersion": 7,
   "previousCandidateDeployment": {
     "id": "dpl_DMVu7knwuRyN1fZNeMNrRe95PGFV",
     "url": "https://doom404-wallet-signal-b2ezfr0e2-doom-404.vercel.app",
@@ -121,9 +91,77 @@
   },
   "latestCorrection": {
     "status": "Implemented but awaiting verification",
-    "source": "0606a721135d6386898db6ed0049d826b8c8ef31",
-    "mechanism": "Strict complete291-byte official historical Pump cashback event grammar; existing native/token settlement equation preserved.",
-    "evidence": "Recorded missed-sale replay and synthetic version/boundary tests passed. Nonempty partial tails and unsupported historical names still reject.",
-    "qualification": "Final0606 CI passed;new autonomous live run in progress. Recorded missed-sale replay does not replace live acceptance."
+    "source": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "mechanism": "Strict nonzero Pump cashback settlement inproducer v7:typed event plus actor/curve/accumulator/fee/native equations,versioned grammar preserved.",
+    "evidence": "Two0606CATEsale misses recordedreplayfixed;local2964regression152cashback55archive tests passed. Realpositiveunrelatedcashback qualificationnotestablished.",
+    "unrelatedCorpusReview": "16retainedfiles,772receipts,232parsedPumpTradeEvents,57sales allcashbackK=0;16unsupported/unparsedunknown. No unrelatedrealpositivecashbackfound. Syntheticunrelatedpatternsaretests,notrealunrelatedlivequalification.",
+    "qualification": "Newtargetedknownliveandcomparablefresh/hostedacceptancepending."
+  },
+  "previous0606": {
+    "sha": "0606a721135d6386898db6ed0049d826b8c8ef31",
+    "engineering": {
+      "status": "Complete and verified",
+      "regressionTests": 2945,
+      "regressionFailures": 0,
+      "regressionSkipped": 0,
+      "focusedTests": 277,
+      "productionBuild": "passed exact-SHA CI;exit0;compile8.8seconds",
+      "browserChecks": {
+        "tabsViewportSaved": 128,
+        "historicalCurrentControls": 197,
+        "progressiveFixture": "passed on unchanged revision18 UI; revision19 grammar changed no UI source",
+        "physicalAndroid": false
+      },
+      "exactShaCiRun": 46231641551,
+      "postgresAtomicTargetArchiveTests": "Final0606 actual disposable PostgreSQL17 atomic target archive,grants,conflicts and JSONB-byte equality checks passed.",
+      "scope": "Final0606 exact-SHA CI2945regression/31security/build/database/browser and five auxiliary workflows passed. Engineering evidence does not qualify live intelligence or hosted lifecycle.",
+      "securityTests": 31
+    },
+    "deployment": {
+      "id": "dpl_3X9wckrkDiQNuwKXfYxX5vdZR14z",
+      "url": "https://doom404-wallet-signal-khskqhqal-doom-404.vercel.app",
+      "state": "READY",
+      "target": "preview",
+      "ssoProtection": "all_except_custom_domains",
+      "ssoProtectionEnabled": true,
+      "scope": "Final0606 protected preview READY;actual project SSO enabled. Hosted scan/evidence lifecycle qualification remains separate."
+    },
+    "run": "46231912544-1",
+    "capture": {
+      "knownTokens": 10,
+      "freshTokens": 10,
+      "coldWarmObservations": 40,
+      "referenceTokens": 20
+    },
+    "fresh": {
+      "status": "Partially complete",
+      "boundedMatchesPerPhase": 4,
+      "boundedReferencesPerPhase": 4,
+      "boundedAssertionPrecision": 1,
+      "boundedReferenceRecall": 1,
+      "creatorRolesCorrect": 3,
+      "incorrect": 0,
+      "unresolved": 7,
+      "issuanceFactsMatchedPerPhase": 5,
+      "breadthQualified": false,
+      "reason": "Onlytwoactivehistories,threepurchasesandoneStreamflowoutflow;requestedotherfreshstrataabsent."
+    },
+    "CATE": {
+      "status": "Partially complete",
+      "assertionPrecision": {
+        "cold": "12/12",
+        "warm": "18/18"
+      },
+      "independentRecallPerPhase": "9/11",
+      "missedConfirmedNativeCashbackSales": 2,
+      "source": "Independentpostscanorigin/accountpagesandcompletetoken/typed-event/nativeactor/curve/accumulatorsettlement."
+    },
+    "scope": "Frozen0606results retained;notrevision20qualification."
+  },
+  "providerBudget": {
+    "approvedGlobalDailyRequests": 6000,
+    "observedUsed": 5839,
+    "remaining": 161,
+    "scope": "Checkpointbeforetargetedknown3run;reverifyconsumptionatnextstage.No quota increase."
   }
 }
