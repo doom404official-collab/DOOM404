@@ -22,26 +22,27 @@
     "digest": "ed43057690067aa367a146ec02b48020a77a51afe5567308507416de341a86ef"
   },
   "deployment": {
-    "id": "dpl_G19xd9g1mgeJ344YeJkk8m7Z2UHT",
-    "url": "https://doom404-wallet-signal-m0ao7wl9g-doom-404.vercel.app",
+    "id": "dpl_C6mvanjDwNsvK8Piie4Xw2x2naFK",
+    "url": "https://doom404-wallet-signal-p9lqlj4i9-doom-404.vercel.app",
     "state": "READY",
-    "protected": true,
-    "scope": "SSO login observed;authenticated hosted scans not qualified."
+    "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
+    "protected": true
   },
   "capacity": {
     "status": "Implemented but awaiting verification",
     "liveActivation": false,
     "migration": "20261129073933_scanner_provider_capacity_allocations.sql",
     "migrationSha256": "dab590ffc5bdfec2fa2e5ba3849069d35ae13383ff7ab62391e2963958cfd941",
-    "scope": "Sliding-window correction reviewed and exact-SHA verified;capacity schema absent. Visible owner account allowances/throughput verified;values remain private.",
-    "limiterBoundary": "Configured fixed buckets are not equivalent to vendor rolling/token-bucket limits. Actual provider limits must be independently verified and conservatively honored before activation."
+    "scope": "Installed configured ready-but-inactive;protected browser serveridentity/readiness remains required.",
+    "limiterBoundary": "Configured fixed buckets are not equivalent to vendor rolling/token-bucket limits. Actual provider limits must be independently verified and conservatively honored before activation.",
+    "schemaInstalled": true
   },
   "gates": {
     "ownerMigrationAuthorizationGranted": true,
     "backupRecoveryAvailabilityVerified": true,
     "actualAccountThroughputVerified": true,
     "heliusAllowanceVerified": true,
-    "operationalAllocationsConfigured": false,
+    "operationalAllocationsConfigured": true,
     "hostedQualified": false,
     "finalBroadFreshHoldoutQualified": false,
     "tenSecondHostedFullReportQualified": false,
@@ -56,32 +57,32 @@
     "reports": [
       {
         "name": "DOOM404_Autonomous_Engine_Architecture_Audit.html",
-        "version": "6",
-        "size_bytes": 91303
+        "version": "7",
+        "size_bytes": 100376
       },
       {
         "name": "DOOM404_Blind_Token_Validation.json",
-        "version": "6",
-        "size_bytes": 214823
+        "version": "7",
+        "size_bytes": 222695
       },
       {
         "name": "DOOM404_Independent_Evidence_Comparison.json",
-        "version": "6",
-        "size_bytes": 208692
+        "version": "7",
+        "size_bytes": 216564
       },
       {
         "name": "DOOM404_Final_Holdout_Qualification.html",
-        "version": "6",
-        "size_bytes": 276572
+        "version": "7",
+        "size_bytes": 285645
       },
       {
         "name": "DOOM404_V1_Final_Autonomous_Intelligence_Handover.html",
-        "version": "8",
-        "size_bytes": 181718
+        "version": "9",
+        "size_bytes": 192389
       }
     ]
   },
-  "nextAction": "Open fresh connector confirmation and install only reviewed capacity schema with bounded postchecks. Fresh provider allowance baseline is required before ACTIVATION,not schema installation. Complete reviewed method-family-safe operational configuration,approved protected-preview rollout and genuine hosted/generalization/performance qualification. Do not invent provider reset boundaries;temporary policy must expire before earliest relative reset. Existing material archive is the only live migration. Preserve all original intelligence lineage;no production promotion.",
+  "nextAction": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation.",
   "continuation": {
     "scheduledUtc": "2026-11-30T00:05:00Z",
     "scope": "Existing one-off task; recheck current state and approved capacity before work. No automation identifier disclosed."
@@ -119,6 +120,22 @@
     "timePrecision": "Minute; application recorded by migration version20261129082328. No exact apply-second claim."
   },
   "finalIntegratedCandidate": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
-  "connectorInstallBlock": "One-time connector confirmation expired;not automatic review rejection. No capacity install or activation occurred. Fresh confirmation will be requested after saved reports;do not duplicate existing material migration.",
-  "previewProvisioning": "Distinct sensitive preview-only integration-branch credentials provisioned but unused. Mode/channel/database principal inactive. No secret values,hashes or environment identifiers disclosed. Production environment/application unchanged."
+  "connectorInstallBlock": "Historical expired-confirmation block resolved by owner approval and successful schema installation.",
+  "previewProvisioning": "Intended sensitive preview-only credentials present and unused;no values/hashes/environment identifiers public. Earlier ignored build canceled;current same-SHA preview built with reviewed intended environment;production unchanged.",
+  "installedCapacityConfiguration": {
+    "status": "Implemented but awaiting verification",
+    "capacityMigrationVersion": "20261129101915",
+    "migrationSha256": "dab590ffc5bdfec2fa2e5ba3849069d35ae13383ff7ab62391e2963958cfd941",
+    "installed": true,
+    "configurationCommitted": true,
+    "ready": true,
+    "active": false,
+    "connectorConfirmation": "Prior expiry resolved by fresh owner approval;installation succeeded.",
+    "checks": "Reviewed configuration passed fresh PostgreSQL and rolled-back live dry-run;identical configuration committed and read back. Service-only RPC permissions,RLS and existing evidence preserved;no providerRPC used.",
+    "operationalScope": "Scoped production reserve and deployment-bound hosted-engineering configuration;no CI principal or CI credential provisioned. No public account,credit,financial,principal,credential or private-script identifiers.",
+    "baselineBoundary": "Allowance anchors remain historical owner evidence,not fresh snapshots or native billing boundaries. Temporary policy expiry preserves the reviewed safety window;external key usage unverified and guard guarantee scoped.",
+    "remaining": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation.",
+    "productionApplicationChanged": false,
+    "productionEnvironmentChanged": false
+  }
 }

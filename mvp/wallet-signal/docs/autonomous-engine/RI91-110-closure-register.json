@@ -85,9 +85,9 @@
     },
     {
       "requirement": "RI-104",
-      "finalStatus": "Partially complete",
-      "acceptanceEvidence": "Current exact-SHA CI46243644035 passed3040regression31security151newactualPG plus existing suites,build325browser. Sliding correction reviewed.",
-      "remainingLimitation": "Capacity schema install awaits fresh connector confirmation after expiry;not automatic review rejection. Fresh baseline before activation,reviewed operational configuration and live qualification remain."
+      "finalStatus": "Implemented but awaiting verification",
+      "acceptanceEvidence": "Reviewed configuration passed fresh PostgreSQL and rolled-back live dry-run;identical configuration committed and read back. Service-only RPC permissions,RLS and existing evidence preserved;no providerRPC used.",
+      "remainingLimitation": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation."
     },
     {
       "requirement": "RI-105",
@@ -127,5 +127,21 @@
     }
   ],
   "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46243644035",
-  "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8"
+  "sourceSha": "ee114a68d91b43e8919f8914ecf5acb66b5b20e8",
+  "installedCapacityConfiguration": {
+    "status": "Implemented but awaiting verification",
+    "capacityMigrationVersion": "20261129101915",
+    "migrationSha256": "dab590ffc5bdfec2fa2e5ba3849069d35ae13383ff7ab62391e2963958cfd941",
+    "installed": true,
+    "configurationCommitted": true,
+    "ready": true,
+    "active": false,
+    "connectorConfirmation": "Prior expiry resolved by fresh owner approval;installation succeeded.",
+    "checks": "Reviewed configuration passed fresh PostgreSQL and rolled-back live dry-run;identical configuration committed and read back. Service-only RPC permissions,RLS and existing evidence preserved;no providerRPC used.",
+    "operationalScope": "Scoped production reserve and deployment-bound hosted-engineering configuration;no CI principal or CI credential provisioned. No public account,credit,financial,principal,credential or private-script identifiers.",
+    "baselineBoundary": "Allowance anchors remain historical owner evidence,not fresh snapshots or native billing boundaries. Temporary policy expiry preserves the reviewed safety window;external key usage unverified and guard guarantee scoped.",
+    "remaining": "Protected-browser login and actual serveridentity/readiness verification;then quiescent activation and postchecks,followed by genuine hosted lifecycle and generalization/performance qualification. Old internal admission guard remains active until activation.",
+    "productionApplicationChanged": false,
+    "productionEnvironmentChanged": false
+  }
 }
