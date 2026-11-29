@@ -43,28 +43,44 @@
     "status": "Partially complete",
     "sourceSha": "3ffc1d789e883975542f3ebaeef09934a308c651",
     "selected": 20,
-    "coldCaptures": 20,
-    "warmCaptures": 3,
-    "referenceInvestigationStarted": false,
-    "all40BeforeReferencesGate": true,
-    "coldUiTiming": {
+    "coldCaptured": 20,
+    "warmCaptured": 20,
+    "totalCaptured": 40,
+    "gateVerifiedAtUtc": "2026-11-29T13:07:00Z",
+    "integrity": "Exactselection/revision,40unique report identities,cold-before-warm,cross-token isolation and file hashes checked.",
+    "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
+    "captureIndexSha256": "a143ff728e8d98fa682255ffb09c041268186ae1a05fd85e9bb08845575194cf",
+    "checksumIndexSha256": "b72b4ce2c871765e27daea0b1900d357c7d076e212a2cc342344bb99541ad15e",
+    "coldUiFullTiming": {
       "n": 20,
       "medianMs": 6492.5,
       "p95NearestRankMs": 7947,
-      "maxMs": 8683,
-      "scope": "Operator-recorded UI full-report timings only;not cold-start telemetry or complete milestone qualification."
+      "maxMs": 8683
     },
-    "accuracy": "Unverified;terminal UI status does not establish coverage,accuracy or full acceptance.",
-    "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "executionManifestSha256": "6bacae45cd6fc5ee319707d3955b46480778e02dd7bb694b5ef972a9c8aea87d",
-    "privateDurablePreservation": "Local cold20 bundle integrity verified;not uploaded because effective owner-only artifact access could not be verified. Raw captures must never be published.",
-    "nextWarmIndex": 4,
-    "continueAtUtc": "2026-11-29T13:00:00Z",
-    "continueAtIst": "2026-11-29T18:30:00+05:30",
-    "referenceGate": "Closed until all40captured;no independent selected-token reference investigation yet."
+    "warmUiFullTiming": {
+      "attempts": 20,
+      "successful": 19,
+      "failed": 1,
+      "conditionalSuccessfulMedianMs": 5784,
+      "conditionalSuccessfulP95Ms": 8367,
+      "conditionalSuccessfulMaxMs": 8367
+    },
+    "failedWarm": {
+      "index": 18,
+      "error": "HTTP429 final creator/final retained-evidence request",
+      "fullRenderMs": null,
+      "renderScope": "report_render_only",
+      "scope": "Failure retained even if cached observation reports complete;not successful full performance sample."
+    },
+    "independentReferenceReview": {
+      "authorizedAfterAll40": true,
+      "startedBeforeGate": false,
+      "results": "pending"
+    },
+    "scope": "All40captured is not40successes or intelligence qualification. No cold-start,global precision/recall or complete lifetime claim."
   },
   "productionApplicationChanged": false,
-  "nextAction": "At29November13:00UTC/18:30IST resume warm token4 using legitimate hourly admission refresh;no unnecessary tomorrow wait. Preserve cold20+warm3 immutable outputs and complete all40 before independent reference review. Current hourly HTTP admission is the pacing constraint;provider capacity does not waive admission. Raw capture upload remains blocked on verified owner-only destination. A read-only review of existing private qualification storage is permitted,not writes or evidence seeding. Keep sanitized reports separate;no frozen-source or production changes.",
+  "nextAction": "Begin authorized independent postscan reference collection/comparison now that all40 capture integrity gate is complete;keep independent discovery separate from assertion-selected receipt verification. Preserve every failure including warm18nullfullrender. Continue authorized remaining known-token/pattern hosted scans without changing frozen source. Complete event/creator metrics and hosted lifecycle/performance limits,then update same five sanitized report identities. Manual raw-capture persistence remains stopped after11verified copies and automatic-review rejection;no workaround. Production unchanged.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
@@ -114,5 +130,17 @@
       "materialTargetRetained": true,
       "scope": "Known observed preservation;controls/ownership/overlap lifetime remain separately unresolved."
     }
+  },
+  "privateCapturePreservation": {
+    "status": "Blocked with specific reason",
+    "copiesBeforeRejection": 11,
+    "readbackVerified": true,
+    "rejectedNextCopy": 12,
+    "reason": "Automatic review rejected privileged manual qualification capture inserts as conflicting with no manual evidence seeding/production unchanged instructions.",
+    "remaining": "Local only",
+    "restrictions": "No retry,alternate persistence path,raw upload workaround or deletion authorized."
+  },
+  "remainingGenuineUnknowns": {
+    "BasketOriginalEight": "Exact original cohort membership,balances and observation timestamp remain unavailable. Laterfive/currentnew8not substitutes."
   }
 }
