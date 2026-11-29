@@ -1,55 +1,54 @@
 {
   "status": "Partially complete",
-  "sourceSha": "5f3dd38c4204e3387b083ca58ad2fe256677eb1a",
-  "sourceTree": "35f473f548deb055e38468326e7a47e4d25e9f7b",
-  "previousHostedSource": "1e9052337ac8c7f21e8ddd255039064351d77c88",
+  "sourceSha": "a2c1a14619292abb5b7b8ea76c2b9e9deb083ec1",
+  "sourceTree": "2965a3cffb7a5917d8d62153f0290a6a8dff33c5",
+  "decoderEpoch": 22,
+  "investigationRevision": 22,
   "engineering": {
-    "localRegressionPassed": 3146,
+    "localRegressionPassed": 3182,
     "failed": 0,
     "skipped": 0,
-    "productionBuild": "passed exit0",
-    "syntheticFixtureFocused": 43,
-    "scope": "Local evidence only;exact-SHA CI still in progress."
+    "productionBuild": "passed",
+    "scope": "Local validation only;exact-SHA CI pending."
   },
-  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46257814818",
+  "ciUrl": "https://github.com/doom404official-collab/DOOM404/actions/runs/46259121384",
   "runtimeAudit": {
     "files": 242,
     "routes": 32,
-    "digest": "ca8790c2c98f65c5516fff6bf85cb8e562a7a7e254180e2726f07e4074b0b41f",
-    "unresolvedImports": 0,
-    "auditCorrection": "Prior static audits missed an opaque known snapshot/holder-set/slot scoring exception;removed from normal runtime. Offline constrained controls unchanged."
-  },
-  "corrections": {
-    "archive": "Revision21 two-read queue,material-target priority,15-second CAS window,strict current observation separation;immutable old proof objects retained verbatim without false freshness.",
-    "pacing": "Provider pacing correction independently reviewed.",
-    "scoring": "Opaque known-snapshot scoring exception removed;generic proof boundary retained.",
-    "uiClock": "Shared assessment clock and typed60s/300s expiry scheduling with legacy1h display guards;no RPC or TTL weakening."
+    "digest": "92d5f7b15f3af0022f64c2a1037a84280d4fcdbeabd6e53898e0e3771aa13590"
   },
   "deployment": {
-    "id": "dpl_HxfYQ2g1Pd3eRg5rhMSDxueKuG25",
-    "url": "https://doom404-wallet-signal-bh40d343t-doom-404.vercel.app",
+    "id": "dpl_2CXp31VpvPypz4MEzBiY8wwHW5UU",
+    "url": "https://doom404-wallet-signal-6zgyav4n6-doom-404.vercel.app",
     "state": "INITIALIZING",
     "principalRebound": false,
-    "liveValidated": false
+    "hostedValidated": false
   },
-  "preservedHostedOutcomes": {
+  "correction": "Existing direct MintTo/Checked and supported Token-2022 initial purchase facts now retain strict stable producer contracts across cold/warm persistence. No generic trust whitelist,cryptographic signature/economic-owner inference or protocol breadth expansion.",
+  "priorCandidateFailure": {
+    "source": "5f3dd38c4204e3387b083ca58ad2fe256677eb1a",
+    "securityPostgresUnitBuild": "passed",
+    "browser": "failed obsolete canonical-only concentration fixture",
+    "correction": "Test-only fixture now supplies valid generic atomic raw sample;all eight width assertions retained. Prior failure remains a failure."
+  },
+  "preservedLiveEvidence": {
     "source": "1e9052337ac8c7f21e8ddd255039064351d77c88",
-    "DCTY": "One eligible warm9.012s final-render sample;8.06s bounded completion. Earlier hosted interruptions retained;not cold/P95/generalization.",
-    "ANSEM": "11.61s bounded completion;no eligible final-render capture. Creator projection issue retained as failure under successor correction;not qualified.",
-    "savedReport": "Prior mounted/reopened score discrepancy attributed to typed TTL scheduling mismatch;no record-loss conclusion."
+    "DCTY": "One warm eligible9.012second final render;bounded8.06seconds,not cold/P95/fresh qualification.",
+    "ANSEM": "11.61second bounded completion,no eligible finalrender. Creator projection issues preserved.",
+    "newSourceScans": 0
   },
   "freshHoldout": {
     "selected20Untouched": true,
     "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "hold": "No fresh scan until successor CI/deployment/binding and affected known-hosted validation pass."
+    "preflight": "Prior identifier-only zero matching cache records;recheck before start and bind operational manifest to new source after CI.",
+    "scansStarted": false
   },
   "database": {
     "materialArchiveApplied": true,
-    "capacitySchemaInstalled": true,
-    "capacityActive": true,
+    "capacityInstalledAndActive": true,
     "evidenceIntegrityPreserved": true
   },
   "productionApplicationChanged": false,
-  "nextAction": "Wait exact-SHA CI and preview READY;verify protected preview and approved deployment-bound engineering identity before any provider-backed replay. Replay affected known DCTY/ANSEM,independently compare full event identities,persistence/reopen and expiry behavior. Correct failures before untouched20-token cold/warm fresh cohort;all40 captures before independent reference investigation. Preserve historical results and budgets;no production promotion.",
-  "reportUpdates": "Prepare same-five-original-identity replacements;hold writes until successor live outcomes."
+  "nextAction": "Complete exact-SHA CI,verify preview READY and ordinary protected access,then approved current-source deployment identity binding before any hosted scan. Run affected known-token cold/warm/reopen/expiry/creator-event preservation acceptance;retain all failures. Update metadata-only holdout execution manifest and cache preflight before consuming untouched20-token selection;capture all cold/warm results before independent reference work. No extra changes without demonstrated material defect;no production promotion.",
+  "reportUpdates": "Prepare same five original report identities;hold rewrites until first new hosted outcomes."
 }
