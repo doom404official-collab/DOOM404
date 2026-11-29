@@ -25,10 +25,11 @@ test('fresh observations retain persistence metadata and exact existing inclusiv
 // Execute the actual dashboard freshness effect, with deterministic hook/DOM/timer
 // doubles. This checks scheduling, callback and cleanup; it is not a browser render.
 const source=readFileSync(new URL('../app/GlitchV11Dashboard.jsx',import.meta.url),'utf8');
-const start=source.indexOf(' const assessmentNow=');
+const start=source.indexOf(' const savedClock=');
 const end=source.indexOf(' const [selected',start);
 assert.ok(start>0&&end>start);
-const effectSource=source.slice(start,end);
+const rawEffectSource=source.slice(start,end);
+const effectSource='const savedAssessmentAt=null;\n'+rawEffectSource;
 test('mounted expiry uses collection time, refreshes at expiry and removes timer/listener',()=>{
  const p=props(iso(now-3599990));let time=now,timer,cleanup,refreshes=0,cleared=false;const listeners=new Map();
  const context={liquidity:null,workerEvidence:p.workerEvidence,extensions:null,verifiedHolderEnvelope:null,clockRevision:0,nextDashboardEvidenceDeadline,result:null,concentration:null,currentLiquidity:null,currentCreator:null,liquidityAccountObservationAt,
@@ -69,3 +70,5 @@ test('mounted typed holder expiry rerenders at sixty seconds rather than adapter
  assert.match(source,/adaptDashboardEvidence\(\{[^\n]*now:assessmentNow/);
  assert.match(source,/practicalAssessmentV2\(\{[^\n]*now:assessmentNow/);
 });
+
+test('saved assessment uses its recorded clock without a live expiry timer or visibility subscription',()=>{let assessedAt;const context={Date:{now:()=>now+86400000},setTimeout:()=>assert.fail('saved snapshot must not age through a live timer'),clearTimeout:()=>{},useEffect:fn=>fn(),nextDashboardEvidenceDeadline:()=>assert.fail('saved snapshot must not schedule current refresh'),document:{addEventListener:()=>assert.fail('saved snapshot must not register live visibility refresh')},record:value=>{assessedAt=value;},clockRevision:0};vm.runInNewContext('const savedAssessmentAt='+now+';\n'+rawEffectSource+'\nrecord(assessmentNow);',context);assert.equal(assessedAt,now);});

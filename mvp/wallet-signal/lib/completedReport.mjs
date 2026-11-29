@@ -14,7 +14,7 @@ export async function saveReport(props,{id=crypto.randomUUID()}={}){
 }
 export async function loadReport(id){
  if(!/^[a-f0-9-]{36}$/.test(id))return null;
- const db=await open();try{return await new Promise((resolve,reject)=>{const r=db.transaction('reports').objectStore('reports').get(id);r.onsuccess=()=>{const v=r.result;resolve(v?.version===1&&v.mint===v.props?.result?.mint?v.props:null);};r.onerror=()=>reject(r.error);});}finally{db.close();}
+ const db=await open();try{return await new Promise((resolve,reject)=>{const r=db.transaction('reports').objectStore('reports').get(id);r.onsuccess=()=>{const v=r.result;if(v?.version!==1||v.mint!==v.props?.result?.mint){resolve(null);return;}const {savedAssessmentAt:ignored,...props}=v.props;const at=v.updatedAt??v.createdAt;resolve({...props,...(Number.isSafeInteger(at)&&at>0&&at<=Date.now()+5000?{savedAssessmentAt:at}:{})});};r.onerror=()=>reject(r.error);});}finally{db.close();}
 }
 /** Replace one mint-bound saved snapshot as bounded investigation progresses.
  * The identity read and update share a transaction; another token can never be
