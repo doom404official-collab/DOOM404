@@ -94,7 +94,7 @@
       "correctiveImplementation": "Existing cancellation, quota-window, scheduling and final-render instrumentation preserved without budget increases.",
       "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
       "liveValidationResult": "No eligible actualhosted final2fd submission-to-terminal-investigation-and-final-render samples. Isolatedcoreandfixturetimingsareexplicitlyseparate.",
-      "remainingLimitation": "ProtectedauthenticationandliveVaultmigrationapprovalblockhostedmeasurement;unchanged10secondtargetunqualified.",
+      "remainingLimitation": "Mandatory backup/recovery gate before authorized migration and ordinary protected authentication block hosted measurement;unchanged10secondtarget unqualified.",
       "finalStatus": "Partially complete",
       "statusScope": "Overall requirement remains open"
     },
@@ -190,7 +190,7 @@
       "correctiveImplementation": "Strict creator/issuance/material-target immutable archive restoration and atomic SQL; conflict-first byte-bounded projection protects fresh and stronger unarchived evidence.",
       "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
       "liveValidationResult": "Final2fd exact-SHA CI46233533402 passed actualdisposablePostgreSQLtargetarchive/grants/atomicity/conflict/rollback/JSONBbytechecks. Knowncore6observationspersisted. LiveVaultmigrationnotapplied.",
-      "remainingLimitation": "Automaticreviewrejectedlive sharedruntime/qualificationtrigger migration;noDBchangeorworkaround. Hostedrestoration/expiry/eviction lifecycleunverified.",
+      "remainingLimitation": "Owner authorization granted subject to mandatory safety conditions. Backup/restore availability unverified; no migration or workaround. Hosted restoration/expiry/eviction lifecycle unverified.",
       "finalStatus": "Blocked with specific reason",
       "statusScope": "Overall requirement remains open"
     },
@@ -238,7 +238,7 @@
       "correctiveImplementation": "Separate core cold/warm, immutable persistence, hosted lifecycle and full-report timing.",
       "acceptanceEvidence": "Final candidate 2fd218b2f0849e7adf99acbcb315eb804748f65c; complete local regression 2964 and focused 152 cashback and55archive (overlapping). Exact-SHA and live results are separately recorded.",
       "liveValidationResult": "Final2fd known3mintcold/warm core97RPCreads,6captures,manual0,failures[]. CATEcore7001mscold/6026mswarm;not fullhostedreporttiming.",
-      "remainingLimitation": "Newfreshcachegeneralizationblockedbudget;actualhostedpersistence/render/10secondcompletionblockedmigrationapproval/authentication. Coretimingcannotqualifyhostedperformance.",
+      "remainingLimitation": "Newfreshcachegeneralizationblockedbudget;actualhostedpersistence/render/10secondcompletionblockedbackupverificationbeforeauthorizedmigration/authentication. Coretimingcannotqualifyhostedperformance.",
       "finalStatus": "Partially complete",
       "statusScope": "Overall requirement remains open"
     }
@@ -686,5 +686,5 @@
       }
     ]
   },
-  "updatedAt": "2026-11-29T06:38:20.203176+00:00"
+  "updatedAt": "2026-11-29T06:57:22.974387+00:00"
 }
