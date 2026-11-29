@@ -9,7 +9,7 @@ test('algorithm upgrade expires only exact completed prior snapshot before exist
 });
 test('current revisions, running workers, mismatched rows and malformed CAS dates never expire',async()=>{
  let calls=0;const store=createTokenInvestigationStore({env,fetchImpl:async()=>{calls++;throw Error('no');}});
- for(const previous of [{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:13}},{mint,status:'running',updated_at:'2026-11-28',observation:{investigationRevision:4}},{mint:'wrong',status:'complete',updated_at:'2026-11-28'},{mint,status:'complete',updated_at:'invalid'}])assert.equal(await store.expirePriorRevision(mint,previous),false);assert.equal(calls,0);
+ for(const previous of [{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:14}},{mint,status:'running',updated_at:'2026-11-28',observation:{investigationRevision:4}},{mint:'wrong',status:'complete',updated_at:'2026-11-28'},{mint,status:'complete',updated_at:'invalid'}])assert.equal(await store.expirePriorRevision(mint,previous),false);assert.equal(calls,0);
 });
 test('failed revision invalidation fails closed rather than skipping the durable claim',async()=>{
  const store=createTokenInvestigationStore({env,fetchImpl:async()=>new Response('',{status:403})});await assert.rejects(store.expirePriorRevision(mint,{mint,status:'complete',updated_at:'2026-11-28',observation:{investigationRevision:4}}),/STORE_UNAVAILABLE/);
@@ -23,4 +23,14 @@ test('post-worker report read uses a distinct bounded phase without changing the
 test('RI75 revision6 partial intelligence expires for corrected history decoder without removing receipts',async()=>{
  const calls=[],store=createTokenInvestigationStore({env,fetchImpl:async(url,init)=>{calls.push({url,init});return new Response(null,{status:204});}}),previous={mint,status:'complete',updated_at:'2026-11-28T10:00:00Z',observation:{investigationRevision:6,transactionCache:[{signature:'immutable'}]}};
  assert.equal(await store.expirePriorRevision(mint,previous),true);assert.equal(calls.length,1);assert.deepEqual(JSON.parse(calls[0].init.body),{expires_at:'1970-01-01T00:00:00.000Z'});assert.equal(previous.observation.transactionCache.length,1);
+});
+
+test('public observation strips nested recipient cursors and private retrieval manifests without mutating retained evidence',async()=>{
+ const {publicTokenObservation}=await import('../lib/tokenInvestigationStore.mjs');
+ const input={mint,status:'investigation_completed',transactionCache:[{raw:'private'}],creatorHistoryCheckpoint:{paginationToken:'creator-private'},creatorHistoryRetrievalPages:[{receiptSignatureHashes:['private-retrieval-hash']}],adaptiveCreator:{checkpoint:{paginationToken:'duplicate-private'},paginationRemaining:true},materialTransferInvestigations:[{signature:'historical-transfer',recipientHistory:{version:1,mint,status:'bounded_recipient_history_assessed',checkpoint:{paginationToken:'recipient-private'},diagnostics:[{reason:'private-diagnostic'}],events:[{amountRaw:'7',classification:'verified_recipient_account_transfer'}],historyComplete:false}}]};
+ const retained=structuredClone(input),out=publicTokenObservation(input);
+ assert.equal(out.transactionCache,undefined);assert.equal(out.creatorHistoryCheckpoint,undefined);assert.equal(out.creatorHistoryRetrievalPages,undefined);assert.equal(out.adaptiveCreator.checkpoint,undefined);
+ assert.equal(out.materialTransferInvestigations[0].recipientHistory.checkpoint,undefined);assert.equal(out.materialTransferInvestigations[0].recipientHistory.diagnostics,undefined);
+ assert.equal(out.materialTransferInvestigations[0].recipientHistory.events[0].amountRaw,'7');assert.equal(out.adaptiveCreator.paginationRemaining,true);assert.deepEqual(input,retained);
+ assert.ok(!JSON.stringify(out).includes('recipient-private'));assert.ok(!JSON.stringify(out).includes('private-retrieval-hash'));
 });

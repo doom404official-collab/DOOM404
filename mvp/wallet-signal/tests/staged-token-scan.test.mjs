@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
-import {parseServerTiming,scanRequestTiming} from '../lib/scanTiming.mjs';
+import {parseServerTiming,scanRequestTiming,reportRenderTiming} from '../lib/scanTiming.mjs';
 const mint='98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const result={mint,tokenProgram:'spl-token',authorityDetailsStatus:'available',mintAuthority:null,freezeAuthority:null,supplyRaw:'1000'};
@@ -10,9 +10,9 @@ test('current investigations start together and initial report is not gated by h
  const held=deferred(),initial=deferred(),a=adapter({'/api/token-investigation':()=>held.promise}),updates=[];
  const run=runStagedTokenScan({mint,read:a.read,onInitial:s=>{initial.resolve(s);},onUpdate:s=>updates.push(s)});
  const first=await initial.promise;
- assert.equal(first.result.mint,mint);assert.ok(first.investigationProgress.pending.length>0);assert.equal(a.calls.some(p=>p.startsWith('/api/token-investigation')),false);
+ assert.equal(first.result.mint,mint);assert.ok(first.investigationProgress.pending.length>0);assert.ok(first.investigationProgress.pending.includes('bounded_history'));
  await new Promise(r=>setImmediate(r));assert.ok(a.calls.some(p=>p.startsWith('/api/token-investigation')));
- assert.ok(a.calls.findIndex(p=>p.startsWith('/api/current-liquidity'))<a.calls.findIndex(p=>p.startsWith('/api/token-investigation')));
+ assert.ok(a.calls.some(p=>p.startsWith('/api/current-liquidity')),'independent current liquidity still executes');
  held.resolve({mint,status:'investigation_completed',creator:{creator:'creator'}});const final=await run;
  assert.equal(final.investigationProgress.stage,'bounded_complete');assert.equal(final.investigationProgress.historyComplete,false);
  assert.ok(final.inspectionTiming.boundedReportMs>=first.inspectionTiming.initialReportMs);
@@ -79,4 +79,29 @@ test('a failed current evidence provider is retained as interruption after histo
  const final=await runStagedTokenScan({mint,read:a.read});
  assert.equal(final.investigationProgress.state,'interrupted');
  assert.ok(final.investigationProgress.failures.some(f=>f.stage==='holder_classification'&&f.reason==='PROVIDER_UNAVAILABLE'));
+});
+
+test('bounded history overlaps slow initial sources and report persistence after mint verification',async()=>{
+ const mintGate=deferred(),holderGate=deferred(),saveGate=deferred(),historyStarted=deferred(),initial=deferred();
+ const a=adapter({'/api/token-current':()=>mintGate.promise,'/api/token-concentration':()=>holderGate.promise,'/api/token-investigation':()=>{historyStarted.resolve();return {mint,status:'investigation_completed'};}});
+ const run=runStagedTokenScan({mint,read:a.read,initialBudgetMs:10,onInitial:()=>{initial.resolve();return saveGate.promise;}});
+ await new Promise(r=>setImmediate(r));assert.equal(a.calls.some(p=>p.startsWith('/api/token-investigation')),false,'mint identity must be verified first');
+ mintGate.resolve(result);await historyStarted.promise;await initial.promise;
+ assert.equal(a.calls.filter(p=>p.startsWith('/api/token-investigation')).length,1);
+ saveGate.resolve();holderGate.resolve(concentration);await run;
+});
+test('cross-tab render timing excludes reopened reports, interrupted runs and invalid clock ranges',()=>{
+ const base={submittedAtUnixMs:1000000,renderedAtUnixMs:1004500,initialReportRenderedMs:800,stage:'bounded_complete',observedActive:true};
+ const live=reportRenderTiming(base);assert.equal(live.totalEndToEndMs,4500);assert.equal(live.initialReportRenderedMs,800);assert.equal(live.scope,'live_scan_report_render');
+ assert.equal(reportRenderTiming({...base,observedActive:false}).totalEndToEndMs,undefined);
+ assert.equal(reportRenderTiming({...base,stage:'bounded_stopped'}).totalEndToEndMs,undefined);
+ for(const bad of [{submittedAtUnixMs:null},{renderedAtUnixMs:999999},{renderedAtUnixMs:1120001}])assert.equal(reportRenderTiming({...base,...bad}),null);
+ assert.doesNotMatch(JSON.stringify(live),/mint|http|signature/);
+});
+test('report persistence failure drains early history rejection and prevents late updates',async()=>{
+ const history=deferred(),a=adapter({'/api/token-investigation':()=>history.promise}),updates=[];
+ const failure=Error('report storage unavailable');
+ await assert.rejects(runStagedTokenScan({mint,read:a.read,onUpdate:s=>updates.push(s),onInitial:()=>{throw failure;}}),e=>e===failure);
+ const count=updates.length;history.reject(Object.assign(Error('late abort'),{name:'AbortError'}));await new Promise(r=>setImmediate(r));
+ assert.equal(updates.length,count);
 });

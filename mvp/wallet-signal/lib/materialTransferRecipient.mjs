@@ -19,8 +19,62 @@ export async function investigateMaterialRecipient({target,read,now=Date.now,min
   const r=await read('getMultipleAccounts',[[target.mint,target.destinationTokenAccount,target.recipientAuthorityAtTransfer],{encoding:'jsonParsed',commitment:'finalized',minContextSlot}]);
   if(!Number.isSafeInteger(r?.context?.slot)||r.context.slot<minContextSlot||r.value?.length!==3)return out;
   const [mint,token,authority]=r.value,m=mint?.data?.parsed?.info,t=token?.data?.parsed?.info;
-  if(mint?.executable!==false||!TOKENS.has(mint.owner)||mint.data.parsed.type!=='mint'||m?.isInitialized!==true||!uint(m.supply)||BigInt(m.supply)===0n||token?.executable!==false||!TOKENS.has(token.owner)||token.data.parsed.type!=='account'||t?.mint!==target.mint||!uint(t.tokenAmount?.amount)||BigInt(t.tokenAmount.amount)>BigInt(m.supply))return out;
+  if(mint?.executable!==false||mint.owner!==target.tokenProgram||!TOKENS.has(mint.owner)||mint.data.parsed.type!=='mint'||m?.isInitialized!==true||!uint(m.supply)||BigInt(m.supply)===0n||token?.executable!==false||token.owner!==mint.owner||!TOKENS.has(token.owner)||token.data.parsed.type!=='account'||t?.mint!==target.mint||!uint(t.tokenAmount?.amount)||BigInt(t.tokenAmount.amount)>BigInt(m.supply))return out;
   const classification=classifyHolderAllocations({mint:target.mint,supplyRaw:m.supply,accounts:[{pubkey:target.destinationTokenAccount,account:token}],ownerAccounts:new Map([[target.recipientAuthorityAtTransfer,authority]]),mintInfo:m});
   return {...out,status:'current_recipient_observed',currentObservation:{observedAt:new Date(now()).toISOString(),slot:r.context.slot,tokenAccount:target.destinationTokenAccount,authority:t.owner,authorityUnchanged:t.owner===target.recipientAuthorityAtTransfer,amountRaw:t.tokenAmount.amount,supplyRaw:m.supply,supplyPct:Number(BigInt(t.tokenAmount.amount)*100000000n/BigInt(m.supply))/1000000,classification:classification.allocations[0],sameAccountAsSampledLargest:largestSampleTokenAccount===null?null:target.destinationTokenAccount===largestSampleTokenAccount,overlapScope:'Account address comparison only; linked or beneficial ownership is not established.'},limitations:['Current recipient account is refreshed independently from the historical transfer.','No creator ownership or sale inferred; subsequent account histories remain bounded and incomplete.']};
  }catch{return out;}
+}
+
+/** One charged, ascending recipient-account window. A transfer is an account
+ * movement, never proof of a sale, continuing ownership, or beneficial control.
+ * Exact aggregate token-account deltas must reconcile every parsed movement. */
+export function verifyRecipientAccountMovements({target,transaction:tx}={}){
+ try{
+  if(tx?.meta?.err!==null||!Number.isSafeInteger(tx.slot)||tx.slot<target.slot||!Number.isSafeInteger(tx.blockTime)||typeof tx.transaction?.signatures?.[0]!=='string')return {status:'rejected',reason:'invalid_transaction_identity',events:[]};
+  const keys=tx.transaction.message.accountKeys.map(k=>typeof k==='string'?k:k.pubkey),account=target.destinationTokenAccount;
+  const rows=name=>(tx.meta[name]||[]).filter(b=>keys[b.accountIndex]===account);
+  const pre=rows('preTokenBalances'),post=rows('postTokenBalances');
+  if(pre.length!==1||post.length!==1||[...pre,...post].some(b=>b.mint!==target.mint||b.programId!==target.tokenProgram||!uint(b.uiTokenAmount?.amount))||pre[0].owner!==post[0].owner)return {status:'rejected',reason:'account_balance_or_authority_boundary_unverified',events:[]};
+  const instructions=tx.transaction.message.instructions.map((ix,instructionIndex)=>({ix,instructionIndex,innerInstructionIndex:null}));
+  for(const group of tx.meta.innerInstructions||[])for(const [innerInstructionIndex,ix]of group.instructions.entries())instructions.push({ix,instructionIndex:group.index,innerInstructionIndex});
+  let delta=0n;const events=[];
+  for(const {ix,instructionIndex,innerInstructionIndex}of instructions){
+   if(!TOKENS.has(ix.programId))continue;
+   const type=ix.parsed?.type,i=ix.parsed?.info;
+   if(!i){if((ix.accounts||[]).includes(account))return {status:'rejected',reason:'unsupported_token_instruction',events:[]};continue;}
+   if(![i.source,i.destination,i.account].includes(account))continue;
+   if(!['transfer','transferChecked'].includes(type)||ix.programId!==target.tokenProgram||i.mint!==undefined&&i.mint!==target.mint)return {status:'rejected',reason:'unsupported_account_movement',events:[]};
+   const amount=String(i.tokenAmount?.amount??i.amount);if(!uint(amount)||BigInt(amount)===0n||i.source===i.destination)return {status:'rejected',reason:'invalid_transfer_amount_or_accounts',events:[]};
+   const peers=(name,address)=>(tx.meta[name]||[]).filter(b=>keys[b.accountIndex]===address),source=peers('preTokenBalances',i.source),destination=peers('postTokenBalances',i.destination);
+   if(source.length!==1||destination.length!==1||[...source,...destination].some(b=>b.mint!==target.mint||b.programId!==target.tokenProgram||!uint(b.uiTokenAmount?.amount)))return {status:'rejected',reason:'counterparty_mint_binding_unverified',events:[]};
+   const direction=i.source===account?'outgoing':'incoming';delta+=(direction==='outgoing'?-1n:1n)*BigInt(amount);
+   // Same-slot transaction ordering is unavailable in this evidence shape.
+   if(tx.slot===target.slot)continue;
+   events.push({signature:tx.transaction.signatures[0],instructionIndex,innerInstructionIndex,slot:tx.slot,timestamp:tx.blockTime,mint:target.mint,tokenProgram:target.tokenProgram,amountRaw:amount,direction,sourceTokenAccount:i.source,destinationTokenAccount:i.destination,sourceAuthorityAtTransaction:source[0].owner,destinationAuthorityAtTransaction:destination[0].owner,classification:'verified_recipient_account_transfer',verificationStatus:'verified_instruction_and_account_balance',evidenceType:'recipient_account_transfer',saleEstablished:false,recipientCreatorControlEstablished:false,decoderVersion:'material-recipient-account-boundary-v1'});
+  }
+  if(BigInt(post[0].uiTokenAmount.amount)-BigInt(pre[0].uiTokenAmount.amount)!==delta)return {status:'rejected',reason:'whole_account_delta_unreconciled',events:[]};
+  return {status:'verified_account_boundary',reason:null,events};
+ }catch{return {status:'rejected',reason:'malformed_transaction',events:[]};}
+}
+export async function investigateMaterialRecipientHistory({target,read,previous=null,now=Date.now,sourceProvider='admitted_rpc'}={}){
+ const bound=previous?.version===1&&previous.mint===target.mint&&previous.tokenAccount===target.destinationTokenAccount&&previous.originSignature===target.signature&&previous.decoderVersion==='material-recipient-account-boundary-v1';
+ const out={version:1,mint:target.mint,tokenAccount:target.destinationTokenAccount,originSignature:target.signature,decoderVersion:'material-recipient-account-boundary-v1',status:'recipient_history_unavailable',events:bound&&Array.isArray(previous.events)?previous.events.slice(0,96):[],diagnostics:[],historyComplete:false,subsequentMovementsComplete:false,checkpoint:bound?previous.checkpoint:null,limitations:['One bounded recipient account window; account transfers do not establish sales or beneficial ownership.']};
+ try{
+  const cursor=bound&&typeof previous.checkpoint?.paginationToken==='string'?previous.checkpoint.paginationToken:null;
+  const page=await read('getTransactionsForAddress',[target.destinationTokenAccount,{transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'},...(cursor?{paginationToken:cursor}:{})}]);
+  const next=page?.paginationToken??page?.paginationKey??null;
+  if(!Array.isArray(page?.data)||page.data.length>12||next!==null&&(typeof next!=='string'||next.length>2048)||next&&next===cursor)throw Error('malformed_or_stalled_page');
+  const seen=new Set(),retained=new Map(out.events.map(e=>[`${e.signature}:${e.instructionIndex}:${e.innerInstructionIndex??'outer'}`,e]));
+  for(const tx of page.data){const signature=tx?.transaction?.signatures?.[0];if(typeof signature!=='string'||seen.has(signature)){out.diagnostics.push({signature:typeof signature==='string'?signature:null,status:'rejected',reason:'missing_or_duplicate_signature'});continue;}seen.add(signature);
+   if(tx.slot<target.slot)continue;
+   if(!Number.isSafeInteger(tx.blockTime)||tx.blockTime>Math.floor(now()/1000)){out.diagnostics.push({signature,status:'rejected',reason:'invalid_transaction_time'});continue;}
+   const proof=verifyRecipientAccountMovements({target,transaction:tx});out.diagnostics.push({signature,status:proof.status,reason:proof.reason});
+   for(const verifiedEvent of proof.events){const event={...verifiedEvent,sourceProvider,sourceMethod:'getTransactionsForAddress'};const id=`${event.signature}:${event.instructionIndex}:${event.innerInstructionIndex??'outer'}`;const old=retained.get(id);if(old&&JSON.stringify(old)!==JSON.stringify(event))throw Error('conflicting_retained_event');retained.set(id,event);}
+  }
+  out.events=[...retained.values()].slice(-96);out.status='bounded_recipient_history_assessed';
+  const explicit=Object.hasOwn(page,'paginationToken')||Object.hasOwn(page,'paginationKey');
+  out.checkpoint={paginationToken:next,addressWindowExhausted:explicit&&!next,paginationMetadataPresent:explicit,observedAt:new Date(now()).toISOString(),historyComplete:false};
+  if(out.events.length===96)out.limitations.push('Retained movement summary is capped at96 events; not a complete account archive.');
+ }catch(e){out.diagnostics.push({status:'rejected',reason:e.message==='conflicting_retained_event'?'conflicting_retained_event':'recipient_history_provider_or_page_unavailable'});}
+ return out;
 }

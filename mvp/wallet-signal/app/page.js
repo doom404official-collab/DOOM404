@@ -1,7 +1,7 @@
 "use client";
 import {saveReport, loadReport, updateReport} from "../lib/completedReport.mjs";
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
-import {scanRequestTiming,scannerFailureMessage} from '../lib/scanTiming.mjs';
+import {scanRequestTiming,scannerFailureMessage,reportRenderTiming} from '../lib/scanTiming.mjs';
 import {withConcentrationContext,hasAlignedConcentrationContext} from "../lib/concentrationContext.mjs";
 
 import { useEffect, useRef, useState } from "react";
@@ -378,7 +378,8 @@ function CreatorLookup() {
   const [currentLiquidity,setCurrentLiquidity]=useState(null);
   const [legacyEvidenceRequested,setLegacyEvidenceRequested]=useState(false);
   const [inspectionTiming,setInspectionTiming]=useState(null);
-  const inspectionStartedAt=useRef(null),inspectionMint=useRef('');
+  const inspectionStartedAt=useRef(null),inspectionMint=useRef(''),scanSubmittedAt=useRef(null),acknowledgementMs=useRef(null);
+  useEffect(()=>{if(busy&&inspectionStartedAt.current!==null&&acknowledgementMs.current===null)acknowledgementMs.current=Math.round(performance.now()-inspectionStartedAt.current);},[busy]);
   const [currentCreator,setCurrentCreator]=useState(null);
   const providerUsageRef=useRef({rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0}),requestTimings=useRef([]);
   const [providerUsage,setProviderUsage]=useState({rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0});
@@ -466,7 +467,7 @@ function CreatorLookup() {
     }
     const timer=setTimeout(()=>controller.abort(),historyOnly?45000:65000);
     setScanStatus("Checking token security.");
-    setBusy(true); setError(""); if (!historyOnly) { inspectionStartedAt.current=performance.now();inspectionMint.current=address;setInspectionTiming(null);setLegacyEvidenceRequested(false);setCurrentLiquidity(null);setCurrentCreator(null);setWorkerEvidence(null);setHolderConnections(null);setVerifiedHolderAssessment(null);setInvestigationState(null);providerUsageRef.current={rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0};requestTimings.current=[];setProviderUsage(providerUsageRef.current); liquidityReader.current.reset(address); setResult(null); setCreatorEvidence(null); setCreatorEvidenceDiagnostic("not_requested"); setHistoryCursor(null); setHistoryBatches(0); setConcentration(null); setConcentrationError(""); setExtensions(null); setExtensionsError(""); setLiquidity(null); setLiquidityError(""); setPoolEvidence(null); setPoolEvidenceError(""); }
+    setBusy(true); setError(""); if (!historyOnly) { inspectionStartedAt.current=performance.now();scanSubmittedAt.current=performance.timeOrigin+inspectionStartedAt.current;acknowledgementMs.current=null;inspectionMint.current=address;setInspectionTiming(null);setLegacyEvidenceRequested(false);setCurrentLiquidity(null);setCurrentCreator(null);setWorkerEvidence(null);setHolderConnections(null);setVerifiedHolderAssessment(null);setInvestigationState(null);providerUsageRef.current={rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0};requestTimings.current=[];setProviderUsage(providerUsageRef.current); liquidityReader.current.reset(address); setResult(null); setCreatorEvidence(null); setCreatorEvidenceDiagnostic("not_requested"); setHistoryCursor(null); setHistoryBatches(0); setConcentration(null); setConcentrationError(""); setExtensions(null); setExtensionsError(""); setLiquidity(null); setLiquidityError(""); setPoolEvidence(null); setPoolEvidenceError(""); }
     if(historyOnly){setHistoryBatches(n=>n+1);setHistoryCursor(null);}
     try {
       if(historyOnly){
@@ -481,7 +482,7 @@ function CreatorLookup() {
       const buildProps=snapshot=>({...snapshot,concentration:snapshot.concentration?withConcentrationContext(snapshot.concentration):null,
         liquidityRefreshing:false,liquidityError:snapshot.liquidity?'':'Current market discovery unavailable or still in progress.',
         frozenHolderObservation,holderSnapshotCompatible:false,providerUsage:{...providerUsageRef.current},
-        inspectionTiming:{...snapshot.inspectionTiming,requests:[...requestTimings.current]},
+        inspectionTiming:{...snapshot.inspectionTiming,submittedAtUnixMs:scanSubmittedAt.current,acknowledgementMs:acknowledgementMs.current,requests:[...requestTimings.current]},
         investigationProgress:{...snapshot.investigationProgress,expiresAt:new Date(Date.now()+70000).toISOString()}});
       const apply=snapshot=>{
         if(!current())return;const firstMint=snapshot.result&&!lastSnapshot?.result;lastSnapshot=snapshot;
@@ -526,14 +527,28 @@ function CreatorLookup() {
 }
 
 function CompletedReport({id}) {
-  const [report,setReport]=useState(null),[error,setError]=useState('');
+  const [report,setReport]=useState(null),[error,setError]=useState(''),[renderTiming,setRenderTiming]=useState(null);
+  const renderObservation=useRef({id,observedActive:false,initialReportRenderedMs:null});
+  useEffect(()=>{
+    if(!report)return;let cancelled=false,second;
+    if(renderObservation.current.id!==id)renderObservation.current={id,observedActive:false,initialReportRenderedMs:null};
+    const observation=renderObservation.current,stage=report.investigationProgress?.stage;
+    if(['initial_in_progress','deep_in_progress'].includes(stage))observation.observedActive=true;
+    const first=requestAnimationFrame(()=>{second=requestAnimationFrame(()=>{if(cancelled)return;
+      const renderedAtUnixMs=performance.timeOrigin+performance.now(),submittedAtUnixMs=report.inspectionTiming?.submittedAtUnixMs;
+      if(observation.initialReportRenderedMs===null&&Number.isFinite(submittedAtUnixMs))observation.initialReportRenderedMs=renderedAtUnixMs-submittedAtUnixMs;
+      const measured=reportRenderTiming({submittedAtUnixMs,renderedAtUnixMs,initialReportRenderedMs:observation.initialReportRenderedMs,stage,observedActive:observation.observedActive});
+      if(measured){setRenderTiming(measured);if(measured.totalEndToEndMs!==undefined)console.info('GLITCH_REPORT_RENDER',JSON.stringify(measured));}
+    });});
+    return()=>{cancelled=true;cancelAnimationFrame(first);if(second!==undefined)cancelAnimationFrame(second);};
+  },[id,report]);
   useEffect(()=>{let active=true,timer,seenRevision;const started=Date.now();
     const read=async()=>{try{const data=await loadReport(id);if(!active)return;if(!data){setError('This report is unavailable in this browser. Return to the scanner to create a report.');return;}
       const progressing=['initial_in_progress','deep_in_progress'].includes(data.investigationProgress?.stage),expired=Date.parse(data.investigationProgress?.expiresAt)<=Date.now()||Date.now()-started>=75000;
       if(seenRevision!==data.evidenceRevision||seenRevision===undefined||expired){setReport(progressing&&expired?{...data,investigationProgress:{...data.investigationProgress,stage:'bounded_stopped',reason:'updates_expired'}}:data);seenRevision=data.evidenceRevision;}
       if(progressing&&!expired)timer=setTimeout(read,1000);
     }catch{if(active)setError('Unable to read this saved report.');}};read();return()=>{active=false;clearTimeout(timer);};},[id]);
-  return <main className="scanner-home">{error?<p role="alert">{error}</p>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
+  return <main className="scanner-home" data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
 }
 export default function Home() {
   const [reportId,setReportId]=useState(undefined);

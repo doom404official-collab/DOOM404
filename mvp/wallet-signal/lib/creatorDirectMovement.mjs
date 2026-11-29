@@ -1,3 +1,4 @@
+import {verifyCreatorSignedTransfer} from './creatorSignedTransferBoundary.mjs';
 const TOKEN='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',TOKEN22='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const ALLOWED=new Set([TOKEN,TOKEN22,'11111111111111111111111111111111','ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL','ComputeBudget111111111111111111111111111111']);
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
@@ -55,4 +56,4 @@ function verifyPlainCreatorTransfer({mint,creator,signature,transaction:tx}={}){
   return {signature,instructionIndex:index,innerInstructionIndex:null,mint,creator,type:incoming?'EXTERNAL_RECEIPT':'EXTERNAL_TRANSFER_OUT',timestamp:tx.blockTime,amountRaw:amount,independentlyVerified:true,instructionVerified:true,purchaseVerified:false,acquisitionMechanism:incoming?'direct_incoming_transfer':undefined};
  }catch{return null;}
 }
-export function verifyCreatorDirectMovement(input){return verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input);}
+export function verifyCreatorDirectMovement(input){return verifyCreatorDirectReceipt(input)||verifyPlainCreatorTransfer(input)||verifyCreatorSignedTransfer(input);}

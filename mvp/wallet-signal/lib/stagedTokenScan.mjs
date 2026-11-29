@@ -72,15 +72,19 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  void allInitial.catch(()=>{});
  try{
   await mintTask;check();if(!snapshot.result)throw mintFailure||Error('CURRENT_MINT_UNAVAILABLE');
-  await Promise.race([initialReady,allInitial,pause(Math.max(0,initialBudgetMs-(now()-started)))]);check();
-  published=true;timing.initialReportMs=Math.round(now()-started);
-  await Promise.race([onInitial({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:readiness().decision}}),deadline]);
-  publish();
+  // Once mint identity is verified, start the independent bounded history.
+  // It uses the same six-slot scheduler and durable admission as every source;
+  // initial publication and report storage never wait for this task.
   const deep=task('bounded_history',async()=>{
    let investigation=await get('/api/token-investigation?run=1');
    while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(5000);check();investigation=await get('/api/token-investigation');}
    return investigation;
   },value=>{snapshot.investigationState=value;});
+  void deep.catch(()=>{});
+  await Promise.race([initialReady,allInitial,pause(Math.max(0,initialBudgetMs-(now()-started)))]);check();
+  published=true;timing.initialReportMs=Math.round(now()-started);
+  await Promise.race([onInitial({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:readiness().decision}}),deadline]);
+  publish();
   // Retained holder views are read-only and independent of the deep worker.
   const holderViews=Promise.allSettled([
    task('retained_holder_relationships',()=>get('/api/holder-scan-status'),value=>{snapshot.historicalHolders=value?.scan?.mint===mint?value.scan:null;}),

@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Keypair,Transaction,TransactionInstruction,PublicKey,SYSVAR_RENT_PUBKEY,MessageV0,VersionedTransaction} from '@solana/web3.js';
+import {encodeBase58Bytes,decodeBase58Bytes} from '../lib/pumpFunCreation.mjs';
+import {verifyCreatorSignedTransfer} from '../lib/creatorSignedTransferBoundary.mjs';
+import {verifyCreatorDirectMovement} from '../lib/creatorDirectMovement.mjs';
+const ATA='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',SYSTEM='11111111111111111111111111111111',T22='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+// Synthetic signed transactions. No private receipt or blockchain fixture.
+function input({program=T22,withRent=true,duplicateAuthority=true,version='legacy',existing=false}={}){
+ const sender=Keypair.generate(),recipient=Keypair.generate().publicKey,mint=Keypair.generate().publicKey,source=Keypair.generate().publicKey,annotation=Keypair.generate().publicKey;
+ const destination=PublicKey.findProgramAddressSync([recipient.toBuffer(),new PublicKey(program).toBuffer(),mint.toBuffer()],new PublicKey(ATA))[0],creator=sender.publicKey.toBase58(),amount='400',decimals=6,rent=1513840,fee=5000;
+ const tx=new Transaction({feePayer:sender.publicKey,recentBlockhash:Keypair.generate().publicKey.toBase58()});
+ tx.add(new TransactionInstruction({programId:annotation,keys:[{pubkey:recipient,isSigner:false,isWritable:false}],data:Buffer.from([9,2,4])}));
+ if(!existing)tx.add(new TransactionInstruction({programId:new PublicKey(ATA),keys:[sender.publicKey,destination,recipient,mint,new PublicKey(SYSTEM),new PublicKey(program),...(withRent?[SYSVAR_RENT_PUBKEY]:[])].map((pubkey,n)=>({pubkey,isSigner:n===0,isWritable:n<2})),data:Buffer.alloc(0)}));
+ const data=Buffer.alloc(10);data[0]=12;data.writeBigUInt64LE(400n,1);data[9]=6;
+ tx.add(new TransactionInstruction({programId:new PublicKey(program),keys:[source,mint,destination,sender.publicKey,...(duplicateAuthority?[sender.publicKey]:[])].map((pubkey,n)=>({pubkey,isSigner:n>=3,isWritable:n===0||n===2})),data}));tx.sign(sender);
+ const compiled=tx.compileMessage(),v0=version===0?new VersionedTransaction(new MessageV0({header:compiled.header,staticAccountKeys:compiled.accountKeys,recentBlockhash:compiled.recentBlockhash,compiledInstructions:compiled.instructions.map(i=>({programIdIndex:i.programIdIndex,accountKeyIndexes:i.accounts,data:i.data?decodeBase58Bytes(i.data):Buffer.alloc(0)})),addressTableLookups:[]})):null;
+ if(v0)v0.sign([sender]);const signature=encodeBase58Bytes(v0?v0.signatures[0]:tx.signature),keys=compiled.accountKeys.map((k,n)=>({pubkey:k.toBase58(),signer:compiled.isAccountSigner(n),writable:compiled.isAccountWritable(n),source:'transaction'})),idx=k=>keys.findIndex(x=>x.pubkey===k.toBase58());
+ const row=(account,owner,raw)=>({accountIndex:idx(account),mint:mint.toBase58(),owner:owner.toBase58(),programId:program,uiTokenAmount:{amount:raw,decimals}});
+ const creation={programId:ATA,parsed:{type:'create',info:{source:creator,account:destination.toBase58(),wallet:recipient.toBase58(),mint:mint.toBase58(),systemProgram:SYSTEM,tokenProgram:program}}};
+ const transfer={programId:program,parsed:{type:'transferChecked',info:{source:source.toBase58(),destination:destination.toBase58(),mint:mint.toBase58(),tokenAmount:{amount,decimals},...(duplicateAuthority?{multisigAuthority:creator,signers:[creator]}:{authority:creator})}}};
+ const preBalances=keys.map(()=>1);preBalances[0]=10000000;preBalances[idx(source)]=rent;preBalances[idx(destination)]=existing?rent:0;const postBalances=[...preBalances];postBalances[0]-=fee+(existing?0:rent);postBalances[idx(destination)]+=existing?0:rent;
+ return {mint:mint.toBase58(),creator,signature,transaction:{version,slot:10,blockTime:100,transaction:{signatures:[signature],message:{accountKeys:keys,recentBlockhash:compiled.recentBlockhash,instructions:[{programId:annotation.toBase58(),accounts:[recipient.toBase58()],data:encodeBase58Bytes(Buffer.from([9,2,4]))},...(!existing?[creation]:[]),transfer]}},meta:{err:null,fee,preBalances,postBalances,preTokenBalances:[row(source,sender.publicKey,'1000'),...(existing?[row(destination,recipient,'0')]:[])],postTokenBalances:[row(source,sender.publicKey,'600'),row(destination,recipient,'400')],innerInstructions:existing?[]:[{index:1,instructions:[{programId:program,parsed:{type:'getAccountDataSize',info:{mint:mint.toBase58(),extensionTypes:['immutableOwner']}}},{programId:SYSTEM,parsed:{type:'createAccount',info:{source:creator,newAccount:destination.toBase58(),owner:program,lamports:rent,space:170}}},{programId:program,parsed:{type:'initializeImmutableOwner',info:{account:destination.toBase58()}}},{programId:program,parsed:{type:'initializeAccount3',info:{account:destination.toBase58(),owner:recipient.toBase58(),mint:mint.toBase58()}}}]}]}}};
+}
+for(const version of ['legacy',0])for(const withRent of [true,false])for(const duplicateAuthority of [true,false])test('signed Token2022 ATA transfer '+JSON.stringify({version,withRent,duplicateAuthority}),()=>{const i=input({version,withRent,duplicateAuthority}),e=verifyCreatorDirectMovement(i);assert.equal(e.type,'EXTERNAL_TRANSFER_OUT');assert.equal(e.amountRaw,'400');assert.equal(e.signatureVerified,true);assert.equal(e.purchaseVerified,false);const incoming=verifyCreatorSignedTransfer({...i,creator:i.transaction.meta.postTokenBalances[1].owner});assert.equal(incoming.type,'EXTERNAL_RECEIPT');});
+for(const program of [T22,'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'])test('unrelated existing-account signed transfer '+program,()=>{assert.equal(verifyCreatorSignedTransfer(input({program,existing:true})).type,'EXTERNAL_TRANSFER_OUT');});
+for(const [name,change] of [
+ ['altered annotation',i=>i.transaction.transaction.message.instructions[0].data='12'],
+ ['native economic payment',i=>{i.transaction.meta.postBalances[0]--;i.transaction.meta.postBalances[3]++;}],
+ ['fee shortfall',i=>i.transaction.meta.postTokenBalances[1].uiTokenAmount.amount='399'],
+ ['wrong mint',i=>i.transaction.meta.postTokenBalances[1].mint=i.creator],
+ ['wrong program',i=>i.transaction.meta.postTokenBalances[1].programId=SYSTEM],
+ ['wrong owner',i=>i.transaction.meta.postTokenBalances[0].owner=i.mint],
+ ['duplicate balance',i=>i.transaction.meta.postTokenBalances.push(structuredClone(i.transaction.meta.postTokenBalances[1]))],
+ ['extra CPI',i=>i.transaction.meta.innerInstructions.push({index:0,instructions:[{}]})],
+ ['ATA funding mismatch',i=>i.transaction.meta.innerInstructions[0].instructions[1].parsed.info.lamports++],
+ ['ATA initializer mismatch',i=>i.transaction.meta.innerInstructions[0].instructions[3].parsed.info.owner=i.creator],
+ ['real multisig unsupported',i=>i.transaction.transaction.message.instructions.at(-1).parsed.info.signers.push(i.mint)],
+ ['unsigned source owner',i=>i.transaction.transaction.message.accountKeys[0].signer=false],
+ ['failed transaction',i=>i.transaction.meta.err={}],
+ ['lookup tables',i=>i.transaction.transaction.message.addressTableLookups=[{}]],
+ ['duplicate inner group',i=>i.transaction.meta.innerInstructions.push(structuredClone(i.transaction.meta.innerInstructions[0]))],
+ ['unexpected token settlement',i=>{const b=structuredClone(i.transaction.meta.preTokenBalances[0]);b.accountIndex=3;i.transaction.meta.preTokenBalances.push(b);i.transaction.meta.postTokenBalances.push({...b,uiTokenAmount:{amount:'900',decimals:6}});}],
+])test('signed transfer rejects '+name,()=>{const i=input();change(i);assert.equal(verifyCreatorSignedTransfer(i),null);});
