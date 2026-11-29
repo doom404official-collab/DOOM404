@@ -1,16 +1,21 @@
 {
   "status": "BLOCKED",
   "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-  "sourceTree": "15bde3e8e1aca4bcb0f944e153cca4c244a9ef4a",
-  "decoderEpoch": 23,
-  "investigationRevision": 23,
+  "sourceTree": "eb9b9284df16d069598d94bd52bcd1af6b244588",
+  "decoderEpoch": "creator-history-decoders-v24",
+  "investigationRevision": 24,
   "engineering": {
-    "exactShaRegressionPassed": 3236,
+    "status": "PASSED",
+    "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
+    "regressionTests": 3283,
     "failed": 0,
     "skipped": 0,
-    "browserFixtures": 325,
-    "securityPostgresBuild": "passed",
-    "scope": "Required scanner exact-SHA CI success;not intelligence accuracy certificate."
+    "securityTests": 31,
+    "browserChecks": 353,
+    "runId": 46275951526,
+    "productionBuild": "PASSED",
+    "postgres": "PASSED",
+    "scope": "Engineering verification only;release unqualified."
   },
   "ci": {
     "runId": 46275951526,
@@ -30,9 +35,13 @@
     "postgres": "PASSED"
   },
   "runtimeAudit": {
-    "files": 243,
-    "routes": 32,
-    "digest": "9962aec8534bde0aaacdcd5fc5d1d9e35e4e241b5a6ffe021b2db192dd68a87f"
+    "sourceSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
+    "runtimeFiles": 243,
+    "apiRoutes": 32,
+    "unresolvedLiteralRelativeImports": 0,
+    "knownQualificationMintLiteralFiles": 0,
+    "inventoryDigest": "5d1152ce757d1235e5d7d6f3d0c189253cd10ae33467e46a75c8ac521bcf5786",
+    "digestMethod": "SHA256compactJSONsortedpath/sha256objects"
   },
   "deployment": {
     "id": "dpl_EckUsgTBib1mXdcDLiVfRrXvLWms",
@@ -115,7 +124,16 @@
     },
     "scope": "Known-token actual hosted samples;initial passes are version-refresh,not isolated cold. Ten-second full-report requirement remains unqualified;no median/P95 claim. Preserve all prior failures."
   },
-  "reportUpdates": "Five report replacements remain held until further live outcomes.",
+  "reportUpdates": {
+    "status": "PASSED",
+    "sameFiveIdentities": true,
+    "architectureVersion": 8,
+    "blindValidationVersion": 8,
+    "independentComparisonVersion": 8,
+    "holdoutQualificationVersion": 8,
+    "consolidatedHandoverVersion": 10,
+    "newDuplicateReportsCreated": false
+  },
   "knownRevision23IndependentComparison": {
     "CATE": {
       "independentReferences": "11/11",
@@ -158,7 +176,7 @@
   "releaseReady": false,
   "productionPromoted": false,
   "latestIntegrationSha": "9cb304907f83a5fc69c1ddba10abe1c1f9d3a2d5",
-  "previousCheckpoint": "da83ceef13073ec7a66156df1d32ffa4c9ba1640",
+  "previousCheckpoint": "76a8f09c7d6aa2e144e4bec1293bdb5b120f018d",
   "updatedAt": "2026-11-29T15:11:01.386383+00:00",
   "recovery": {
     "workingTreeRecovered": true,
@@ -240,5 +258,29 @@
     "newManualArchiveWrites": 0,
     "recordsDeletedOrAltered": 0,
     "rawCapturesUploaded": false
+  },
+  "fiveExistingReportsWriteback": {
+    "status": "PASSED",
+    "sameFiveIdentities": true,
+    "architectureVersion": 8,
+    "blindValidationVersion": 8,
+    "independentComparisonVersion": 8,
+    "holdoutQualificationVersion": 8,
+    "consolidatedHandoverVersion": 10,
+    "newDuplicateReportsCreated": false
+  },
+  "rawCaptureRetention": {
+    "originalCaptures": 40,
+    "verifiedQualificationCopies": 11,
+    "remainingRawCapturesLocalOnly": 29,
+    "restriction": "Prior approval rejection remains effective. No further manual inserts,alternative raw-copy writes,raw uploads,or deletion authorized. Sanitized results/checksums remain in checkpoint."
+  },
+  "priorEngineeringAtRecovery": {
+    "exactShaRegressionPassed": 3236,
+    "failed": 0,
+    "skipped": 0,
+    "browserFixtures": 325,
+    "securityPostgresBuild": "passed",
+    "scope": "Required scanner exact-SHA CI success;not intelligence accuracy certificate."
   }
 }
