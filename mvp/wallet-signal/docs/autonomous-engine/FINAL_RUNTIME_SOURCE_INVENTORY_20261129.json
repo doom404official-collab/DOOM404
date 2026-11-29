@@ -280,7 +280,7 @@
     "lib/verifiedHolderConcentrationAssessment.mjs",
     "lib/verifiedHolderConnections.mjs"
   ],
-  "sourceInventoryDigest": "ca8790c2c98f65c5516fff6bf85cb8e562a7a7e254180e2726f07e4074b0b41f",
+  "sourceInventoryDigest": "92d5f7b15f3af0022f64c2a1037a84280d4fcdbeabd6e53898e0e3771aa13590",
   "unresolvedLiteralRelativeImports": [],
   "newQuotedAddressOrSignatureConstantsComparedWithAuditedBaseline": [
     "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn"

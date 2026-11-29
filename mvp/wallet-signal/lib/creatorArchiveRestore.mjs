@@ -10,9 +10,23 @@ function validArchivedNativeCashback(event){
   return event.type==='VERIFIED_SALE'&&event.protocol==='pump_fun'&&event.quoteMint==='So11111111111111111111111111111111111111112'&&['complete_cashback_82dacacf','buyback_prefix'].includes(event.nativeTradeEventLayout)&&typeof proof?.amountRaw==='string'&&/^[1-9][0-9]*$/.test(proof.amountRaw)&&BigInt(proof.amountRaw)<=18446744073709551615n&&proof.verification==='canonical_user_volume_accumulator_and_exact_lamport_residual'&&proof.economicOwnershipEstablished===false&&proof.withdrawalAvailabilityEstablished===false&&proof.recipient===PublicKey.findProgramAddressSync([Buffer.from('user_volume_accumulator'),new PublicKey(event.creator).toBuffer()],new PublicKey('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'))[0].toBase58();
  }catch{return false;}
 }
+function validDirectMintReceipt(event){
+ try{
+  const uint=value=>typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value)&&BigInt(value)<=18446744073709551615n;
+  return event.type==='DIRECT_MINT_RECEIPT'&&event.mintInstructionVerified===true&&event.mintAuthoritySignerObserved===true&&event.signatureVerified!==true&&event.purchaseVerified===false&&event.economicOwnershipEstablished===false&&['mintTo','mintToChecked'].includes(event.mintInstructionType)&&['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(event.tokenProgram)&&Number.isInteger(event.decimals)&&event.decimals>=0&&event.decimals<=255&&Number.isSafeInteger(event.slot)&&event.slot>=0&&[event.destinationTokenAccount,event.mintAuthority,event.destinationOwnerAtReceipt].every(value=>typeof value==='string'&&new PublicKey(value).toBase58()===value)&&event.destinationOwnerAtReceipt===event.creator&&uint(event.destinationBalanceBeforeRaw)&&uint(event.destinationBalanceAfterRaw)&&uint(event.amountRaw)&&BigInt(event.amountRaw)>0n&&BigInt(event.destinationBalanceAfterRaw)-BigInt(event.destinationBalanceBeforeRaw)===BigInt(event.amountRaw);
+ }catch{return false;}
+}
+function validLaunchPurchase(event){
+ try{
+  const uint=value=>typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value)&&BigInt(value)<=18446744073709551615n;
+  return event.type==='PURCHASE'&&event.settlementVerified===true&&event.launchTransactionPurchaseVerified===true&&event.mintBindingVerified===true&&event.signatureVerified!==true&&event.economicOwnershipEstablished===false&&event.protocol==='pump_fun'&&event.protocolInstruction==='create_v2_exact_sol_launch_purchase'&&event.tokenProgram==='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'&&event.decimals===6&&Number.isSafeInteger(event.creationInstructionIndex)&&event.creationInstructionIndex>=0&&event.creationInstructionIndex<event.instructionIndex&&Number.isSafeInteger(event.slot)&&event.slot>=0&&[event.sourceTokenAccount,event.destinationTokenAccount].every(value=>typeof value==='string'&&new PublicKey(value).toBase58()===value)&&event.sourceTokenAccount!==event.destinationTokenAccount&&event.quoteMint==='So11111111111111111111111111111111111111112'&&event.quoteSettlement==='transaction_local_exact_sol_curve_payment'&&uint(event.quoteAmountRaw)&&BigInt(event.quoteAmountRaw)>0n&&uint(event.creatorNativeDebitRaw)&&BigInt(event.creatorNativeDebitRaw)>=BigInt(event.quoteAmountRaw)&&uint(event.mintedSupplyRaw)&&uint(event.amountRaw)&&BigInt(event.amountRaw)>0n&&BigInt(event.mintedSupplyRaw)>=BigInt(event.amountRaw)&&event.bothWalletsAttributed===false;
+ }catch{return false;}
+}
 // Only current producer contracts may be restored without their raw receipt.
 // The generic historical pipeline tag is not a sufficient proof version.
 const currentProducer=e=>({
+ 'pump-create-v2-exact-sol-transaction-local-v1':()=>validLaunchPurchase(e),
+ 'creator-direct-mint-receipt-v1':()=>validDirectMintReceipt(e),
  'meteora-dbc-direct-exact-in-quote-fee-v1':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&e.protocol==='meteora_dbc'&&e.protocolInstruction==='swap',
  'jupiter-lock-v2-escrow-boundary-v1':()=>['ESCROW_DEPOSIT','ESCROW_WITHDRAWAL'].includes(e.type)&&e.escrowInstructionVerified===true&&e.protocol==='JupiterLock',
  'material-transfer-target-v1':()=>e.type==='EXTERNAL_TRANSFER_OUT'&&e.materialTargetProofVerified===true,

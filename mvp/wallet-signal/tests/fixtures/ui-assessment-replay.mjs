@@ -17,3 +17,13 @@ export function replay(mint=referenceMint){
  const reportedLiquidity={mint,status:'pools_reported',observedAt,poolCountReturned:1,largestReportedPoolSharePct:100,pools:[]};
  return {concentration,result,currentLiquidity,currentCreator,creatorEvidence,workerEvidence,reportedLiquidity};
 }
+
+// Critical browser/unit inputs share one exact current-sample proof contract.
+// Synthetic balances are test data, never asserted as blockchain receipts.
+export function criticalHolderReplay(mint=referenceMint){
+ const props=replay(mint),sample=props.concentration.sampledWalletObservation;
+ sample.wallets=sample.wallets.map((h,i)=>({...h,amountRaw:String(i===0?492300:i===1?116582:1)}));
+ sample.observedSharePct=60.89;sample.largestSharePct=49.23;
+ props.workerEvidence.holderRelationships={...props.workerEvidence.holderRelationships,sampleWallets:sample.wallets.map(h=>({...h}))};
+ return props;
+}
