@@ -40,14 +40,27 @@
     "DCTY": "Prior known first/warm exact rewards remain original-source evidence;not successor qualification."
   },
   "freshHoldout": {
-    "selected20Untouched": true,
-    "scansStarted": 0,
+    "status": "Partially complete",
+    "sourceSha": "3ffc1d789e883975542f3ebaeef09934a308c651",
+    "selected": 20,
+    "coldCaptures": 20,
+    "warmCaptures": 3,
+    "referenceInvestigationStarted": false,
+    "all40BeforeReferencesGate": true,
+    "coldUiTiming": {
+      "n": 20,
+      "medianMs": 6492.5,
+      "p95NearestRankMs": 7947,
+      "maxMs": 8683,
+      "scope": "Operator-recorded UI full-report timings only;not cold-start telemetry or complete milestone qualification."
+    },
+    "accuracy": "Unverified;terminal UI status does not establish coverage,accuracy or full acceptance.",
     "selectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
-    "all40CapturesBeforeReferenceReview": true,
-    "hold": "Until corrected successor known-hosted consistency passes;refresh freeze manifest/preflight before scans."
+    "executionManifestSha256": "6bacae45cd6fc5ee319707d3955b46480778e02dd7bb694b5ef972a9c8aea87d",
+    "privateDurablePreservation": "Local cold20 bundle integrity verified;not uploaded because effective owner-only artifact access could not be verified. Raw captures must never be published."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Complete independent exact event comparison for revision23 ANSEM first/warm and remaining pending proof. Continue bounded actual hosted Basket/CATE acceptance preserving original missing-eight limitation and acquisition boundaries. Keep all historical failed attempts. Refresh immutable selection operational manifest/preflight for unchanged source;execute untouched20-token cold/warm fresh cohort with all40 captures before independent reference work. Record all failures,actual caches,timing and consumption. No source changes or production promotion.",
+  "nextAction": "Resume warm pass at token4 after13:00UTC within approved HTTP/provider capacity;preserve existing20cold and3warm captures. Complete all40 before independent reference/forensic investigation. Record errors and actualcache/timing classifications;do not redefine bounded completion as accuracy. Resolve verified owner-only durable destination for raw captures before uploading;no public raw evidence. Independent exact known-token comparisons continue where authorized. Five sanitized report replacements remain separate and held for consolidated outcomes. No source or production changes.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
