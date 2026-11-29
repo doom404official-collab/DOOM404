@@ -1,3 +1,4 @@
+import {verifyDebitWindowMetadata} from './scanner-debit-window-metadata.mjs';
 import pg from 'pg';import assert from 'node:assert/strict';import fs from 'node:fs';
 const url=new URL(process.env.SCANNER_TEST_DATABASE_URL||'');if(!['127.0.0.1','localhost'].includes(url.hostname)||url.port!=='5432'||url.pathname!=='/scanner_security_test')throw Error('ISOLATED_LOCAL_DATABASE_REQUIRED');
 const db=new pg.Client({connectionString:url.toString()});await db.connect();
@@ -51,5 +52,6 @@ try{
  await assert.rejects(db.query('delete from public.scanner_qualification_observations'),/permission denied/);
  await assert.rejects(db.query("update public.scanner_qualification_observations set metrics='{}'::jsonb"),/permission denied/);
  for(const role of ['anon','authenticated']){await db.query('reset role');await db.query('set role '+role);await assert.rejects(db.query('select * from public.scanner_creator_evidence'),/permission denied/);await assert.rejects(db.query('select * from public.scanner_token_fact_evidence'),/permission denied/);await assert.rejects(db.query("select public.scanner_retain_token_fact_evidence_v1('runtime','',$1)",[observation]),/permission denied/);await assert.rejects(db.query("select public.scanner_retain_creator_evidence_v1('runtime',$1)",[observation]),/permission denied/);}
+ await db.query('reset role');console.log(JSON.stringify(await verifyDebitWindowMetadata(db)));
  console.log(JSON.stringify({status:'PASS',atomicRuntimePersistence:true,exactRawAmount:true,idempotentArchive:true,qualificationNamespaceIsolated:true,genericFactArchive:true,unattributedIssuanceSeparate:true,recipientMovementArchive:true,atomicArchiveFailureRollback:true,viewRotationPreservesArchive:true,partialCursorTtlSeconds:15,publicAccessDenied:true,providerRequests:0}));
 }finally{await db.end();}

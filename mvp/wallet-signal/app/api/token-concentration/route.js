@@ -19,7 +19,7 @@ async function handle(request) {
   catch { return NextResponse.json({ error: "Invalid token mint address" }, { status: 400 }); }
   const deadlineController=new AbortController(),deadlineTimer=setTimeout(()=>deadlineController.abort(),9000);
   try {
-    const connection = createReliableConnection({primary:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL,timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:(url,init)=>{
+    const connection = createReliableConnection({primary:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL,timeoutMs:5000,retries:0,maxResponseBytes:2000000,fetchImpl:(url,init)=>{
       if(deadlineController.signal.aborted)throw Error('READ_DEADLINE');
       return fetch(url,{...init,signal:AbortSignal.any([init.signal,deadlineController.signal,request.signal].filter(Boolean))});
     }});

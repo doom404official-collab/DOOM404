@@ -1,0 +1,35 @@
+{
+  "selectionSeed": "DOOM404-RI109-20261129-plain-transfer-ata-fresh-mixed",
+  "selectionMethod": "Five hash-ranked source-unused Solana boost-listing metadata addresses plus five source-unused mainnet registry addresses; no on-chain investigation or outcome filtering.",
+  "catalogSources": [
+    "https://api.dexscreener.com/token-boosts/latest/v1",
+    "https://raw.githubusercontent.com/solana-labs/token-list/main/src/tokens/solana.tokenlist.json"
+  ],
+  "mints": [
+    "6XGHv8KvqJg5Kekr8zydwmpHrJhWSARJZKJNTHJ97UyQ",
+    "viCEWiReoWxwmRRfGmWmpP1FFdB8Jm8PzZChVJ9dvg6",
+    "Hh59DcLYgMZA9y6Zrhzu9n58v9cTV4dgK6BVjWEFpump",
+    "ZeWQZaZgYu6J89QgDisoyUvkPYKbsSSTYkbGWxcpump",
+    "EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump",
+    "2LxZrcJJhzcAju1FBHuGvw929EVkX7R7Q8yA2cdp8q7b",
+    "8mmtCb7gye6cyKS3GCV63pi9CKi8BdwR3zyUny3nXDQM",
+    "5W5vGGnpfU6PykJuexUPbbgcs2mJQ7ywq8s7GWEqb2c9",
+    "WLMpGG6n4iaCQY9gEw3eFqTg2XY4JvkRye6KaFQiz6q",
+    "DpGbcBZMaWMhG31ZH8ESkXEy7CJAmV4ynq4fEcaZac3d"
+  ],
+  "sourceOccurrences": 0,
+  "sourceOccurrencesScope": "Before recording this selection; all readable repository source excluding build/dependency/git output.",
+  "scope": "Next unseen frozen-candidate mint-only qualification; mechanisms verified only after autonomous capture.",
+  "candidateBinding": "Exact immutable github.sha captured by the qualification workflow and isolated run/SHA evidence namespace before scanning.",
+  "vaultPreflight": {
+    "tablesChecked": 16,
+    "matchingTokenRecords": 0,
+    "observedAt": "2026-11-29 03:45:08.324987+00",
+    "scope": "Read-only token-keyed preflight across retained public-schema evidence/jobs/snapshots/admissions tables. No evidence seeded or deleted."
+  },
+  "priorForensicEvidenceIsolation": {
+    "filesChecked": 49,
+    "selectedMintOccurrences": 0,
+    "method": "Identifier-only independence preflight against retained forensic JSON, without token investigation or inference."
+  }
+}

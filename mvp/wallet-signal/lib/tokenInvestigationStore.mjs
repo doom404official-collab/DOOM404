@@ -9,10 +9,10 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
  }
  return {
   async read(mint){const rows=await call('scanner_token_investigations?mint=eq.'+mint+'&select=mint,status,observation,updated_at,lease_until,expires_at&limit=1');if(!Array.isArray(rows)||rows.length>1)throw Error('INVALID_INVESTIGATION_ROW');return rows[0]||null;},
-  async expirePriorRevision(mint,previous,revision=15){
+  async expirePriorRevision(mint,previous,revision=16){
    // Invalidate only the exact completed snapshot: old algorithms or stale
    // dynamic material controls. Immutable receipts/events and CAS leases survive.
-   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15].includes(revision))return false;
+   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16].includes(revision))return false;
    const observation=previous.observation,observedRevision=observation?.investigationRevision;
    if(Number.isInteger(observedRevision)&&observedRevision>revision)return false;
    const dynamicTimes=[...(observation?.materialTransferInvestigations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialAllocationEvidence?.allocations||[]).map(r=>r.observedAt||observation.materialAllocationEvidence.observedAt||observation.observedAt)];
