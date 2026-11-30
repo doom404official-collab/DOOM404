@@ -1,0 +1,654 @@
+{
+  "observedAtUtc": "2026-11-30T05:03:58.485045+00:00",
+  "scope": "Independent recovery integrity audit; not final release acceptance or fresh provider/reference collection",
+  "frozenRuntimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "selectionSha256": "87a678d6598ee543ae12c56acf6900e6d5a09065798b53f5036da78c9a411a38",
+  "attempts": 40,
+  "uniqueReportIdentities": 40,
+  "completed": 36,
+  "interrupted": 4,
+  "counts": {
+    "cold": {
+      "INTERRUPTED": 1,
+      "COMPLETED": 19
+    },
+    "warm": {
+      "COMPLETED": 17,
+      "INTERRUPTED": 3
+    }
+  },
+  "originalFailures": [
+    {
+      "phase": "cold",
+      "index": 1
+    },
+    {
+      "phase": "warm",
+      "index": 7
+    },
+    {
+      "phase": "warm",
+      "index": 8
+    },
+    {
+      "phase": "warm",
+      "index": 17
+    }
+  ],
+  "completedFiveTabsVerified": true,
+  "allSixRemainingStartsAfterReset": true,
+  "timingScope": "Conditional on completed attempts only; interruptions are excluded from timing statistics and retained as failures in 40-attempt denominator",
+  "timings": {
+    "cold": {
+      "n": 19,
+      "medianMs": 4455,
+      "maxMs": 6892,
+      "exceed10Seconds": 0
+    },
+    "warm": {
+      "n": 17,
+      "medianMs": 4241,
+      "maxMs": 6339,
+      "exceed10Seconds": 0
+    }
+  },
+  "captureManifest": [
+    {
+      "phase": "cold",
+      "index": 1,
+      "sha256": "9ec1e3aa6ec1b0daca9a47175c05e19b5ab9aefeaefa5c9dd1fdcd5236064bcb",
+      "status": "INTERRUPTED",
+      "startedAt": "2026-11-30T04:03:46.578Z",
+      "finishedAt": "2026-11-30T04:04:01.916Z",
+      "fullRenderMs": null,
+      "tabsCaptured": 0
+    },
+    {
+      "phase": "cold",
+      "index": 2,
+      "sha256": "5fc94bd9624f65ad9aef3ac393e6a7b36668ec72e090825a7727c3e4e6a11478",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:04:38.601Z",
+      "finishedAt": "2026-11-30T04:04:48.024Z",
+      "fullRenderMs": 6892,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 3,
+      "sha256": "6109c88ed3d5407097d970806100d5d1837659e163776e1f409f7862a3230595",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:04:48.027Z",
+      "finishedAt": "2026-11-30T04:04:53.554Z",
+      "fullRenderMs": 3977,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 4,
+      "sha256": "a8680b525c12c54c753bce6eb29ed82a4704750923e4baf2c382d88ad3562459",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:05:03.067Z",
+      "finishedAt": "2026-11-30T04:05:09.383Z",
+      "fullRenderMs": 4725,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 5,
+      "sha256": "17521edee9466eb7aa1b7ca46f504fb07a5c9363036d62fffbdf439e21858532",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:05:09.387Z",
+      "finishedAt": "2026-11-30T04:05:15.448Z",
+      "fullRenderMs": 4406,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 6,
+      "sha256": "60333fec005c713c6848b30e324d9cabcb0b5e6b85f2ffe8049241613bee9fc5",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:05:32.188Z",
+      "finishedAt": "2026-11-30T04:05:38.262Z",
+      "fullRenderMs": 4455,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 7,
+      "sha256": "aa7a81a6653689f6c3f9813b4fca61f6d75d5ea6b560ebca8412a01a4485dd8b",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:05:44.196Z",
+      "finishedAt": "2026-11-30T04:05:51.909Z",
+      "fullRenderMs": 6108,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 8,
+      "sha256": "2f59dc755e4ea2dbb8d159d5fb53a53c24bee0f66e1430999fe53d7488a22c46",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:05:56.193Z",
+      "finishedAt": "2026-11-30T04:06:01.656Z",
+      "fullRenderMs": 3876,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 9,
+      "sha256": "08e5ac82cdf675946e5ea1b69887e715738d9ac2ce089c56cca97d9811456d69",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:06:08.201Z",
+      "finishedAt": "2026-11-30T04:06:14.336Z",
+      "fullRenderMs": 4500,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 10,
+      "sha256": "55bbb3ced3f3dab558eef1ae07c3822f94f2ec58de1cd097d1e359f412b00ee2",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:06:40.508Z",
+      "finishedAt": "2026-11-30T04:06:46.713Z",
+      "fullRenderMs": 4554,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 11,
+      "sha256": "00ac22b18d46c1c5d28f6672e8029cadcca1e6b88a5c15759775d3d8604f6416",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:06:52.515Z",
+      "finishedAt": "2026-11-30T04:06:58.727Z",
+      "fullRenderMs": 4522,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 12,
+      "sha256": "895b5b0ffc9f79ab84203eb6373703f718c583ffc587cb3a278c348769292b92",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:07:04.947Z",
+      "finishedAt": "2026-11-30T04:07:10.661Z",
+      "fullRenderMs": 4042,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 13,
+      "sha256": "f3becdb3dca7229abae8513cfac7cd3e9e042923886356a2403b8c83a40a63b3",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:07:16.960Z",
+      "finishedAt": "2026-11-30T04:07:22.656Z",
+      "fullRenderMs": 4092,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 14,
+      "sha256": "e3443c1f6303dae85abba22e3ec38bea9bc49d0889589cd19aca2b95dfd926bd",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:07:28.962Z",
+      "finishedAt": "2026-11-30T04:07:34.336Z",
+      "fullRenderMs": 3772,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 15,
+      "sha256": "87a61c47dbd6233442ddf481a94e4c97001b49908be24264408639f612f232ec",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:07:40.972Z",
+      "finishedAt": "2026-11-30T04:07:46.915Z",
+      "fullRenderMs": 4337,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 16,
+      "sha256": "b383429b5da2e2905d7a7302bae03a0bd358e7837367dc7f8da966d67729293b",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:07:52.973Z",
+      "finishedAt": "2026-11-30T04:07:59.095Z",
+      "fullRenderMs": 4524,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 17,
+      "sha256": "010e11c0276edaea557b9637786c578f2ee43d79994184b77882e63c2d815136",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:08:04.993Z",
+      "finishedAt": "2026-11-30T04:08:11.179Z",
+      "fullRenderMs": 4574,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 18,
+      "sha256": "71f148241f48db0471fbaa2b0191433ffaa7c4fa48ebe75ed48d0c02dfb3c914",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:08:16.980Z",
+      "finishedAt": "2026-11-30T04:08:22.873Z",
+      "fullRenderMs": 4237,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 19,
+      "sha256": "321beeded8c23c819f15679aaacb91d0c54d63eeb762ae471a3921a7744e69eb",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:08:28.986Z",
+      "finishedAt": "2026-11-30T04:08:40.267Z",
+      "fullRenderMs": 4888,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "cold",
+      "index": 20,
+      "sha256": "dc1701239c95ab66d6c44d1f3cb18d5082812d2c9e07f124d4c24cf677d32957",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:08:46.519Z",
+      "finishedAt": "2026-11-30T04:08:51.939Z",
+      "fullRenderMs": 3810,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 1,
+      "sha256": "db280303df149916c2da976ea093384cd7484eee13c797aa25338049fdea04d2",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:11:38.780Z",
+      "finishedAt": "2026-11-30T04:11:46.729Z",
+      "fullRenderMs": 6339,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 2,
+      "sha256": "cace35111771a8b382ba0387991df403bbea6fb94f449456a768c4752cd67172",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:11:50.788Z",
+      "finishedAt": "2026-11-30T04:11:56.409Z",
+      "fullRenderMs": 4041,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 3,
+      "sha256": "5d9f79c947bcbdb69907fff0d33f175717d52f884dc9c391273e6d76717c0975",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:12:09.594Z",
+      "finishedAt": "2026-11-30T04:12:15.490Z",
+      "fullRenderMs": 4262,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 4,
+      "sha256": "3ec4817963f01004b8811fc7cbcfc5f5e8bc0a837b4925f164a9c19c0fae4b1a",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:12:21.600Z",
+      "finishedAt": "2026-11-30T04:12:27.132Z",
+      "fullRenderMs": 3821,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 5,
+      "sha256": "4f734511ebccbd7125b0bd147997dce6d6abb7b384e404f8a02a1094f7d73966",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:12:33.626Z",
+      "finishedAt": "2026-11-30T04:12:38.967Z",
+      "fullRenderMs": 3775,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 6,
+      "sha256": "da8715eeda6088b79e20dce3efc7760f76f6ff5d0c37bd39cfd8a9e4f34762c6",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:12:45.615Z",
+      "finishedAt": "2026-11-30T04:12:51.482Z",
+      "fullRenderMs": 4243,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 7,
+      "sha256": "16e27b5df3dc05a36bbd9f1c2d7da3974176e491dd784a1086238e8f6be86d2e",
+      "status": "INTERRUPTED",
+      "startedAt": "2026-11-30T04:12:57.781Z",
+      "finishedAt": "2026-11-30T04:13:13.193Z",
+      "fullRenderMs": null,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 8,
+      "sha256": "9b0543f1df14669f666d782fa6096adf938b2f4fecac8e7ca2a1e4bacdd3af57",
+      "status": "INTERRUPTED",
+      "startedAt": "2026-11-30T04:13:13.197Z",
+      "finishedAt": "2026-11-30T04:13:29.236Z",
+      "fullRenderMs": null,
+      "tabsCaptured": 0
+    },
+    {
+      "phase": "warm",
+      "index": 9,
+      "sha256": "551b984a075a587c0ce29c82204f3260b0fe1fdaa127ff53d0f268db8f1fb1f6",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:15:33.787Z",
+      "finishedAt": "2026-11-30T04:15:41.309Z",
+      "fullRenderMs": 5070,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 10,
+      "sha256": "b10f818608c304024d287006aa9ede684906ae06fb108c26a745a13245860524",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:15:45.805Z",
+      "finishedAt": "2026-11-30T04:15:51.728Z",
+      "fullRenderMs": 4241,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 11,
+      "sha256": "a7ead2d07466bde283c91c08924c2d9f3963f01110526df58291dd4718fb174f",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:16:15.179Z",
+      "finishedAt": "2026-11-30T04:16:21.069Z",
+      "fullRenderMs": 4258,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 12,
+      "sha256": "3a345cb33d186d3a8d9879a5482328f2aa2deacc0a4c5cfe800642ff14a667b5",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:16:27.184Z",
+      "finishedAt": "2026-11-30T04:16:32.533Z",
+      "fullRenderMs": 3723,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 13,
+      "sha256": "25bb1ecf2bc690c965b5fa898c18b7596efa308e319bcc1f77629a402c080749",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:16:52.386Z",
+      "finishedAt": "2026-11-30T04:16:57.878Z",
+      "fullRenderMs": 3858,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 14,
+      "sha256": "f1505b68e62414557fd704b1dffd07c0015297082fbe8e1a387f497d800bf82c",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T04:31:39.845Z",
+      "finishedAt": "2026-11-30T04:31:47.805Z",
+      "fullRenderMs": 6275,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 15,
+      "sha256": "fa6ab07d0aa0f10f0e6e45bd5f60606a128ccae0bdb8b766a102818684156186",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T05:00:17.921Z",
+      "finishedAt": "2026-11-30T05:00:25.440Z",
+      "fullRenderMs": 5959,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 16,
+      "sha256": "1f11b2054f2b556afaf7aa6fae3d2e39f1452f878afe1c9a3b3ed0b885fb47cd",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T05:00:29.927Z",
+      "finishedAt": "2026-11-30T05:00:36.012Z",
+      "fullRenderMs": 4474,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 17,
+      "sha256": "5ac5eb544db71adaad03c5a96642b7069c454a035e01659146068185cee60f54",
+      "status": "INTERRUPTED",
+      "startedAt": "2026-11-30T05:00:41.935Z",
+      "finishedAt": "2026-11-30T05:00:57.352Z",
+      "fullRenderMs": null,
+      "tabsCaptured": 0
+    },
+    {
+      "phase": "warm",
+      "index": 18,
+      "sha256": "0019beb553102528c8403899530a7b58ade0f51fe82eec4a37fb7e324aa98389",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T05:01:02.406Z",
+      "finishedAt": "2026-11-30T05:01:07.780Z",
+      "fullRenderMs": 3659,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 19,
+      "sha256": "28d525daf55adbcc977cf0a59ce11a8924b7b75ce5bd6fd4c621990428dc86e1",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T05:01:14.414Z",
+      "finishedAt": "2026-11-30T05:01:19.696Z",
+      "fullRenderMs": 3639,
+      "tabsCaptured": 5
+    },
+    {
+      "phase": "warm",
+      "index": 20,
+      "sha256": "251a81aeeb6e6a78296f11b73d94dac8e4c69a940d35d89ab13ea2312be294b3",
+      "status": "COMPLETED",
+      "startedAt": "2026-11-30T05:01:26.420Z",
+      "finishedAt": "2026-11-30T05:01:31.643Z",
+      "fullRenderMs": 3542,
+      "tabsCaptured": 5
+    }
+  ],
+  "candidate": {
+    "sha": "e6063a41a29f2076a7a8e14ef6979135779e46b5",
+    "deployment": "dpl_3efoS5zb3pCjo3dRYMGZMoxPyc91",
+    "preview": "https://doom404-wallet-signal-qobnbzapw-doom-404.vercel.app/",
+    "vercelSourceAndReadyVerified": true,
+    "exactShaCiRun": 46354568520,
+    "securityJob": "success",
+    "regressionJob": "success",
+    "hostedCorrectionsQualifiedByThisAudit": false
+  },
+  "concurrentExecution": {
+    "observed": true,
+    "evidence": "New warm15..20 browser captures and final runtime batches written during this recovery session. No duplicate scans or engineering binding changes performed here.",
+    "sharedReportsNotOverwritten": true
+  },
+  "registerCounts": {
+    "PASSED": 18,
+    "FAILED": 2,
+    "NOT VERIFIED": 8,
+    "BLOCKED": 2
+  },
+  "releaseGates": [
+    {
+      "gate": "Engineering state recovery",
+      "status": "PASSED",
+      "evidence": "Recovered latest source without overwriting newer work; source packages all committed on integration."
+    },
+    {
+      "gate": "Exact source and CI",
+      "status": "PASSED",
+      "evidence": "15f22d6;CI46284149885;3342passed/0failed/0skipped;31security overlap."
+    },
+    {
+      "gate": "PostgreSQL and security",
+      "status": "PASSED",
+      "evidence": "Exact-SHA actual PostgreSQL including151capacity assertions; cross-instance,permission,replay,reserve and atomicity suites."
+    },
+    {
+      "gate": "Production build",
+      "status": "PASSED",
+      "evidence": "Exact-SHA production build passed."
+    },
+    {
+      "gate": "Browser regression",
+      "status": "PASSED",
+      "evidence": "353browser checks:128responsive,197historical,28delivery/replay;plus staged suite."
+    },
+    {
+      "gate": "Protected preview identity/authentication",
+      "status": "PASSED",
+      "evidence": "READY protected15f/4bFj deployment; authenticated engineering binding and actual browser access."
+    },
+    {
+      "gate": "RPC capacity restructuring",
+      "status": "PASSED",
+      "evidence": "Provider-aware accounting active; legacy aggregate RPC caps disabled; separate engineering lane/reserves/security retained."
+    },
+    {
+      "gate": "Fresh Alchemy capacity",
+      "status": "PASSED",
+      "evidence": "Authenticated native Alchemy usage through2026-11-30T03:41Z:818300CU,$0.43ofunchanged$10,$9.57remaining. Provider policy validity renewed to actual billing end2026-12-01T00Z;allocationceilings and ledgers unchanged."
+    },
+    {
+      "gate": "Fresh Helius capacity",
+      "status": "PASSED",
+      "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8–Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
+    },
+    {
+      "gate": "Launch-day capacity and credential continuity",
+      "status": "PASSED",
+      "evidence": "BothscopedserverprincipalsandHeliusoperationalwindowrenewedthrough30Nov23:59:59IST;Alchemyvalidtoactualbillingend. Scope,exactdeploymentbindings,providerawaredebits,reserves,abuse/cost/ratecontrolsunchanged. Configurationready;ordinaryPAIDfullrender7.969s,Helius25newunitsdurablycharged. Launchdaycontinuityverifiedforthisauthorizedwindow;notindefiniteexpiryremoval."
+    },
+    {
+      "gate": "Original40capture integrity",
+      "status": "PASSED",
+      "evidence": "40hashes/40unique identities verified; original interrupted warm18 retained."
+    },
+    {
+      "gate": "Original warm18 final rendering",
+      "status": "FAILED",
+      "evidence": "Original HTTP429 interruption has null full-render time; never replaced."
+    },
+    {
+      "gate": "Exact historical429 correlation",
+      "status": "NOT VERIFIED",
+      "evidence": "Client-minute admission is strongest supported explanation; raw failed response/request timestamp unavailable."
+    },
+    {
+      "gate": "Separate affected-sample retry",
+      "status": "PASSED",
+      "evidence": "Latest warm18separate retry3.984s;original failed attempt retained. New sample2timeout/concurrency interruption also retained;retry6.055s."
+    },
+    {
+      "gate": "Archive provenance and isolation audit",
+      "status": "PASSED",
+      "evidence": "11exact hashes/embedded observations/bindings;16qualification creator rows/0fact rows;runtime namespace isolated."
+    },
+    {
+      "gate": "Original manual archive authorization",
+      "status": "NOT VERIFIED",
+      "evidence": "Original11manual-insert authorization not established by targeted historical record search. Explicit ownerinstruction preserved11existingcopies and prohibited further manualwrites/workarounds. Later privatebackup approval is not retroactiveinsertapproval. No new manualarchive writes."
+    },
+    {
+      "gate": "Independent20token intelligence qualification",
+      "status": "NOT VERIFIED",
+      "evidence": "All42token boundaries and20trade consideration boundaries corroborated;12originalroles match,2omissions corrected. Broader independent holder/liquidity/control scope unresolved."
+    },
+    {
+      "gate": "Precision/recall and false-negative boundary",
+      "status": "NOT VERIFIED",
+      "evidence": "Bounded originalcreator role precision12/12andrecall12/14;no globaldenominator or globalaccuracy claim. Newsecurityfalse negative corrected and hosted verified."
+    },
+    {
+      "gate": "ANSEM forensic closure",
+      "status": "NOT VERIFIED",
+      "evidence": "7/7ANSEMdestinationauthorityandcanonicalToken2022ATAbindings;7/7nativefee/rentequations;no same-tx saleconsideration. OriginalAndroidaggregate lacks completeaccount/slot/supplyfixture;separate10account9eligible57.4634%snapshotcannotreplaceoriginal18wallet60.89%. New7destinationearliestfullpages28receiptsretrievedforindependentreview;commonbeneficialcontrol/marketsalesremainunestablished."
+    },
+    {
+      "gate": "Basket original-eight reconstruction",
+      "status": "BLOCKED",
+      "evidence": "Exact original eight-account cohort,balances and timestamp/slot unavailable;later cohorts are not substitutes."
+    },
+    {
+      "gate": "Actual runtime database persistence",
+      "status": "PASSED",
+      "evidence": "Normal application revision25 persistence;all21unique originalevents retained once,0missing/duplicates."
+    },
+    {
+      "gate": "Saved assessment consistency",
+      "status": "PASSED",
+      "evidence": "Natural-age previous verification retained;latest new-tab reopening preserves savedtime100securityrisk/coverage andcriticalfindings without invented scan timing."
+    },
+    {
+      "gate": "Full hosted lifecycle/cross-session qualification",
+      "status": "PASSED",
+      "evidence": "Supportedcrosssessionlifecycle independentlyPASS:cleanChromiumExit/emptywindowlist/persistentprofilereopen;PAID+correctedsecurityall5tabs,10/10exactassessmenttext,timestamps/scores/coverage/criticalfindingsunchanged,providerdebitrows2984before/after. Provenanceaudit6ac70b9firstregisteraddedcross-session/device shorthand;ownerrequiredcrosssession,notcrossdevice. Differentdevice/profileunsupported,documentednotinventedasnewmandatoryfeature."
+    },
+    {
+      "gate": "Ten-second full-report requirement",
+      "status": "FAILED",
+      "evidence": "Originalslow/HTTP429failurespreserved. Newblindwarm7reproducedQUOTA_STORE_UNAVAILABLE;DBadmitmax3164ms,debit2523ms exceeded2500mstransportbeforewiretime. Reviewedec62raisesboundedtimeoutto4000mswithoutmutatingretries/budgetchanges;exactCI3344/build/security/PG/browserPASS;hostedcorrectionverificationpendingafterfrozen40captureboundary."
+    },
+    {
+      "gate": "Latest candidate cold/warm20token set",
+      "status": "NOT VERIFIED",
+      "evidence": "Frozen original40attempts complete: cold19/20,warm17/20,total36completed/4interruptions. Four failures retained: cold1,warm7,warm8,warm17. Successor corrected-candidate qualification and independent four-attribute comparison remain required."
+    },
+    {
+      "gate": "Approved dashboard and scoring semantics",
+      "status": "PASSED",
+      "evidence": "Frozen design/15-30-35-20weights;critical known controls preserved alongside unknown extensions;zero versus unavailable retained."
+    },
+    {
+      "gate": "Backup/recovery for a further migration",
+      "status": "NOT VERIFIED",
+      "evidence": "No migration applied in this recovery;any later gated migration requires backup/recovery verification."
+    },
+    {
+      "gate": "Physical Android acceptance",
+      "status": "NOT VERIFIED",
+      "evidence": "Owner acceptance of this exact protected candidate remains outstanding."
+    },
+    {
+      "gate": "Production left unpromoted",
+      "status": "PASSED",
+      "evidence": "No production promotion performed."
+    },
+    {
+      "gate": "V1.0 production promotion readiness",
+      "status": "BLOCKED",
+      "evidence": "Capacity renewal,independent evidence boundaries,freshholdouts,hosted reliability andAndroid acceptance remain open."
+    }
+  ],
+  "ownerApprovalProposal": {
+    "automaticReviewRejectionRespected": true,
+    "applied": false,
+    "existingServerPrincipalIds": [
+      "5da69ec9-47e2-4337-b691-8621b9901aac",
+      "be6da1fe-9974-4b7e-9ccc-e99b0fb29a51"
+    ],
+    "currentExpiryUtc": "2026-11-30T18:29:59Z",
+    "proposedExpiryUtc": "2026-12-30T00:00:00Z",
+    "proposedExpiryIst": "30 December 2026 05:30 IST",
+    "heliusSameCycleOperatingHorizonUtc": "2026-12-07T00:00:00Z",
+    "heliusSameCycleOperatingHorizonIst": "7 December 2026 05:30 IST",
+    "alchemyBillingBoundaryUtc": "2026-12-01T00:00:00Z",
+    "preserve": [
+      "credential hashes",
+      "existing scopes and exact engineering bindings",
+      "production release approval",
+      "provider accounting and usage ledgers",
+      "allocation and reserve limits",
+      "rate and concurrency protections"
+    ],
+    "securityImplication": "Existing credentials would remain authorized longer; revocation and existing restrictions remain. Provider windows still fail closed independently. No unattended billing rollover implemented."
+  },
+  "productionPromotionPerformed": false
+}
