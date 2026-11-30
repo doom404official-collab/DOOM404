@@ -4020,5 +4020,347 @@
       "gate12HistoricalVsRemediation": "OriginalattemptremainsFAILED/nulltiming;ownerrequestedconcludewarmrunwhilepreservingfailure. Activegatecanclosewithindependentrootcorrection/successorverification,notretroactivehistoricalsuccess."
     }
   },
-  "latestEngineeringCandidateSha": "e6063a41a29f2076a7a8e14ef6979135779e46b5"
+  "latestEngineeringCandidateSha": "e6063a41a29f2076a7a8e14ef6979135779e46b5",
+  "androidSeededSuccessor20261130": {
+    "updatedAtUtc": "2026-11-30T05:56:35.177843+00:00",
+    "candidateSha": "2001b2ea02d9003540851be3ff96ced2cf73b14e",
+    "sourceTree": "cffddc00c9fc20f3dc142f124335c2eefbe46551",
+    "branch": "integration/glitch-app-main-20261118",
+    "baseReleaseSha": "19082714969b4e4590f643c5376df44031fe5415",
+    "publishedInvestigationSha": "af842f5d4b433b986be841cb048c48ffdc3886d3",
+    "publishedInvestigationTreeExactMatch": true,
+    "deploymentId": "dpl_DNwqGudR4AEosohcceq1JRYhwwB3",
+    "protectedPreview": "https://doom404-wallet-signal-83fumb30s-doom-404.vercel.app/",
+    "deploymentState": "READY",
+    "exactShaCi": {
+      "runId": 46362226864,
+      "regression": 3403,
+      "regressionFailed": 0,
+      "productionBuild": "PASS",
+      "securityAndPostgres": "PASS",
+      "presentationBrowserChecks": 353,
+      "presentationChecksAreNotHostedAcceptance": true
+    },
+    "engineeringAuth": {
+      "originalCause": "principal remained bound to 15f22d6/dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB; e606 rejected before provider calls",
+      "resolvedBy": "compare-and-swap exact engineering candidate and deployment binding under existing advisory lock with zero active engineering leases",
+      "expiryPreservedUtc": "2026-12-30T00:00:00Z",
+      "scopesCredentialsReservesAccountingAndProtectionsUnchanged": true,
+      "hostedAdmissionVerified": true
+    },
+    "parser": {
+      "investigationRevision": 27,
+      "decoderEpoch": 26,
+      "seededPumpProducer": "v8",
+      "seededDbcProducer": "v2",
+      "classicAndToken2022PumpV2V3BirthMatrix": "PASS",
+      "dbcClassicSeededBirthNativeRentAndRefunds": "PASS",
+      "dbcToken2022": "unsupported unchanged",
+      "currentRevision26ReportsReassessed": true,
+      "previousArchiveProofsRetained": true
+    },
+    "forensicAccountWindow": {
+      "signaturePages": 61,
+      "signatureRows": 1218,
+      "successfulReceipts": 54,
+      "failedTransactions": 1164,
+      "zeroDeltaReceipts": 45,
+      "additionalVerifiedSales": 9,
+      "additionalSaleRaw": "62169940469263",
+      "additionalConsiderationLamports": "5541332994",
+      "rawContinuityVerified": true,
+      "totalObservedSalesIncludingOriginalTwoRaw": "176989690673615",
+      "lifetimeWalletHistoryComplete": false,
+      "manualRuntimeEvidenceSeeding": false,
+      "rawReceiptHashes": [
+        {
+          "signature": "21htUVcMdcb3FZP6pVV3L7N9bQ2qMPhXYo3awrNMPCkDeiLo6ZMWpPzk1u72bA7CxAiwZ1gmqpZjuppbUA2gqcyQ",
+          "sha256": "823b32caf8b5c6d4b08027307efeef65e618c601ab9e2de37367d246887ad7f0"
+        },
+        {
+          "signature": "22UNCZ4ukT38fkCrWoYniCRhh42wWFXgDtwtZkipkuDs8omjF7LpAXkNHC9vji5pZgeXucTdHHGqxT6X845ohMwa",
+          "sha256": "0ee7e14d5cffdb0579dae230f219130f1745435c412a12c6a251c238289b9e1f"
+        },
+        {
+          "signature": "2AxY5BmJgnaPr648p5tsTReycWEHFhTNgqgzYmtXauB5EucDBeDLzwEhU1CYcevHhAkZnosXZyviNd5hr4Yd1Lsg",
+          "sha256": "475e00d72c61d1bba7599dc1fff1964efac923bae748490a7f7e403d1c667016"
+        },
+        {
+          "signature": "2FtS2x1ofYw8CXXiTfzhFRrwMLhmraaUq6uMzvoFnNfqJGNpXVgHf5NsoKENMRa2LzckCFiE1EdCzC5gG5GEvSei",
+          "sha256": "5e2e2729c949178923d0795181226b520522b2b435afed792de86ee5ddafa218"
+        },
+        {
+          "signature": "2RG8Cfy5Ru9tEoXFZ2Py2QQHqKu2GyBR7yJDVPzqkAvhBWL4XPUqZH4wQr9L87vouwt8nAzEPeHtxa9eZtfeYa4C",
+          "sha256": "c0b3e419c206b8e8499225fb00d92ac8d8464fd1af1007792e5b58c569ea7262"
+        },
+        {
+          "signature": "2SH13JAD7smHXhz9RbsBESPZiMVWDkFLizrvMg3epCXarrZmEXGtV6jNHtdZUGKFAxJM88Y2MbXs3uwh9s22pHAu",
+          "sha256": "9e9e7451c6d34f3d1ed2e435910a09984ffa5e3d743cb24ae5884d290f278977"
+        },
+        {
+          "signature": "2X3Rv1B6mCDKURVy6h9ZYrjzPXcP3GrquKzp2bXiqPdAYtso9hnZhULzSMJxYcJr33nDZh8MwqAFLVU9rxwHYkPn",
+          "sha256": "76bcb1d8aa11a2a1d6d879909c02e780c4b7f37acc3253c1a40790be35cc2f34"
+        },
+        {
+          "signature": "2ZyGagE3ZC1ZhKKQbAwQDS1rAzcoapH8U2FjyGwDoCxear1CYu7HVY7CSo84u7p126PtK8raBFLkPmdCiwzCovch",
+          "sha256": "48f1e8ab7bc3a22ce10e21a4ce6a5fe5759d5320ead802bdc38cf079ca951aba"
+        },
+        {
+          "signature": "2chusxanVPftp4iHULAB9rtwCWsiqrx6C9pyasMfn7K54V6UdHi4VyjTXwrQvwEioLvxZ9CQN5NHGncNsnUPmD9o",
+          "sha256": "b6a4b82416f11b5f90a6c94ffc624996c471311cc7d76fabc8d519fe21f00a68"
+        },
+        {
+          "signature": "2sS7zessZA9LYTS1cGsvNNdKKtUGwLcKfGRgGaqNnt3q6RT4cpezYiMVvnyoRH1CPWAW4Zobgda2nV172ej6suoo",
+          "sha256": "120120976b5beae0b967f85c3bbed5e01230d28891681cc3e8495206341fee61"
+        },
+        {
+          "signature": "34f6GvcGSDDVP1XpnsV4snrx2XsxUtY3RuRewXrJGtoyC8SxZCWxbmHW6qfWkU9c1UhAzgoFgqgwMg7RteKKmLBU",
+          "sha256": "61912151d09f63bf903e1f2fb68f6cc1b7d7f78fc1071fa98684f36a75f39707"
+        },
+        {
+          "signature": "38T9H98xk4uq6MU5x41iAp8XEYCzNKQioqtWehivVY36UBLi4LVDEHPg6AJp7fCxb7XQbmsc2F3D3LeLcGrkkG3w",
+          "sha256": "66dbd6ffa8f839a4e97f7f30cb175b3afbbe7a5f2c6dab718e02515e167b1262"
+        },
+        {
+          "signature": "3GnJNp3JmpjAe2RVfLA7q88u26nkduvcNQUjpSXmfhatGJT4NfZa7A2aC1GfhgTugAiMVQ9n3rZLBd3Khs8bPn6Y",
+          "sha256": "a327c2e5f1ce194fcb44447ca569961fdf2c9d6711ec48f10cd726538602312c"
+        },
+        {
+          "signature": "3J3pwNW19cKw1ohUATC5Em7eGiVNY5nmi7VKvx4AgA3YmAaTHgLZk7Zpiw5YxBMvtd5w5wqupZCFNMaiWc6LhKpF",
+          "sha256": "37afd8aa3e03290c409b7893f0b2eca139f5e5b3f3b61285e63f1aecfc5c1cb6"
+        },
+        {
+          "signature": "3SBXkhGiSjAD1f4n2Wvt37tevVtJwVSHzLKwPvJMWmndimbu2y8GixPt4mRhaDWHgQ7HQ3x8hjr2dDyPjc7pDvz",
+          "sha256": "74faca12dc68bbb4e50806d56cfea0d56b5aaf95b3223b8b4a5d3e0398d1a4cf"
+        },
+        {
+          "signature": "3Sk4zjDr9xsy8LmGn2dDMqoQibYZ7fzasjR6zZsVoJjhAAhEFg4CyWsfNRzKxTeVgv1zLk7khTwSH3XviSx6YrSk",
+          "sha256": "855e7cc7b75d1316252cd0933abbb863ede1563067811a363da958615b680f8f"
+        },
+        {
+          "signature": "3TWKYd46ML5WgGhfiThGP5vpsLRZ92Z8r6WTePjr5tbqM4onJsXZNHKxTVNDdx64CicVy49kmPWjk2xwiGp8Fu7Q",
+          "sha256": "05674e2c0d27469a848539506293522c1ab7ccc842bced57c542b80d6804856d"
+        },
+        {
+          "signature": "3WT4FSreDzwUvGnUjHqFiLUWFox8C6fv32HU2vbTy4y8Gd2hLTPe5PR98Wtu6mRfnYYbgcdi1aj4oScWLQhXmnHS",
+          "sha256": "dab6c69ca9f870f07900d1a1b16620e67f5a9927030c4abc1dbd2276f799042a"
+        },
+        {
+          "signature": "3ZJZDWxzSkmpvbGFvbu8sLYvnCWWYpQs5Tvef5RcyTEcAVKXHTZDeiaD2QjP14r8Y3YKw6sNJWRS5QzG9qsp6Erg",
+          "sha256": "fc5e31a7a21cc39366e7730319f304835cf2f23306b1f7c3b4da69435d1b88fc"
+        },
+        {
+          "signature": "3awiuWMXyDbzkJcey7RwnWGpLMtaVQKQPnhEZkYRsZNVohrEDyQibyYMCz32T34HRUzRAJPBdm5hPtc3coXwJQ9y",
+          "sha256": "6f5e8759f798785822932e3f1d19d0b98295f09992f18c290341859d6101a9ed"
+        },
+        {
+          "signature": "3fBBbj4wBE9U2VbVfuejpZ1uMtmhpcxXNeeiNVe1XVci1SX3XhekFKovUXVshKacbSo5qHzDNv3bdXdZ24hP6ktE",
+          "sha256": "5d4602b53d93a8e2a3896898e9a2403077eea2d60c9b2bc66717b7722a05881c"
+        },
+        {
+          "signature": "3ncD3XpF6rS8oGx5xTvUMYM1svVrP2KQrTUy5TYXgqPcrfi1zrrGjoNa4SbrCTurTNxKDAFGNdnu94Fy2fvqcVRP",
+          "sha256": "6d164afb27ae8eaaea8dce6742bcafd12e043fda070bc0a52bc3b56ab9f8288f"
+        },
+        {
+          "signature": "3vVSWYgrw4ThQzYdJUxEfhbbMDoufjg9tUHyZxRuTMNpcbxPm9GQjcShiF6GSQ2BccZvm1Dm2GE4LfAjDqjRyXrr",
+          "sha256": "0645056b53bffea4cd5afc530b1906e196ae093b58ec60cd58b6d588ca677957"
+        },
+        {
+          "signature": "42y7oWQqwMJMbzFsTDqZ9dyt9LFkKThba6Az6FG7Bx6g63m7FkNAbwSdDsgP6tpFocrZp5fbTyKy2gjdtDgTbTjG",
+          "sha256": "b1edfc764f063a7fef67cbc1fbc2c0903226ac8f1267771e6e73cf1f209b6501"
+        },
+        {
+          "signature": "49YbaFJpGDK4Z8hVx8pexavpZawm56zm7278XsJxpVtYaVLqTM8s1vB9y5vLrWt6QjtPFXQzcseQUoqCPXHmKdgB",
+          "sha256": "c0aa5cab3f9db13d54ff4d013ac082bc1400c0bea45e31872b4f57a4a1106393"
+        },
+        {
+          "signature": "4BavZY3uTiYMc4QuuZXxYJ763eRa3yWfUvipDPhDEnA23JMC2q2kCZXPTX2TU1F8X9X7U1UYZnUT144cZ28RSHD4",
+          "sha256": "344e33ddb81dbe61a59e4bd751c091808cca504046e5599a7565faae40f5e3df"
+        },
+        {
+          "signature": "4ckiUoifChmMuL8nk2tnKN5PDQYpCSSoZrPt9WehrGoVJFnUmmRqBsxbXWC3Zo5rRcjoKiJGmr3gQGD8sfAMMcxk",
+          "sha256": "7d76295cebd824bd71bde819fd852f7dd873de97afa791163b1deaccc1db058a"
+        },
+        {
+          "signature": "4kDgsfcJZdFbgWduQg134y3otE9g2PkE4PybStNijHPiQq3oSv9sqbHNSRrQXvTSuXLBWmm5GeFodBoHMbpH7Gqw",
+          "sha256": "5b0c43100a285804de7bb0656c10b2bdc4cce9a493d1242b09d322f0031764a4"
+        },
+        {
+          "signature": "4nCSWKG5fRWZAg6FK6Cm9own3wynyYtNBgBRehDsdUcQviEpJqKfe1k7qqZ2TAWySzYuoJonb7bMKksyCkS2CuYG",
+          "sha256": "b321ff2ec27ab806981c5aacff4354d81bbf0b6eac9b6a2839e29a30ea0ef4a6"
+        },
+        {
+          "signature": "5CxcRK8reXpTh5WdR6rE178iSRKZnTXAhbNnYVaVvq4SuzDQqMHvsiKcBVpc8ZpZtnq2zL26KAgp5L3VRnBUiA1i",
+          "sha256": "409e5f27a3d166dbdd17fe594aa2db495d9c11669a5b560339fd48a694d5c622"
+        },
+        {
+          "signature": "5Dbnx8yxt8hQnvtbzXHWTz8UYFsQZ4XJGFd4NigNfp7tWtEZCpLStv7PUF7BX8gxYvZJp67uEWTY8RYDFJnkiurj",
+          "sha256": "eaa54c3e056d8dd8b5c21873ea86945d06f3447a35a10df7b5d3c105f008baa9"
+        },
+        {
+          "signature": "5LUhNNEZX9pZrwEXs1rcEFtSD8aT5mUAMLa7DQ8aRFzmZXQb3dcwruxZAZmrBfkMZAsFsWoEvBtEomVUFyJ6r6y9",
+          "sha256": "0659ae00314f6ec264c89e178047ea0fdde65a968161f7142c6bf26b51f3cbb6"
+        },
+        {
+          "signature": "5PijFbY3LozPCWQuRnvHbMd7ENgEaopJHexhPxfe7zcNYprJbCJdtzkvGGHkWEfg6emmRN8bVNhV5BwUieCiDcv7",
+          "sha256": "ccbcf7d697163c5f2ab6e5225d2784bdd972828ff8f3b526bddf009df3411867"
+        },
+        {
+          "signature": "5S7CnhQ9PM4WmW2JZCav22Ui1JfQbqqNDD2QvrRQjiqM1dhHfRsRNFqmPoqsbYHoeCGT9UWggU2YMyMJxQZCSYu7",
+          "sha256": "2bfd7090df1678d92ecacd150874aac2481d178aa9d152732c155017f51e5e86"
+        },
+        {
+          "signature": "5VaFyDrfqoZjzrWwKnFPPSeNnvQpH55gKezkVDpt4Bkk6PEWH6hCJV3a3rAHxZKk2KhBYYNMEiEk1LEi5YKE8oCg",
+          "sha256": "0a358cfd22b1a91b0c1f074e13e9f9a67069b18a656cab828e6d844141a30ab2"
+        },
+        {
+          "signature": "5a7T4ozpf7dSWEiaWn2EsJFshsfdmrwLrmbMZBmiCG7vTJq8UKydwLJYA9KWSJq1msufErqJuUo9i9V9QXu2sRUh",
+          "sha256": "007a891f35be21fc3d84f30e4831dad83714ce7baf302e90e46792655764cc2d"
+        },
+        {
+          "signature": "5dCEhWkAQPnNuXybaUQoMHFqfSYWeiPXnUAQwMsQ4QG2eiYiS53CmNmJgqV8G46RvqYSUGMG21FvJYe381oHfX3q",
+          "sha256": "3d4c07f7a52588b3db64f8489ab56ff9938ae883d7aee9d3fef4667b5033cb24"
+        },
+        {
+          "signature": "5gmkDBak2xDksUu8x7rf57SimUgCY5nRSpkUpG4x7zarjYfRPbmQLY3cEvVoBJ6qHSdLPBZUgh8FJHcSoU8az4oP",
+          "sha256": "b32269ffb9ca2c31a50cc4bc58ba6f0d556a583e0d15dd11cec791089961ada5"
+        },
+        {
+          "signature": "5oqmoVojqm2DW4yZVFPJXPa5wrHwcUGaDecREnCZcLyYayrpPdS9EcaDsL1agLxtDKSVH9eyZ7Awu4UmbB27Pcvq",
+          "sha256": "66e3711adc2a722ef4f0c344a40c078c939c6c43d84a6cf2cf5ec9ab19bc4f57"
+        },
+        {
+          "signature": "5yrTW7nvWRoQNYnnwgxuyRSUWpTHWiDoN4qX2TgPQvQ9sBrpcpSaYLBqqT9CQWpn6wiTX7BzHejjS1xVB5Z2wRd1",
+          "sha256": "ec6ee3fc8b47ef643d64dbbb155cd5f1e91d67a943d8fa8b7dc523c2d8649b46"
+        },
+        {
+          "signature": "67gGfyqGE3WGPDcv5rrNdCwc6jgcvTYhyiS4turhfcRxcxaqrt67ZhFMSXF73aPpw7MvhvXfAQXjNj3ZFxBfdFAE",
+          "sha256": "55a1feaf4a6b63e80b3a3ae6fad7a2358b9179b111fdd0ea014b65e2952519d2"
+        },
+        {
+          "signature": "7Mqi26XrEjJY1xG7sNTxtRxQsdhsqWUSiak8tePraptYfteFUitMcDH4hzg98ZMfdJeusZ3XuuKmh6c3JvRNh6Y",
+          "sha256": "64294bb3f6bb25a1c4ea096aec47664ce43b91a83135a1147e2237ad16fd8eb1"
+        },
+        {
+          "signature": "KRrRLh5qVrBtd6QK5t3UdpE3ZqLSuLSsDzny3xNAtjHCYSPjBFT9dPaXCtTjDBquhPLnadiEAzHzsbnQPsCeknL",
+          "sha256": "8eec891fa6a28ea6789d914a3a94c45db21449a04fa62740ceb7449cd018cd5b"
+        },
+        {
+          "signature": "TA1hyutvkh5Q1UtgoD7hwHfsfpkGdMLrdiPXktGKEiNSkaA85zg6fyPUQexqWB7JmmRCQGiwUogjYJ2UXSxXsFS",
+          "sha256": "a475330d4f7fffc67535e0c52098cdc91b0047ba365bbc4310868dd4379599d3"
+        },
+        {
+          "signature": "Um1LoB48sYuCdmwXqx7WmDWFTafZdaSfSjeH4exbmVQKm2rgy4bAansFGmjtHfpZjzTBYgoKw6gQdUYhnckKXYp",
+          "sha256": "2cf4ac274f70a3ec2c08f25acf4a8aad5582e21a227f972354a2670842a65eb0"
+        },
+        {
+          "signature": "VGnMeoHcZsi9BM9EJMJD54uUvERWkuRPkKrabpvQZKYKbguLNYC8pCqByaq7aifXMJgPbr5HGcjjGT2bBLSpuVL",
+          "sha256": "d24e0d2faf41e9dce59b76c64fafddded49e04d6e2a022d78b3e04cd5814eaf7"
+        },
+        {
+          "signature": "WePdCo7yCi2evhU8KM3cuk1nZYjNcshSSxpbWacvfautPu3QfWyBVBp5Jin3BuXhfTfumfJyvZhATR2XXA6xZis",
+          "sha256": "ea9f1a8345870b6987cdeab5ff45d856aa2de9e946ab9e39cc0920acc43687b1"
+        },
+        {
+          "signature": "gaNGWs25h7rRKM8UaukHx83RA6HzoZtv2pe4XfLfCvY8beAvcQzdB6KvmCHfBAhUnEiXt42yc8fzbrVU4st7BcP",
+          "sha256": "b911e836841a24f91be50c0a59722b16e609cee17de455fad636c0c0160c07ed"
+        },
+        {
+          "signature": "ixRWMutG2Y4UfZWK1Zsi69NPMG9RsbGQ71ANkQrzUgZa2W9ePL8Lt7oei5jn4HdMzcommgv9vQknsTkgYnjsyBJ",
+          "sha256": "e6e5836f584b991e8f9288a2807790758ed6313ab80f7f7f421d6cf78c38642c"
+        },
+        {
+          "signature": "nDXYDMouHuJHBsx8fC5RS65wNMtP9XTHvL4RrVwvgtt6iZVE3VgAsFqPBv3pqUXWLkECf1iwDpaSAXkHecgASeq",
+          "sha256": "4382cf581942b08dc5188d3ff39ee43bacccc1ae21aa3b6e8a94722f85196c96"
+        },
+        {
+          "signature": "ryHVFQR7FUQwsiKunHVe651PH2J3XnLHdCfjN3Dx1J2cMcEsz6LnLFZkXLHsjZw2C1JvG4MJEuL4UY3wTXazbY4",
+          "sha256": "a9a163bebbcf8bc52388e194ff614ab926db1f0637d22fb5edb5a7a6056b5acb"
+        },
+        {
+          "signature": "uFvs5GjgDaE5RPrwEGaqeSzfobAP9TMH87yBqnswnQuycwJp1jhHWNsyj5HB13bBfNgh8KP1bmJ1mo2XUHUzrSd",
+          "sha256": "0cdab54016bb3c14be6af49c8d367eed047b5665e0103b55cd78e304e4ad8cf0"
+        },
+        {
+          "signature": "vCYv7oaxNpdqGcrtzG6mWg4d9Xn5mSgP3GiEKGx2pgRCBABB1CvtrqcS2d1wuPbGrmxMHs6Yyz41gJZz5bxZbmV",
+          "sha256": "1b82ab08be4717c8d0c9ebf0cb2eb1afe63f869551e732dd9c906798cdd5b1d3"
+        },
+        {
+          "signature": "x35cQFSZQNchiRe5wLx9ryqcQ99XN1jTk7AZNSAGQbSacuWZhFL9zXPbvSEEVfHQ7KEb9bhj6dxyKHkWuhnQw3P",
+          "sha256": "c0f8d8ff98288c03242294901a6fb85e84eee37da49681dc94d296dd90e92cf7"
+        }
+      ]
+    },
+    "boundedScoring": {
+      "creatorRisk": 40,
+      "creatorCoverage": 60,
+      "originalOtherAttributesHeldFixedOverall": 29.06,
+      "conditionalOverallCoverageUnchanged": 70.75,
+      "weights": [
+        15,
+        30,
+        35,
+        20
+      ],
+      "hostedFinalScoreAccepted": false
+    },
+    "hostedFirstPass": {
+      "httpStatus": 200,
+      "serverMs": 6242.15,
+      "rpcCalls": 16,
+      "recoveredPurchaseRaw": "176989690673615",
+      "verifiedSalesRaw": "8849484533680",
+      "acceptedEvents": 2,
+      "processedSignatures": 42,
+      "stop": "token_account_page_budget_exhausted",
+      "cursor": "475134123:253",
+      "currentDirectHoldingsRaw": "0",
+      "interpretation": "Parser correction verified live; later sales still require ordinary persisted cursor continuation. First-pass score is not accepted as final40."
+    },
+    "hostedRemaining": {
+      "continuationColdWarmAndFullUi": "BLOCKED_AUTHENTICATED_BROWSER_LOGIN_REQUIRED",
+      "publicShareLinkRejectedByAutomaticApprovalReview": true,
+      "rejectionReason": "Anyone possessing a generated/reused share URL can access protected deployment; explicit public-sharing authorization not established",
+      "noFurtherShareLinkRetry": true,
+      "localBrowser": "Unavailable chromium executable; exact-SHA CI browser suite passed",
+      "ownerAction": "Normal Vercel sign-in for protected candidate; no public share grant needed"
+    },
+    "otherRetainedSeededAudit": {
+      "observationsWithSeededCreation": 3,
+      "otherMints": 2,
+      "otherCachedReceipts": 6,
+      "sameOpeningDefectAdditionalCasesEstablished": 0,
+      "scope": "Retained receipts only; four unsupported trade layouts and one zero-delta case remain unassessed; one LaunchLab purchase preserved."
+    },
+    "originalQualification": {
+      "fortyAttemptsPreserved": true,
+      "completed": 36,
+      "failures": 4,
+      "failedAttemptsReplaced": false,
+      "independentLaterAccountReferences": {
+        "mintReferences": 20,
+        "completeAtomicHolderReferences": 16,
+        "sameContextTokenAccounts": 112,
+        "globalPrecisionRecallEstablished": false
+      },
+      "successorHostedQualification": "PENDING_AUTHENTICATED_ACCESS",
+      "fourAttributeComparison": "NOT_CLOSED",
+      "releaseGateCountsUnchanged": {
+        "passed": 18,
+        "failed": 2,
+        "blocked": 2,
+        "notVerified": 8
+      }
+    },
+    "alchemyRenewal": {
+      "existingAutomation": "Automation_5fb5656a99048191b199a1e0bf93be50",
+      "enabledVerified": true,
+      "firstActualBillingBoundaryUtc": "2026-12-01T00:00:00Z",
+      "nextScheduledCheckIst": "2026-12-01T05:31:00+05:30",
+      "futureRolloverVerified": false,
+      "duplicateAutomationCreated": false
+    },
+    "productionPromoted": false,
+    "releaseReady": false
+  }
 }
