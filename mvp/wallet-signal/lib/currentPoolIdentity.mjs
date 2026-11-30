@@ -20,13 +20,13 @@ export function identifyCurrentPool(account,mint,poolAddress){
    if(derived===poolAddress&&[p.baseMint.toBase58(),p.quoteMint.toBase58()].includes(mint))return {...out,status:'pool_identity_verified',mintBindingVerified:true,decoder:'@pump-fun/pump-swap-sdk@2.1.0',baseMint:p.baseMint.toBase58(),quoteMint:p.quoteMint.toBase58(),vaults:[p.poolBaseTokenAccount.toBase58(),p.poolQuoteTokenAccount.toBase58()]};
   }
   if(hint==='raydium_cpmm'){const p=decodeCpmmPool(account);if(p&&[p.mintA.toBase58(),p.mintB.toBase58()].includes(mint))return {...out,status:'pool_identity_verified',mintBindingVerified:true};}
-  if(hint==='raydium_clmm'){const p=verifyClmmPoolIdentity({data:account.data,owner,address:poolAddress,mint});if(p)return {...out,status:'pool_identity_verified',mintBindingVerified:true,poolPdaVerified:true,vaultPdasVerified:true,seedIndex:p.seedIndex};}
+  if(hint==='raydium_clmm'){const p=verifyClmmPoolIdentity({data:account.data,owner,address:poolAddress,mint});if(p)return {...out,status:'pool_identity_verified',mintBindingVerified:true,poolPdaVerified:true,vaultPdasVerified:true,seedIndex:p.seedIndex,baseMint:p.mintA,quoteMint:p.mintB,vaults:[p.vaultA,p.vaultB]};}
   // Official Orca Whirlpool state: programs/whirlpool/src/state/whirlpool.rs.
   // LEN=8+261+384. Token mints at 101 and 181; config at 8; fee-tier seed at 43.
   if(hint==='orca_whirlpool'&&account.data.length===653&&account.data.subarray(0,8).equals(disc('Whirlpool'))){
    const d=account.data,a=new PublicKey(d.subarray(101,133)),b=new PublicKey(d.subarray(181,213));
    const derived=PublicKey.findProgramAddressSync([Buffer.from('whirlpool'),d.subarray(8,40),a.toBuffer(),b.toBuffer(),d.subarray(43,45)],new PublicKey(ORCA))[0].toBase58();
-   if(derived===poolAddress&&[a.toBase58(),b.toBase58()].includes(mint))return {...out,status:'pool_identity_verified',mintBindingVerified:true};
+   if(derived===poolAddress&&[a.toBase58(),b.toBase58()].includes(mint))return {...out,status:'pool_identity_verified',mintBindingVerified:true,baseMint:a.toBase58(),quoteMint:b.toBase58(),vaults:[new PublicKey(d.subarray(133,165)).toBase58(),new PublicKey(d.subarray(213,245)).toBase58()]};
   }
  }catch{}
  return out;

@@ -1,10 +1,10 @@
+import {knownProtocolAuthority} from './protocolAuthorities.mjs';
 import {createHash} from 'node:crypto';
 import {PublicKey} from '@solana/web3.js';
 import {decodePumpAmmPoolState} from './pumpAmmPoolState.mjs';
 const PUMP_AMM='pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA';
 const CLMM='CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK';
 const CPMM='CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C';
-const CPMM_AUTHORITY=PublicKey.findProgramAddressSync([Buffer.from('vault_and_lp_mint_auth_seed')],new PublicKey(CPMM))[0].toBase58();
 const ORCA='whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc';
 const key=x=>typeof x==='string'?x:x?.toBase58?.();
 export function allocationAccountBytes(account){
@@ -54,11 +54,7 @@ export function verifyTokenMultisigControl(account){
  }catch{return null;}
 }
 
-export function verifyProtocolSigningAuthority(authority){
- try{
-  return authority===CPMM_AUTHORITY?{kind:'protocol_signing_authority',protocol:'raydium_cpmm',programId:CPMM,authority,controlVerified:true,poolBindingVerified:false,classificationBasis:'pinned_cpmm_global_vault_authority_pda',releaseConditionsVerified:false,scope:'Program-derived signing authority only. A mint-bound pool/vault association and LP redemption controls remain unverified.'}:null;
- }catch{return null;}
-}
+export function verifyProtocolSigningAuthority(authority){return knownProtocolAuthority(authority);}
 
 /** Official PoolState seed_index (u16 LE) occupies formerly reserved bytes391..392.
  * Identity/vault-address proof only; no executable-depth or withdrawal claim. */

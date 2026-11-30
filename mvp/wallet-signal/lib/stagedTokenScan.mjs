@@ -61,7 +61,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   const market=await marketTask;check();const pools=(market?.pools||[]).slice(0,2).map(p=>p.pairAddress).filter(Boolean);
   if(!pools.length)return null;
   return boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pools[0])+'&alternates='+encodeURIComponent(pools.slice(1).join(',')));
- },value=>{snapshot.currentLiquidity=value?.observation||null;if(!snapshot.currentLiquidity){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);});
+ },value=>{snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);});
  const extensionTask=task('extension_epoch_resolution',async()=>{
   const result=await mintTask;if(!result)return null;
   const fee=result.currentExtensions?.transferFee;

@@ -1,3 +1,4 @@
+import {creatorAttributionConfidence} from '../../../lib/creatorAttributionConfidence.mjs';
 import {recoverCreatorOriginCandidates} from '../../../lib/autonomousOriginFallback.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {creatorOriginPage} from '../../../lib/sharedCreatorOriginV1.mjs';
@@ -47,8 +48,8 @@ async function handle(request){
     if(indexed.error){const code=Number.isSafeInteger(indexed.error.code)?indexed.error.code:null;console.info('GLITCH_ORIGIN_PROVIDER_STATUS',JSON.stringify({code}));return {mint,status:'bounded_origin_provider_unavailable',providerStatus:code===-32601?'indexed_method_unavailable':code===-32602?'indexed_request_rejected':code===-32015?'unsupported_transaction_version':'indexed_provider_error'};}
     if(!Array.isArray(indexed.result?.data)||indexed.result.data.length>12)return {mint,status:'bounded_origin_provider_unavailable',reason:'invalid_bounded_origin_page'};
     const proofs=indexed.result.data.map(tx=>verifyBoundedCreatorOrigin(tx,mint)).filter(Boolean);const proof=proofs[0];
-    if(new Set(proofs.map(p=>p.creator)).size>1)return {mint,status:'attribution_conflict'};
-    if(!proof){const candidateDiagnostics=indexed.result.data.map(tx=>diagnoseBoundedCreatorOrigin(tx,mint));return {mint,status:'attribution_inconclusive',reason:creatorOriginLimitation(candidateDiagnostics),candidateDiagnostics};}
+    if(new Set(proofs.map(p=>p.creator)).size>1)return {mint,status:'attribution_conflict',attributionConfidence:creatorAttributionConfidence({conflict:true})};
+    if(!proof){const candidateDiagnostics=indexed.result.data.map(tx=>diagnoseBoundedCreatorOrigin(tx,mint));return {mint,status:'attribution_inconclusive',attributionConfidence:indexed.result.originRetrieval?.attributionConfidence||creatorAttributionConfidence({candidates:attribution.status==='INDEXED_UNVERIFIED'?[{creator:attribution.creator,source:'retained_index'}]:[]}),reason:creatorOriginLimitation(candidateDiagnostics),candidateDiagnostics};}
     attribution={creator:proof.creator,status:'ONCHAIN_PROTOCOL_CREATOR',proof};
    }
    if(attribution.proof?.verified===true){originCache.set(mint,{at:Date.now(),attribution});if(originCache.size>100)originCache.delete(originCache.keys().next().value);}
@@ -56,7 +57,7 @@ async function handle(request){
    if(rows.value.length>1000)throw Error('UNBOUNDED_INVENTORY');let amount=0n;
    const seen=new Set();for(const row of rows.value){const a=row.account,info=a.data?.parsed?.info;if(seen.has(row.pubkey.toBase58())||a.executable!==false||!['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(a.owner.toBase58())||a.data.parsed.type!=='account'||info.mint!==mint||info.owner!==attribution.creator||!/^(0|[1-9][0-9]*)$/.test(info.tokenAmount?.amount||''))throw Error('INVALID_HOLDINGS');seen.add(row.pubkey.toBase58());amount+=BigInt(info.tokenAmount.amount);}
    if(amount>18446744073709551615n)throw Error('INVALID_SUPPLY');
-   return {version:2,mint,creator:attribution.creator,attribution:attribution.proof||{verification:'reviewed_persisted_attribution',verified:true},status:'verified_current_wallet',rawBalance:amount.toString(),accountCount:rows.value.length,slot:rows.context.slot,observedAt:new Date().toISOString(),scope:'verified_creator_wallet_only',linkedWalletsAssessed:false};
+   return {version:2,mint,attributionConfidence:creatorAttributionConfidence({verifiedRole:{verified:true,creator:attribution.creator}}),creator:attribution.creator,attribution:attribution.proof||{verification:'reviewed_persisted_attribution',verified:true},status:'verified_current_wallet',rawBalance:amount.toString(),accountCount:rows.value.length,slot:rows.context.slot,observedAt:new Date().toISOString(),scope:'verified_creator_wallet_only',linkedWalletsAssessed:false};
   })();
   const pending=Promise.race([work,deadline]);active.set(mint,pending);const data=await pending;cache.set(mint,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({mint,status:'current_wallet_unavailable'},{status:503});}finally{active.delete(mint);clearTimeout(timer);controller.abort();}

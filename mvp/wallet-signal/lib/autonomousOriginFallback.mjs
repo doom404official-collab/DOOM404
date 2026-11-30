@@ -1,8 +1,9 @@
+import {creatorAttributionConfidence} from './creatorAttributionConfidence.mjs';
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
 const terminal=e=>['PROVIDER_BUDGET','REQUEST_DEADLINE','CAPACITY_RATE_LIMIT','CAPACITY_EXHAUSTED','LEASE_EXPIRED'].includes(e?.code)||e?.name==='AbortError';
 const status=e=>e?.code===-32601?'indexed_method_unsupported':e?.code===-32602?'indexed_request_rejected':e?.name==='TimeoutError'||e?.name==='AbortError'?'provider_timeout':e?.code==='PROVIDER_BUDGET'?'provider_quota_exhausted':'provider_unavailable';
 /** Deterministic retrieval hierarchy. Every operation uses the caller's charged
- * read function; at most seven origin reads, with no repeated signature fetch.
+ * read function; at most nine origin reads, with no repeated signature fetch.
  * A newest-first standard signature window is never called earliest history. */
 export async function recoverCreatorOriginCandidates({mint,read,alternateProvider=false,indexedCandidates=[],loadIndexedCandidates=null,previous=null}={}){
  const attempts=[],candidates=new Map(),checkpoint={version:1,mint,cursors:[]};
@@ -11,13 +12,14 @@ export async function recoverCreatorOriginCandidates({mint,read,alternateProvide
  const merge=txs=>{for(const tx of txs){const sig=tx?.transaction?.signatures?.[0];if(typeof sig==='string')candidates.set(sig,tx);}};
  const options={transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'}};
  for(const provider of alternateProvider?['primary','secondary']:['primary']){
-  try{const resume=prior.find(c=>c.address===mint&&c.provider===provider&&typeof c.paginationToken==='string'&&c.paginationToken.length<=2048);const page=await read('getTransactionsForAddress',[mint,{...options,...(resume?{paginationToken:resume.paginationToken}:{})}],provider);if(!Array.isArray(page?.data)||page.data.length>12)throw Error('invalid_page');merge(page.data);if(typeof page.paginationToken==='string'&&page.paginationToken.length<=2048&&page.paginationToken!==resume?.paginationToken)checkpoint.cursors.push({address:mint,provider,paginationToken:page.paginationToken});attempts.push({strategy:'ascending_mint_index',provider,status:'returned',candidates:page.data.length});
+  try{const resume=prior.find(c=>c.address===mint&&c.provider===provider&&typeof c.paginationToken==='string'&&c.paginationToken.length<=2048);let page;try{page=await read('getTransactionsForAddress',[mint,{...options,...(resume?{paginationToken:resume.paginationToken}:{})}],provider);}catch(e){if((e?.code||e?.message)!=='BOUNDED_RESPONSE_LIMIT')throw e;attempts.push({strategy:'smaller_origin_page_after_response_bound',provider,status:'bounded_smaller_read',limit:3});page=await read('getTransactionsForAddress',[mint,{...options,limit:3,...(resume?{paginationToken:resume.paginationToken}:{})}],provider);}if(!Array.isArray(page?.data)||page.data.length>12)throw Error('invalid_page');merge(page.data);if(typeof page.paginationToken==='string'&&page.paginationToken.length<=2048&&page.paginationToken!==resume?.paginationToken)checkpoint.cursors.push({address:mint,provider,paginationToken:page.paginationToken});attempts.push({strategy:'ascending_mint_index',provider,status:'returned',candidates:page.data.length});
    if(page.data.some(tx=>verifyBoundedCreatorOrigin(tx,mint)))return {...page,originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,terminalReason:'protocol_origin_receipt_recovered'}};
   }catch(e){if(terminal(e))throw e;attempts.push({strategy:'ascending_mint_index',provider,status:status(e)});}
  }
  // A candidate is a lead only; all receipts still require protocol-role proof.
  if(typeof loadIndexedCandidates==='function'){try{const rows=await loadIndexedCandidates(mint);indexedCandidates=Array.isArray(rows)?rows:[];}catch{attempts.push({strategy:'retained_index_candidates',status:'unavailable'});}}
- const targets=[...checkpoint.cursors.map(c=>({...c,resume:true})),...indexedCandidates.slice(0,2).filter(c=>valid(c?.creator)).map(c=>({address:c.creator,provider:'primary',createdTimestamp:c.createdTimestamp}))].slice(0,2);
+ const leads=indexedCandidates.slice(0,2).filter(c=>valid(c?.creator)).map(c=>{const cursor=prior.find(p=>p.address===c.creator&&(p.provider==='primary'||alternateProvider&&p.provider==='secondary')&&typeof p.paginationToken==='string'&&p.paginationToken.length<=2048);return {address:c.creator,provider:cursor?.provider||'primary',createdTimestamp:c.createdTimestamp,...(cursor?{paginationToken:cursor.paginationToken}:{}),source:'indexed_candidate'};});
+ const targets=(leads.length?leads:checkpoint.cursors.map(c=>({...c,resume:true}))).slice(0,2);
  for(const target of targets){
   try{
    const page=await read('getTransactionsForAddress',[target.address,{...options,...(target.paginationToken?{paginationToken:target.paginationToken}:{})}],target.provider);
@@ -28,7 +30,7 @@ export async function recoverCreatorOriginCandidates({mint,read,alternateProvide
    checkpoint.cursors=checkpoint.cursors.filter(c=>!(c.address===target.address&&c.provider===target.provider));
    if(typeof page.paginationToken==='string'&&page.paginationToken!==target.paginationToken&&page.paginationToken.length<=2048)checkpoint.cursors.push({address:target.address,provider:target.provider,paginationToken:page.paginationToken,createdTimestamp:target.createdTimestamp??null});
    const proofs=[...candidates.values()].filter(tx=>verifyBoundedCreatorOrigin(tx,mint));
-   if(proofs.length)return {data:[...proofs,...candidates.values()].filter((tx,i,a)=>a.findIndex(x=>x.transaction.signatures[0]===tx.transaction.signatures[0])===i).slice(0,12),originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,terminalReason:'protocol_origin_receipt_recovered',historyComplete:false}};
+   if(proofs.length)return {data:[...proofs,...candidates.values()].filter((tx,i,a)=>a.findIndex(x=>x.transaction.signatures[0]===tx.transaction.signatures[0])===i).slice(0,12),originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,terminalReason:'protocol_origin_receipt_recovered',historyComplete:false,attributionConfidence:creatorAttributionConfidence({verifiedRole:verifyBoundedCreatorOrigin(proofs[0],mint),candidates:indexedCandidates})}};
   }catch(e){if(terminal(e))throw e;attempts.push({strategy:'targeted_origin_index',provider:target.provider,status:status(e)});}
  }
  try{
@@ -39,5 +41,5 @@ export async function recoverCreatorOriginCandidates({mint,read,alternateProvide
   for(const r of selected){try{const tx=await read('getTransaction',[r.signature,{encoding:'jsonParsed',commitment:'finalized',maxSupportedTransactionVersion:1}],'primary');if(tx?.transaction?.signatures?.[0]===r.signature&&tx.meta?.err===null){const prior=[...candidates.values()];candidates.clear();merge([tx,...prior]);}}catch(e){if(terminal(e))throw e;attempts.push({strategy:'standard_candidate_transaction',status:status(e)});}}
  }catch(e){if(terminal(e))throw e;attempts.push({strategy:'bounded_standard_mint_signature_window',status:status(e)});}
  const data=[...candidates.values()].slice(0,12);
- return {data,paginationToken:null,originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,terminalReason:data.some(tx=>verifyBoundedCreatorOrigin(tx,mint))?'protocol_origin_receipt_recovered':data.length?'supported_origin_not_established_in_bounded_candidates':'origin_retrieval_unavailable',historyComplete:false}};
+ return {data,paginationToken:null,originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,attributionConfidence:creatorAttributionConfidence({verifiedRole:data.map(tx=>verifyBoundedCreatorOrigin(tx,mint)).find(Boolean),candidates:indexedCandidates,evidenceUnavailable:data.length===0}),terminalReason:data.some(tx=>verifyBoundedCreatorOrigin(tx,mint))?'protocol_origin_receipt_recovered':data.length?'supported_origin_not_established_in_bounded_candidates':'origin_retrieval_unavailable',historyComplete:false}};
 }
