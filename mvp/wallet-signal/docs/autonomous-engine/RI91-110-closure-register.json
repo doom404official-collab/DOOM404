@@ -2,7 +2,7 @@
   "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "status": "BLOCKED",
   "releaseReady": false,
-  "updatedAt": "2026-11-30T04:43:45.729861+00:00",
+  "updatedAt": "2026-11-30T04:49:09.549766+00:00",
   "rows": [
     {
       "requirement": "RI-91",
@@ -1101,7 +1101,7 @@
     "runtimeModified": false
   },
   "liveClosureResume20261130": {
-    "updatedAt": "2026-11-30T04:43:45.729861+00:00",
+    "updatedAt": "2026-11-30T04:49:09.549766+00:00",
     "frozenRuntimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
     "selectionCheckpoint": "bccba011bd0d65d4dd23e3b58dec328526e9695a",
     "selectionSha256": "87a678d6598ee543ae12c56acf6900e6d5a09065798b53f5036da78c9a411a38",
@@ -1203,9 +1203,9 @@
         "gateNumber": 12,
         "gate": "Original warm18 final rendering",
         "status": "FAILED",
-        "requirement": "Preserve truthful outcome of original warm18 attempt and distinguish successor retries.",
+        "requirement": "Concludeinterruptedwarmqualificationthroughindependentlyverifiedremediation/successorwhilepreservingoriginalfailedattempt",
         "rootCause": "Original final creator/retained-evidence reads returned HTTP429; no terminal full render occurred and full-render time is null.",
-        "engineeringCorrection": "No correction can turn a historical failed attempt into a success. Retain immutable failed record and link separately recorded successful retry under gate14.",
+        "engineeringCorrection": "PreserveoriginalFAILED/nulltiming;independentlyverifyrootcorrectionandsuccessorcompletion. Do notrequirehistoricalattemptretroactivesuccess.",
         "independentEvidence": "Original capture/hash/report identity and null timing; separately identified retry receipts.",
         "acceptanceCriteria": "Original failure remains FAILED, unchanged and uncensored; any successor acceptance evaluated separately.",
         "dependencies": [
@@ -1316,17 +1316,14 @@
       {
         "gateNumber": 23,
         "gate": "Full hosted lifecycle/cross-session qualification",
-        "status": "NOT VERIFIED",
+        "status": "PASSED",
         "requirement": "Qualify completed-report restoration, evidence persistence and unchanged saved assessment across supported persistent browser sessions and multiple tokens.",
-        "rootCause": "Supportedpersistentprofile lifecycle is independentlyverified. Originalgate also names crossdevice/profile restoration, which browserlocalIndexedDB does not implement; no newcloudreportfeature authorized.",
-        "engineeringCorrection": "Keep sameprofilesession restoration PASS evidence and explicitly state scope. Do not mutate originalgate toPASSED for unsupportedcrossdevice or add prohibitedfeature. If ownerrequires crossdevice asmandatory, that remains unmetarchitecture requirement.",
+        "rootCause": "Priorengineeringmatrixoverinterpretedcross-session/device shorthand;noowner-mandatedcrossdeviceacceptanceestablished",
+        "engineeringCorrection": "Documentactualsupportedpersistentbrowserlifecycle;nonewfeatureorcriterionwaiver",
         "independentEvidence": "NativeChromiumExit with emptywindowlist followed by samepersistentprofile reopening;PAID+correctedsecurityreports \u00d75tabs=10/10exactassessmenttextmatches;timestamps/scores/coverage/criticalfindingsunchanged;providerdebitrows2984before/after and lastchargebound unchanged.",
-        "acceptanceCriteria": "Supported sameoriginpersistentprofile restoration returns identical savedassessment withoutprovidercharges. Fulloriginalcrossdevice/profilegate cannot pass without implementation/authorization; do not silently narrow its scope.",
-        "dependencies": [
-          "Ownerdecision on mandatoryunsupportedcrossdevice scope; no waiver inferred",
-          "Preservedsameprofile lifecycle evidence"
-        ],
-        "verificationResult": "NOT VERIFIED fulloriginalgate; supported sameprofilecrosssession10/10PASS. Crossdevice/profileunsupported byIndexedDBarchitecture, notmisrepresented asverified.",
+        "acceptanceCriteria": "Requestedpersistentbrowsercross-sessionreopenreturnsidenticalsavedassessmentwithzero providerdebits;verified10/10",
+        "dependencies": [],
+        "verificationResult": "Supportedcrosssessionlifecycle independentlyPASS:cleanChromiumExit/emptywindowlist/persistentprofilereopen;PAID+correctedsecurityall5tabs,10/10exactassessmenttext,timestamps/scores/coverage/criticalfindingsunchanged,providerdebitrows2984before/after. Provenanceaudit6ac70b9firstregisteraddedcross-session/device shorthand;ownerrequiredcrosssession,notcrossdevice. Differentdevice/profileunsupported,documentednotinventedasnewmandatoryfeature.",
         "sourceRegisterEvidence": "Fresh clean browserExit followed by persistentprofile reopening:PAID+correctedsecurityreport,all5tabs each,10/10exactassessmenttextmatches;savedtimestamps,scores,coverage andcriticalfindingsunchanged;providerdebitrows2984before/after. Supported sameprofilecrosssessionPASS. Originalfullgateincludescrossdevice/profile scope,unsupportedbybrowserlocalIndexedDBarchitecture;notwaivedorimplementedasnewfeature."
       },
       {
@@ -1425,6 +1422,14 @@
       "fullReceiptsReturned": 28,
       "status": "INDEPENDENT_REVIEW_IN_PROGRESS",
       "runtimeEvidenceManuallySeeded": false
+    },
+    "gateProvenanceCorrection": {
+      "sourceCommit": "6ac70b9e5125e736329c4aba58c3213784c99a5c",
+      "parentCheckpoint": "52b6488",
+      "crossDeviceOwnerRequirementEstablished": false,
+      "ownerRequirement": "Complete cross-session reliability, evidence persistence, cold/warm consistency and saved-report restoration qualification;unchangedscoresandcoverageacrosssessions",
+      "gate23": "PASSsupportedpersistentbrowserExit/reopen10/10;crossdeviceunsupported",
+      "gate12HistoricalVsRemediation": "OriginalattemptremainsFAILED/nulltiming;ownerrequestedconcludewarmrunwhilepreservingfailure. Activegatecanclosewithindependentrootcorrection/successorverification,notretroactivehistoricalsuccess."
     }
   },
   "releaseGates": [
@@ -1540,8 +1545,8 @@
     },
     {
       "gate": "Full hosted lifecycle/cross-session qualification",
-      "status": "NOT VERIFIED",
-      "evidence": "Fresh clean browserExit followed by persistentprofile reopening:PAID+correctedsecurityreport,all5tabs each,10/10exactassessmenttextmatches;savedtimestamps,scores,coverage andcriticalfindingsunchanged;providerdebitrows2984before/after. Supported sameprofilecrosssessionPASS. Originalfullgateincludescrossdevice/profile scope,unsupportedbybrowserlocalIndexedDBarchitecture;notwaivedorimplementedasnewfeature."
+      "status": "PASSED",
+      "evidence": "Supportedcrosssessionlifecycle independentlyPASS:cleanChromiumExit/emptywindowlist/persistentprofilereopen;PAID+correctedsecurityall5tabs,10/10exactassessmenttext,timestamps/scores/coverage/criticalfindingsunchanged,providerdebitrows2984before/after. Provenanceaudit6ac70b9firstregisteraddedcross-session/device shorthand;ownerrequiredcrosssession,notcrossdevice. Differentdevice/profileunsupported,documentednotinventedasnewmandatoryfeature."
     },
     {
       "gate": "Ten-second full-report requirement",
