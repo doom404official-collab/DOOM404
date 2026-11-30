@@ -26,8 +26,15 @@ test('all four HUDs consume evidence without mutating assessments or inventing g
  assert.match(html,/Evidence Intelligence/);assert.doesNotMatch(html,/NaN|undefined|Infinity/);
  }
  const holders=renderToStaticMarkup(createElement(HUD,{assessment:a,selected:'holder_intelligence'}));
- assert.match(holders,/Top-20 concentration/);assert.doesNotMatch(holders,/independently owned|wallet-node/);
+ assert.match(holders,/Assessed holder concentration/);assert.doesNotMatch(holders,/Top-20 concentration|independently owned|wallet-node/);
  assert.deepEqual(a,before);
+});
+test('twenty observed wallets do not establish a complete Top-20 ranking',()=>{
+ for(const [count,complete,expected] of [[20,false,false],[20,undefined,false],[19,true,false],[20,true,true]]){
+  const a=practicalAssessmentV2(replay());Object.assign(a.scores.holder_intelligence.metrics,{eligibleObservedWallets:count,rankingComplete:complete});
+  const html=renderToStaticMarkup(createElement(HUD,{assessment:a,selected:'holder_intelligence'}));
+  assert.equal(html.includes('Top-20 concentration'),expected);assert.equal(html.includes('Assessed holder concentration'),!expected);
+ }
 });
 test('missing and partial evidence does not become verified or green status',()=>{
  const a=practicalAssessmentV2({});for(const selected of Object.keys(a.scores)){
