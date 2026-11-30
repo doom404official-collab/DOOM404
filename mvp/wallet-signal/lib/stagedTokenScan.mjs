@@ -34,7 +34,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   try{const assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
   return {initial:critical||holders,decision:critical||holders&&depth};
  };
- const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
+ const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,accountFacts:snapshot.concentration?.accountEvidence||[]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
  const publish=()=>{
   if(signal?.aborted||closed)return;
   harmonize();const ready=readiness();

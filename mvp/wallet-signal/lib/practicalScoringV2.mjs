@@ -17,7 +17,7 @@ const assessment=(id,components,flags=[],missing=[],metrics={})=>({version:'2.0'
  * Unknown criteria never generate safety credit or shrink the denominator.
  * A limited risk floor is never labelled low risk or a complete rating. */
 export function practicalAssessmentV2({result,extensions,workerEvidence,creatorEvidence,concentration,currentLiquidity,currentCreator,reportedLiquidity,now=Date.now()}={}){
- const mint=result?.mint,registry=sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,now});
+ const mint=result?.mint,registry=sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,accountFacts:concentration?.accountEvidence||[],now});
  if(concentration?.sampledWalletObservation)concentration={...concentration,sampledWalletObservation:reconcileHolderAccountFacts(concentration.sampledWalletObservation,registry,{now})};
  const same=x=>!!mint&&x?.mint===mint;
  const bridge=workerEvidence?.version==='1.1'&&same(workerEvidence)?workerEvidence:null;

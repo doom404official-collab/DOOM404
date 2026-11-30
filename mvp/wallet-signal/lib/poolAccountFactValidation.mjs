@@ -1,0 +1,9 @@
+import {PublicKey} from '@solana/web3.js';
+const key=x=>{try{return typeof x==='string'&&new PublicKey(x).toBase58()===x;}catch{return false;}};
+const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
+const tokenPrograms=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
+const decoders=new Map([['pump_amm','@pump-fun/pump-swap-sdk@2.1.0'],['raydium_cpmm','@raydium-io/raydium-sdk-v2@0.2.87-alpha']]);
+export function validPoolAccountFact(r,{mint,now=Date.now()}={}){
+ const at=Date.parse(r?.observedAt);
+ return r?.version===1&&r.network==='solana-mainnet'&&r.mint===mint&&key(mint)&&key(r.tokenAccount)&&key(r.authority)&&key(r.pool)&&tokenPrograms.has(r.owningProgram)&&uint(r.rawBalance)&&r.economicRole==='liquidity_pool_vault'&&r.verificationStatus==='verified_atomic_pool_vault_binding'&&r.commitment==='finalized'&&r.decoderVersion===decoders.get(r.protocol)&&Number.isSafeInteger(r.slot)&&r.slot>=0&&Number.isFinite(at)&&at<=now&&now-at<60000&&/^[a-f0-9]{64}$/.test(r.evidenceHash||'')&&/^[a-f0-9]{64}$/.test(r.accountDataHash||'')&&['alchemy','helius','configured_rpc'].includes(r.evidenceSource)&&Array.isArray(r.controlLimitations)&&r.beneficialOwnershipVerified===false&&r.withdrawalConditions===null&&r.releaseConditions===null;
+}

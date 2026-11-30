@@ -1,3 +1,5 @@
+import {traceEvent} from '../../../lib/scannerTrace.mjs';
+import {createAccountEvidenceStore} from '../../../lib/accountEvidenceStore.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {discoverHolderCandidates} from '../../../lib/holderCandidateExpansion.mjs';
 import {classifyHolderAllocations} from '../../../lib/holderAllocationClassification.mjs';
@@ -19,6 +21,7 @@ async function handle(request) {
   try { mint = new PublicKey(address); }
   catch { return NextResponse.json({ error: "Invalid token mint address" }, { status: 400 }); }
   const deadlineController=new AbortController(),deadlineTimer=setTimeout(()=>deadlineController.abort(),9000);
+  const registryRead=Promise.resolve().then(()=>createAccountEvidenceStore().read(mint.toBase58(),{signal:deadlineController.signal})).then(records=>({records,status:'restored'}),()=>{traceEvent('account_registry_read_unavailable');return {records:[],status:'unavailable'};});
   try {
     const connection = createReliableConnection({primary:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL,timeoutMs:5000,retries:0,maxResponseBytes:2000000,fetchImpl:createScannerScopedFetch({signal:AbortSignal.any([deadlineController.signal,request.signal].filter(Boolean))})});
     const [largest, supply] = await Promise.all([
@@ -67,8 +70,9 @@ async function handle(request) {
       scope:'Same-slot balances and mint supply in the discovered account sample. Eligible system-wallet accounts are grouped; all restricted and unclassified allocations remain separately visible. Role classifications use a separate slot; custody, treasury and vesting are not inferred.'}:null;
     const sum = (n) => accounts.slice(0, n).reduce((a, x) => a + BigInt(x.amount), 0n);
     const percent = n => aligned && total > 0n ? Number(sum(n) * 1000000n / total) / 10000 : null;
+    const registryResult=await registryRead,accountEvidence=registryResult.records,accountRegistryStatus=registryResult.status;
     return NextResponse.json({
-      status: "observed_token_accounts", ratioContext, sampledWalletObservation, mint: mint.toBase58(), decimals: supply.value.decimals,
+      status: "observed_token_accounts", accountEvidence,accountRegistryStatus,ratioContext, sampledWalletObservation, mint: mint.toBase58(), decimals: supply.value.decimals,
       totalRawSupply: supply.value.amount, returnedAccounts: accounts.length,
       largestAccountSharePct: percent(1), top5TokenAccountSharePct: percent(5),
       top10TokenAccountSharePct: percent(10), top20TokenAccountSharePct: percent(20), accounts: ownership.accounts,

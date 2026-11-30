@@ -1,3 +1,4 @@
+import {createAccountEvidenceStore} from '../../../lib/accountEvidenceStore.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {traceSpan,traceEvent} from '../../../lib/scannerTrace.mjs';
 import {summarizeQuoteDiagnostics} from '../../../lib/quoteFailureEvidence.mjs';
@@ -58,7 +59,7 @@ async function handle(request){
    const observation=await collectAlchemyQuotesV2({mint,onDiagnostic:d=>quoteDiagnostics.push(d),rpcUrl:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL,signal:controller.signal});
    return observation?{mint,status:'verified_executable_routes',observation:{...observation,poolIdentities:attempts},poolAttempts:attempts,quoteDiagnostics}:{mint,...summarizeQuoteDiagnostics(quoteDiagnostics),...(attempts.some(a=>a.calculationStatus==='protocol_calculation_unavailable')?{status:'provider_temporarily_unavailable'}:{}),poolAttempts:attempts,quoteDiagnostics,missing:['Pool-specific reserves or withdrawal controls unavailable for returned configurations. Quote evidence: '+summarizeQuoteDiagnostics(quoteDiagnostics).reason+'. A missing quote is not proof that all routes are unsellable.']};
    })();
-   const data=await Promise.race([work,deadline]);if(data.observation)cache.set(id,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return data;
+   const data=await Promise.race([work,deadline]);if(data.observation?.accountEvidence?.length){try{data.accountRegistryPersistence=await traceSpan('account_registry_append',()=>createAccountEvidenceStore().append(mint,data.observation.accountEvidence,{signal:controller.signal}));}catch{traceEvent('account_registry_append_unconfirmed');data.accountRegistryPersistence={status:'unconfirmed',riskOrCoverageInferred:false};}}if(data.observation)cache.set(id,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return data;
   }finally{clearTimeout(timer);controller.abort();}
  };
  try{
