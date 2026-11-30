@@ -1,3 +1,4 @@
+import {applicableMintControls} from './sharedMintControlEvidence.mjs';
 import {sharedAccountEvidence,reconcileHolderAccountFacts} from './sharedAccountEvidence.mjs';
 import {historicalJupiterLockAllocations} from './jupiterLockAllocationPresentation.mjs';
 import {isFreshEvidence} from './evidenceFreshnessV1.mjs';
@@ -17,11 +18,11 @@ const assessment=(id,components,flags=[],missing=[],metrics={})=>({version:'2.0'
  * Unknown criteria never generate safety credit or shrink the denominator.
  * A limited risk floor is never labelled low risk or a complete rating. */
 export function practicalAssessmentV2({result,extensions,workerEvidence,creatorEvidence,concentration,currentLiquidity,currentCreator,reportedLiquidity,now=Date.now()}={}){
- const mint=result?.mint,registry=sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,accountFacts:concentration?.accountEvidence||[],creatorRoleObservations:[workerEvidence?.version==='1.1'&&workerEvidence.mint===mint?workerEvidence.investigation:null],now});
+ const mint=result?.mint,registry=sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,extensions,accountFacts:concentration?.accountEvidence||[],creatorRoleObservations:[workerEvidence?.version==='1.1'&&workerEvidence.mint===mint?workerEvidence.investigation:null],now});
  if(concentration?.sampledWalletObservation)concentration={...concentration,sampledWalletObservation:reconcileHolderAccountFacts(concentration.sampledWalletObservation,registry,{now})};
  const same=x=>!!mint&&x?.mint===mint;
  const bridge=workerEvidence?.version==='1.1'&&same(workerEvidence)?workerEvidence:null;
- const ext=same(extensions)?extensions:null;
+ const ext=registry.security?.extensionEvidence||(same(extensions)?extensions:null);
  const security=assessSecurityV2({tokenProgram:result?.tokenProgram,authoritiesParsed:result?.authorityDetailsStatus==='available'&&(!result?.observedAt||fresh(result.observedAt,now,'mint_authorities')),mintAuthority:result?.mintAuthority,freezeAuthority:result?.freezeAuthority,extensions:ext,now});
  security.metrics={transferFee:ext?.transferFee,program:result?.tokenProgram,observedAt:ext?.observedAt||result?.observedAt,scope:security.scope,configuredFeePct:ext?.transferFee?.effectiveFee?.percentage};
  const sampled=same(concentration)&&fresh(concentration.sampledWalletObservation?.observedAt,now)&&concentration.sampledWalletObservation?.version===2&&concentration.sampledWalletObservation.atomicSubset===true&&Number.isSafeInteger(concentration.sampledWalletObservation.contextSlots?.mint)&&concentration.sampledWalletObservation.contextSlots.mint===concentration.sampledWalletObservation.contextSlots.sampledAccounts&&Number.isSafeInteger(concentration.sampledWalletObservation.eligibleWallets)&&concentration.sampledWalletObservation.eligibleWallets>=0&&concentration.sampledWalletObservation.eligibleWallets<=20?concentration.sampledWalletObservation:null;
@@ -62,7 +63,8 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  const liquidity=assessment('liquidity_quality_safety',[part('exit_cost_and_depth',50,depth,depth!==null),part('current_lp_withdrawal_exposure',35,withdrawalVerified?35*ramp(withdrawal,1,20):null,withdrawalVerified),part('reserve_valuation_buffer',15,ratio===null?null:15*(1-ramp(ratio,2,20)),ratio!==null)],l?.flags||[],l?.limitations||['Current protocol-specific liquidity calculation unavailable; reserve observations alone are insufficient.'],l?{provider:l.provider,quoteSource:l.protocol==='alchemy_executable_routes'?'Alchemy swap quote API':'Protocol calculation',routingService:l.protocol==='alchemy_executable_routes'?'Provider-selected route':'Direct assessed pool',routePoolAddresses:[...new Set((l.referenceQuotes||[]).flatMap(q=>q.routePoolAddresses||[]))],pool:l.pool,observedAt:l.observedAt,slot:l.slot,protocol:l.protocol,baseReserveRaw:l.baseReserveRaw,quoteReserveRaw:l.quoteReserveRaw,baseDecimals:l.baseDecimals,quotes:l.referenceQuotes,liquidityToFullyDilutedValuePct:ratio,maxCurrentWithdrawalPct:withdrawal,lpHolders:l.withdrawal?.lpHolders,scope:l.valuationDefinition}:{});
  // Registry identities remain inspectable even when executable quotes or
  // withdrawal controls are unavailable; they grant no liquidity risk/coverage.
- liquidity.metrics.poolVaultIdentities=registry.accounts.map(r=>({mint:r.mint,pool:r.pool,tokenAccount:r.tokenAccount,authority:r.authority,protocol:r.protocol,rawBalance:r.rawBalance,slot:r.slot,observedAt:r.observedAt,withdrawalConditionsVerified:false,beneficialOwnershipVerified:false}));
+ liquidity.metrics.identityMint=mint;liquidity.metrics.identityAsOf=now;
+ liquidity.metrics.poolVaultIdentities=registry.accounts.map(r=>({...r,withdrawalConditionsVerified:false,beneficialOwnershipVerified:false}));
  if(l&&!withdrawalVerified)liquidity.missing.push('LP custody and actual withdrawal rights are unverified; a small outstanding claim is not proof of locking or control safety.');
  liquidity.flags.push(...calibratedFlags({quotes:l?.referenceQuotes||[]}).filter(f=>f.id.startsWith('reference_exit_')));
  holder.flags.push(...calibratedFlags({share:severityShare,quotes:l?.referenceQuotes||[]}).filter(f=>f.id==='concentration_liquidity_interaction'));
@@ -114,5 +116,9 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  const values=Object.values(scores),{coveragePct,riskScore}=aggregateRisk(scores);
  const flags=values.flatMap(a=>a.flags.map(f=>({...f,attribute:a.attribute}))).sort((a,b)=>({critical:0,high:1,information:2}[a.severity]??3)-({critical:0,high:1,information:2}[b.severity]??3));
  const reliable=coveragePct>=80&&values.every(a=>a.coveragePct>=50)&&liquidity.coveragePct===100&&security.coveragePct===100;
+ security.metrics.sharedMintControls=registry.security;
+ holder.metrics.sharedMintControls=applicableMintControls(registry.security,{mint,slot:sampled?.contextSlots?.sampledAccounts,observedAt:sampled?.observedAt,now});
+ liquidity.metrics.sharedMintControls=applicableMintControls(registry.security,{mint,slot:l?.slot??currentLiquidity?.slot??liquidity.metrics.poolVaultIdentities[0]?.slot,observedAt:l?.observedAt??currentLiquidity?.observedAt??liquidity.metrics.poolVaultIdentities[0]?.observedAt,now});
+ creator.metrics.sharedMintControls=applicableMintControls(registry.security,{mint,slot:currentCreator?.slot,observedAt:currentCreator?.observedAt,now});
  return {version:'2.0',sharedEvidenceRegistry:registry,methodologyVersion:RISK_METHODOLOGY_VERSION,weights:RISK_WEIGHTS,maturity:tokenMaturity({mint,attribution:currentAttribution?.attribution||c?.attribution,now}),criticalRisk:flags.some(f=>f.severity==='critical'),mint,scores,riskScore,coveragePct,flags,status:reliable?'bounded_assessment':'limited_assessment',complete:values.every(a=>a.coveragePct===100),riskDirection:'Higher means more observed risk. Missing evidence is not evidence of safety.',unresolved:values.flatMap(a=>a.missing.map(detail=>({attribute:a.attribute,detail}))),calibration:'Control-policy and protocol-math validation; product calibration is reported separately.'};
 }

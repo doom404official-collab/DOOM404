@@ -15,7 +15,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const budgetController=new AbortController(),signal=parentSignal?AbortSignal.any([parentSignal,budgetController.signal]):budgetController.signal;
  let deadlineTimer;const deadline=new Promise((_,reject)=>{deadlineTimer=setTimeout(()=>{budgetController.abort();reject(Object.assign(abortError(),{code:'SCAN_COMPLETION_DEADLINE'}));},completionBudgetMs);});
  // Every transport, including non-cooperative injected adapters, has a finite race.
- const scheduleRead=createScanReadScheduler({read,signal});
+ const scheduleRead=createScanReadScheduler({read:async(path,options)=>{const value=await read(path,options);if(path.startsWith('/api/token-current?')&&value?.mint===mint)launchDeep();return value;},signal,joinDeadlineMs:Date.now()+completionBudgetMs});
  const boundedRead=path=>Promise.race([scheduleRead(path),deadline]);
  const started=now(),stages={},stageReasons={},snapshot={result:null,extensions:null,concentration:null,creatorEvidence:null,liquidity:null,currentLiquidity:null,currentCreator:null,workerEvidence:null,historicalHolders:null,verifiedHolderEnvelope:null,holderEvidenceState:'unknown'},timing={acknowledgementMs:null,stages:[]};
  const timers=new Set();
@@ -37,7 +37,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   try{const assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
   return {initial:critical||holders,decision:critical||holders&&depth};
  };
- const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,accountFacts:snapshot.concentration?.accountEvidence||[],creatorRoleObservations:[snapshot.investigationState,snapshot.workerEvidence?.version==='1.1'&&snapshot.workerEvidence.mint===mint?snapshot.workerEvidence.investigation:null]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
+ const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,extensions:snapshot.extensions,accountFacts:snapshot.concentration?.accountEvidence||[],creatorRoleObservations:[snapshot.investigationState,snapshot.workerEvidence?.version==='1.1'&&snapshot.workerEvidence.mint===mint?snapshot.workerEvidence.investigation:null]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
  const publish=()=>{
   if(signal?.aborted||closed)return;
   harmonize();const ready=readiness();
@@ -54,7 +54,18 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const get=(path)=>boundedRead(path+(path.includes('?')?'&':'?')+'mint='+encodeURIComponent(mint));
  // At most three admitted source reads run concurrently. Token-2022 resolution
  // waits for mint; pool calculation waits only for market discovery.
- const mintTask=task('mint_security',()=>get('/api/token-current'),value=>{snapshot.result=value;snapshot.extensions=value.currentExtensions||null;timing.firstEvidenceMs=Math.round(now()-started);});
+ let deep=null;
+ const launchDeep=()=>{if(deep)return deep;deep=task('bounded_history',async()=>{
+   let investigation=await get('/api/token-investigation?run=1&dashboard=1');
+   // A second client can join an already admitted worker. Short initial reads
+   // avoid adding five seconds to a nearly completed report; later polling is
+   // bounded at the existing interval and never starts another worker.
+   let polls=0;
+   while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(polls++<4?1000:5000);check();investigation=await get('/api/token-investigation');}
+   return investigation;
+  },value=>{snapshot.investigationState=value;});
+  void deep.catch(()=>{});return deep;};
+ const mintTask=task('mint_security',()=>get('/api/token-current'),value=>{snapshot.result=value;snapshot.extensions=value.currentExtensions||null;timing.firstEvidenceMs=Math.round(now()-started);if(value)launchDeep();});
  const holderTask=task('holder_classification',()=>get('/api/token-concentration'),value=>{snapshot.concentration=value;});
  const creatorTask=task('cached_creator_attribution',()=>get('/api/creator-evidence'),value=>{snapshot.creatorEvidence=value;});
  const dashboardTask=task('retained_evidence',()=>get('/api/scoring-evidence'),value=>{snapshot.workerEvidence=value;});
@@ -106,16 +117,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // Once mint identity is verified, start the independent bounded history.
   // It uses the same three-slot scheduler and durable admission as every source;
   // initial publication and report storage never wait for this task.
-  const deep=task('bounded_history',async()=>{
-   let investigation=await get('/api/token-investigation?run=1&dashboard=1');
-   // A second client can join an already admitted worker. Short initial reads
-   // avoid adding five seconds to a nearly completed report; later polling is
-   // bounded at the existing interval and never starts another worker.
-   let polls=0;
-   while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(polls++<4?1000:5000);check();investigation=await get('/api/token-investigation');}
-   return investigation;
-  },value=>{snapshot.investigationState=value;});
-  void deep.catch(()=>{});
+  launchDeep();
   await Promise.race([initialReady,allInitial,pause(Math.max(0,initialBudgetMs-(now()-started)))]);check();
   published=true;timing.initialReportMs=Math.round(now()-started);
   await Promise.race([onInitial({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:readiness().decision}}),deadline]);

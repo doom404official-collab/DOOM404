@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createScanReadScheduler} from '../lib/scanReadScheduler.mjs';
+import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
+const flush=()=>new Promise(r=>setImmediate(r));
+const denied=(code='DUPLICATE')=>Object.assign(Error(code),{status:429,code,retryAfterSeconds:1});
+test('recorded five duplicate denials join after leader commits273ms later, under original deadline',async t=>{
+ t.mock.timers.enable({apis:['Date','setTimeout'],now:0});
+ const path='/api/token-investigation?run=1&dashboard=1&mint=fixture',seen=[],latencies=[196,188,304,174,348],leaderCompletion=5483;
+ const schedule=createScanReadScheduler({joinDeadlineMs:10000,read:async p=>{seen.push({path:p,at:Date.now()});const i=seen.length-1;if(i<latencies.length){await new Promise(r=>setTimeout(r,latencies[i]));throw denied();}assert.ok(Date.now()>=leaderCompletion);return {status:'investigation_completed'};}});
+ const work=schedule(path);await flush();
+ for(const latency of latencies){t.mock.timers.tick(latency);await flush();t.mock.timers.tick(1000);await flush();}
+ assert.equal((await work).status,'investigation_completed');assert.equal(seen.length,6);assert.equal(new Set(seen.map(r=>r.path)).size,1);assert.equal(seen[4].at+latencies[4]+273,leaderCompletion);
+ for(let i=1;i<seen.length;i++)assert.ok(seen[i].at>=seen[i-1].at+latencies[i-1]+1000);
+});
+test('worker duplicate deadline never dispatches a retry beyond its budget',async t=>{t.mock.timers.enable({apis:['Date','setTimeout'],now:0});let calls=0;const schedule=createScanReadScheduler({joinDeadlineMs:2500,read:async()=>{calls++;throw denied();}});const failed=assert.rejects(schedule('/api/token-investigation?run=1'),{code:'DUPLICATE'});await flush();t.mock.timers.tick(1000);await flush();t.mock.timers.tick(1000);await flush();await failed;assert.equal(calls,3);t.mock.timers.tick(10000);await flush();assert.equal(calls,3);});
+for(const code of ['CONCURRENT_LIMIT','RATE_LIMIT'])test(`nonduplicate denial keeps finite bound: ${code}`,async t=>{t.mock.timers.enable({apis:['Date','setTimeout'],now:0});let calls=0;const s=createScanReadScheduler({joinDeadlineMs:60000,read:async()=>{calls++;throw denied(code);}}),failed=assert.rejects(s('/api/token-investigation?run=1'),{code});await flush();for(let i=0;i<5;i++){t.mock.timers.tick(1000);await flush();}await failed;assert.equal(calls,code==='RATE_LIMIT'?2:5);});
+test('verified mint queues worker before freed slot is consumed by pending noncritical reads',async()=>{let releaseMint;const mint='fixture',seen=[],mintRead=new Promise(r=>releaseMint=r),controller=new AbortController();const work=runStagedTokenScan({mint,signal:controller.signal,read:async path=>{seen.push(new URL(path,'https://fixture.invalid').pathname);if(path.startsWith('/api/token-current'))return mintRead;return new Promise(()=>{});}});await flush();assert.equal(seen.length,3);releaseMint({mint,tokenProgram:'spl-token'});await flush();const workerFirst=seen[3];controller.abort();await assert.rejects(work,{name:'AbortError'});assert.equal(workerFirst,'/api/token-investigation');});
+test('market and current evidence complete while the earlier worker remains pending',async()=>{let releaseWorker,marketRead=false,creatorRead=false;const mint='fixture',held=new Promise(r=>releaseWorker=r);const work=runStagedTokenScan({mint,read:async path=>{if(path.startsWith('/api/token-investigation?run=1'))return held;if(path.startsWith('/api/token-liquidity')){marketRead=true;return{mint,pools:[]};}if(path.startsWith('/api/current-creator'))creatorRead=true;return{mint,tokenProgram:'spl-token'};}});for(let i=0;i<5;i++)await flush();const independent=marketRead&&creatorRead;releaseWorker({mint,status:'investigation_completed'});await work;assert.equal(independent,true);});

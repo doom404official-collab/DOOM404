@@ -20,7 +20,6 @@ test("liquidity and current intelligence are independent of historical inspectio
   assert.match(page,/liquidityRefreshing/);
   assert.match(staged,/const marketTask=task\('market_pool_discovery'/);
   assert.match(staged,/const liquidityTask=task\('reference_sales'/);
-  assert.ok(staged.indexOf("const liquidityTask")<staged.indexOf("const deep=task"));
   assert.match(staged,/onInitial\(\{\.\.\.snapshot/);
   assert.match(page,/updateReport\(activeReportId,props\)/);
   assert.match(liquidity,/provider: "DexScreener"/);
