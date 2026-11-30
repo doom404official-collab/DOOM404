@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {PublicKey} from '@solana/web3.js';
+import bs58 from 'bs58';
 import {ScannerDenied} from './scannerRequestContext.mjs';
 
 const address=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
@@ -13,6 +14,17 @@ const headerSlice=options=>options?.dataSlice===undefined?null:
  keys(options.dataSlice,['offset','length'])&&options.dataSlice.offset===0&&options.dataSlice.length===64&&options.encoding==='base64'?{offset:0,length:64}:false;
 const fail=code=>{throw Object.assign(Error(code),{code});};
 export const REFERENCE_DOWNLOAD_LIMITS=Object.freeze({operations:8,responseBytes:2000000,totalRawBytes:4000000,deadlineMs:33000});
+// Engineering metadata lookup contract only; these layout facts establish no
+// pool safety, creator role or runtime scoring eligibility. Pinned MIT SDK:
+// MeteoraAg/dynamic-bonding-curve-sdk@cb789c05b152c6aef575a73ff5c391ff1b6dc25b
+// packages/dynamic-bonding-curve/src/services/state.ts
+// (8eea759487f995dfa2b191b9b4543edfbfbdd7e1) and
+// packages/dynamic-bonding-curve/src/idl/dynamic-bonding-curve/idl.json
+// (5a2589a932b420c090664fc4150417d58025b289).
+export const REFERENCE_DBC_METADATA_CONTRACT=Object.freeze({program:'dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN',dataSize:424,mintOffset:136,sliceBytes:32,maxAccounts:128,responseBytes:65536,discriminators:Object.freeze(['cmrfVvtHrjd','gnXMCshfb9U'])});
+function dbcMetadataPrefix(value){
+ try{if(typeof value!=='string'||value.length<1||value.length>3)return null;const bytes=Buffer.from(bs58.decode(value));return bytes.length>=1&&bytes.length<=2&&bs58.encode(bytes)===value?bytes:null;}catch{return null;}
+}
 export function engineeringReferenceEnabled(env){
  return env.VERCEL==='1'&&env.VERCEL_ENV==='preview'&&env.VERCEL_PROJECT_ID==='prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e'&&env.VERCEL_GIT_COMMIT_REF==='integration/glitch-app-main-20261118'&&env.GLITCH_SCANNER_CAPACITY_MODE==='provider'&&env.GLITCH_SCANNER_CAPACITY_CHANNEL==='engineering';
 }
@@ -34,6 +46,10 @@ export function normalizeReferenceOperations(operations){
    if(!address(target)||op.params.length!==2||!keys(options,['limit','sortOrder','paginationToken','transactionDetails','commitment','encoding','maxSupportedTransactionVersion','filters'])||options.transactionDetails&&options.transactionDetails!=='full'||options.commitment&&options.commitment!=='finalized'||options.encoding&&options.encoding!=='jsonParsed'||options.maxSupportedTransactionVersion!==undefined&&![0,1].includes(options.maxSupportedTransactionVersion)||options.filters!==undefined&&(!keys(options.filters,['status'])||options.filters.status!=='succeeded'))fail('INVALID_REFERENCE_INDEXED_PAGE');
    const limit=options.limit??4;if(!Number.isInteger(limit)||limit<1||limit>12||!['asc','desc'].includes(options.sortOrder||'asc')||options.paginationToken!==undefined&&(typeof options.paginationToken!=='string'||!options.paginationToken.length||options.paginationToken.length>2048))fail('INVALID_REFERENCE_INDEXED_PAGE');
    params=[target,{transactionDetails:'full',sortOrder:options.sortOrder||'asc',limit,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:options.maxSupportedTransactionVersion??1,filters:{status:'succeeded'},...(options.paginationToken?{paginationToken:options.paginationToken}:{})}];
+  }else if(op.method==='getProgramAccounts'){
+   const c=REFERENCE_DBC_METADATA_CONTRACT,f=options?.filters;
+   if(target!==c.program||!canonicalAddress(target)||op.params.length!==2||!keys(options,['encoding','commitment','withContext','dataSlice','filters'])||options.encoding!=='base64'||options.commitment!=='finalized'||options.withContext!==true||!keys(options.dataSlice,['offset','length'])||options.dataSlice.offset!==c.mintOffset||options.dataSlice.length!==c.sliceBytes||!Array.isArray(f)||f.length!==3||!keys(f[0],['dataSize'])||f[0].dataSize!==c.dataSize||!keys(f[1],['memcmp'])||!keys(f[1].memcmp,['offset','bytes'])||f[1].memcmp.offset!==0||!c.discriminators.includes(f[1].memcmp.bytes)||!keys(f[2],['memcmp'])||!keys(f[2].memcmp,['offset','bytes'])||f[2].memcmp.offset!==c.mintOffset||!dbcMetadataPrefix(f[2].memcmp.bytes))fail('INVALID_REFERENCE_PROGRAM_METADATA');
+   params=[target,{encoding:'base64',commitment:'finalized',withContext:true,dataSlice:{offset:c.mintOffset,length:c.sliceBytes},filters:[{dataSize:c.dataSize},{memcmp:{offset:0,bytes:f[1].memcmp.bytes}},{memcmp:{offset:c.mintOffset,bytes:f[2].memcmp.bytes}}]}];
   }else if(op.method==='getMultipleAccounts'){
    if(!Array.isArray(target)||target.length<1||target.length>100||target.some(x=>!canonicalAddress(x))||new Set(target).size!==target.length||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment','dataSlice'])||options?.commitment!==undefined&&options.commitment!=='finalized'||options?.encoding!==undefined&&!['base64','jsonParsed'].includes(options.encoding)||headerSlice(options)===false)fail('INVALID_REFERENCE_ACCOUNT_BATCH');
    params=[[...target],{encoding:options?.encoding??'base64',commitment:'finalized',...(headerSlice(options)?{dataSlice:headerSlice(options)}:{})}];
@@ -53,6 +69,7 @@ export function normalizeReferenceOperations(operations){
  * values must remain exact for the independent Python/decimal review. */
 export async function readCompleteReferenceResponse(response,{id,operation,signal,maxBytes=REFERENCE_DOWNLOAD_LIMITS.responseBytes}={}){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>REFERENCE_DOWNLOAD_LIMITS.responseBytes)fail('INVALID_REFERENCE_BYTE_LIMIT');
+ if(operation?.method==='getProgramAccounts')maxBytes=Math.min(maxBytes,REFERENCE_DBC_METADATA_CONTRACT.responseBytes);
  if(response?.status===429){const n=Number(response.headers.get('retry-after'));throw new ScannerDenied('REFERENCE_PROVIDER_THROTTLED',429,Number.isFinite(n)&&n>=1&&n<=60?Math.ceil(n):5);}
  if(!response?.ok)throw new ScannerDenied('REFERENCE_PROVIDER_UNAVAILABLE',503,5);
  const reader=response.body?.getReader();if(!reader)fail('REFERENCE_BODY_MISSING');
@@ -69,6 +86,17 @@ export async function readCompleteReferenceResponse(response,{id,operation,signa
  if(operation.method==='getSignaturesForAddress'&&(!Array.isArray(result)||result.length>operation.params[1].limit||result.some(x=>!signature(x?.signature)||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x,'err'))))fail('REFERENCE_SIGNATURE_PAGE_INVALID');
  if(operation.method==='getTransactionsForAddress'&&(!Array.isArray(result?.data)||result.data.length>operation.params[1].limit||result.data.some(x=>!signature(x?.transaction?.signatures?.[0])||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x.meta||{},'err'))))fail('REFERENCE_INDEXED_PAGE_INVALID');
  if(operation.method==='getMultipleAccounts'&&(!plain(result)||!plain(result.context)||!Number.isSafeInteger(result.context.slot)||result.context.slot<0||!Array.isArray(result.value)||result.value.length!==operation.params[0].length||result.value.some(x=>x!==null&&!plain(x))))fail('REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE');
+ if(operation.method==='getProgramAccounts'){
+  const c=REFERENCE_DBC_METADATA_CONTRACT,normalized=normalizeReferenceOperations([operation])[0],prefix=dbcMetadataPrefix(normalized.params[1].filters[2].memcmp.bytes),seen=new Set();
+  if(!keys(result,['context','value'])||!keys(result.context,['slot','apiVersion'])||!Number.isSafeInteger(result.context.slot)||result.context.slot<0||!Array.isArray(result.value)||result.value.length>c.maxAccounts)fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
+  for(const row of result.value){
+   const a=row?.account,data=a?.data;
+   if(!keys(row,['pubkey','account'])||!canonicalAddress(row.pubkey)||seen.has(row.pubkey)||!keys(a,['lamports','data','owner','executable','rentEpoch','space'])||a.owner!==c.program||a.executable!==false||a.space!==c.dataSize||!Array.isArray(data)||data.length!==2||data[1]!=='base64'||typeof data[0]!=='string')fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
+   const bytes=Buffer.from(data[0],'base64');
+   if(bytes.length!==c.sliceBytes||bytes.toString('base64')!==data[0]||!bytes.subarray(0,prefix.length).equals(prefix))fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
+   seen.add(row.pubkey);
+  }
+ }
  return {rawRpcUtf8,rawBytes:size,sha256:createHash('sha256').update(rawRpcUtf8).digest('hex'),available:result!==null};
 }
 
