@@ -2,6 +2,7 @@ import {sharedAccountEvidence,reconcileHolderAccountFacts} from './sharedAccount
 import {scanPresentationState} from './scanPresentationState.mjs';
 import {assessmentDisplay} from './evidenceHudPresentation.mjs';
 import {createScanReadScheduler} from './scanReadScheduler.mjs';
+import {needsHolderCandidateExpansion} from './holderExpansionPolicy.mjs';
 import {practicalAssessmentV2} from './practicalScoringV2.mjs';
 import {traderFindings,findingCounts} from './traderRiskExplanations.mjs';
 const abortError=()=>Object.assign(Error('Inspection cancelled'),{name:'AbortError'});
@@ -49,7 +50,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   finally{timing.stages.push({name,startedMs:Math.round(start-started),durationMs:Math.round(now()-start),status:stages[name]});publish();}
  }
  const get=(path)=>boundedRead(path+(path.includes('?')?'&':'?')+'mint='+encodeURIComponent(mint));
- // At most six admitted source reads run concurrently. Token-2022 resolution
+ // At most three admitted source reads run concurrently. Token-2022 resolution
  // waits for mint; pool calculation waits only for market discovery.
  const mintTask=task('mint_security',()=>get('/api/token-current'),value=>{snapshot.result=value;snapshot.extensions=value.currentExtensions||null;timing.firstEvidenceMs=Math.round(now()-started);});
  const holderTask=task('holder_classification',()=>get('/api/token-concentration'),value=>{snapshot.concentration=value;});
@@ -86,7 +87,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  try{
   await mintTask;check();if(!snapshot.result)throw mintFailure||Error('CURRENT_MINT_UNAVAILABLE');
   // Once mint identity is verified, start the independent bounded history.
-  // It uses the same six-slot scheduler and durable admission as every source;
+  // It uses the same three-slot scheduler and durable admission as every source;
   // initial publication and report storage never wait for this task.
   const deep=task('bounded_history',async()=>{
    let investigation=await get('/api/token-investigation?run=1&dashboard=1');
@@ -106,7 +107,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   const holderViews=Promise.allSettled([
    task('retained_holder_relationships',()=>get('/api/holder-scan-status'),value=>{snapshot.historicalHolders=value?.scan?.mint===mint?value.scan:null;}),
    task('retained_holder_assessment',()=>get('/api/holder-assessment'),value=>{snapshot.verifiedHolderEnvelope=value?.assessment?value:null;snapshot.holderEvidenceState=value?.assessment?'ready':'unknown';}),
-   task('extended_holder_sample',()=>get('/api/token-concentration?extend=1'),value=>{if(value?.sampledWalletObservation)snapshot.concentration=value;})
+   task('extended_holder_sample',()=>needsHolderCandidateExpansion({mint,sample:snapshot.concentration?.sampledWalletObservation})?get('/api/token-concentration?extend=1'):Promise.resolve(null),value=>{if(value?.sampledWalletObservation)snapshot.concentration=value;})
   ]);
   await Promise.allSettled([allInitial,deep,holderViews]);check();
   // Exactly one final read-back after worker completion; no new worker on reload.

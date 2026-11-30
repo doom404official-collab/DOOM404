@@ -5,20 +5,21 @@ import assert from 'node:assert/strict';
 import {reconcileHolderSnapshot} from '../lib/reconcileHolderSnapshot.mjs';
 import {readFileSync} from 'node:fs';
 import {hasAlignedConcentrationContext,withConcentrationContext} from '../lib/concentrationContext.mjs';
+import {classifyHolderAllocations} from '../lib/holderAllocationClassification.mjs';
 import {summarizeResolvedTokenAccounts} from '../lib/tokenAccountOwnership.js';
 import {adaptDashboardEvidence} from '../lib/glitchDashboardEvidenceV11.mjs';
 import {buildDecisionSummary} from '../lib/decisionSummary.js';
 import {selectTokenInsights} from '../lib/tokenInsights.js';
 import {assessTokenEvidence} from '../lib/tokenAssessmentV11.js';
-const mint='7'.repeat(32),now=Date.parse('2026-11-23T10:00:00Z'),updatedAt=new Date(now).toISOString();
+const mint='Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump',now=Date.parse('2026-11-23T10:00:00Z'),updatedAt=new Date(now).toISOString();
 const source=withScannerAdmissionFixture(readFileSync(new URL('../app/api/token-concentration/route.js',import.meta.url),'utf8'));
 // Execute the actual route body; substitute imports only, never invoke real RPC.
-const buildRoute=new Function('createAccountEvidenceStore','traceEvent','createScannerScopedFetch','NextResponse','PublicKey','createReliableConnection','summarizeResolvedTokenAccounts','hasAlignedConcentrationContext','withProviderUsage',source.replace(/^import .*;\n/gm,'').replace('export const dynamic','const dynamic').replace('export async function GET','async function GET')+'\nreturn GET;');
+const buildRoute=new Function('createAccountEvidenceStore','traceEvent','createScannerScopedFetch','NextResponse','PublicKey','createReliableConnection','summarizeResolvedTokenAccounts','classifyHolderAllocations','hasAlignedConcentrationContext','withProviderUsage',source.replace(/^import .*;\n/gm,'').replace('export const dynamic','const dynamic').replace('export async function GET','async function GET')+'\nreturn GET;');
 async function observe(supply=100,largestSlot,supplySlot){
  if(arguments.length<2)largestSlot=100;if(arguments.length<3)supplySlot=100;
  let calls=0;class PublicKey{constructor(x){this.x=x;}toBase58(){return this.x;}toBytes(){return [];}static isOnCurve(){return true;}}
- const connection={getTokenLargestAccounts:async()=>{calls++;return {context:{slot:largestSlot},value:Array.from({length:20},(_,i)=>({address:new PublicKey('account'+i),amount:'3',uiAmountString:'3'}))};},getTokenSupply:async()=>{calls++;return {context:{slot:supplySlot},value:{amount:String(supply),decimals:0}};},getMultipleParsedAccounts:async keys=>{calls++;return {context:{slot:300},value:keys.map(()=>({data:{parsed:{type:'account',info:{owner:'synthetic-owner'}}}}))};}};
- const get=buildRoute(()=>({read:async()=>[]}),()=>{},createScannerScopedFetch,{json:(body,options)=>({body,options})},PublicKey,()=>connection,summarizeResolvedTokenAccounts,hasAlignedConcentrationContext,(fn,req)=>fn(req));
+ const connection={getTokenLargestAccounts:async()=>{calls++;return {context:{slot:largestSlot},value:Array.from({length:20},(_,i)=>({address:new PublicKey('account'+i),amount:'3',uiAmountString:'3'}))};},getTokenSupply:async()=>{assert.fail('Separate supply RPC must not be dispatched');},getMultipleParsedAccounts:async keys=>{calls++;return {context:{slot:supplySlot},value:[{owner:new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'),executable:false,data:{parsed:{type:'mint',info:{isInitialized:true,supply:String(supply),decimals:0}}}},...keys.slice(1).map(()=>({owner:new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'),executable:false,data:{parsed:{type:'account',info:{mint,owner:'synthetic-owner',tokenAmount:{amount:'3',decimals:0}}}}}))]};},getMultipleAccountsInfoAndContext:async keys=>{calls++;return {context:{slot:supplySlot},value:keys.map(()=>null)};}};
+ const get=buildRoute(()=>({read:async()=>[]}),()=>{},createScannerScopedFetch,{json:(body,options)=>({body,options})},PublicKey,()=>connection,summarizeResolvedTokenAccounts,classifyHolderAllocations,hasAlignedConcentrationContext,(fn,req)=>fn(req));
  const response=await get({url:'https://fixture.invalid/api/token-concentration?mint='+mint});assert.equal(calls,3);assert.equal(response.options.headers['Cache-Control'],'no-store');return response.body;
 }
 const adapt=concentration=>adaptDashboardEvidence({result:{mint},concentration,now});

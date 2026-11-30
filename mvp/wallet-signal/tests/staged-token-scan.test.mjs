@@ -58,12 +58,12 @@ test('hung transports terminate at the total pipeline deadline without late publ
  const a=adapter({'/api/token-investigation':()=>new Promise(()=>{})});let initial=false;
  const started=Date.now();await assert.rejects(runStagedTokenScan({mint,read:a.read,completionBudgetMs:30,onInitial:()=>{initial=true;}}),{name:'AbortError'});assert.equal(initial,true);assert.ok(Date.now()-started<1000);
 });
-test('initial and deep source concurrency stays below the existing eight-lease ceiling',async()=>{
+test('initial and deep sources fit three slots within the unchanged eight-lease client ceiling',async()=>{
  const {createScanReadScheduler}=await import('../lib/scanReadScheduler.mjs');let active=0,max=0;const held=[];
  const read=createScanReadScheduler({read:async path=>{active++;max=Math.max(max,active);await new Promise(r=>held.push(r));active--;return path;}});
- const work=Array.from({length:12},(_,i)=>read('/api/source-'+i));await new Promise(r=>setImmediate(r));assert.equal(max,6);
- for(let i=0;i<2;i++){for(const done of held.splice(0))done();await new Promise(r=>setImmediate(r));}
- for(const done of held.splice(0))done();await Promise.all(work);assert.equal(max,6);
+ const work=Array.from({length:12},(_,i)=>read('/api/source-'+i));await new Promise(r=>setImmediate(r));assert.equal(max,3);
+ for(let i=0;i<3;i++){for(const done of held.splice(0))done();await new Promise(r=>setImmediate(r));}
+ for(const done of held.splice(0))done();await Promise.all(work);assert.equal(max,3);
 });
 
 test('fatal mint admission failure preserves quota code and retry window without publishing an assessment',async()=>{const failure=Object.assign(Error('unavailable'),{code:'RATE_LIMIT',status:429,retryAfterSeconds:120});let published=0;await assert.rejects(runStagedTokenScan({mint:'test',read:async path=>{if(path.startsWith('/api/token-current'))throw failure;return{mint:'test'};},onInitial:()=>published++}),e=>e===failure&&e.code==='RATE_LIMIT'&&e.retryAfterSeconds===120);assert.equal(published,0);});
@@ -98,10 +98,10 @@ test('cross-tab render timing excludes reopened reports, interrupted runs and in
  for(const bad of [{submittedAtUnixMs:null},{renderedAtUnixMs:999999},{renderedAtUnixMs:1120001}])assert.equal(reportRenderTiming({...base,...bad}),null);
  assert.doesNotMatch(JSON.stringify(live),/mint|http|signature/);
 });
-test('report persistence failure drains early history rejection and prevents late updates',async()=>{
- const history=deferred(),a=adapter({'/api/token-investigation':()=>history.promise}),updates=[];
+test('report persistence failure drains early history rejection and prevents late updates',{timeout:2000},async()=>{
+ const history=deferred(),started=deferred(),a=adapter({'/api/token-investigation':()=>{started.resolve();return history.promise;}}),updates=[];
  const failure=Error('report storage unavailable');
- await assert.rejects(runStagedTokenScan({mint,read:a.read,onUpdate:s=>updates.push(s),onInitial:()=>{throw failure;}}),e=>e===failure);
+ await assert.rejects(runStagedTokenScan({mint,read:a.read,onUpdate:s=>updates.push(s),onInitial:async()=>{await started.promise;throw failure;}}),e=>e===failure);
  const count=updates.length;history.reject(Object.assign(Error('late abort'),{name:'AbortError'}));await new Promise(r=>setImmediate(r));
  assert.equal(updates.length,count);
 });
