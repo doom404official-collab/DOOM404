@@ -1,0 +1,317 @@
+{
+  "status": "FROZEN_BEFORE_ANY_CAPTURE",
+  "selectionSeed": "DOOM404-LAUNCH-20261130-89307e2-01",
+  "candidateRuntimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+  "selectionMethod": "Ascending SHA256(seed|stratum|mint) after exact address-only repository/report/forensic/capture exclusions; no history,creator,price,volume,balance,risk or outcome input. DBC metadata universe is pages1,2,3 declared before ranking.",
+  "snapshotProvenance": {
+    "pump": {
+      "url": "https://frontend-api-v3.pump.fun/coins?offset=0&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
+      "sha256": "9112054b3deaa33c177cbd081de737db22a5f0a7564d12101fd253240050be1a",
+      "bytes": 107919,
+      "localFileModifiedAtUtc": "2026-11-30T03:36:49.277943+00:00"
+    },
+    "pumpOlder": {
+      "url": "https://frontend-api-v3.pump.fun/coins?offset=1000&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
+      "sha256": "05bb0d6e8cd0efcaa5a4b33a161d9702f287cdae3d86eff74fe4cad423ba2657",
+      "bytes": 106071,
+      "localFileModifiedAtUtc": "2026-11-30T03:36:54.033487+00:00"
+    },
+    "dbc-page1": {
+      "url": "https://dbc.datapi.meteora.ag/pools?page=1&limit=50",
+      "sha256": "03678b06d67afb3e322634442086e8ada941cd7e0d8aa6af1e5b8b157affebfd",
+      "bytes": 6006,
+      "localFileModifiedAtUtc": "2026-11-30T04:00:10.571378+00:00"
+    },
+    "dbc": {
+      "url": "https://dbc.datapi.meteora.ag/pools?page=2&limit=50",
+      "sha256": "8d868e045ef25dc1773f819707282d92a8138f785bda4fa23fc0967029ce807b",
+      "bytes": 5919,
+      "localFileModifiedAtUtc": "2026-11-30T03:59:36.849883+00:00"
+    },
+    "dbc-page3": {
+      "url": "https://dbc.datapi.meteora.ag/pools?page=3&limit=50",
+      "sha256": "eeca8b0a8dfd39ad660b627dfeea0693c0ad4c7a2b66c4254c3807081ce5f7fb",
+      "bytes": 5928,
+      "localFileModifiedAtUtc": "2026-11-30T04:00:10.454010+00:00"
+    },
+    "launchlab": {
+      "url": "https://launch-mint-v1.raydium.io/get/list?sort=new",
+      "sha256": "c8ed5f5c27fc58b25a2d053edbc37a41dbf2a37b985511353167c7cef0f30086",
+      "bytes": 283426,
+      "localFileModifiedAtUtc": "2026-11-30T03:59:38.636184+00:00"
+    },
+    "general": {
+      "url": "https://api-v3.raydium.io/mint/list",
+      "sha256": "2c6b174fd7e3244f17ff724c3e2d5b2cf9979ba9acd1be921896bcd4a4113741",
+      "bytes": 77041,
+      "localFileModifiedAtUtc": "2026-11-30T03:59:36.719544+00:00"
+    }
+  },
+  "quotas": {
+    "Pump Token2022 current regular metadata": 2,
+    "Pump Token2022 holder-reward metadata": 2,
+    "Pump Token2022 older listing metadata": 2,
+    "Meteora DBC classic pool_type0 metadata": 4,
+    "Raydium LaunchLab classic metadata": 4,
+    "General classic SPL metadata": 3,
+    "General Token2022 metadata": 3
+  },
+  "eligibleCounts": {
+    "Pump Token2022 current regular metadata": 46,
+    "Pump Token2022 holder-reward metadata": 20,
+    "Pump Token2022 older listing metadata": 34,
+    "Meteora DBC classic pool_type0 metadata": 13,
+    "Raydium LaunchLab classic metadata": 39,
+    "General classic SPL metadata": 189,
+    "General Token2022 metadata": 26
+  },
+  "shortfall": {},
+  "sourceExclusion": {
+    "scope": "Identifier-only source/report/forensic/capture exclusions; no evidence decoding",
+    "files": 1478,
+    "bytes": 28531298,
+    "corpusDigest": "1598dbb707916ba9bbd650be00f8c17352f8cfff4b870237cac57ee56824f509"
+  },
+  "sourceExclusionFileSha256": "18b12cb57c38c9996863c4566c3ceacf7af4a4b3b4c9a77e290a466a462ff781",
+  "selectedMetadata": [
+    {
+      "mint": "DNcUJzPsgAVK6fDS5w5RBJFYq8iQnaRv7USz1B1Hpump",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 current regular metadata",
+      "sourceArtifact": "pump.json",
+      "hashRank": "0d14ed13a8c2d22766f419f2d3066335d6b90b84b1a878bf249e628979983aaf",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": false
+    },
+    {
+      "mint": "4HQqmLiS7yiXqK5d9V9kc7Vyfk55RLH2qAU47jrHpump",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 current regular metadata",
+      "sourceArtifact": "pump.json",
+      "hashRank": "141857821198d8543842c441a29f46522a3d9ce33422f241ec57a61a1cef25c1",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": false
+    },
+    {
+      "mint": "BQZaYngQcn38S4cQawvHtp4RuwDW3XAqr4E4eyZvgb9N",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 holder-reward metadata",
+      "sourceArtifact": "pumpOlder.json",
+      "hashRank": "0788b04331b3e5f4ccff7e6cb9ed3e466c462b3750be2a0e6d1c3a9db2bd3a77",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": true
+    },
+    {
+      "mint": "J21WwLodXbmoCGGitLFvJamzJsKRzgbQN6sfB9R66jKC",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 holder-reward metadata",
+      "sourceArtifact": "pumpOlder.json",
+      "hashRank": "1a500fae474e47da382c68ccf364a0c961268717479913d00b982526bd077484",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": true
+    },
+    {
+      "mint": "Df2tiHnXUperYYNF8Qrhm4ZeF2hyx3NQnG7ARPaNpump",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 older listing metadata",
+      "sourceArtifact": "pumpOlder.json",
+      "hashRank": "058d20a211c8b196a3a507b3d3f06f900138d0d855e4bd92037b43e4b5babe4e",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": false
+    },
+    {
+      "mint": "3wxbRDhWbuG9haLw1LLPeh6DeJo2kqWz6wsjinScR6bn",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "Pump.fun",
+      "stratum": "Pump Token2022 older listing metadata",
+      "sourceArtifact": "pumpOlder.json",
+      "hashRank": "0969514c7b15ad25df579eec1611cd315e54fbb007e7d49d46dbd283c7479d7f",
+      "metadataClaimsOnly": true,
+      "holderRewardMetadata": false
+    },
+    {
+      "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Meteora DBC",
+      "stratum": "Meteora DBC classic pool_type0 metadata",
+      "sourceArtifact": "dbc-page1.json",
+      "hashRank": "2cfcc2c3fb38cbe7a8aa2c198acacfadb43cc9d21a3cf2f748a6b95601996d09",
+      "metadataClaimsOnly": true,
+      "poolTypeMetadata": 0,
+      "programBasis": "Official DBC pool_type0 catalog mapping; onchain unverified"
+    },
+    {
+      "mint": "9PjjuX9Ru4kueRUEnzJSFLVeiZse4rmdvB8p8jMKkXAK",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Meteora DBC",
+      "stratum": "Meteora DBC classic pool_type0 metadata",
+      "sourceArtifact": "dbc-page3.json",
+      "hashRank": "309946a3a2cd06099644b671c5fb135bf9ee3ef697412321c7832b763e3c7b6d",
+      "metadataClaimsOnly": true,
+      "poolTypeMetadata": 0,
+      "programBasis": "Official DBC pool_type0 catalog mapping; onchain unverified"
+    },
+    {
+      "mint": "7oimxRTdabtrEBcKmX57v7jQhhRVXQ36Jh3ux4FRUBee",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Meteora DBC",
+      "stratum": "Meteora DBC classic pool_type0 metadata",
+      "sourceArtifact": "dbc.json",
+      "hashRank": "454335abbdc1901b72a9f89b49443c2efd9fcc268bddeecfe7e86e23006fad64",
+      "metadataClaimsOnly": true,
+      "poolTypeMetadata": 0,
+      "programBasis": "Official DBC pool_type0 catalog mapping; onchain unverified"
+    },
+    {
+      "mint": "9Y1g7W2q7a6Ro6boqrkHvkGQriZ8yTvj1N1XTose4444",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Meteora DBC",
+      "stratum": "Meteora DBC classic pool_type0 metadata",
+      "sourceArtifact": "dbc-page3.json",
+      "hashRank": "724865c80a80592ecee0bdb540ae6b7f0f35717e99301ae958c3702fb3cc72b2",
+      "metadataClaimsOnly": true,
+      "poolTypeMetadata": 0,
+      "programBasis": "Official DBC pool_type0 catalog mapping; onchain unverified"
+    },
+    {
+      "mint": "147F44QjboAhMFpNNube68PvtAESCPo1JtvSQv4MYt2c",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Raydium LaunchLab",
+      "stratum": "Raydium LaunchLab classic metadata",
+      "sourceArtifact": "launchlab.json",
+      "hashRank": "09bf32f34194d5ecb10c2ca3aab5506d06f73a6d781e739485baa7ae1de6efce",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "84ACPgFespwA8YsvSRVcZsjPZAYGLbTFvmwhdKHS5rC9",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Raydium LaunchLab",
+      "stratum": "Raydium LaunchLab classic metadata",
+      "sourceArtifact": "launchlab.json",
+      "hashRank": "0b357e8cfd095fec748ecdff8d9673eeba9e24aa2d227cc705b903721bf80b0b",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "Dv6V4rFKoE1n1W5CbLyA8q455j2ajSSBU5tczHMaHbcE",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Raydium LaunchLab",
+      "stratum": "Raydium LaunchLab classic metadata",
+      "sourceArtifact": "launchlab.json",
+      "hashRank": "0cdc407861e0d20a4ca8b6140077dd99ff46e2ede1b9af325a649622b708383c",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "2fqw2RFLuLyGZofwV8WnC56jqi96qZpSbYMQsG61SnXp",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "Raydium LaunchLab",
+      "stratum": "Raydium LaunchLab classic metadata",
+      "sourceArtifact": "launchlab.json",
+      "hashRank": "14f19712fe11678f4498de3fa121220fe8772c47da27d20b936a68af950af2d4",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "PRSMNsEPqhGVCH1TtWiJqPjJyh2cKrLostPZTNy1o5x",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General classic SPL metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "01f131631d84aa9609c76cc31a78a3d6466e4ecb8fbf0ff4020b05dbd5d4b264",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "PRAxfbouRoJ9yZqhyejEAH6RvjJ86Y82vfiZTBSM3xG",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General classic SPL metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "02788fe3a99f7cc1898a1e3dab36734811e28114e5f661c1bd68b73aadca17c7",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "FANTafPFBAt93BNJVpdu25pGPmca3RfwdsDsRrT3LX1r",
+      "catalogTokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General classic SPL metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "033ba86dd74ab4be4c6861e3e80ab622178806614a6f252704973f07cba2ab74",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "HQMYCZTDq9g3oZejDRUeQsFtLKgyfvBpD3yHaTnain3L",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General Token2022 metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "1178343d328bf99edb2d37ac006839eb13212c9e0652f72fee9158d9a35d6dbb",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "5fKr9joRHpioriGmMgRVFdmZge8EVUTbrWyxDVdSrcuG",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General Token2022 metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "19c23eca7169f7cca7fb632e88b686a09a2458aa2a1c0a084b017af6ac4904f7",
+      "metadataClaimsOnly": true
+    },
+    {
+      "mint": "NKEda5nHhNGgjrE9nDdMvaEmkmJ96qqxzBVZEcKmjSg",
+      "catalogTokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "protocolCatalog": "General Raydium mint catalog",
+      "stratum": "General Token2022 metadata",
+      "sourceArtifact": "general.json",
+      "hashRank": "20625e26b4db3e0f0d32b381b48c85166454890177d332f325840b8dde80ccc5",
+      "metadataClaimsOnly": true
+    }
+  ],
+  "mints": [
+    "DNcUJzPsgAVK6fDS5w5RBJFYq8iQnaRv7USz1B1Hpump",
+    "4HQqmLiS7yiXqK5d9V9kc7Vyfk55RLH2qAU47jrHpump",
+    "BQZaYngQcn38S4cQawvHtp4RuwDW3XAqr4E4eyZvgb9N",
+    "J21WwLodXbmoCGGitLFvJamzJsKRzgbQN6sfB9R66jKC",
+    "Df2tiHnXUperYYNF8Qrhm4ZeF2hyx3NQnG7ARPaNpump",
+    "3wxbRDhWbuG9haLw1LLPeh6DeJo2kqWz6wsjinScR6bn",
+    "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+    "9PjjuX9Ru4kueRUEnzJSFLVeiZse4rmdvB8p8jMKkXAK",
+    "7oimxRTdabtrEBcKmX57v7jQhhRVXQ36Jh3ux4FRUBee",
+    "9Y1g7W2q7a6Ro6boqrkHvkGQriZ8yTvj1N1XTose4444",
+    "147F44QjboAhMFpNNube68PvtAESCPo1JtvSQv4MYt2c",
+    "84ACPgFespwA8YsvSRVcZsjPZAYGLbTFvmwhdKHS5rC9",
+    "Dv6V4rFKoE1n1W5CbLyA8q455j2ajSSBU5tczHMaHbcE",
+    "2fqw2RFLuLyGZofwV8WnC56jqi96qZpSbYMQsG61SnXp",
+    "PRSMNsEPqhGVCH1TtWiJqPjJyh2cKrLostPZTNy1o5x",
+    "PRAxfbouRoJ9yZqhyejEAH6RvjJ86Y82vfiZTBSM3xG",
+    "FANTafPFBAt93BNJVpdu25pGPmca3RfwdsDsRrT3LX1r",
+    "HQMYCZTDq9g3oZejDRUeQsFtLKgyfvBpD3yHaTnain3L",
+    "5fKr9joRHpioriGmMgRVFdmZge8EVUTbrWyxDVdSrcuG",
+    "NKEda5nHhNGgjrE9nDdMvaEmkmJ96qqxzBVZEcKmjSg"
+  ],
+  "selectionFinalized": true,
+  "vaultIdentifierPreflight": {
+    "tables": 16,
+    "matchingRows": 0,
+    "observedAt": "2026-11-30T04:02:05.054463+00:00"
+  },
+  "blockchainProviderCalls": 0,
+  "scansPerformed": 0,
+  "historyOrAccountsInspected": false,
+  "warning": "Metadata catalog program/protocol/reward claims remain unverified until after all autonomous captures. No guarantee required event types exist.",
+  "currentWorkingSourceIdentifierCheck": "PASS0matches;workingdocsidenticalf69cb9e",
+  "captureProtocol": {
+    "runtimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "deploymentId": "dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB",
+    "attemptOrder": "All20first-passcold-evidence-namespace thenall20warm,sameorder",
+    "coldDefinition": "0priorrowsin16mintidentitytables;notguaranteedfunctioncoldstart",
+    "minimumStartSpacingSeconds": 12,
+    "captureAllFourAttributes": true,
+    "independentHistoriesOnlyAfterAll40Captures": true,
+    "failedAttemptsPreservedNoSubstitution": true,
+    "warmRetentionComparedByIdentity": true,
+    "fullRenderTargetMs": 10000
+  }
+}
