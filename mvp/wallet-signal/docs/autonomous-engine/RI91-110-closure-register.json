@@ -80,7 +80,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "FAILED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "Completed latestknownmintfullrenders3.984\u20138.794s;PAID6.936s/4.948swarm.43attempts42completed1interrupted;originalslow12.620s/11.403s/10.232s remain. No unconditional qualification fromcensored interruption orcachehit timings.",
+      "remainingLimitation": "Completed latestknownmintfullrenders3.984–8.794s;PAID6.936s/4.948swarm.43attempts42completed1interrupted;originalslow12.620s/11.403s/10.232s remain. No unconditional qualification fromcensored interruption orcachehit timings.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "FAILED"
     },
@@ -170,7 +170,7 @@
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984–8.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "BLOCKED"
     },
@@ -180,7 +180,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984–8.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "BLOCKED"
     },
@@ -190,7 +190,7 @@
       "priorFinalStatus": "Blocked with specific reason",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984–8.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     },
@@ -200,7 +200,7 @@
       "priorFinalStatus": "Partially complete",
       "finalStatus": "NOT VERIFIED",
       "acceptanceEvidence": "Exact15fCI46284149885:3342regression,31overlappingsecurity,actualPostgreSQL151capacity assertions,productionbuild,353browserchecks. Independent review remains separately scoped.",
-      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984\u20138.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
+      "remainingLimitation": "All20latestknownmintwarmreplays complete;43totalattempts,42fullrenders3.984–8.794s,1firstpassinterruption retainedwithseparateretry. Original40preserved. All42originaleventboundaries,20considerationboundaries and4newlyrecoveredcreatortradeboundaries corroborated.14/14transactionlocallaunchroles and20near-currentsecuritycontrolprojectionsmatch. Freshblindholdouts,guaranteedcoldworkerconditions andbroaderhistoricalholder/liquidity/control boundaries remainunqualified.",
       "statusScope": "Overall requirement remains open",
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     }
@@ -727,7 +727,7 @@
             "Bounded provider capacity for any justified new retrieval"
           ],
           "verificationResult": "NOT VERIFIED.35recipient instructions freshly rechecked; beneficial control/disposition/overlap remain unestablished.",
-          "latestVerificationEvidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057\u2013429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
+          "latestVerificationEvidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057–429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
         },
         {
           "gateNumber": 20,
@@ -891,7 +891,7 @@
       {
         "gate": "Fresh Helius capacity",
         "status": "PASSED",
-        "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8\u2013Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
+        "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8–Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
       },
       {
         "gate": "Launch-day capacity and credential continuity",
@@ -941,7 +941,7 @@
       {
         "gate": "ANSEM forensic closure",
         "status": "NOT VERIFIED",
-        "evidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057\u2013429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
+        "evidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057–429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
       },
       {
         "gate": "Basket original-eight reconstruction",
@@ -1287,7 +1287,7 @@
         "requirement": "Resolve ANSEM recipient control, actual disposition and original concentration overlap where evidence supports it; verify honest uncertainty otherwise.",
         "rootCause": "57receipts and7outflowdestination/authoritybindings establish transactionlocalauthorization and49.89Moutflows, not commonbeneficialcontrol or downstreammarketsale. Retained49.2307percentsnapshot now binds toslot474892015and same-readrawsupply; its largestaccount/owner differs fromall7destinations, but linkage to originalAndroidsnapshot remains unavailable.",
         "engineeringCorrection": "Preserve new exactslotconcentration evidence and7destinationcontrols separately from originalAndroidlinkage. Follow independentlyrecoverable downstreamsettlement/control evidence only; absentproof remains unknown, no transfersale conflation or doublecounted exposure.",
-        "independentEvidence": "Retained57finalizedreceipts;35recipient/22creatorboundaries;7authorizedoutflows49.89Mtokens atslots429359057\u20134293622195; independentlyverified destination/authoritybindings;49.2307percentsnapshot atslot474892015withrawsupply and distinctlargestaccount/owner. Further multihopbeneficialcontrol/marketsale proof and originalAndroidprovenance remain missing.",
+        "independentEvidence": "Retained57finalizedreceipts;35recipient/22creatorboundaries;7authorizedoutflows49.89Mtokens atslots429359057–4293622195; independentlyverified destination/authoritybindings;49.2307percentsnapshot atslot474892015withrawsupply and distinctlargestaccount/owner. Further multihopbeneficialcontrol/marketsale proof and originalAndroidprovenance remain missing.",
         "acceptanceCriteria": "Every asserted control or sale has independent binding proof; absent proof remains explicitly unassessed with accurate coverage; no owner/sale inference from transfer alone.",
         "dependencies": [
           "Recoverable control/settlement records",
@@ -1295,7 +1295,7 @@
           "Bounded provider capacity for any justified new retrieval"
         ],
         "verificationResult": "NOT VERIFIED fullforensicclosure. Bounded transactionlocalcontrol and retainedexactslotconcentration evidence improved; originalAndroidlinkage,multihopcommoncontrol,downstreammarketsettlement notestablished.",
-        "sourceRegisterEvidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057\u2013429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
+        "sourceRegisterEvidence": "57retainedreceipts corroborate35recipient/22creatorboundaries. Seven authorizedrecipientoutflows total49.89Mtokens atslots429359057–429362195;transactionlocalauthorization verified. Commonbeneficialcontrol,downstreammarketsettlement andoriginal49.23%overlapremainunestablished."
       },
       {
         "gateNumber": 20,
@@ -1320,7 +1320,7 @@
         "requirement": "Qualify completed-report restoration, evidence persistence and unchanged saved assessment across supported persistent browser sessions and multiple tokens.",
         "rootCause": "Priorengineeringmatrixoverinterpretedcross-session/device shorthand;noowner-mandatedcrossdeviceacceptanceestablished",
         "engineeringCorrection": "Documentactualsupportedpersistentbrowserlifecycle;nonewfeatureorcriterionwaiver",
-        "independentEvidence": "NativeChromiumExit with emptywindowlist followed by samepersistentprofile reopening;PAID+correctedsecurityreports \u00d75tabs=10/10exactassessmenttextmatches;timestamps/scores/coverage/criticalfindingsunchanged;providerdebitrows2984before/after and lastchargebound unchanged.",
+        "independentEvidence": "NativeChromiumExit with emptywindowlist followed by samepersistentprofile reopening;PAID+correctedsecurityreports ×5tabs=10/10exactassessmenttextmatches;timestamps/scores/coverage/criticalfindingsunchanged;providerdebitrows2984before/after and lastchargebound unchanged.",
         "acceptanceCriteria": "Requestedpersistentbrowsercross-sessionreopenreturnsidenticalsavedassessmentwithzero providerdebits;verified10/10",
         "dependencies": [],
         "verificationResult": "Supportedcrosssessionlifecycle independentlyPASS:cleanChromiumExit/emptywindowlist/persistentprofilereopen;PAID+correctedsecurityall5tabs,10/10exactassessmenttext,timestamps/scores/coverage/criticalfindingsunchanged,providerdebitrows2984before/after. Provenanceaudit6ac70b9firstregisteraddedcross-session/device shorthand;ownerrequiredcrosssession,notcrossdevice. Differentdevice/profileunsupported,documentednotinventedasnewmandatoryfeature.",
@@ -1334,7 +1334,7 @@
         "rootCause": "Historicalslower/failedattempts retained. Newfreshcapturecold1,warm7,warm8interruptions also retained. Rootstoretransporttimeout2500ms was belowindependentlyobservedadmit3164ms/debit2523ms; currenthourlyguardheadroom is separate intendedprotection.",
         "engineeringCorrection": "ec62e225185a401834a0a8f25a05c5bc7abbf129raisesexisting singleattemptstoretransport bound to4000ms and sanitizes boundedlogging;0mutationretries, unchangeddepth/budgets/guards. Verify correctedexactprotectedcandidate after existingguardwindowreopens. e606readonlyreferenceoperation is separate pendingexactCI, not a substitute for hostedfullrenderacceptance.",
         "independentEvidence": "Measuredstoreadmitmax3164ms,debit2523ms,finish2368ms; ec62exactCI3344regression/securityPostgreSQL/build/browserPASS per latestparentverification; allfreshDOMfullrendertimings includingnullfailures; correctionhosted acceptance stillrequired.",
-        "acceptanceCriteria": "Allrequired successorrepresentativehostedfullrenders \u226410seconds at unchangedintelligencequality, with exactsource/deployment and fullattemptdenominator;preserveeveryhistoricalfailure and distinguishguarddenial fromprovider/storefailure.",
+        "acceptanceCriteria": "Allrequired successorrepresentativehostedfullrenders ≤10seconds at unchangedintelligencequality, with exactsource/deployment and fullattemptdenominator;preserveeveryhistoricalfailure and distinguishguarddenial fromprovider/storefailure.",
         "dependencies": [
           "ExistinghourlyHTTPguardwindow05:00UTC",
           "Protectedexactec62ornewerreviewedcandidate verification",
@@ -1476,7 +1476,7 @@
     {
       "gate": "Fresh Helius capacity",
       "status": "PASSED",
-      "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8\u2013Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
+      "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8–Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
     },
     {
       "gate": "Launch-day capacity and credential continuity",
@@ -1583,5 +1583,29 @@
       "status": "BLOCKED",
       "evidence": "Capacity renewal,independent evidence boundaries,freshholdouts,hosted reliability andAndroid acceptance remain open."
     }
-  ]
+  ],
+  "approvedContinuityExtension20261130": {
+    "ownerApproved": true,
+    "appliedAndReadbackVerified": true,
+    "principalExpiryUtc": "2026-12-30T00:00:00Z",
+    "heliusOperationalEndAndValidityUtc": "2026-12-07T00:00:00Z",
+    "alchemyNativePeriodEndUtc": "2026-12-01T00:00:00Z",
+    "configurationReady": true,
+    "scopesCredentialHashesBindingsAllocationsReservesAccountingUnchanged": true,
+    "engineeringBinding": "e6063a41a29f2076a7a8e14ef6979135779e46b5 / hosted:dpl_3efoS5zb3pCjo3dRYMGZMoxPyc91",
+    "alchemyRenewalTask": "Automation_5fb5656a99048191b199a1e0bf93be50",
+    "nextRenewalCheckIst": "2026-12-01T05:31:00+05:30",
+    "firstActualRolloverVerified": false,
+    "fiveExistingReportsUpdatedInPlace": true,
+    "reportVersions": {
+      "architecture": 16,
+      "blindValidation": 16,
+      "holdout": 16,
+      "comparison": 16,
+      "handover": 19
+    },
+    "qualificationGatesWaived": false,
+    "originalFailuresPreserved": true,
+    "productionPromoted": false
+  }
 }
