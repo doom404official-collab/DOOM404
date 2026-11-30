@@ -1,0 +1,403 @@
+{
+  "scope": "Independent later-state corroboration only. Reference facts are later than autonomous capture: authority changes between observations are not excluded, top20-at-atomic-slot is not established, and beneficial ownership is unproven. No global precision/recall denominator or historical FP/FN asserted.",
+  "snapshots": 16,
+  "accountBindings": 112,
+  "mintAuthorityPresentCount": 1,
+  "freezeAuthorityPresentCount": 0,
+  "discoveryMembershipAgreements": 16,
+  "rows": [
+    {
+      "index": 1,
+      "referenceSlot": 475638157,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "referenceSlot": 475638268,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "referenceSlot": 475639237,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "referenceSlot": 475639238,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "referenceSlot": 475639256,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "referenceSlot": 475639257,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [
+        "MetadataPointer",
+        "TokenMetadata"
+      ],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "referenceSlot": 475639272,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "INTERRUPTED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "referenceSlot": 475639272,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "referenceSlot": 475639288,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "referenceSlot": 475639289,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "referenceSlot": 475639305,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "referenceSlot": 475639304,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "referenceSlot": 475639321,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "referenceSlot": 475639321,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "referenceSlot": 475638416,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": false,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": true,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "referenceSlot": 475639337,
+      "membershipMatchesDiscovery": true,
+      "amountChangesSinceDiscovery": 0,
+      "discoveryError": null,
+      "mintAuthorityPresent": true,
+      "freezeAuthorityPresent": false,
+      "extensionNames": [],
+      "autonomousDisplays": [
+        {
+          "phase": "cold",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": false,
+          "freezeRevokedDisplayed": true
+        },
+        {
+          "phase": "warm",
+          "attemptStatus": "COMPLETED",
+          "mintRevokedDisplayed": false,
+          "freezeRevokedDisplayed": true
+        }
+      ]
+    }
+  ],
+  "continuityCheckpoint": "b1faf057a0e8a77e88e52427ac8b8ec8aefd6f1a",
+  "original40Preserved": true,
+  "activeMintAuthoritySample16": "Both original cold and warm security tabs explicitly show Active mint authority and30risk; independent later classic mint binary has active mint authority. This is bounded control corroboration, not global precision/recall."
+}
