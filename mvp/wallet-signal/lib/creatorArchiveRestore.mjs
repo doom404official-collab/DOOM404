@@ -35,6 +35,7 @@ const currentProducer=e=>({
  'signed-token-transfer-boundary-v3':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-transfer-boundary-v2':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-burn-boundary-v3':()=>e.type==='VERIFIED_BURN'&&e.signatureVerified===true,
+ 'pump-trade-cpi-boundary-v9':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v8':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v7':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v6':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true,
@@ -157,7 +158,7 @@ export function retainCreatorObservationEvents(events=[]){
  * on the same physical acquisition. Producer-specific labels remain in the
  * supporting proof; numeric/account/control disagreements quarantine the group. */
 export function canonicalizeCurrentCreatorTradeProofs(events=[]){
- const launchVersion='pump-create-v2-exact-sol-transaction-local-v1',routedVersions=['pump-trade-cpi-boundary-v7','pump-trade-cpi-boundary-v8'],groups=new Map();
+ const launchVersion='pump-create-v2-exact-sol-transaction-local-v1',routedVersions=['pump-trade-cpi-boundary-v7','pump-trade-cpi-boundary-v8','pump-trade-cpi-boundary-v9'],groups=new Map();
  const groupId=event=>event.signature+':'+event.instructionIndex+':'+String(event.innerInstructionIndex??'outer');
  for(const event of events)if([launchVersion,...routedVersions].includes(event.decoderVersion)&&event.type==='PURCHASE'&&event.independentlyVerified===true&&event.instructionVerified===true){const id=groupId(event),group=groups.get(id)||[];group.push(event);groups.set(id,group);}
  const replacements=new Map();

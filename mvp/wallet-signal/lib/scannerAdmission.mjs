@@ -68,7 +68,7 @@ async function cacheBody(response){
 }
 export function makeScannerAdmission({env=process.env,store,identify=trustedScannerClient,reportUsage=withProviderUsage}={}){
  return async function run(request,handler,route){return withScannerTrace(route,async()=>{
-  let admission,ctx,timer,db;
+  let admission,ctx,timer,db,finishAttempted=false;
   try{
    db=store||createScannerQuotaStore({env});
    if(!authorized(request,route,env))return identityHeaders(zeroUsage(json({error:'Unauthorized'},401)),env);
@@ -84,11 +84,11 @@ export function makeScannerAdmission({env=process.env,store,identify=trustedScan
    if(ctx.denial)throw ctx.denial;
    clearTimeout(timer);ctx.closed=true;ctx.controller.abort();
    const body=request.method==='GET'?await traceSpan('response_cache_projection',()=>cacheBody(response)):null;
-   await traceSpan('admission_finish',()=>db.finish({p_id:id,p_body:body,p_status:response.status}));
+   finishAttempted=true;await traceSpan('admission_finish',()=>db.finish({p_id:id,p_body:body,p_status:response.status}));
    admission=null;response.headers.set('X-Glitch-Admission','durable-v1');return identityHeaders(response,env);
   }catch(error){
    if(ctx){ctx.closed=true;ctx.controller.abort();}clearTimeout(timer);
-   if(admission?.lease){try{await db.finish({p_id:admission.lease,p_body:null,p_status:503});}catch{}}
+   if(admission?.lease&&!finishAttempted){finishAttempted=true;try{await db.finish({p_id:admission.lease,p_body:null,p_status:503});}catch{}}
    const response=deny(isScannerDenied(error)?error:new ScannerDenied('SCANNER_UNAVAILABLE'));if(ctx?.attempts){for(const [name,value] of Object.entries({'Rpc-Requests':ctx.attempts.rpcHttp,'Rpc-Calls':ctx.attempts.rpcCalls,'Market-Requests':ctx.attempts.market,'Quote-Requests':ctx.attempts.quotes,'Provider-Http-Requests':ctx.attempts.other}))response.headers.set('X-Glitch-'+name,String(value));}return identityHeaders(response,env);
   }
  });};

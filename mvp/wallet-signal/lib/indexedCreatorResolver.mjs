@@ -6,7 +6,7 @@ import { pumpFunDecoders } from "./pumpFunCreation.mjs";
  * Provider adapters must supply documented, licensed data. No undocumented scraping.
  * Candidate records: { provider, creator, creationSignature, creatorRole }.
  */
-export async function resolveIndexedCreator({ mint, providers = [], fetchTransaction } = {}) {
+export async function resolveIndexedCreator({ mint, providers = [], fetchTransaction, recoverCreationTransactions } = {}) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || "")) throw new Error("INVALID_MINT");
   if (typeof fetchTransaction !== "function") throw new Error("FETCH_TRANSACTION_REQUIRED");
   const candidates = [], evidence = [], failures = [];
@@ -21,20 +21,29 @@ export async function resolveIndexedCreator({ mint, providers = [], fetchTransac
           creator: record.creator,
           creatorRole: record.creatorRole || "unspecified",
           creationSignature: record.creationSignature || null,
+          createdTimestamp: Number.isFinite(record.createdTimestamp) ? record.createdTimestamp : null,
         };
         candidates.push(candidate);
-        if (!candidate.creationSignature) continue;
+        let recovered=[];
+        if (!candidate.creationSignature && typeof recoverCreationTransactions==='function') {
+          try { recovered=await recoverCreationTransactions({mint,candidate}); }
+          catch { failures.push({provider:provider.name,reason:'ORIGIN_RECOVERY_UNAVAILABLE'}); }
+        }
+        const receipts=candidate.creationSignature?[{signature:candidate.creationSignature}]:
+          (Array.isArray(recovered)?recovered:[]).slice(0,12).map(transaction=>({signature:transaction?.transaction?.signatures?.[0],transaction}));
+        for (const receipt of receipts) {
         try {
-          const tx = await fetchTransaction(candidate.creationSignature);
-          if (!tx || tx.meta?.err != null) continue;
+          const tx = receipt.transaction || await fetchTransaction(receipt.signature);
+          if (!receipt.signature || tx?.transaction?.signatures?.[0]!==receipt.signature || tx.meta?.err != null) continue;
           const proof = verifyLaunchpadCreation({
-            mint, signature: candidate.creationSignature, transaction: tx, decoders: pumpFunDecoders,
+            mint, signature: receipt.signature, transaction: tx, decoders: pumpFunDecoders,
           });
           if (proof.status !== "VERIFIED") continue;
           if (!proof.decodedRoles.some(r => r.address === candidate.creator)) continue;
-          evidence.push({ ...candidate, programId: proof.decodedRoles[0].programId });
+          evidence.push({ ...candidate, creationSignature:receipt.signature, programId: proof.decodedRoles[0].programId });
         } catch {
           failures.push({ provider: provider.name, reason: "TRANSACTION_VERIFICATION_FAILED" });
+        }
         }
       }
     } catch (error) {

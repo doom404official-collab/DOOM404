@@ -1,3 +1,4 @@
+import {sharedAccountEvidence,reconcileHolderAccountFacts} from './sharedAccountEvidence.mjs';
 import {historicalJupiterLockAllocations} from './jupiterLockAllocationPresentation.mjs';
 import {isFreshEvidence} from './evidenceFreshnessV1.mjs';
 import {withVerifiedAllocationControls,verifiedEscrowFundingWindows} from './materialAllocationPresentation.mjs';
@@ -16,7 +17,9 @@ const assessment=(id,components,flags=[],missing=[],metrics={})=>({version:'2.0'
  * Unknown criteria never generate safety credit or shrink the denominator.
  * A limited risk floor is never labelled low risk or a complete rating. */
 export function practicalAssessmentV2({result,extensions,workerEvidence,creatorEvidence,concentration,currentLiquidity,currentCreator,reportedLiquidity,now=Date.now()}={}){
- const mint=result?.mint,same=x=>!!mint&&x?.mint===mint;
+ const mint=result?.mint,registry=sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,now});
+ if(concentration?.sampledWalletObservation)concentration={...concentration,sampledWalletObservation:reconcileHolderAccountFacts(concentration.sampledWalletObservation,registry,{now})};
+ const same=x=>!!mint&&x?.mint===mint;
  const bridge=workerEvidence?.version==='1.1'&&same(workerEvidence)?workerEvidence:null;
  const ext=same(extensions)?extensions:null;
  const security=assessSecurityV2({tokenProgram:result?.tokenProgram,authoritiesParsed:result?.authorityDetailsStatus==='available'&&(!result?.observedAt||fresh(result.observedAt,now,'mint_authorities')),mintAuthority:result?.mintAuthority,freezeAuthority:result?.freezeAuthority,extensions:ext,now});
@@ -107,5 +110,5 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  const values=Object.values(scores),{coveragePct,riskScore}=aggregateRisk(scores);
  const flags=values.flatMap(a=>a.flags.map(f=>({...f,attribute:a.attribute}))).sort((a,b)=>({critical:0,high:1,information:2}[a.severity]??3)-({critical:0,high:1,information:2}[b.severity]??3));
  const reliable=coveragePct>=80&&values.every(a=>a.coveragePct>=50)&&liquidity.coveragePct===100&&security.coveragePct===100;
- return {version:'2.0',methodologyVersion:RISK_METHODOLOGY_VERSION,weights:RISK_WEIGHTS,maturity:tokenMaturity({mint,attribution:currentAttribution?.attribution||c?.attribution,now}),criticalRisk:flags.some(f=>f.severity==='critical'),mint,scores,riskScore,coveragePct,flags,status:reliable?'bounded_assessment':'limited_assessment',complete:values.every(a=>a.coveragePct===100),riskDirection:'Higher means more observed risk. Missing evidence is not evidence of safety.',unresolved:values.flatMap(a=>a.missing.map(detail=>({attribute:a.attribute,detail}))),calibration:'Control-policy and protocol-math validation; product calibration is reported separately.'};
+ return {version:'2.0',sharedEvidenceRegistry:registry,methodologyVersion:RISK_METHODOLOGY_VERSION,weights:RISK_WEIGHTS,maturity:tokenMaturity({mint,attribution:currentAttribution?.attribution||c?.attribution,now}),criticalRisk:flags.some(f=>f.severity==='critical'),mint,scores,riskScore,coveragePct,flags,status:reliable?'bounded_assessment':'limited_assessment',complete:values.every(a=>a.coveragePct===100),riskDirection:'Higher means more observed risk. Missing evidence is not evidence of safety.',unresolved:values.flatMap(a=>a.missing.map(detail=>({attribute:a.attribute,detail}))),calibration:'Control-policy and protocol-math validation; product calibration is reported separately.'};
 }

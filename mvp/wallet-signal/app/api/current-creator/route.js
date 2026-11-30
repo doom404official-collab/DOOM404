@@ -1,3 +1,4 @@
+import {recoverCreatorOriginCandidates} from '../../../lib/autonomousOriginFallback.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {creatorOriginPage} from '../../../lib/sharedCreatorOriginV1.mjs';
 import {traceSpan,traceEvent} from '../../../lib/scannerTrace.mjs';
@@ -42,7 +43,7 @@ async function handle(request){
    if(!attribution.boundedProof&&(attribution.status!=='VERIFIED'||attribution.independentlyReviewed!==true)){
     // One indexed page of at most twelve historical candidates. Never backfill.
     const indexConnection=createReliableConnection({primary:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL,timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:scopedFetch});
-    const indexed=await traceSpan('creator_origin',()=>creatorOriginPage(mint,async()=>{const response=await indexConnection._rpcRequest('getTransactionsForAddress',[mint,{transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'}}]);if(response.error){const e=Error('RPC_ORIGIN_UNAVAILABLE');e.code=response.error.code;throw e;}return response.result;}).then(result=>({result})).catch(e=>({error:{code:e.code}})));
+    const indexed=await traceSpan('creator_origin',()=>creatorOriginPage(mint,async()=>{return recoverCreatorOriginCandidates({mint,indexedCandidates:attribution.status==='INDEXED_UNVERIFIED'&&attribution.creator?[{creator:attribution.creator}]:[],read:async(method,params)=>{const response=await indexConnection._rpcRequest(method,params);if(response.error){const e=Error('RPC_ORIGIN_UNAVAILABLE');e.code=response.error.code;throw e;}return response.result;}});}).then(result=>({result})).catch(e=>({error:{code:e.code}})));
     if(indexed.error){const code=Number.isSafeInteger(indexed.error.code)?indexed.error.code:null;console.info('GLITCH_ORIGIN_PROVIDER_STATUS',JSON.stringify({code}));return {mint,status:'bounded_origin_provider_unavailable',providerStatus:code===-32601?'indexed_method_unavailable':code===-32602?'indexed_request_rejected':code===-32015?'unsupported_transaction_version':'indexed_provider_error'};}
     if(!Array.isArray(indexed.result?.data)||indexed.result.data.length>12)return {mint,status:'bounded_origin_provider_unavailable',reason:'invalid_bounded_origin_page'};
     const proofs=indexed.result.data.map(tx=>verifyBoundedCreatorOrigin(tx,mint)).filter(Boolean);const proof=proofs[0];

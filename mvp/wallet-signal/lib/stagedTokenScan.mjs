@@ -1,3 +1,4 @@
+import {sharedAccountEvidence,reconcileHolderAccountFacts} from './sharedAccountEvidence.mjs';
 import {scanPresentationState} from './scanPresentationState.mjs';
 import {assessmentDisplay} from './evidenceHudPresentation.mjs';
 import {createScanReadScheduler} from './scanReadScheduler.mjs';
@@ -33,9 +34,10 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   try{const assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
   return {initial:critical||holders,decision:critical||holders&&depth};
  };
+ const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
  const publish=()=>{
   if(signal?.aborted||closed)return;
-  const ready=readiness();
+  harmonize();const ready=readiness();
   if(ready.decision&&timing.decisionReadyMs==null)timing.decisionReadyMs=Math.round(now()-started);
   onUpdate({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:ready.decision}});
   if(ready.initial)initialResolve();
@@ -97,7 +99,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
    snapshot.currentCreator?.status==='verified_current_wallet'&&snapshot.currentCreator.creator===(snapshot.investigationState.creator?.creator||snapshot.investigationState.creator?.attribution?.creator)?Promise.resolve():task('final_creator_evidence',()=>get('/api/current-creator'),value=>{if(value?.version===2)snapshot.currentCreator=value;}),
    task('final_retained_evidence',()=>snapshot.investigationState?.dashboardEvidence?.mint===mint&&snapshot.investigationState.dashboardEvidence?.version==='1.1'&&snapshot.investigationState.dashboardEvidence?.investigation?.mint===mint&&snapshot.investigationState.dashboardEvidence?.investigation?.status==='investigation_completed'?Promise.resolve(snapshot.investigationState.dashboardEvidence):get('/api/scoring-evidence?phase=bounded_final'),value=>{snapshot.workerEvidence=value;})
   ]);
-  check();timing.boundedReportMs=Math.round(now()-started);closed=true;
+  check();harmonize();timing.boundedReportMs=Math.round(now()-started);closed=true;
   const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:readiness().decision}};
   onUpdate(final);return final;
  }catch(e){throw e;}

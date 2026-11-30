@@ -1,3 +1,4 @@
+import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
@@ -29,7 +30,7 @@ export async function GET(request){
   const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),34000);let requests=0;
   try{
-   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
+   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
     controller.signal.throwIfAborted();
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.

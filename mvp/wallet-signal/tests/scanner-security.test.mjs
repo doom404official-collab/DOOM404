@@ -37,3 +37,5 @@ test('all API routes have admission wrappers and independent policy entries',()=
 });
 
 test('privileged job assessment cannot escape auth through shared cache',async()=>{const h=fixture({admit:async()=>{throw Error('must not reach cache');}});const r=await h.run(request('mint='+mint+'&jobId=9c184d9a-2659-408a-a304-000000000002'),()=>Response.json({private:'job'}),'holder-assessment');assert.equal(r.status,401);assert.equal(h.calls.length,0);});
+
+test('uncertain committed finish is never retried and remains a closed failure',async()=>{let finishes=0;const h=fixture({finish:async()=>{finishes++;throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');}});const r=await h.run(request(),async()=>Response.json({mint}),'token-current');assert.equal(r.status,503);assert.equal(finishes,1);});

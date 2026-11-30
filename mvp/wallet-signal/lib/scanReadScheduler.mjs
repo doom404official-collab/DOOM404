@@ -1,6 +1,8 @@
 /** Keep one browser pipeline below the existing eight-lease client ceiling.
  * Transport priority favours current decision evidence; it grants no quota.
- * A positively denied admission may be retried once after Retry-After. Unknown
+ * A positively denied worker waits independently for up to four Retry-After
+ * intervals; current reads are not stalled behind that worker-only denial.
+ * A positively denied admission has a strict retry bound and respects Retry-After. Unknown
  * mutation outcomes (including quota-store timeouts) are never retried here. */
 export function createScanReadScheduler({read,signal,limit=6}={}){
  if(typeof read!=='function'||!Number.isInteger(limit)||limit<1||limit>6)throw Error('INVALID_SCAN_SCHEDULER');
@@ -12,10 +14,13 @@ export function createScanReadScheduler({read,signal,limit=6}={}){
  function drain(){
   if(signal?.aborted){clearTimeout(wake);wake=undefined;for(const item of queue.splice(0)){signal?.removeEventListener('abort',item.abort);item.reject(cancelled());}return;}
   if(!queue.length)return;
-  const delay=blockedUntil-Date.now();if(delay>0){if(!wake)wake=setTimeout(()=>{wake=undefined;drain();},delay);return;}
-  while(active<limit&&queue.length){queue.sort((a,b)=>a.priority-b.priority);const item=queue.shift();signal?.removeEventListener('abort',item.abort);active++;
+  const available=queue.filter(item=>(item.notBefore||0)<=Date.now());
+  const nextReady=Math.min(...queue.map(item=>item.notBefore||0));
+  const delay=Math.max(blockedUntil-Date.now(),available.length?0:nextReady-Date.now());if(delay>0){if(!wake)wake=setTimeout(()=>{wake=undefined;drain();},delay);return;}
+  while(active<limit&&queue.some(item=>(item.notBefore||0)<=Date.now())){queue.sort((a,b)=>a.priority-b.priority);const index=queue.findIndex(item=>(item.notBefore||0)<=Date.now()),item=queue.splice(index,1)[0];signal?.removeEventListener('abort',item.abort);active++;
    Promise.resolve().then(()=>read(item.path,{signal})).then(item.resolve,error=>{
-    if(!signal?.aborted&&item.retries===0&&denied(error)){item.retries++;blockedUntil=Math.max(blockedUntil,Date.now()+Math.ceil(error.retryAfterSeconds*1000));enqueue(item);}
+    const workerWait=item.path.startsWith('/api/token-investigation')&&error?.code==='CONCURRENT_LIMIT';
+    if(!signal?.aborted&&item.retries<(workerWait?4:1)&&denied(error)){item.retries++;const ready=Date.now()+Math.ceil(error.retryAfterSeconds*1000);if(workerWait)item.notBefore=ready;else blockedUntil=Math.max(blockedUntil,ready);enqueue(item);}
     else item.reject(error);
    }).finally(()=>{active--;drain();});
   }

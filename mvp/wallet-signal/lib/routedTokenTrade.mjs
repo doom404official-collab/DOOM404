@@ -1,3 +1,4 @@
+import {reconcileTokenCustodyMovements} from './tokenCustodyMovements.mjs';
 import {verifiedSeededSystemBirth} from './seededSystemAccountBirth.mjs';
 import {verifyNativeMultiBuyback,verifyNativeBuyerLamports} from './nativeMultiBuyBoundary.mjs';
 import {verifyDirectNativeSale} from './nativeTradeLamports.mjs';
@@ -25,7 +26,7 @@ specs.push(...curveSpecs);
 /** Verify the target asset's economic boundary, not router log names. Only the
  * pinned PumpSwap V2 and Pump curve V2/V3 account contracts are supported. Other route legs are
  * not called independently verified protocols by this decoder. */
-export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx}={}){
+export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx,targetInstruction=null}={}){
  const result={event:null,status:'unsupported_or_unresolved_route',reason:'supported_target_trade_not_found',historyComplete:false};
  try{
   if(tx?.meta?.err!==null||tx.transaction?.signatures?.[0]!==signature||!['legacy',0,1].includes(tx.version)||!Number.isSafeInteger(tx.slot)||!Number.isSafeInteger(tx.blockTime)||tx.blockTime<=0)return {...result,reason:'invalid_transaction_identity'};
@@ -49,8 +50,10 @@ export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx}=
   const delta=name=>{const seen=new Set();return tx.meta[name].filter(b=>b.mint===mint&&b.owner===creator).reduce((n,b)=>{if(seen.has(b.accountIndex)||!TOKENS.has(b.programId)||!uint(b.uiTokenAmount?.amount))throw Error('invalid_creator_balances');seen.add(b.accountIndex);owners(keys[b.accountIndex]);return n+BigInt(b.uiTokenAmount.amount);},0n);};
   const net=delta('postTokenBalances')-delta('preTokenBalances');
   if(net===0n)return {...result,status:'no_net_target_trade',reason:'zero_target_boundary_delta_intermediate_movements_excluded'};
+  const custody=reconcileTokenCustodyMovements({mint,actor:creator,transaction:tx,identity:owners});
+  if(!custody.verified)return {...result,reason:custody.reason};
   const candidates=flat.map(p=>{if(![PROGRAM,CURVE].includes(p.ix.programId))return null;const bytes=decodeInstructionBytes(p.ix.data);const spec=bytes?specs.find(s=>s.program===p.ix.programId&&bytes.subarray(0,8).equals(Buffer.from(s.discriminator))&&(bytes.length===24||s.program===CURVE&&s.name.startsWith('buy')&&bytes.length===25&&bytes[24]<=1))||normalizeLegacyPumpTrade({program:p.ix.programId,accounts:p.ix.accounts,bytes}):null;const accounts=spec?.normalizedAccounts||(spec?.indices?spec.indices.map(i=>p.ix.accounts?.[i]):p.ix.accounts);return spec?{...p,bytes,spec,accounts}:null;}).filter(Boolean);
-  const allTrades=candidates;const targetTrades=allTrades.filter(p=>p.accounts?.[3]===mint&&p.accounts[1]===creator);
+  const allTrades=candidates;const targetTrades=allTrades.filter(p=>p.accounts?.[3]===mint&&p.accounts[1]===creator&&(!targetInstruction||p.outer===targetInstruction.outer&&p.inner===targetInstruction.inner));
   if(targetTrades.length!==1)return {...result,reason:'ambiguous_or_unsupported_target_trade_count'};
   const p=targetTrades[0],a=p.accounts,isCurve=p.spec.program===CURVE,isSale=p.spec.name.startsWith('sell'),baseAmount=p.bytes.readBigUInt64LE(8),limit=p.bytes.readBigUInt64LE(16);
   // Official pump-public-docs e244b35: buy_v2 retains27named roles; IDL
@@ -87,7 +90,7 @@ export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx}=
   const nativeEvent=nativeQuote?readPumpTradeEvent({instructions:group.slice(start,end),program:CURVE,eventAuthority:a[15],depth,mint,user:creator,amountRaw:raw.toString(),isSale,timestamp:tx.blockTime}):null;
   const quoteLimitDebit=nativeEvent&&!isSale?BigInt(nativeEvent.solAmountRaw)+BigInt(nativeEvent.protocolFeeRaw)+BigInt(nativeEvent.creatorFeeRaw):quoteDebit;
   if(quoteLimitDebit>quoteDebit)return {...result,reason:'native_event_cost_exceeds_observed_debits'};
-  if(net!==(isSale?-raw:raw)||isSale&&BigInt(paid.amount)<limit||/^buyV[123]$/.test(p.spec.name)&&quoteLimitDebit>limit||/^buyExactQuoteInV[123]$/.test(p.spec.name)&&quoteLimitDebit>baseAmount||isSale&&raw!==baseAmount||/^buyV[123]$/.test(p.spec.name)&&raw!==baseAmount||/^buyExactQuoteInV[123]$/.test(p.spec.name)&&raw<limit)return {...result,reason:'target_boundary_does_not_reconcile'};
+  if(isSale&&BigInt(paid.amount)<limit||/^buyV[123]$/.test(p.spec.name)&&quoteLimitDebit>limit||/^buyExactQuoteInV[123]$/.test(p.spec.name)&&quoteLimitDebit>baseAmount||isSale&&raw!==baseAmount||/^buyV[123]$/.test(p.spec.name)&&raw!==baseAmount||/^buyExactQuoteInV[123]$/.test(p.spec.name)&&raw<limit)return {...result,reason:'target_boundary_does_not_reconcile'};
   const born=(account,owner,asset,program)=>{const index=keys.indexOf(account);return index>=0&&tx.meta.preBalances[index]===0&&flat.filter(t=>t.ix.programId===program&&['initializeAccount','initializeAccount2','initializeAccount3'].includes(t.ix.parsed?.type)&&t.ix.parsed.info?.account===account&&t.ix.parsed.info.owner===owner&&t.ix.parsed.info.mint===asset).length===1&&flat.some(t=>t.ix.programId==='11111111111111111111111111111111'&&(t.ix.parsed?.type==='createAccount'||verifiedSeededSystemBirth(t.ix))&&t.ix.parsed.info.newAccount===account&&t.ix.parsed.info.owner===program);};
   const poolPre=row('preTokenBalances',a[7]),poolPost=row('postTokenBalances',a[7]);
   if(!poolPost||!poolPre&&!born(a[7],a[0],mint,a[9]))return {...result,reason:'pool_base_opening_unverified'};
@@ -134,10 +137,25 @@ export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx}=
    const quoteNet=vaultQuoteFlows.reduce((n,i)=>n+(i.destination===a[8]?1n:-1n)*BigInt(i.tokenAmount.amount),0n);
    if(BigInt(quotePost.uiTokenAmount.amount)-BigInt(quotePre?.uiTokenAmount.amount||'0')!==quoteNet)return {...result,reason:'pool_quote_delta_does_not_reconcile'};
   }
-  // Any other target movement across creator custody makes this narrow single
-  // trade projection incomplete. Fees/refunds cannot be silently double counted.
-  const boundary=flat.filter(t=>TOKENS.has(t.ix.programId)&&['transfer','transferChecked','mintTo','mintToChecked','burn','burnChecked'].includes(t.ix.parsed?.type)).filter(t=>{const i=t.ix.parsed.info,s=owners(i.source||i.account),d=owners(i.destination);return (s?.mint===mint&&s.owner===creator)||(d?.mint===mint&&d.owner===creator);});
-  if(boundary.length!==1||boundary[0].outer!==p.outer||boundary[0].inner!==base[0].index)return {...result,reason:'additional_target_custody_movements_unresolved'};
-  return {...result,status:'verified_target_trade',reason:null,event:{mint,creator,signature,slot:tx.slot,instructionIndex:p.outer,innerInstructionIndex:base[0].index,timestamp:tx.blockTime,type:isSale?'VERIFIED_SALE':'PURCHASE',amountRaw:raw.toString(),tokenProgram:a[9],decimals:amount.decimals,independentlyVerified:true,instructionVerified:true,settlementVerified:true,decoderVersion:'pump-trade-cpi-boundary-v8',protocol:isCurve?'pump_fun':'pump_amm',protocolInstruction:p.spec.name,...(nativeEvent?{nativeTradeEventLayout:nativeEvent.eventLayout}:{}),...(directNative?.cashbackCreditRaw?{nativeCashbackEvidence:{recipient:directNative.cashbackRecipient,amountRaw:directNative.cashbackCreditRaw,verification:'canonical_user_volume_accumulator_and_exact_lamport_residual',economicOwnershipEstablished:false,withdrawalAvailabilityEstablished:false}}:{}),quoteMint:a[4],quoteAmountRaw:paid.amount,quoteDebitIncludingObservedFeesRaw:quoteDebit.toString(),quoteSettlement:nativeQuote?(directNative?'native_sol_direct_program_payout_reconciled':'native_sol_system_transfers'):'verified_quote_token_transfers',sourceTokenAccount:isSale?a[5]:a[7],destinationTokenAccount:isSale?a[7]:a[5],routerProgram:outer[p.outer].programId,targetBoundaryNetRaw:net.toString(),historyComplete:false}};
+  // Physical movement is reconciled against ALL actor flows. Other legs remain
+  // unclassified unless their own protocol and consideration proofs verify.
+  const movement=custody.movements.filter(m=>m.instructionIndex===p.outer&&m.innerInstructionIndex===base[0].index);
+  if(movement.length!==1||movement[0].custodyDeltaRaw!==(isSale?-raw:raw).toString())return {...result,reason:'target_movement_not_bound_to_custody_ledger'};
+  return {...result,status:'verified_target_trade',reason:null,event:{mint,creator,signature,slot:tx.slot,instructionIndex:p.outer,innerInstructionIndex:base[0].index,timestamp:tx.blockTime,type:isSale?'VERIFIED_SALE':'PURCHASE',amountRaw:raw.toString(),tokenProgram:a[9],decimals:amount.decimals,independentlyVerified:true,instructionVerified:true,settlementVerified:true,decoderVersion:'pump-trade-cpi-boundary-v9',protocol:isCurve?'pump_fun':'pump_amm',protocolInstruction:p.spec.name,...(nativeEvent?{nativeTradeEventLayout:nativeEvent.eventLayout}:{}),...(directNative?.cashbackCreditRaw?{nativeCashbackEvidence:{recipient:directNative.cashbackRecipient,amountRaw:directNative.cashbackCreditRaw,verification:'canonical_user_volume_accumulator_and_exact_lamport_residual',economicOwnershipEstablished:false,withdrawalAvailabilityEstablished:false}}:{}),quoteMint:a[4],quoteAmountRaw:paid.amount,quoteDebitIncludingObservedFeesRaw:quoteDebit.toString(),quoteSettlement:nativeQuote?(directNative?'native_sol_direct_program_payout_reconciled':'native_sol_system_transfers'):'verified_quote_token_transfers',sourceTokenAccount:isSale?a[5]:a[7],destinationTokenAccount:isSale?a[7]:a[5],routerProgram:outer[p.outer].programId,targetBoundaryNetRaw:net.toString(),custodyReconciliation:{decoderVersion:custody.decoderVersion,openingRaw:custody.openingRaw,closingRaw:custody.closingRaw,netRaw:custody.netRaw,movementCount:custody.movements.length},historyComplete:false}};
  }catch(e){return {...result,reason:/^[a-z_]{1,80}$/.test(e.message||'')?e.message:'malformed_or_unsupported_route'};}
+}
+
+/** Inspect distinct protocol instruction scopes; never merge economic amounts or
+ * classify unrelated movements from an aggregate balance change. */
+export function inspectRoutedTokenTrades(input={}){
+ const tx=input.transaction,locations=[];
+ for(let outer=0;outer<(tx?.transaction?.message?.instructions?.length||0);outer++){
+  const ix=tx.transaction.message.instructions[outer];if([PROGRAM,CURVE].includes(ix.programId))locations.push({outer,inner:null});
+  for(const [inner,ix] of (tx.meta?.innerInstructions?.find(g=>g.index===outer)?.instructions||[]).entries())if([PROGRAM,CURVE].includes(ix.programId))locations.push({outer,inner});
+ }
+ if(locations.length>64)return {events:[],status:'unsupported_or_unresolved_route',reason:'bounded_protocol_instruction_limit'};
+ const checks=locations.map(targetInstruction=>inspectRoutedTokenTrade({...input,targetInstruction})),events=checks.flatMap(r=>r.event?[r.event]:[]);
+ const ids=events.map(e=>e.signature+':'+e.instructionIndex+':'+e.innerInstructionIndex);
+ if(new Set(ids).size!==ids.length)return {events:[],status:'unsupported_or_unresolved_route',reason:'overlapping_economic_proofs'};
+ return {events,status:events.length?'verified_target_trades':'unsupported_or_unresolved_route',reason:events.length?null:checks[0]?.reason||'supported_target_trade_not_found',checks:checks.map(r=>({status:r.status,reason:r.reason}))};
 }
