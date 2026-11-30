@@ -1,5 +1,5 @@
-import {verifyAllocationPoolRole,verifyTokenMultisigControl,verifyProtocolSigningAuthority,allocationAccountBytes} from './allocationControlEvidence.mjs';
-import {createHash} from 'node:crypto';
+import {verifyAllocationPoolRole,verifyTokenMultisigControl,verifyProtocolSigningAuthority} from './allocationControlEvidence.mjs';
+
 import {PublicKey} from '@solana/web3.js';
 import {PUMP_PROGRAM_ID} from './pumpFunCreation.mjs';
 const SYSTEM='11111111111111111111111111111111';
@@ -20,8 +20,9 @@ export function classifyHolderAllocations({mint,supplyRaw,accounts=[],ownerAccou
   const plain=ownerKnown&&(owner===null||key(owner.owner)===SYSTEM&&owner.executable===false);
   const burn=info.owner==='1nc1nerator11111111111111111111111111111111';
   const bonding=info.owner===curve;
-  const ownerBytes=allocationAccountBytes(owner);
-  const bondingVerified=bonding&&owner?.executable===false&&key(owner.owner)===PUMP_PROGRAM_ID&&ownerBytes?.length>=49&&ownerBytes.subarray(0,8).equals(createHash('sha256').update('account:BondingCurve').digest().subarray(0,8));
+  // Parsed holder rows and separately observed authority headers are candidates only.
+  // Only the shared atomic mint/curve/canonical-vault proof can verify infrastructure.
+  const bondingVerified=false;
   const frozen=info.state==='frozen';
   const pool=verifyAllocationPoolRole({mint,tokenAccount:address,authority:info.owner,authorityAccount:owner});
   const multisig=verifyTokenMultisigControl(owner),protocolAuthority=verifyProtocolSigningAuthority(info.owner);

@@ -1,5 +1,6 @@
 "use client";
-import {saveReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
+import {saveReport, saveFailedReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
+import {initialReportFailureMessage} from '../lib/initialReportFailure.mjs';
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
 import {scanRequestTiming,scannerFailureMessage,reportRenderTiming} from '../lib/scanTiming.mjs';
 import {withConcentrationContext,hasAlignedConcentrationContext} from "../lib/concentrationContext.mjs";
@@ -348,7 +349,7 @@ function CreatorLookup() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const inspection = useRef(null);
-  function cancelInspection() { inspection.current?.abort(); inspection.current=null; }
+  function cancelInspection() { inspection.current?.abort('SCAN_CANCELLED'); inspection.current=null; }
   useEffect(()=>()=>cancelInspection(),[]);
   const [historyCursor, setHistoryCursor] = useState(null);
   const [concentration, setConcentration] = useState(null);
@@ -408,6 +409,7 @@ function CreatorLookup() {
   const [investigationState,setInvestigationState]=useState(null);
   const [scanStatus,setScanStatus]=useState('');
   const [reportUrl,setReportUrl]=useState('');
+  const [failedReportSaved,setFailedReportSaved]=useState(false);
   const [savingReport,setSavingReport]=useState(false);
   const scanLock=useRef(false);
   const MAX_HISTORY_BATCHES = 5;
@@ -442,7 +444,7 @@ function CreatorLookup() {
     if(scanLock.current||savingReport)return;
     if(!historyOnly&&!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint.trim())){setError("Enter a valid Solana token mint address.");return;}
     if(historyOnly&&(busy||historyBatches>=MAX_HISTORY_BATCHES||historyBatches>0&&!historyCursor))return;
-    scanLock.current=true;setReportUrl('');
+    scanLock.current=true;setReportUrl('');setFailedReportSaved(false);
     cancelInspection();
     const controller=new AbortController();inspection.current=controller;
     const address=mint.trim(),current=()=>inspection.current===controller;
@@ -463,11 +465,11 @@ function CreatorLookup() {
         if(current())requestTimings.current.push(scanRequestTiming({path,startedAt,headersAt,finishedAt:performance.now(),response}));
         if(controller.signal.aborted)throw Object.assign(Error('Inspection cancelled'),{name:'AbortError'});
         if(!response.ok){const failure=Error('Token evidence unavailable');failure.code=data?.error||data?.reason;failure.status=response.status;failure.retryAfterSeconds=Number(response.headers.get('Retry-After'));throw failure;}
-        if(data?.mint!==address)throw Error('Token evidence identity mismatch');
+        if(data?.mint!==address){const failure=Error('Token evidence identity mismatch');failure.code='TOKEN_EVIDENCE_IDENTITY_MISMATCH';throw failure;}
         return data;
       })(),cancelled]);
     }
-    const timer=setTimeout(()=>controller.abort(),historyOnly?45000:65000);
+    const timer=setTimeout(()=>controller.abort('SCAN_DEADLINE'),historyOnly?45000:65000);
     setScanStatus("Checking token security.");
     setBusy(true); setError(""); if (!historyOnly) { inspectionStartedAt.current=submittedAt;scanSubmittedAt.current=performance.timeOrigin+inspectionStartedAt.current;acknowledgementMs.current=null;inspectionMint.current=address;setInspectionTiming(null);setLegacyEvidenceRequested(false);setCurrentLiquidity(null);setCurrentCreator(null);setWorkerEvidence(null);setHolderConnections(null);setVerifiedHolderAssessment(null);setInvestigationState(null);providerUsageRef.current={rpcRequests:0,rpcCalls:0,quoteRequests:0,providerHttpRequests:0,marketRequests:0};requestTimings.current=[];setProviderUsage(providerUsageRef.current); liquidityReader.current.reset(address); setResult(null); setCreatorEvidence(null); setCreatorEvidenceDiagnostic("not_requested"); setHistoryCursor(null); setHistoryBatches(0); setConcentration(null); setConcentrationError(""); setExtensions(null); setExtensionsError(""); setLiquidity(null); setLiquidityError(""); setPoolEvidence(null); setPoolEvidenceError(""); }
     if(historyOnly){setHistoryBatches(n=>n+1);setHistoryCursor(null);}
@@ -505,7 +507,11 @@ function CreatorLookup() {
       await persistQueue;
       if(current())setScanStatus('');
 
-    } catch (failure) { if(current()){if(activeReportId&&lastSnapshot){await persistQueue.catch(()=>{});try{await updateReport(activeReportId,{...lastSnapshot,providerUsage:{...providerUsageRef.current},inspectionTiming:{...lastSnapshot.inspectionTiming,requests:[...requestTimings.current]},investigationProgress:{...lastSnapshot.investigationProgress,stage:'bounded_stopped',reason:failure.name==='AbortError'?'time_limit':'evidence_unavailable'}});}catch{}}if(!primaryAccepted)setResult(null);if(primaryAccepted)setScanStatus('');setError(scannerFailureMessage({code:failure.code,retryAfterSeconds:failure.retryAfterSeconds,primaryAccepted,cancelled:failure.name==="AbortError"}));} }
+    } catch (failure) {
+      // This report ID belongs to this attempt even after the user changes the
+      // parent input or starts another token. A failure is not a mint result.
+      if(pendingReportId&&!primaryAccepted&&!activeReportId){try{await saveFailedReport({requestedMint:address,failure:{name:failure.name,code:failure.code||(typeof controller.signal.reason==='string'?controller.signal.reason:null),status:failure.status,retryAfterSeconds:failure.retryAfterSeconds}},{id:pendingReportId});if(current()){setReportUrl('/?report='+encodeURIComponent(pendingReportId));setFailedReportSaved(true);}}catch{/* Local storage unavailable; pending views retain their bounded timeout. */}}
+      if(current()){if(activeReportId&&lastSnapshot){await persistQueue.catch(()=>{});try{await updateReport(activeReportId,{...lastSnapshot,providerUsage:{...providerUsageRef.current},inspectionTiming:{...lastSnapshot.inspectionTiming,requests:[...requestTimings.current]},investigationProgress:{...lastSnapshot.investigationProgress,stage:'bounded_stopped',reason:failure.name==='AbortError'?'time_limit':'evidence_unavailable'}});}catch{}}if(!primaryAccepted)setResult(null);if(primaryAccepted)setScanStatus('');setError(scannerFailureMessage({code:failure.code,retryAfterSeconds:failure.retryAfterSeconds,primaryAccepted,cancelled:failure.name==="AbortError"}));} }
     finally { clearTimeout(timer);controller.signal.removeEventListener('abort',cancel);controller.abort();if(current()){inspection.current=null;scanLock.current=false;setBusy(false);if(!historyOnly&&inspectionStartedAt.current!==null)setInspectionTiming(p=>({...p,boundedReportMs:Math.round(performance.now()-inspectionStartedAt.current)}));setSavingReport(false);} }
   }
   return <section aria-label="GLITCH Scanner Token Analysis" className="doom-token-inspect" style={{ ...cardStyle, border: "none", boxShadow: "none" }}>
@@ -518,7 +524,7 @@ function CreatorLookup() {
       <button className="scanner-submit" type="submit" disabled={busy||savingReport}>{busy ? "INSPECTING..." : "INSPECT TOKEN"}</button>
       <div className="scanner-status-slot">
       {(busy||savingReport)&&<div className="scanner-progress" role="status" aria-live="polite"><strong>ANALYSING TOKEN...</strong><div className="scanner-track"><i /></div><span data-first-evidence={!!result}>{savingReport?"Saving intelligence report.":scanStatus}</span></div>}
-      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} target="_blank" rel="noopener noreferrer">VIEW INTELLIGENCE REPORT</a>}
+      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} target="_blank" rel="noopener noreferrer">{failedReportSaved?'VIEW INSPECTION STATUS':'VIEW INTELLIGENCE REPORT'}</a>}
       {error && <p className="scanner-error" role="alert">{error}</p>}
       </div>
     </form></div>
@@ -531,7 +537,7 @@ function CompletedReport({id,pendingMint=null}) {
   const [report,setReport]=useState(null),[error,setError]=useState(''),[renderTiming,setRenderTiming]=useState(null);
   const renderObservation=useRef({id,claimPromise:null,claim:{eligible:false},initialReportRenderedMs:null});
   useEffect(()=>{
-    if(!report)return;let cancelled=false,second;
+    if(!report||report.reportFailure)return;let cancelled=false,second;
     if(renderObservation.current.id!==id)return;
     const observation=renderObservation.current,stage=report.investigationProgress?.stage;
     const first=requestAnimationFrame(()=>{second=requestAnimationFrame(()=>{if(cancelled)return;
@@ -548,6 +554,7 @@ function CompletedReport({id,pendingMint=null}) {
     const read=async()=>{if(reading){rerun=true;return;}reading=true;clearTimeout(timer);
       try{const data=await loadReport(id);if(!active)return;
         if(!data){if(boundMint&&Date.now()-started<70000){timer=setTimeout(read,1000);return;}setError('This report is unavailable in this browser. Return to the scanner to create a report.');return;}
+        if(data.reportFailure){const failure=data.reportFailure;if(boundMint&&failure.requestedMint!==boundMint){setError('This report does not match the requested token.');return;}boundMint=failure.requestedMint;setError('');setReport(data);return;}
         if(boundMint&&data.result?.mint!==boundMint){setError('This report does not match the requested token.');return;}boundMint=data.result.mint;
         if(!observation.claimPromise)observation.claimPromise=claimReportFirstRender(id).catch(()=>({eligible:false}));
         observation.claim=await observation.claimPromise;if(!active)return;
@@ -561,7 +568,7 @@ function CompletedReport({id,pendingMint=null}) {
     };
     const unsubscribe=subscribeReportCommits(id,message=>{if(!active||boundMint&&message.mint!==boundMint||Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(message.evidenceRevision)&&message.evidenceRevision<=seenRevision)return;void read();});
     void read();return()=>{active=false;clearTimeout(timer);unsubscribe();};},[id,pendingMint]);
-  return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
+  return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?.reportFailure?<section role="alert" data-inspection-outcome={report.reportFailure.outcome}><h1>Token inspection {report.reportFailure.outcome}</h1><p>{initialReportFailureMessage(report.reportFailure)}</p><p>Requested mint: <code>{report.reportFailure.requestedMint}</code></p><a href="/">Return to scanner</a></section>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
 }
 export default function Home() {
   const [reportId,setReportId]=useState(undefined),[pendingMint,setPendingMint]=useState(null);

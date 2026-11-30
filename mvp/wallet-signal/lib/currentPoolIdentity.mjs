@@ -1,5 +1,7 @@
 import {verifyClmmPoolIdentity} from './allocationControlEvidence.mjs';
 import {LAUNCHLAB_PROGRAM,verifyLaunchLabPoolIdentity} from './launchLabPoolIdentity.mjs';
+import {DBC_POOL_PROGRAM,inspectDbcPoolHeader,verifyDbcPoolIdentity} from './dbcPoolIdentity.mjs';
+import {RAYDIUM_AMM_PROGRAM,verifyRaydiumAmmPoolIdentity} from './raydiumAmmPoolIdentity.mjs';
 import {createHash} from 'node:crypto';
 import {PublicKey} from '@solana/web3.js';
 import {CLMM_PROGRAM_ID} from '@raydium-io/raydium-sdk-v2';
@@ -9,13 +11,19 @@ const ORCA='whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc';
 const disc=name=>createHash('sha256').update('account:'+name).digest().subarray(0,8);
 /** Ownership alone is a hint. Mint binding additionally requires a known layout.
  * No concentrated-liquidity reserves or withdrawal rights are inferred here. */
-export function identifyCurrentPool(account,mint,poolAddress){
+export function identifyCurrentPool(account,mint,poolAddress,{configAccount,configAddress}={}){
  const owner=account?.owner?.toBase58?.()??null;
- const hint=({[RAYDIUM_CPMM_PROGRAM]:'raydium_cpmm',[CLMM_PROGRAM_ID.toBase58()]:'raydium_clmm',[LAUNCHLAB_PROGRAM]:'raydium_launchlab',[ORCA]:'orca_whirlpool',pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA:'pump_amm'})[owner]??null;
+ const hint=({[RAYDIUM_CPMM_PROGRAM]:'raydium_cpmm',[RAYDIUM_AMM_PROGRAM]:'raydium_amm',[CLMM_PROGRAM_ID.toBase58()]:'raydium_clmm',[LAUNCHLAB_PROGRAM]:'raydium_launchlab',[DBC_POOL_PROGRAM]:'meteora_dbc',[ORCA]:'orca_whirlpool',pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA:'pump_amm'})[owner]??null;
  const out={ownerProgram:owner,protocol:hint,status:hint?'known_program_layout_unverified':'unsupported_protocol',mintBindingVerified:false,reservesVerified:false,withdrawalControlsVerified:false};
  try{
   if(account.executable!==false||!Buffer.isBuffer(account.data))return out;
+  if(hint==='meteora_dbc'){
+   const p=verifyDbcPoolIdentity({account,address:poolAddress,mint,configAccount,configAddress});
+   if(p)return {...out,...p,status:'pool_identity_verified',mintBindingVerified:true};
+   const h=inspectDbcPoolHeader(account);if(h)return {...out,...h};
+  }
   if(hint==='raydium_launchlab'){const p=verifyLaunchLabPoolIdentity({account,address:poolAddress,mint});if(p)return {...out,...p,status:'pool_identity_verified',mintBindingVerified:true};}
+  if(hint==='raydium_amm'){const p=verifyRaydiumAmmPoolIdentity({account,address:poolAddress,mint});if(p)return {...out,...p,status:'pool_identity_verified',mintBindingVerified:true};}
   if(hint==='pump_amm'&&account.data.length>=261&&account.data.subarray(0,8).equals(disc('Pool'))){
    const p=PUMP_AMM_SDK.decodePool(account);
    const derived=poolPda(p.index,p.creator,p.baseMint,p.quoteMint).toBase58();

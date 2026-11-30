@@ -4,6 +4,14 @@ const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446
 const address=x=>{try{return typeof x==='string'&&new PublicKey(x).toBase58()===x;}catch{return false;}};
 const key=x=>typeof x==='string'?x:x?.pubkey;
 export const TOKEN_ISSUANCE_DECODER_VERSION='direct-token-issuance-facts-v1';
+/** Canonical instruction fields only. Authorization and balance evidence must
+ * be established separately by the caller; this function produces no fact. */
+export function tokenIssuanceInstructionFields(ix,mint){
+ if(!TOKENS.has(ix?.programId)||!['mintTo','mintToChecked'].includes(ix.parsed?.type)||ix.parsed.info?.mint!==mint)return null;
+ const i=ix.parsed.info,amount=i.tokenAmount?.amount??i.amount,destination=i.account??i.destination,authority=i.mintAuthority??i.multisigMintAuthority,checked=ix.parsed.type==='mintToChecked',decimals=checked?i.tokenAmount?.decimals:null;
+ if(!uint(amount)||BigInt(amount)===0n||!address(destination)||!address(authority)||checked&&(!Number.isInteger(decimals)||decimals<0||decimals>255))return null;
+ return {amount,destination,authority,checked,decimals,multisig:i.multisigMintAuthority!==undefined};
+}
 /** Finalized direct Token issuance is a fact independent of economic creator
  * attribution. Historic RPC may omit token-balance metadata/programId. A
  * successful canonical Token instruction binds its actual program; an absent
@@ -23,7 +31,7 @@ export function inspectTokenIssuanceFacts({mint,signature,transaction:tx,sourceP
   const successful=[];
   for(const p of candidates){
    if(p.inner!==null){reject('program_cpi_issuance_not_supported',p.index,p.inner);continue;}
-   const i=p.ix.parsed.info,amount=i.tokenAmount?.amount??i.amount,destination=i.account??i.destination,authority=i.mintAuthority??i.multisigMintAuthority;
+   const i=p.ix.parsed.info,fields=tokenIssuanceInstructionFields(p.ix,mint),amount=fields?.amount,destination=fields?.destination,authority=fields?.authority;
    if(!uint(amount)||BigInt(amount)===0n||!address(destination)||!address(authority)||!keys.some(k=>key(k)===destination)||!keys.some(k=>key(k)===mint)){reject('invalid_issuance_instruction_binding',p.index);continue;}
    const signer=a=>keys.some(k=>k?.pubkey===a&&k.signer===true);
    const multisig=i.multisigMintAuthority!==undefined;

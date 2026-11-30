@@ -1,10 +1,11 @@
 import {knownProtocolAuthority} from './protocolAuthorities.mjs';
+import {projectCreatorOriginRoleFact,validCreatorOriginProof} from './creatorOriginRoleFact.mjs';
 import {validPoolAccountFact} from './poolAccountFactValidation.mjs';
 const raw=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 const fresh=(at,now)=>Number.isFinite(Date.parse(at))&&Date.parse(at)<=now&&now-Date.parse(at)<60000;
 /** Shared read-only evidence projection. Unsupported accounts remain unresolved.
  * Balances retain their own snapshots; facts never transfer risk points. */
-export function sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,accountFacts=[],now=Date.now()}={}){
+export function sharedAccountEvidence({mint,currentLiquidity,currentCreator,result,accountFacts=[],creatorRoleObservations=[],now=Date.now()}={}){
  const records=[],conflicts=[],rejected=[];
  for(const observation of [currentLiquidity,...(currentLiquidity?.poolIdentityObservations||[])])if(mint&&observation?.mint===mint&&fresh(observation.observedAt,now)){
   const currentLiquidity=observation;
@@ -16,7 +17,27 @@ export function sharedAccountEvidence({mint,currentLiquidity,currentCreator,resu
  for(const r of accountFacts)if(r?.registryProvenance?.restored===true&&/^[a-f0-9]{40}$/.test(r.registryProvenance.sourceSha||'')&&validPoolAccountFact(r,{mint,now}))records.push({...r});
  const groups=new Map();for(const r of records){const k=r.network+':'+r.mint+':'+r.tokenAccount,list=groups.get(k)||[];list.push(r);groups.set(k,list);}
  const accounts=[];for(const [identity,list]of groups){const staticKey=r=>JSON.stringify([r.authority,r.owningProgram,r.protocol,r.pool,r.economicRole]);const latest=Math.max(...list.map(r=>r.slot)),atSlot=list.filter(r=>r.slot===latest);if(list.some(r=>staticKey(r)!==staticKey(list[0]))||atSlot.some(r=>r.rawBalance!==atSlot[0].rawBalance||r.accountDataHash!==atSlot[0].accountDataHash))conflicts.push({identity,reason:'conflicting_account_facts'});else accounts.push({...atSlot[0],supportingEvidenceHashes:[...new Set(atSlot.map(r=>r.evidenceHash))]});}
- const attribution=mint&&currentCreator?.mint===mint&&currentCreator.status==='verified_current_wallet'&&currentCreator.attribution?.verified===true&&currentCreator.attribution.mint===mint&&currentCreator.attribution.creator===currentCreator.creator?{mint,authority:currentCreator.creator,role:'verified_creator',proof:currentCreator.attribution,initialMintAuthorityRole:knownProtocolAuthority(currentCreator.attribution.initialMintAuthority),beneficialOwnershipVerified:false}:null;
+ const currentProof=!!mint&&currentCreator?.mint===mint&&currentCreator.status==='verified_current_wallet'&&validCreatorOriginProof(currentCreator.attribution,{mint,creator:currentCreator.creator,now})?currentCreator.attribution:null;
+ const roleFacts=[];let explicitConflict=!!mint&&currentCreator?.mint===mint&&currentCreator.status==='attribution_conflict';
+ for(const observation of (Array.isArray(creatorRoleObservations)?creatorRoleObservations:[]).slice(0,2)){
+  if(!mint||!observation||observation.mint!==mint)continue;
+  if(observation.creator?.status==='attribution_conflict')explicitConflict=true;
+  if(observation.status!=='investigation_completed')continue;
+  const fact=projectCreatorOriginRoleFact(observation.creatorOriginRoleFact,{mint,now});
+  if(!fact)continue;
+  if(observation.creator?.status!=='evidence_available'||observation.creator.creator!==fact.creator||!validCreatorOriginProof(observation.creator.attribution,{mint,creator:fact.creator,now})||['creationSignature','creationSlot','creationTime','programId','decoderVersion','role','creationUser'].some(k=>observation.creator.attribution[k]!==fact[k])){rejected.push({reason:'mismatched_creator_origin_role_fact'});continue;}
+  roleFacts.push(fact);
+ }
+ const roles=new Set([...(currentProof?[currentProof.creator]:[]),...roleFacts.map(r=>r.creator)]);
+ // Compare immutable origin meaning across every verified producer. Provider
+ // serialization hashes and supported decoder upgrades are provenance, not a
+ // different creation. A dynamic wallet observation slot is never an origin slot.
+ const originProofs=[...(currentProof?[currentProof]:[]),...roleFacts];
+ const originIdentities=new Set(originProofs.map(r=>JSON.stringify([r.mint,r.creator,r.creationUser,r.role,r.programId,r.creationSignature,r.creationSlot,r.creationTime])));
+ const creatorConflict=explicitConflict||roles.size>1||originIdentities.size>1;
+ if(creatorConflict)conflicts.push({identity:mint+':creator_origin',reason:'conflicting_creator_origin_roles'});
+ const selected=roleFacts[0]||currentProof;
+ const attribution=!creatorConflict&&selected?{mint,authority:selected.creator,role:'verified_creator',roleScope:'origin',proof:selected,supportingReceiptHashes:[...new Set(roleFacts.map(r=>r.receiptSha256))],supportingDecoderVersions:[...new Set(originProofs.map(r=>r.decoderVersion))],initialMintAuthorityRole:knownProtocolAuthority(currentProof?.initialMintAuthority),beneficialOwnershipVerified:false,currentBalanceVerified:false,historicalBehaviourVerified:false,scoreEligible:false}:null;
  const security=mint&&result?.mint===mint&&fresh(result.observedAt,now)?{mint,observedAt:result.observedAt,mintAuthority:result.mintAuthority??null,freezeAuthority:result.freezeAuthority??null,authorityDetailsStatus:result.authorityDetailsStatus,transferRestrictions:result.currentExtensions||null}:null;
  return {version:1,network:'solana-mainnet',mint,accounts,creator:attribution,security,conflicts,rejected,riskPointsTransferred:false};
 }
@@ -29,7 +50,7 @@ export function reconcileHolderAccountFacts(sample,registry,{now=Date.now()}={})
   const facts=registry.accounts.filter(r=>r.tokenAccount===a.tokenAccount);if(facts.length!==1)return registry.creator?.authority===a.wallet?{...a,verifiedCreatorRole:registry.creator,classification:a.classification==='ordinary_wallet_account'?'creator_wallet':a.classification}:{...a};const r=facts[0];
   if(r.authority!==a.wallet||r.owningProgram!==a.tokenProgram||r.rawBalance!==a.amountRaw||!Number.isSafeInteger(sample.contextSlots?.sampledAccounts)||Math.abs(r.slot-sample.contextSlots.sampledAccounts)>150){contradictions.push({tokenAccount:a.tokenAccount,reason:'identity_balance_or_observation_scope_mismatch'});return {...a};}
   reused.push({tokenAccount:a.tokenAccount,evidenceHash:r.evidenceHash,holderSlot:sample.contextSlots.sampledAccounts,poolSlot:r.slot});
-  return {...a,eligible:false,classification:'liquidity_pool_vault',infrastructureVerified:true,economicRoleVerified:true,protocol:r.protocol,classificationBasis:'shared_verified_exact_pool_vault_fact',controlEvidence:r,withdrawalConditionsVerified:false,beneficialOwnershipVerified:false};
+  return {...a,eligible:false,classification:r.economicRole==='bonding_curve_account'?'bonding_curve_account':'liquidity_pool_vault',infrastructureVerified:true,economicRoleVerified:true,protocol:r.protocol,classificationBasis:r.economicRole==='bonding_curve_account'?'shared_verified_exact_bonding_curve_vault_fact':'shared_verified_exact_pool_vault_fact',controlEvidence:r,withdrawalConditionsVerified:false,beneficialOwnershipVerified:false};
  });
  const sum=xs=>xs.reduce((n,a)=>n+BigInt(a.amountRaw),0n),groups=new Map();
  // Reclassification/restoration must not reintroduce empty-account owners as

@@ -1,9 +1,11 @@
+import {derivePumpCurveIdentity,verifyAtomicPumpCurveIdentity,readAtomicPumpCurveIdentity,PUMP_CURVE_PROGRAM} from '../../../lib/pumpCurveIdentity.mjs';
 import {verifyAtomicPoolVaultIdentity} from '../../../lib/poolVaultIdentity.mjs';
 import {createAccountEvidenceStore} from '../../../lib/accountEvidenceStore.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {traceSpan,traceEvent} from '../../../lib/scannerTrace.mjs';
 import {summarizeQuoteDiagnostics} from '../../../lib/quoteFailureEvidence.mjs';
 import {identifyCurrentPool} from '../../../lib/currentPoolIdentity.mjs';
+import {inspectDbcConfigHeader} from '../../../lib/dbcPoolIdentity.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {collectAlchemyQuotesV2} from '../../../lib/alchemyExecutableQuotesV2.mjs';
 import {RAYDIUM_CPMM_PROGRAM,decodeCpmmPool,projectRaydiumCpmmV2} from '../../../lib/raydiumCpmmAssessmentV2.mjs';
@@ -29,8 +31,13 @@ async function handle(request){
    const work=(async()=>{
    const poolHeaders=await connection.getMultipleAccountsInfo(candidates.map(p=>new PublicKey(p)),'finalized');
    const attempts=[],poolIdentityObservations=[];
-   const rememberIdentity=raw=>{const proof=verifyAtomicPoolVaultIdentity(raw,mint);if(proof)poolIdentityObservations.push(proof);return proof;};
+   const rememberIdentity=raw=>{const proof=verifyAtomicPumpCurveIdentity(raw,mint)||verifyAtomicPoolVaultIdentity(raw,mint);if(proof)poolIdentityObservations.push(proof);return proof;};
    const calculate=async(poolAddress,first)=>{
+    if(first?.owner.toBase58()===PUMP_CURVE_PROGRAM&&poolAddress===derivePumpCurveIdentity(mint).curve){
+     const raw=await readAtomicPumpCurveIdentity(connection,mint,poolAddress,{provider:()=>batchProvider});
+     const proof=raw&&rememberIdentity(raw);
+     return {mint,status:proof?'bonding_curve_identity_only_quote_and_withdrawal_controls_unverified':'unsupported_or_incompatible_configuration'};
+    }
     if(first?.owner.toBase58()===RAYDIUM_CPMM_PROGRAM){
      const cp=await traceSpan('protocol_decode',()=>decodeCpmmPool(first));if(!cp)return {mint,status:'unsupported_or_incompatible_configuration'};
      const addresses=[poolAddress,cp.vaultA.toBase58(),cp.vaultB.toBase58(),cp.mintA.toBase58(),cp.mintB.toBase58(),cp.mintLp.toBase58(),cp.configId.toBase58()];
@@ -39,7 +46,14 @@ async function handle(request){
      rememberIdentity(raw);let reason;const observation=await traceSpan('reference_sale_and_control_calculation',()=>projectRaydiumCpmmV2(raw,mint,{onReject:r=>{reason=r;}}));return observation?{mint,status:'verified_protocol_calculation',observation}:{mint,status:'unsupported_or_incompatible_configuration',reason:reason||'pool_account_binding_or_vault_controls_unverified'};
     }
     const known=identifyCurrentPool(first,mint,poolAddress);
-    if(known.status==='pool_identity_verified'&&known.protocol==='raydium_launchlab'&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults,known.baseMint,known.quoteMint],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'};}
+    if(known.protocol==='meteora_dbc'&&known.poolHeaderLayoutVerified===true){
+     const config=await connection.getAccountInfo(new PublicKey(known.config),'finalized'),candidate=inspectDbcConfigHeader(config,{transferHook:known.transferHook});
+     if(!candidate||candidate.tokenType!==known.tokenType)return {mint,status:'unsupported_or_incompatible_configuration',reason:'dbc_pool_config_layout_unverified'};
+     const addresses=[poolAddress,...known.vaults,known.baseMint,candidate.quoteMint,known.config],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});
+     const proof=rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});
+     return proof?{mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'}:{mint,status:'unsupported_or_incompatible_configuration',reason:'dbc_atomic_pool_mint_vault_binding_unverified'};
+    }
+    if(known.status==='pool_identity_verified'&&['raydium_launchlab','raydium_amm'].includes(known.protocol)&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults,known.baseMint,known.quoteMint],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'};}
     if(known.status==='pool_identity_verified'&&['raydium_clmm','orca_whirlpool'].includes(known.protocol)&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'};}
     if(!first||first.owner.toBase58()!==PUMP_AMM_PROGRAM_ID.toBase58()||first.executable!==false)return {mint,status:'unsupported_protocol',observedOwnerProgram:first?.owner.toBase58()??null};
     let p;try{p=await traceSpan('protocol_decode',()=>PUMP_AMM_SDK.decodePool(first));}catch{return {mint,status:'unsupported_or_incompatible_configuration',reason:'supported_program_pool_layout_rejected'};}

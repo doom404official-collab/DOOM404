@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {inspectGenericMintOrigin,genericMintOriginEvidence,genericMintReceiptForCache,isGenericMintLogRestoration} from '../lib/genericMintOriginFacts.mjs';
+import {verifyBoundedCreatorOrigin} from '../lib/boundedCreatorOriginV2.mjs';
+import {investigateToken} from '../lib/boundedTokenInvestigation.mjs';
+import {publicTokenObservation} from '../lib/tokenInvestigationStore.mjs';
+const saved=JSON.parse(readFileSync(new URL('./fixtures/creator-launch-447328096.json',import.meta.url))),mint='98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump',TOKEN='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const clone=()=>structuredClone(saved.transaction);
+const cpi=tx=>inspectGenericMintOrigin({mint,transaction:tx}).cpiIssuanceFacts;
+test('retained actual canonical unsigned authority CPI is exact instruction quantity, never allocation/control',()=>{const tx=clone(),e=cpi(tx);assert.equal(e.length,1);assert.equal(e[0].amountRaw,'1000000000000000');assert.equal(e[0].instructionIndex,2);assert.equal(e[0].innerInstructionIndex,12);assert.equal(e[0].observedMintAuthority,'TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM');assert.equal(e[0].authorityAuthorization,'successful_canonical_token_invocation');assert.equal(e[0].allocationBalanceVerified,false);assert.equal(e[0].recipientAuthorityAtTransaction,null);assert.equal(e[0].beneficialOwnershipEstablished,false);assert.equal(e[0].economicCreatorEstablished,false);assert.equal(e[0].balanceAfterRaw,null);assert.match(e[0].invocationTraceSha256,/^[a-f0-9]{64}$/);});
+for(const [name,mutate]of [
+ ['absent logs',tx=>tx.meta.logMessages=[]],
+ ['program emitted spoof',tx=>tx.meta.logMessages=tx.meta.logMessages.map(x=>'Program log: '+x)],
+ ['missing final success',tx=>tx.meta.logMessages=tx.meta.logMessages.slice(0,-1)],
+ ['truncated trace',tx=>tx.meta.logMessages.push('Log truncated')],
+ ['failed token invocation despite top-level success',tx=>{const i=tx.meta.logMessages.indexOf('Program '+TOKEN+' success');tx.meta.logMessages[i]='Program '+TOKEN+' failed: custom program error';}],
+ ['failed transaction',tx=>tx.meta.err={InstructionError:[2,'failed']}],
+ ['wrong token program',tx=>tx.meta.innerInstructions[0].instructions[12].programId='11111111111111111111111111111111'],
+ ['wrong stackHeight',tx=>tx.meta.innerInstructions[0].instructions[12].stackHeight=3],
+ ['wrong invocation depth',tx=>{const i=tx.meta.logMessages.indexOf('Program '+TOKEN+' invoke [2]');tx.meta.logMessages[i]='Program '+TOKEN+' invoke [3]';}],
+ ['missing inner invocation',tx=>tx.meta.innerInstructions[0].instructions.splice(11,1)],
+ ['invalid raw amount',tx=>tx.meta.innerInstructions[0].instructions[12].parsed.info.amount='-1'],
+ ['noncanonical raw amount',tx=>tx.meta.innerInstructions[0].instructions[12].parsed.info.amount='01000000000000000'],
+ ['overflow raw amount',tx=>tx.meta.innerInstructions[0].instructions[12].parsed.info.amount='18446744073709551616'],
+ ['wrong mint',tx=>tx.meta.innerInstructions[0].instructions[12].parsed.info.mint='So11111111111111111111111111111111111111112'],
+])test(`actual receipt rejects unsigned CPI: ${name}`,()=>{const tx=clone();mutate(tx);assert.equal(cpi(tx).length,0);});
+test('oversized receipt projection keeps all invocation skeleton and event-data logs, respects24KB and reproduces protocol role',()=>{const tx=clone(),cached=genericMintReceiptForCache(tx,mint);assert.ok(Buffer.byteLength(JSON.stringify(tx))>24000);assert.ok(Buffer.byteLength(JSON.stringify(cached))<=24000);assert.deepEqual(cached.meta.logMessages.filter(s=>s.startsWith('Program data:')),tx.meta.logMessages.filter(s=>s.startsWith('Program data:')));assert.deepEqual(verifyBoundedCreatorOrigin(cached,mint),verifyBoundedCreatorOrigin(tx,mint));assert.equal(cpi(cached).length,1);assert.equal(cpi(JSON.parse(JSON.stringify(cached))).length,1);});
+test('full logs remain unmodified when receipt already fits existing bound',()=>{const tx=clone();tx.meta.logMessages=['Program log: small harmless data'];assert.ok(Buffer.byteLength(JSON.stringify(tx))<24000);assert.equal(genericMintReceiptForCache(tx,mint),tx);});
+test('actual autonomous cold/warm persistence revalidates necessary logs within original4receipt96KB cap',async()=>{const tx=clone(),now=()=>Date.now(),rpc=async method=>{if(method==='getTransactionsForAddress')return {data:[tx],paginationToken:null};if(method==='getSignaturesForAddress')return [];throw Error('OTHER_SCOPES_UNAVAILABLE');};const cold=await investigateToken({mint,rpc,now});assert.equal(cold.tokenOriginEvidence.cpiIssuanceFacts.length,1);assert.ok(cold.transactionCache.length<=4);assert.ok(cold.transactionCache.reduce((n,t)=>n+Buffer.byteLength(JSON.stringify(t)),0)<=96000);const warm=await investigateToken({mint,previousObservation:JSON.parse(JSON.stringify(cold)),now,rpc:async method=>{if(method==='getSignaturesForAddress')return [];throw Error('UNAVAILABLE');}});assert.equal(warm.tokenOriginEvidence.cpiIssuanceFacts.length,1);assert.equal(publicTokenObservation(warm).transactionCache,undefined);assert.equal(publicTokenObservation(warm).tokenOriginEvidence.cpiIssuanceFacts[0].amountRaw,'1000000000000000');const noProof=publicTokenObservation({...warm,transactionCache:warm.transactionCache.map(t=>({...t,meta:{...t.meta,logMessages:[]}}))});assert.equal(noProof.tokenOriginEvidence.cpiIssuanceFacts.length,0,'serialized fact cannot substitute for missing invocation evidence');});
+test('existing historical-evidence presentation admits only regenerated no-control CPI shape',async()=>{const {genericMintOriginPresentation}=await import('../lib/genericMintOriginPresentation.mjs');const cached=genericMintReceiptForCache(clone(),mint),e=genericMintOriginEvidence(mint,[cached]);assert.equal(genericMintOriginPresentation(e,mint).issuance.length,1);assert.equal(genericMintOriginPresentation(e,mint).initializations.length,1);for(const mutate of [e=>e.mint='So11111111111111111111111111111111111111112',e=>e.cpiIssuanceFacts[0].allocationBalanceVerified=true,e=>e.cpiIssuanceFacts[0].economicCreatorEstablished=true,e=>e.cpiIssuanceFacts[0].invocationTraceSha256=null]){const changed=structuredClone(e);mutate(changed);assert.equal(genericMintOriginPresentation(changed,mint).issuance.length,0);}});
+
+test('legacy stripped origin restores logs once through admitted immutable receipt refetch',async()=>{
+ const tx=clone(),old=structuredClone(tx);old.meta.logMessages=[];
+ const previous={version:1,investigationRevision:29,mint,creator:{creator:verifyBoundedCreatorOrigin(old,mint).creator},transactionCache:[old]};let refreshes=0;
+ const result=await investigateToken({mint,previousObservation:previous,rpc:async method=>{if(method==='getTransaction'){refreshes++;return tx;}if(method==='getSignaturesForAddress')return [];throw Error('UNAVAILABLE');}});
+ assert.equal(refreshes,1);assert.equal(result.investigationRevision,30);assert.equal(result.originReceiptRefresh.pending,false);assert.equal(result.tokenOriginEvidence.cpiIssuanceFacts.length,1);assert.ok(result.execution.requests<=18);assert.equal(result.creatorOriginRoleFact.creator,previous.creator.creator);assert.equal(publicTokenObservation(result).transactionCache,undefined);
+ const unavailable=await investigateToken({mint,previousObservation:previous,rpc:async method=>{if(method==='getSignaturesForAddress')return [];throw Error('UNAVAILABLE');}});assert.equal(unavailable.originReceiptRefresh.pending,true);assert.equal(unavailable.tokenOriginEvidence.cpiIssuanceFacts.length,0);assert.equal(unavailable.creatorOriginRoleFact.creator,previous.creator.creator);
+});
+test('log restoration accepts metadata-only enrichment and rejects changed immutable instructions',()=>{const fresh=clone(),old=structuredClone(fresh);old.meta.logMessages=[];assert.equal(isGenericMintLogRestoration(old,fresh,mint),true);fresh.meta.computeUnitsConsumed=1;assert.equal(isGenericMintLogRestoration(old,fresh,mint),true);fresh.meta.innerInstructions[0].instructions[12].parsed.info.amount='7';assert.equal(isGenericMintLogRestoration(old,fresh,mint),false);});

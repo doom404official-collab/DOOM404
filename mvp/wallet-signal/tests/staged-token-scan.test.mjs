@@ -30,7 +30,7 @@ test('a verified critical mint publishes before a slow holder/history dependency
  holders.resolve(concentration);await run;
 });
 test('missing dynamic liquidity is never relabelled decision ready',async()=>{
- const a=adapter({'/api/token-liquidity':{mint,pools:[]}});const final=await runStagedTokenScan({mint,read:a.read});
+ const a=adapter({'/api/token-liquidity':{mint,pools:[]},'/api/current-liquidity':{mint,status:'quote_unavailable',poolIdentityObservations:[]}});const final=await runStagedTokenScan({mint,read:a.read});
  assert.equal(final.currentLiquidity,null);assert.equal(final.investigationProgress.decisionReady,false);assert.equal(final.inspectionTiming.decisionReadyMs,undefined);
 });
 test('provider failures remain explicit and do not erase verified mint data',async()=>{

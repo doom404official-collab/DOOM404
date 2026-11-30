@@ -3,6 +3,8 @@ import {scanPresentationState} from './scanPresentationState.mjs';
 import {assessmentDisplay} from './evidenceHudPresentation.mjs';
 import {createScanReadScheduler} from './scanReadScheduler.mjs';
 import {needsHolderCandidateExpansion} from './holderExpansionPolicy.mjs';
+import {pumpCurveCandidate} from './pumpCurveCandidate.mjs';
+import {holderPoolCandidates} from './holderPoolCandidates.mjs';
 import {practicalAssessmentV2} from './practicalScoringV2.mjs';
 import {traderFindings,findingCounts} from './traderRiskExplanations.mjs';
 const abortError=()=>Object.assign(Error('Inspection cancelled'),{name:'AbortError'});
@@ -35,7 +37,7 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   try{const assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
   return {initial:critical||holders,decision:critical||holders&&depth};
  };
- const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,accountFacts:snapshot.concentration?.accountEvidence||[]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
+ const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,accountFacts:snapshot.concentration?.accountEvidence||[],creatorRoleObservations:[snapshot.investigationState,snapshot.workerEvidence?.version==='1.1'&&snapshot.workerEvidence.mint===mint?snapshot.workerEvidence.investigation:null]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
  const publish=()=>{
   if(signal?.aborted||closed)return;
   harmonize();const ready=readiness();
@@ -59,8 +61,11 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const currentCreatorTask=task('current_creator',()=>get('/api/current-creator'),value=>{snapshot.currentCreator=value?.mint===mint?value:null;timing.creatorMs=Math.round(now()-started);});
  const marketTask=task('market_pool_discovery',()=>get('/api/token-liquidity'),value=>{snapshot.liquidity=value;});
  const applyLiquidity=value=>{snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);};
- const originPool=proof=>{const c=proof?.creationPoolCandidate;return proof?.verified===true&&proof.mint===mint&&c?.mint===mint&&c.network==='solana-mainnet'&&c.protocol==='raydium_launchlab'&&c.source==='verified_transaction_local_creation_roles'&&c.creationSignature===proof.creationSignature&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.pool||'')?c.pool:null;};
+ const originPool=proof=>{const c=proof?.creationPoolCandidate;return proof?.verified===true&&proof.mint===mint&&c?.mint===mint&&c.network==='solana-mainnet'&&['raydium_launchlab','meteora_dbc'].includes(c.protocol)&&c.source==='verified_transaction_local_creation_roles'&&c.creationSignature===proof.creationSignature&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.pool||'')?c.pool:null;};
  let originPoolRequested=false;
+ const requestedPools=new Set();
+ const availablePools=pools=>[...new Set(pools.filter(Boolean))].filter(p=>!requestedPools.has(p)).slice(0,Math.max(0,2-requestedPools.size));
+ const requestPoolEvidence=pools=>{for(const pool of pools)requestedPools.add(pool);return boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pools[0])+'&alternates='+encodeURIComponent(pools.slice(1).join(',')));};
  const liquidityTask=task('reference_sales',async()=>{
   const market=await marketTask;check();const pools=(market?.pools||[]).slice(0,2).map(p=>p.pairAddress).filter(Boolean);
   if(!pools.length){
@@ -71,8 +76,20 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
    const creator=snapshot.currentCreator,pool=creator?.mint===mint&&creator.status==='verified_current_wallet'?originPool(creator.attribution):null;
    if(pool){pools.push(pool);originPoolRequested=true;}
   }
-  if(!pools.length)return null;
-  return boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pools[0])+'&alternates='+encodeURIComponent(pools.slice(1).join(',')));
+  if(!pools.length){
+   // Reuse exact Holder pool-role discovery only when market and creator origin
+   // have no candidate. Confirmed/separate-slot Holder facts are not promoted;
+   // the endpoint must independently establish its finalized atomic binding.
+   await holderTask;check();pools.push(...holderPoolCandidates({mint,concentration:snapshot.concentration,excludePools:[...requestedPools]}).map(p=>p.pool));
+  }
+  if(!pools.length){
+   // No market/origin/verified Holder candidate: the protocol's mint-bound PDA
+   // is only a bounded discovery hint. The server must prove all current accounts.
+   const candidate=pumpCurveCandidate({mint,excludePools:[...requestedPools],accountFacts:snapshot.concentration?.accountEvidence||[]});
+   if(candidate)pools.push(candidate.pool);
+  }
+  const selected=availablePools(pools);if(!selected.length)return null;
+  return requestPoolEvidence(selected);
  },applyLiquidity);
  const extensionTask=task('extension_epoch_resolution',async()=>{
   const result=await mintTask;if(!result)return null;
@@ -119,7 +136,13 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // newly verified candidate from this worker before finishing the same scan.
   if(!snapshot.currentLiquidity&&!originPoolRequested&&!(snapshot.liquidity?.pools||[]).length&&snapshot.investigationState?.status==='investigation_completed'){
    const pool=originPool(snapshot.investigationState.creator?.attribution);
-   if(pool){originPoolRequested=true;await task('recovered_pool_identity',()=>boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pool)),applyLiquidity);}
+   const selected=availablePools([pool]);if(selected.length){originPoolRequested=true;await task('recovered_pool_identity',()=>requestPoolEvidence(selected),applyLiquidity);}
+  }
+  // A bounded replacement Holder read can reveal another supported pool role.
+  // Keep the same two-pool total and never repeat a previously attempted pool.
+  if(!snapshot.currentLiquidity&&!(snapshot.liquidity?.pools||[]).length&&!originPool(snapshot.currentCreator?.attribution)&&!originPool(snapshot.investigationState?.creator?.attribution)){
+   const selected=availablePools(holderPoolCandidates({mint,concentration:snapshot.concentration,excludePools:[...requestedPools]}).map(p=>p.pool));
+   if(selected.length)await task('recovered_holder_pool_identity',()=>requestPoolEvidence(selected),applyLiquidity);
   }
   check();harmonize();timing.boundedReportMs=Math.round(now()-started);closed=true;
   const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:readiness().decision}};

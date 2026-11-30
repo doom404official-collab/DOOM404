@@ -1,3 +1,4 @@
+import {publicTokenObservation} from '../lib/tokenInvestigationStore.mjs';
 import {summarizeCreatorAcquisitionLedger} from '../lib/creatorAcquisitionLedger.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,6 +108,6 @@ test('committed worker projection preserves all retained views and avoids redund
  const investigation={mint,status:'investigation_completed',creator:{creator:null},tokenIssuanceEvidence:{facts:[]}},requests=[];
  const fetchImpl=async url=>{requests.push(new URL(url).pathname);return Response.json(url.includes('/scanner_token_investigations?')?[{mint,status:'complete',observation:investigation,expires_at:'2099-01-01'}]:[]);};
  const args={mint,url:'https://fixture.supabase.co',key:'fixture',fetchImpl},normal=await readDashboardEvidence(args);assert.equal(requests.length,5);requests.length=0;
- const inline=await readDashboardEvidence({...args,committedInvestigation:investigation});assert.deepEqual(inline,normal);assert.equal(requests.length,4);assert.ok(!requests.some(x=>x.endsWith('/scanner_token_investigations')));
+ const inline=await readDashboardEvidence({...args,committedInvestigation:publicTokenObservation(investigation)});assert.deepEqual(inline,normal);assert.equal(requests.length,4);assert.ok(!requests.some(x=>x.endsWith('/scanner_token_investigations')));
  requests.length=0;await readDashboardEvidence({...args,committedInvestigation:{...investigation,mint:'other'}});assert.equal(requests.length,5);
 });

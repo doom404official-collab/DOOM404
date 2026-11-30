@@ -12,6 +12,14 @@ function fixture(){
  return {mint,creator,payer,tx,accounts,keys};
 }
 test('pinned DBC classic initialization proves explicit creator distinct from payer and mint authority',()=>{const f=fixture(),p=verifyDbcCreatorOrigin(f.tx,f.mint);assert.equal(p.creator,f.creator);assert.equal(p.creationPayer,f.payer);assert.notEqual(p.creator,p.creationPayer);assert.notEqual(p.creator,p.initialMintAuthority);assert.equal(p.role,'protocol_assigned_creator');assert.equal(verifyBoundedCreatorOrigin(f.tx,f.mint).creator,f.creator);assert.equal(p.independentlyReviewed,false);});
+test('verified DBC creation retains pool discovery roles without claiming present identity or balances',()=>{
+ const f=fixture(),p=verifyDbcCreatorOrigin(f.tx,f.mint),candidate=p.creationPoolCandidate;
+ assert.equal(candidate.protocol,'meteora_dbc');assert.equal(candidate.pool,f.accounts[5]);assert.equal(candidate.config,f.accounts[0]);
+ assert.deepEqual(candidate.vaults,[f.accounts[6],f.accounts[7]]);assert.equal(candidate.authority,f.accounts[1]);
+ assert.equal(candidate.creationSignature,p.creationSignature);assert.equal(candidate.source,'verified_transaction_local_creation_roles');
+ assert.equal(candidate.currentIdentityVerified,false);assert.equal(candidate.currentBalanceVerified,false);assert.equal(candidate.withdrawalRightsVerified,false);
+ assert.equal(candidate.rawBalance,undefined);
+});
 for(const [name,change]of[
  ['wrong mint',f=>f.mint=key()],['creator not signer',f=>f.tx.transaction.message.accountKeys.find(k=>k.pubkey===f.creator).signer=false],['payer not signer',f=>f.tx.transaction.message.accountKeys.find(k=>k.pubkey===f.payer).signer=false],['mint not signer',f=>f.tx.transaction.message.accountKeys.find(k=>k.pubkey===f.mint).signer=false],
  ['wrong authority PDA',f=>f.accounts[1]=key()],['wrong pool PDA',f=>f.accounts[5]=key()],['wrong base vault PDA',f=>f.accounts[6]=key()],['wrong quote vault PDA',f=>f.accounts[7]=key()],['wrong metadata PDA',f=>f.accounts[8]=key()],['wrong event authority PDA',f=>f.accounts[14]=key()],

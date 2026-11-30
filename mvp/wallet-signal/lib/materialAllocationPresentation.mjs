@@ -1,12 +1,20 @@
 import {projectStreamflowAllocationControl} from './streamflowAllocationProjection.mjs';
+import {historicalJupiterLockAllocations} from './jupiterLockAllocationPresentation.mjs';
+import {projectJupiterLockAllocationControl} from './jupiterLockAllocationProjection.mjs';
 const raw=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 /** Overlay fresh independently produced controls without changing the sampled
  * eligible-wallet subtotal, points or coverage. Gross amounts always remain. */
-export function withVerifiedAllocationControls(classification,evidence,{mint,now=Date.now()}={}){
- if(classification?.version!==1||classification.mint!==mint||evidence?.version!==1||evidence.mint!==mint||!Array.isArray(evidence.allocations)||!raw(classification.supplyRaw)||BigInt(classification.supplyRaw)===0n)return classification;
+export function withVerifiedAllocationControls(classification,evidence,{mint,now=Date.now(),jupiterLockAllocations=[],sampledSlot=null,sampledObservedAt=null}={}){
+ if(classification?.version!==1||classification.mint!==mint||!Array.isArray(classification.allocations)||!raw(classification.supplyRaw)||BigInt(classification.supplyRaw)===0n)return classification;
+ const streamflow=evidence?.version===1&&evidence.mint===mint&&Array.isArray(evidence.allocations)?evidence.allocations:[];
+ const jupiter=historicalJupiterLockAllocations({mint,jupiterLockAllocations},mint,null,now);
+ if(!streamflow.length&&!jupiter.length)return classification;
  const allocations=classification.allocations.map(row=>{
-  if(row.eligible||row.infrastructureVerified||row.wallet!==row.tokenAccount||!raw(row.amountRaw))return row;
-  const matches=evidence.allocations.filter(p=>p.tokenAccount===row.tokenAccount);if(matches.length!==1)return row;
+  if(row.eligible||row.infrastructureVerified||!raw(row.amountRaw))return row;
+  const jupiterMatches=jupiter.filter(p=>p.tokenAccount===row.tokenAccount);
+  if(jupiterMatches.length===1){const control=projectJupiterLockAllocationControl({proof:jupiterMatches[0],row,mint,supplyRaw:classification.supplyRaw,sampledSlot,sampledObservedAt,now});if(control)return {...row,classification:'protocol_controlled_escrow',classificationBasis:control.basis,protocol:'JupiterLock',releaseConditionsVerified:true,withdrawalConditionsVerified:true,economicRoleVerified:true,beneficialOwnershipVerified:false,unclassifiedAmountRaw:row.amountRaw,controlEvidence:control};}
+  if(row.wallet!==row.tokenAccount)return row;
+  const matches=streamflow.filter(p=>p.tokenAccount===row.tokenAccount);if(matches.length!==1)return row;
   const control=projectStreamflowAllocationControl({proof:matches[0].controlEvidence,mint,tokenAccountAddress:row.tokenAccount,currentBalanceRaw:row.amountRaw,observedAt:new Date(now).toISOString()});
   if(!control||!Number.isFinite(new Date(Number(control.releaseTime)*1000).getTime()))return row;
   const percent=n=>Number(BigInt(n)*1000000n/BigInt(classification.supplyRaw))/10000;

@@ -87,6 +87,7 @@ jobs:
           SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/staged-report-browser.mjs
           SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/token-historical-facts-browser.mjs
           SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/report-open-commit-browser.mjs
+          SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/initial-report-failure-browser.mjs
       - name: Publish required Vercel regression status
         if: always() && github.ref == 'refs/heads/integration/glitch-app-main-20261118'
         env:

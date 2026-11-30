@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveReport,loadReport,claimReportFirstRender,updateReport,subscribeReportCommits} from '../lib/completedReport.mjs';
+import {saveReport,saveFailedReport,loadReport,claimReportFirstRender,updateReport,subscribeReportCommits} from '../lib/completedReport.mjs';
+import {initialReportFailureMessage} from '../lib/initialReportFailure.mjs';
 function database(){const rows=new Map();globalThis.indexedDB={open(){const r={};queueMicrotask(()=>{r.result={close(){},transaction(){const tx={objectStore(){return {add(value,id){if(rows.has(id)){queueMicrotask(()=>{tx.error=Error('ConstraintError');tx.onerror?.();});return;}rows.set(id,structuredClone(value));queueMicrotask(()=>tx.oncomplete());},put(value,id){rows.set(id,structuredClone(value));queueMicrotask(()=>tx.oncomplete());},get(id){const request={};queueMicrotask(()=>{request.result=rows.get(id);request.onsuccess();queueMicrotask(()=>tx.oncomplete?.());});return request;}};}};return tx;}};r.onsuccess();});return r;}};return rows;}
 test('completed reports isolate sequential mints and reload without fetch',async()=>{
  database();let fetches=0;globalThis.fetch=()=>{fetches++;throw Error('Unexpected provider request');};
@@ -35,3 +36,38 @@ test('commit subscription filters unrelated identities and closes on cancellatio
 test('no notification is emitted until the IndexedDB transaction actually commits',async()=>{const original=globalThis.BroadcastChannel,messages=[];let transaction;globalThis.BroadcastChannel=class{postMessage(data){messages.push(data);}close(){}};globalThis.indexedDB={open(){const r={};queueMicrotask(()=>{r.result={close(){},transaction(){transaction={objectStore(){return {add(){}};}};return transaction;}};r.onsuccess();});return r;}};try{const saving=saveReport({result:{mint:'A'},evidenceRevision:1},{id:crypto.randomUUID()});await new Promise(resolve=>setImmediate(resolve));assert.ok(transaction);assert.equal(messages.length,0);transaction.oncomplete();await saving;assert.equal(messages.length,1);}finally{globalThis.BroadcastChannel=original;}});
 
 test('saved assessment clock comes from committed row metadata and survives aging without changing live evidence',async()=>{const rows=database(),original=Date.now;let now=Date.parse('2026-11-29T12:00:00Z');Date.now=()=>now;try{const id=await saveReport({result:{mint:'A'},savedAssessmentAt:1});assert.equal((await loadReport(id)).savedAssessmentAt,now);now+=1000;await updateReport(id,{result:{mint:'A'},savedAssessmentAt:1});const committed=now;now+=86400000;assert.equal((await loadReport(id)).savedAssessmentAt,committed);assert.equal(rows.get(id).props.savedAssessmentAt,1);rows.get(id).updatedAt=now+60000;assert.equal((await loadReport(id)).savedAssessmentAt,undefined);}finally{Date.now=original;}});
+
+for(const [name,failure,outcome]of [
+ ['rejected initial mint',{code:'NOT_A_SUPPORTED_TOKEN_MINT',status:422},'rejected'],
+ ['provider unavailable',{code:'CURRENT_MINT_UNAVAILABLE',status:503},'unavailable'],
+ ['admission denied',{code:'RATE_LIMIT',status:429,retryAfterSeconds:120},'denied'],
+ ['cancelled attempt',{name:'AbortError',code:'SCAN_CANCELLED'},'cancelled'],
+])test('failed report persists '+name+' without creating an assessment or making requests',async()=>{
+ const rows=database(),requestedMint='1'.repeat(32),id=crypto.randomUUID(),originalFetch=globalThis.fetch;let fetches=0;
+ globalThis.fetch=()=>{fetches++;throw Error('Unexpected admission/provider request');};
+ try{await saveFailedReport({requestedMint,failure},{id});const saved=await loadReport(id),reopened=await loadReport(id);assert.deepEqual(saved,reopened);assert.equal(saved.reportFailure.requestedMint,requestedMint);assert.equal(saved.reportFailure.outcome,outcome);assert.equal(saved.result,undefined);assert.equal(saved.riskScore,undefined);assert.equal(saved.coveragePct,undefined);assert.equal(saved.inspectionTiming,undefined);assert.equal(rows.get(id).kind,'initial_inspection_failure');assert.equal(rows.get(id).firstRender,undefined);assert.deepEqual(await claimReportFirstRender(id),{eligible:false});assert.match(initialReportFailureMessage(saved.reportFailure),/No token assessment was completed|Evidence remains Unknown/);assert.equal(fetches,0);}finally{globalThis.fetch=originalFetch;}
+});
+
+test('failure handoff is create-only and cannot overwrite healthy reports or become a successful timing sample',async()=>{
+ const rows=database(),mint='1'.repeat(32),id=await saveReport({result:{mint},evidenceRevision:7});await assert.rejects(saveFailedReport({requestedMint:mint,failure:{status:503}},{id}),/ConstraintError/);assert.equal((await loadReport(id)).evidenceRevision,7);
+ const failed=await saveFailedReport({requestedMint:mint,failure:{status:503}});await assert.rejects(updateReport(failed,{result:{mint},evidenceRevision:99}),/MINT_MISMATCH/);assert.equal((await loadReport(failed)).reportFailure.outcome,'unavailable');
+ rows.get(failed).props={result:{mint}};rows.get(failed).firstRender={version:1,submittedAtUnixMs:123,claimedAt:null};assert.deepEqual(await claimReportFirstRender(failed),{eligible:false});assert.equal((await loadReport(failed)).result,undefined);
+});
+
+test('malformed or cross-address failed snapshots fail closed and arbitrary error text never persists',async()=>{
+ const rows=database(),mint='1'.repeat(32),id=await saveFailedReport({requestedMint:mint,failure:{code:'UNTRUSTED_PROVIDER_TEXT',status:503,message:'secret endpoint',riskScore:0,coveragePct:100}}),raw=rows.get(id);
+ assert.equal(JSON.stringify(raw).includes('secret endpoint'),false);assert.equal(JSON.stringify(raw).includes('riskScore'),false);assert.equal(raw.failure.code,null);raw.failure.requestedMint='7'.repeat(32);assert.equal(await loadReport(id),null);raw.failure.requestedMint=mint;raw.failure.outcome='rejected';assert.equal(await loadReport(id),null);
+});
+
+test('failure notifications invalidate only after a durable commit and never broadcast error payloads',async()=>{
+ database();const original=globalThis.BroadcastChannel,messages=[];globalThis.BroadcastChannel=class{postMessage(m){messages.push(m);}close(){}};
+ try{const mint='1'.repeat(32),id=await saveFailedReport({requestedMint:mint,failure:{code:'RATE_LIMIT',status:429,retryAfterSeconds:120,message:'must not broadcast'}});assert.deepEqual(messages,[{type:'report_committed',id,mint,evidenceRevision:null}]);assert.equal(messages[0].failure,undefined);}finally{globalThis.BroadcastChannel=original;}
+});
+
+test('stalled failure writes and saved reads terminate without retrying uncertain storage outcomes',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let calls=0,transaction,aborted=0;const original=globalThis.indexedDB;
+ globalThis.indexedDB={open(){const r={};queueMicrotask(()=>{r.result={close(){},transaction(){transaction={objectStore(){return{add(){calls++;},get(){calls++;return {};}};},abort(){aborted++;transaction.onabort?.();}};return transaction;}};r.onsuccess();});return r;}};
+ try{const id=crypto.randomUUID(),saving=saveFailedReport({requestedMint:'1'.repeat(32),failure:{status:503}},{id});const rejected=assert.rejects(saving,/REPORT_STORAGE_TIMEOUT/);await new Promise(resolve=>setImmediate(resolve));t.mock.timers.tick(5000);await rejected;assert.equal(calls,1);assert.equal(aborted,1);transaction.oncomplete();
+ const loading=loadReport(id),failed=assert.rejects(loading,/REPORT_STORAGE_ABORTED|REPORT_STORAGE_TIMEOUT/);await new Promise(resolve=>setImmediate(resolve));t.mock.timers.tick(5000);await failed;assert.equal(calls,2);assert.equal(aborted,2);
+ }finally{globalThis.indexedDB=original;}
+});

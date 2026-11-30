@@ -1,4 +1,5 @@
 import {verifiedCreatorOpeningBoundary,discoverCreatorHistoricalAccounts} from './creatorRecoveryPlan.mjs';
+import {produceCreatorOriginRoleFact} from './creatorOriginRoleProducer.server.mjs';
 import {boundRestoredArchiveObservation,postgresJsonbTextBytes,INVESTIGATION_OBSERVATION_BYTES,creatorArchiveSemanticKey,issuanceArchiveSemanticKey} from './restoredArchiveProjection.mjs';
 import {supersedeReverifiedCreatorArchive,planCreatorArchiveRevalidation,retainCreatorObservationEvents,canonicalizeCurrentCreatorTradeProofs} from './creatorArchiveRestore.mjs';
 import {createMaterialTargetFacts,mergeMaterialArchiveEvents,combineMaterialTargetFacts} from './materialTargetArchive.mjs';
@@ -6,6 +7,7 @@ import {inspectDirectDbcTrade} from './dbcTradeBoundary.mjs';
 import {refreshJupiterLockAllocations} from './jupiterLockAllocationControls.mjs';
 import {verifyJupiterLockCreatorMovements,projectJupiterLockHistoricalAllocations,JUPITER_LOCK_PROGRAM} from './jupiterLockCreatorMovement.mjs';
 import {inspectTokenIssuanceFacts,retainTokenIssuanceFacts} from './tokenIssuanceFacts.mjs';
+import {genericMintOriginEvidence,inspectGenericMintOrigin,genericMintReceiptForCache,isGenericMintLogRestoration} from './genericMintOriginFacts.mjs';
 import {verifyCreatorSignedBurn} from './creatorSignedBurnBoundary.mjs';
 import {inspectLaunchLabTrade} from './launchLabTradeBoundary.mjs';
 import {verifyStreamflowFundingBoundary} from './streamflowFundingBoundary.mjs';
@@ -71,7 +73,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
  let requests=0;const attempted=[],failures=[],receiptSources=new Map(),inventoryResponses=new Map();
  const read=async(method,params,provider='primary')=>{signal?.throwIfAborted();if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const result=await rpc(method,params,{provider});signal?.throwIfAborted();if(method==='getTokenAccountsByOwner'&&params?.[1]?.mint===mint)inventoryResponses.set(params[0],result);for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}return result;};
- const observation={version:1,investigationRevision:29,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
+ const observation={version:1,investigationRevision:30,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
  // Independent archive reads start early; rejection is captured immediately and
  // consumed in the original deterministic merge order. No extra RPC work.
  const preload=operation=>Promise.resolve().then(operation).then(value=>({value}),error=>({error}));
@@ -79,7 +81,17 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  const issuanceRead=typeof loadIssuanceFacts==='function'?preload(()=>loadIssuanceFacts(mint)):null;
  const indexedRead=typeof loadIndexedCandidates==='function'?preload(()=>loadIndexedCandidates(mint)):null;
  let origin=null,originFailure=null,originCandidateCount=0;const originDiagnostics=[];let originTransactions=[];
- try{const retainedOrigin=previousObservation?.mint===mint&&Array.isArray(previousObservation.transactionCache)?previousObservation.transactionCache.find(tx=>verifyBoundedCreatorOrigin(tx,mint)?.creator===previousObservation.creator?.creator):null;
+ try{let retainedOrigin=previousObservation?.mint===mint&&Array.isArray(previousObservation.transactionCache)?previousObservation.transactionCache.find(tx=>verifyBoundedCreatorOrigin(tx,mint)?.creator===previousObservation.creator?.creator):null;
+
+ if(retainedOrigin&&previousObservation?.version===1&&((previousObservation.investigationRevision||0)<30||previousObservation.originReceiptRefresh?.pending===true)&&!retainedOrigin.meta?.logMessages?.length){
+  observation.originReceiptRefresh={pending:true,status:'legacy_logs_unavailable',historyComplete:false};
+  const signature=retainedOrigin.transaction?.signatures?.[0];
+  if(typeof signature==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature)){
+   try{const fresh=await read('getTransaction',[signature,{encoding:'jsonParsed',commitment:'finalized',maxSupportedTransactionVersion:1}]);
+    if(isGenericMintLogRestoration(retainedOrigin,fresh,mint)){retainedOrigin=fresh;observation.originReceiptRefresh={pending:false,status:'verified_immutable_receipt_logs_restored',historyComplete:false};}
+   }catch{signal?.throwIfAborted();}
+  }
+ }
  const r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:[retainedOrigin]}):await traceSpan('creator_origin',()=>creatorOriginPage(mint,()=>recoverCreatorOriginCandidates({mint,read,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint})));if(!Array.isArray(r?.data)||r.data.length>12)throw Error('INVALID_ORIGIN_PAGE');observation.originDiscoveryCheckpoint=r.originDiscoveryCheckpoint||null;observation.originRetrieval=r.originRetrieval||{terminalReason:'retained_protocol_origin_receipt'};if(r.originRetrieval?.terminalReason==='origin_retrieval_unavailable'&&!r.originRetrieval.attempts.some(a=>a.status==='returned')){originFailure=r.originRetrieval.attempts.some(a=>a.status==='indexed_method_unsupported')?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}const txs=r.data;originTransactions=txs;originCandidateCount=txs.length;for(const tx of txs){originDiagnostics.push(diagnoseBoundedCreatorOrigin(tx,mint));const proof=verifyBoundedCreatorOrigin(tx,mint);if(proof){if(origin&&origin.proof.creator!==proof.creator)throw Error('CONFLICTING_CREATOR_EVIDENCE');origin={proof,tx};}}}
  catch(e){origin=null;originFailure=e.message==='CONFLICTING_CREATOR_EVIDENCE'?'conflicting_evidence':e.message==='INVALID_ORIGIN_PAGE'?'invalid_provider_response':e.code===-32601?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}
  const issuanceGroups=[],issuanceDiagnostics=[];
@@ -331,9 +343,23 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  observation.creatorAccounting=creator?creatorClosingWindow({mint,creator,events,origin,currentWallet:observation.adaptiveCreator.currentWallet,transactions}).accounting:null;
  observation.eventReceipts=[...transactions].filter(([signature])=>events.some(e=>e.signature===signature)).map(([signature,tx])=>({signature,slot:tx.slot,timestamp:tx.blockTime,mint,mintDecimals,commitment:'finalized',source:'admitted_rpc',preTokenBalances:(tx.meta?.preTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator),postTokenBalances:(tx.meta?.postTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator)}));
  observation.transactionCache=creator?cacheCreatorTransactions(transactions,mint,origin?.proof.creationSignature):[];
+ const coreCacheSignatures=new Set(observation.transactionCache.map(tx=>tx.transaction?.signatures?.[0]));
+ // Generic initialization/CPI facts remain useful after protocol creator abstention.
+ // Share the existing four-receipt/96KB envelope; never allocate another cache.
+ observation.transactionCache=observation.transactionCache.map(cached=>{const receipt=originTransactions.find(tx=>tx.transaction?.signatures?.[0]===cached.transaction?.signatures?.[0]);if(!receipt)return cached;const candidate=genericMintReceiptForCache(receipt,mint);return Buffer.byteLength(JSON.stringify(candidate))<=24000?candidate:cached;});
+ const genericReceipts=[...(previousObservation?.mint===mint&&Array.isArray(previousObservation.transactionCache)?previousObservation.transactionCache:[]).filter(old=>!originTransactions.some(fresh=>old?.transaction?.signatures?.[0]===fresh?.transaction?.signatures?.[0]&&isGenericMintLogRestoration(old,fresh,mint))),...originTransactions];
+ const genericSemantic=new Map(),genericConflicts=new Set();for(const tx of genericReceipts){const r=inspectGenericMintOrigin({mint,transaction:tx}),sig=tx?.transaction?.signatures?.[0],value=JSON.stringify([r.facts,r.cpiIssuanceFacts].map(xs=>xs.map(({receiptSha256,...row})=>row)));if(genericSemantic.has(sig)&&genericSemantic.get(sig)!==value)genericConflicts.add(sig);else genericSemantic.set(sig,value);}
+ observation.transactionCache=observation.transactionCache.filter(tx=>!genericConflicts.has(tx.transaction?.signatures?.[0]));
+ for(const receipt of genericReceipts){if(observation.transactionCache.length>=4)break;if(!Number.isSafeInteger(receipt?.blockTime)||receipt.blockTime>Math.floor(now()/1000))continue;if(genericConflicts.has(receipt?.transaction?.signatures?.[0]))continue;const r=inspectGenericMintOrigin({mint,transaction:receipt});if(!r.facts.length&&!r.cpiIssuanceFacts.length)continue;const tx=genericMintReceiptForCache(receipt,mint),signature=tx.transaction?.signatures?.[0];if(observation.transactionCache.some(t=>t.transaction?.signatures?.[0]===signature))continue;const size=Buffer.byteLength(JSON.stringify(tx));if(size<=24000&&observation.transactionCache.reduce((n,t)=>n+Buffer.byteLength(JSON.stringify(t)),0)+size<=96000)observation.transactionCache.push(tx);}
+ observation.tokenOriginEvidence=genericMintOriginEvidence(mint,observation.transactionCache);
+ observation.tokenOriginRecoveryDiagnostics=[...genericConflicts].map(signature=>({signature,reason:'conflicting_receipts_quarantined'}));
+ const creatorOriginRoleFact=produceCreatorOriginRoleFact(observation,{mint,now:now()});if(creatorOriginRoleFact)observation.creatorOriginRoleFact=creatorOriginRoleFact;
  observation.transactionCacheStatus={policy:'rotating_origin_plus_recent_receipts',retrievedReceipts:transactions.size,retainedReceipts:observation.transactionCache.length,rawCacheComplete:transactions.size===observation.transactionCache.length,historyComplete:false,limitation:'Raw receipt cache is bounded to four receipts/96KB; cache absence does not establish retrieval failure. Decoder epochs replay indexed history.'};
  observation.creatorInvestigation={indexedCandidateLimit:12,candidateDiagnostics:originDiagnostics,candidatesReturned:originCandidateCount,unresolvedReason:originFailure||(!origin?creatorOriginLimitation(originDiagnostics):null),supportedDecoders:['Pump.fun','Raydium LaunchLab','Meteora DBC (classic16-role initialization)'],identityRolesNotEquivalent:true,historyComplete:false,terminalReason:origin?'verified_protocol_creator_role':originFailure||creatorOriginLimitation(originDiagnostics)};
  observation.execution={requests,attempted,reusedTransactions:reusableCreatorTransactions(previousObservation,mint,creator).length,transactionsChecked:transactions.size,holderWalletsInvestigated:holderHistories,boundedWindowDays:7,maxTransactions,failures,stopReason:observation.earlyStop||(failures.length?'bounded_pass_completed_with_gaps':'bounded_material_evidence_pass_completed'),automatic:true};
+ // Optional generic receipts may not displace core accepted evidence or exceed
+ // the pre-existing CAS envelope. Omission remains explicit and unassessed.
+ while(postgresJsonbTextBytes(observation)>INVESTIGATION_OBSERVATION_BYTES&&observation.transactionCache.some(tx=>!coreCacheSignatures.has(tx.transaction?.signatures?.[0]))){const index=observation.transactionCache.findLastIndex(tx=>!coreCacheSignatures.has(tx.transaction?.signatures?.[0]));observation.transactionCache.splice(index,1);observation.tokenOriginEvidence=genericMintOriginEvidence(mint,observation.transactionCache);observation.tokenOriginRecoveryDiagnostics.push({reason:'existing_observation_byte_envelope_generic_receipt_omitted'});}
  const bounded=boundRestoredArchiveObservation(observation,{protectedSignatures:new Set([...transactions.keys(),...protectedIssuanceSignatures]),archivedIssuanceFactKeys,archivedCreatorEventKeys});
  // Diagnostics cannot displace accepted evidence or exceed the existing CAS cap.
  // This checkpoint is private and removed by the public observation projection.
