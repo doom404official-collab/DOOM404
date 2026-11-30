@@ -1,4 +1,4 @@
-import {applicableMintControls} from './sharedMintControlEvidence.mjs';
+import {applicableMintControls,applicableMintControlConflict} from './sharedMintControlEvidence.mjs';
 import {sharedAccountEvidence,reconcileHolderAccountFacts} from './sharedAccountEvidence.mjs';
 import {historicalJupiterLockAllocations} from './jupiterLockAllocationPresentation.mjs';
 import {isFreshEvidence} from './evidenceFreshnessV1.mjs';
@@ -22,8 +22,10 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  if(concentration?.sampledWalletObservation)concentration={...concentration,sampledWalletObservation:reconcileHolderAccountFacts(concentration.sampledWalletObservation,registry,{now})};
  const same=x=>!!mint&&x?.mint===mint;
  const bridge=workerEvidence?.version==='1.1'&&same(workerEvidence)?workerEvidence:null;
- const ext=registry.security?.extensionEvidence||(same(extensions)?extensions:null);
- const security=assessSecurityV2({tokenProgram:result?.tokenProgram,authoritiesParsed:result?.authorityDetailsStatus==='available'&&(!result?.observedAt||fresh(result.observedAt,now,'mint_authorities')),mintAuthority:result?.mintAuthority,freezeAuthority:result?.freezeAuthority,extensions:ext,now});
+ const controlConflict=registry.securityControlConflict,authorityConflict=controlConflict?.authorityConflict===true;
+ const ext=controlConflict?null:registry.security?.extensionEvidence||(same(extensions)?extensions:null);
+ const security=assessSecurityV2({tokenProgram:result?.tokenProgram,authoritiesParsed:!authorityConflict&&result?.authorityDetailsStatus==='available'&&(!result?.observedAt||fresh(result.observedAt,now,'mint_authorities')),mintAuthority:authorityConflict?undefined:controlConflict?.uncontestedAuthorities?controlConflict.uncontestedAuthorities.mintAuthority:result?.mintAuthority,freezeAuthority:authorityConflict?undefined:controlConflict?.uncontestedAuthorities?controlConflict.uncontestedAuthorities.freezeAuthority:result?.freezeAuthority,extensions:ext,now});
+ if(controlConflict){security.evidenceStatus='conflicting_evidence';security.assessmentStatus=security.coveragePct===0?'unassessed':'partially_assessed';security.flags.push({id:'conflicting_mint_control_evidence',severity:'high',unresolved:true,detail:'Same-slot mint-control observations conflict. Disputed controls are unassessed; neither source supplies verified safety or adverse points for those criteria.'});}
  security.metrics={transferFee:ext?.transferFee,program:result?.tokenProgram,observedAt:ext?.observedAt||result?.observedAt,scope:security.scope,configuredFeePct:ext?.transferFee?.effectiveFee?.percentage};
  const sampled=same(concentration)&&fresh(concentration.sampledWalletObservation?.observedAt,now)&&concentration.sampledWalletObservation?.version===2&&concentration.sampledWalletObservation.atomicSubset===true&&Number.isSafeInteger(concentration.sampledWalletObservation.contextSlots?.mint)&&concentration.sampledWalletObservation.contextSlots.mint===concentration.sampledWalletObservation.contextSlots.sampledAccounts&&Number.isSafeInteger(concentration.sampledWalletObservation.eligibleWallets)&&concentration.sampledWalletObservation.eligibleWallets>=0&&concentration.sampledWalletObservation.eligibleWallets<=20?concentration.sampledWalletObservation:null;
  const sampleProof=sampled&&raw(sampled.supplyRaw)&&BigInt(sampled.supplyRaw)>0n&&Array.isArray(sampled.wallets)&&sampled.wallets.length===sampled.eligibleWallets&&new Set(sampled.wallets.map(h=>h.wallet)).size===sampled.wallets.length&&sampled.wallets.every(h=>typeof h.wallet==='string'&&h.wallet.length>0&&raw(h.amountRaw))&&sampled.wallets.reduce((n,h)=>n+BigInt(h.amountRaw),0n)<=BigInt(sampled.supplyRaw)&&pct(sampled.wallets.reduce((n,h)=>n+BigInt(h.amountRaw),0n).toString(),sampled.supplyRaw)===sampled.observedSharePct&&pct(sampled.wallets.reduce((n,h)=>BigInt(h.amountRaw)>n?BigInt(h.amountRaw):n,0n).toString(),sampled.supplyRaw)===sampled.largestSharePct;
@@ -116,6 +118,10 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
  const values=Object.values(scores),{coveragePct,riskScore}=aggregateRisk(scores);
  const flags=values.flatMap(a=>a.flags.map(f=>({...f,attribute:a.attribute}))).sort((a,b)=>({critical:0,high:1,information:2}[a.severity]??3)-({critical:0,high:1,information:2}[b.severity]??3));
  const reliable=coveragePct>=80&&values.every(a=>a.coveragePct>=50)&&liquidity.coveragePct===100&&security.coveragePct===100;
+ security.metrics.sharedMintControlConflict=controlConflict||null;
+ holder.metrics.sharedMintControlConflict=applicableMintControlConflict(controlConflict,{mint,slot:sampled?.contextSlots?.sampledAccounts,observedAt:sampled?.observedAt,now});
+ liquidity.metrics.sharedMintControlConflict=applicableMintControlConflict(controlConflict,{mint,slot:l?.slot??currentLiquidity?.slot??liquidity.metrics.poolVaultIdentities[0]?.slot,observedAt:l?.observedAt??currentLiquidity?.observedAt??liquidity.metrics.poolVaultIdentities[0]?.observedAt,now});
+ creator.metrics.sharedMintControlConflict=applicableMintControlConflict(controlConflict,{mint,slot:currentCreator?.slot,observedAt:currentCreator?.observedAt,now});
  security.metrics.sharedMintControls=registry.security;
  holder.metrics.sharedMintControls=applicableMintControls(registry.security,{mint,slot:sampled?.contextSlots?.sampledAccounts,observedAt:sampled?.observedAt,now});
  liquidity.metrics.sharedMintControls=applicableMintControls(registry.security,{mint,slot:l?.slot??currentLiquidity?.slot??liquidity.metrics.poolVaultIdentities[0]?.slot,observedAt:l?.observedAt??currentLiquidity?.observedAt??liquidity.metrics.poolVaultIdentities[0]?.observedAt,now});

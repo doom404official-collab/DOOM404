@@ -1,3 +1,4 @@
+import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
@@ -18,9 +19,9 @@ export async function GET(request){
    let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}
    return createEngineeringReferenceDownload({operations,mint,signal:request.signal});
   }
-  const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
+  const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
   const store=createTokenInvestigationStore();
-  if(u.searchParams.get('run')!=='1')return Response.json({mint,...publicInvestigation(await store.read(mint))});
+  if(u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
   await store.expirePriorRevision(mint,previous);
   const claim=await store.claim(mint);
@@ -30,7 +31,9 @@ export async function GET(request){
   const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),34000);let requests=0;
   try{
-   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
+   let originReceipts=[],originReceiptSources={};
+   const archiveResume=store.genericOriginArchiveEnabled?store.restoreMintOriginEvidence(mint,{schemaVersion:1,mint,facts:[],cpiIssuanceFacts:[],diagnostics:[]},{signal:controller.signal,cursor:previous?.observation?.genericOriginArchiveCheckpoint?.cursor}).catch(()=>null):Promise.resolve(null);
+   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
     controller.signal.throwIfAborted();
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.
@@ -38,7 +41,8 @@ export async function GET(request){
     const r=await fetch(provider==='secondary'&&secondary?secondary:endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:requests,method,params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(3500)])});
     if(!r.ok)throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(x.value);}}finally{reader.releaseLock();}const payload=JSON.parse(Buffer.concat(chunks).toString());if(payload.error){const e=Error('RPC_METHOD_ERROR');e.code=payload.error.code;throw e;}return payload.result;
    }});
-   await store.finish(mint,claim.owner,observation);
+   const resumed=await archiveResume;if(resumed?.checkpoint&&postgresJsonbTextBytes({...observation,genericOriginArchiveCheckpoint:resumed.checkpoint})<=262144)observation.genericOriginArchiveCheckpoint=resumed.checkpoint;
+   await store.finish(mint,claim.owner,observation,{originReceipts,originReceiptSources});
    return Response.json(await responseFor(observation),{headers:{'Cache-Control':'no-store'}});
   }finally{clearTimeout(timer);controller.abort();}
  },'token-investigation');

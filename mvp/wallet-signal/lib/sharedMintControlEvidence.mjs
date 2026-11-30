@@ -10,24 +10,31 @@ export const SHARED_MINT_CONTROL_DECODER='shared-mint-controls-v1';
  * execution cannot inherit these mutable, separately observed controls. */
 export function sharedMintControlEvidence({mint,result,extensions,now=Date.now()}={}){
  const rejected=[],conflicts=[];
- if(!mint||result?.mint!==mint||!Object.hasOwn(PROGRAMS,result.tokenProgram)||result.verificationMethod!=='current_onchain_mint'||result.authorityDetailsStatus!=='available'||!Number.isSafeInteger(result.contextSlot)||result.contextSlot<0||!fresh(result.observedAt,now)||normalizeMintAuthority(result.mintAuthority)===undefined||normalizeMintAuthority(result.freezeAuthority)===undefined)return {fact:null,rejected,conflicts};
+ if(!mint||result?.mint!==mint||!Object.hasOwn(PROGRAMS,result.tokenProgram)||result.verificationMethod!=='current_onchain_mint'||result.authorityDetailsStatus!=='available'||!Number.isSafeInteger(result.contextSlot)||result.contextSlot<0||(!Number.isFinite(Date.parse(result.observedAt))||Date.parse(result.observedAt)>now)||normalizeMintAuthority(result.mintAuthority)===undefined||normalizeMintAuthority(result.freezeAuthority)===undefined)return {fact:null,rejected,conflicts};
  const program=PROGRAMS[result.tokenProgram],candidates=[];
  for(const [source,e] of [['token_current',result.currentExtensions],['token_extensions',extensions]]){
   if(!e)continue;
   const c=e.configuration;
   const provenance=source==='token_current'||e.status==='parsed_extensions_observed'&&e.owner===program&&e.coverage?.source==='Solana RPC getParsedAccountInfo';
-  if(result.tokenProgram!=='spl-token-2022'||e.mint!==mint||e.verified!==true||!provenance||!validSecurityConfiguration(c)||!fresh(e.observedAt,now)||Math.abs(c.slot-result.contextSlot)>150||c.slot<result.contextSlot){rejected.push({source,reason:'mint_control_scope_or_provenance_unverified'});continue;}
+  if(result.tokenProgram!=='spl-token-2022'||e.mint!==mint||e.verified!==true||!provenance||!validSecurityConfiguration(c)||!Number.isFinite(Date.parse(e.observedAt))||Date.parse(e.observedAt)>now||Math.abs(c.slot-result.contextSlot)>150||c.slot<result.contextSlot){rejected.push({source,reason:'mint_control_scope_or_provenance_unverified'});continue;}
   if(e.transferFee&&c.extensionTypes.includes('transferFeeConfig')!==(e.transferFee.status==='observed')){rejected.push({source,reason:'fee_configuration_presence_conflict'});continue;}
   // Effective fee evidence must match its own bracketed epoch and schedules;
   // a configuration-only current response may legitimately lack that resolution.
   if(source==='token_extensions'&&e.transferFee?.effectiveFee){const epoch=e.epochContext,expected=epoch&&resolveEpochFee({...e.transferFee,epoch:epoch.epoch});if(!epoch||!same(epoch,consistentEpochContext({epoch:epoch.epoch,absoluteSlot:epoch.beforeSlot},{epoch:epoch.epoch,absoluteSlot:epoch.afterSlot},c.slot,epoch.commitment))||!same(expected,e.transferFee.effectiveFee)){rejected.push({source,reason:'fee_epoch_binding_unverified'});continue;}}
-  candidates.push({source,e,slot:c.slot,at:e.observedAt,static:{mintAuthority:c.mintAuthority,freezeAuthority:c.freezeAuthority,permissions:c.permissions,extensionTypes:c.extensionTypes,unknownExtensions:c.unknownExtensions,fee:e.transferFee?{status:e.transferFee.status,configAuthority:e.transferFee.configAuthority,olderFee:e.transferFee.olderFee,newerFee:e.transferFee.newerFee}:null}});
+  if(!fresh(e.observedAt,now))rejected.push({source,reason:'mint_control_observation_stale'});
+  candidates.push({source,e,current:fresh(e.observedAt,now),slot:c.slot,at:e.observedAt,static:{mintAuthority:c.mintAuthority,freezeAuthority:c.freezeAuthority,permissions:c.permissions,extensionTypes:c.extensionTypes,unknownExtensions:c.unknownExtensions,fee:e.transferFee?{status:e.transferFee.status,configAuthority:e.transferFee.configAuthority,olderFee:e.transferFee.olderFee,newerFee:e.transferFee.newerFee}:null}});
  }
- for(const p of candidates)if(p.slot===result.contextSlot&&(p.static.mintAuthority!==result.mintAuthority||p.static.freezeAuthority!==result.freezeAuthority))conflicts.push({reason:'same_slot_mint_authority_conflict'});
- for(const a of candidates)for(const b of candidates)if(a!==b&&a.slot===b.slot&&!same(a.static,b.static))conflicts.push({reason:'same_slot_mint_control_conflict'});
- if(conflicts.length)return {fact:null,rejected,conflicts};
- candidates.sort((a,b)=>b.slot-a.slot||(b.source==='token_extensions'?1:0)-(a.source==='token_extensions'?1:0));
- const selected=candidates[0],configuration=selected?.e.configuration||null,at=selected?.at||result.observedAt,slot=selected?.slot??result.contextSlot;
+ const disputedAuthorities=new Set(),conflictSlots=new Set();let extensionConflict=false;
+ for(const p of candidates)if(p.slot===result.contextSlot)for(const field of ['mintAuthority','freezeAuthority'])if(p.static[field]!==result[field]){disputedAuthorities.add(field);conflictSlots.add(p.slot);}
+ for(const a of candidates)for(const b of candidates)if(a!==b&&a.slot===b.slot&&!same(a.static,b.static)){conflictSlots.add(a.slot);extensionConflict=true;for(const field of ['mintAuthority','freezeAuthority'])if(a.static[field]!==b.static[field])disputedAuthorities.add(field);}
+ if(disputedAuthorities.size)conflicts.push({reason:'same_slot_mint_authority_conflict',fields:[...disputedAuthorities]});
+ if(extensionConflict)conflicts.push({reason:'same_slot_mint_control_conflict'});
+ if(conflicts.length){const slot=Math.max(...conflictSlots),at=candidates.filter(c=>c.slot===slot).map(c=>c.at).sort().at(-1)||result.observedAt;
+  return {fact:null,rejected,conflicts,conflict:{version:1,network:'solana-mainnet',mint,tokenProgram:program,slot,observedAt:at,decoderVersion:SHARED_MINT_CONTROL_DECODER,verificationStatus:'conflicting_evidence',authorityConflict:disputedAuthorities.size>0,disputedAuthorityFields:[...disputedAuthorities],extensionConflict:true,uncontestedAuthorities:disputedAuthorities.size===0&&slot===result.contextSlot?{mintAuthority:result.mintAuthority,freezeAuthority:result.freezeAuthority}:null,transferRestrictionStatus:'unassessed',riskPointsTransferred:false,historyApplicable:false}};
+ }
+ if(!fresh(result.observedAt,now))return {fact:null,rejected,conflicts};
+ const currentCandidates=candidates.filter(c=>c.current);currentCandidates.sort((a,b)=>b.slot-a.slot||(b.source==='token_extensions'?1:0)-(a.source==='token_extensions'?1:0));
+ const selected=currentCandidates[0],configuration=selected?.e.configuration||null,at=selected?.at||result.observedAt,slot=selected?.slot??result.contextSlot;
  const mintAuthority=configuration?configuration.mintAuthority:result.mintAuthority,freezeAuthority=configuration?configuration.freezeAuthority:result.freezeAuthority,p=configuration?.permissions||{},fee=selected?.e.transferFee;
  const hasRestriction=!!(freezeAuthority||p.delegate||p.nonTransferable||p.defaultFrozen||p.hook?.authority||p.hook?.programId||p.pause?.authority||p.pause?.paused||fee?.configAuthority||fee?.effectiveFee?.percentage>0);
  const controlsAssessed=result.tokenProgram==='spl-token'||!!configuration&&configuration.unknownExtensions.length===0&&(!configuration.extensionTypes.includes('transferFeeConfig')||fee?.status==='observed'&&fee.configAuthorityReported===true&&normalizeMintAuthority(fee.configAuthority)!==undefined&&(!!fee.configAuthority||!!fee.effectiveFee));
@@ -38,3 +45,5 @@ export function sharedMintControlEvidence({mint,result,extensions,now=Date.now()
 export function applicableMintControls(fact,{mint,slot,observedAt,tokenProgram,now=Date.now()}={}){
  return fact?.version===1&&fact.decoderVersion===SHARED_MINT_CONTROL_DECODER&&fact.mint===mint&&fact.network==='solana-mainnet'&&fresh(fact.observedAt,now)&&fresh(observedAt,now)&&Number.isSafeInteger(slot)&&Math.abs(slot-fact.slot)<=150&&(!tokenProgram||tokenProgram===fact.tokenProgram)?fact:null;
 }
+
+export function applicableMintControlConflict(conflict,scope={}){return conflict?.verificationStatus==='conflicting_evidence'&&applicableMintControls(conflict,scope)?conflict:null;}

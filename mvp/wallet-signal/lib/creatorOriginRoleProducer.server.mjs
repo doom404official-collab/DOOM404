@@ -1,3 +1,4 @@
+import {createFullReceiptRegistry} from './fullReceiptVariants.mjs';
 import {createHash} from 'node:crypto';
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
 import {projectCreatorOriginRoleFact} from './creatorOriginRoleFact.mjs';
@@ -10,6 +11,7 @@ export function produceCreatorOriginRoleFact(observation,{mint=observation?.mint
  try{
   const claimed=observation?.creator?.attribution,cache=observation?.transactionCache;
   if(observation?.version!==1||observation.mint!==mint||observation.status!=='investigation_completed'||observation.creator?.status!=='evidence_available'||claimed?.verified!==true||claimed.version!==2||claimed.verification!=='transaction_local_protocol_creator'||claimed.mint!==mint||claimed.creator!==observation.creator.creator||observation.historicalEvidenceProvenance?.source!=='admitted_finalized_rpc'||observation.historicalEvidenceProvenance.decoderVersion!=='creator-token-history-v2-balance-mint-binding'||observation.historicalEvidenceProvenance.immutableReceiptsRevalidated!==true||!Array.isArray(cache)||!cache.length||cache.length>4||Buffer.byteLength(JSON.stringify(cache))>96000)return null;
+  const variants=createFullReceiptRegistry();for(const tx of cache)variants.register(tx);if(variants.conflicted)return null;
   const matches=[];
   for(const tx of cache){
    if(Buffer.byteLength(JSON.stringify(tx))>24000)continue;

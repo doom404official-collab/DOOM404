@@ -1,3 +1,4 @@
+import {validLegacyDbcTradeContract} from './dbcLegacyTradeContract.mjs';
 import {summarizeCreatorAcquisitionLedger} from './creatorAcquisitionLedger.mjs';
 import {deduplicateCreatorEvents} from './creatorHistoryAccountingV1.mjs';
 import {PublicKey} from '@solana/web3.js';
@@ -37,6 +38,7 @@ function validLaunchPurchase(event){
 // Only current producer contracts may be restored without their raw receipt.
 // The generic historical pipeline tag is not a sufficient proof version.
 const currentProducer=e=>({
+ 'meteora-dbc-legacy-two-event-exact-in-v1':()=>validLegacyDbcTradeContract(e),
  'pump-create-v2-exact-sol-transaction-local-v1':()=>validLaunchPurchase(e),
  'creator-direct-mint-receipt-v1':()=>validDirectMintReceipt(e),
  'meteora-dbc-direct-exact-in-quote-fee-v1':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&e.protocol==='meteora_dbc'&&e.protocolInstruction==='swap',

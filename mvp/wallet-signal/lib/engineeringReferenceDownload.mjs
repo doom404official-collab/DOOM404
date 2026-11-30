@@ -29,7 +29,22 @@ export const REFERENCE_DBC_METADATA_CONTRACT=Object.freeze({program:'dbcij3LWUpp
 // The one-byte Key.GenesisAccountV2 value is 18, not an Anchor discriminator.
 // Variable Genesis V1/BondingCurve layouts are deliberately unsupported here.
 export const REFERENCE_GENESIS_V2_METADATA_CONTRACT=Object.freeze({program:'GNS1S5J5AspKXgpjz6SvKL66kPaKWAhaGRhCqPRxii2B',dataSize:136,mintOffset:40,sliceBytes:32,maxAccounts:128,responseBytes:65536,discriminators:Object.freeze(['K'])});
-const programMetadataContract=program=>program===REFERENCE_DBC_METADATA_CONTRACT.program?REFERENCE_DBC_METADATA_CONTRACT:program===REFERENCE_GENESIS_V2_METADATA_CONTRACT.program?REFERENCE_GENESIS_V2_METADATA_CONTRACT:null;
+// Candidate catalog metadata only. SDK0.4.15 MintLayout and AccountType.Mint;
+// sizes202/234/278 are getMintLen(MintCloseAuthority/TransferHook/TransferFeeConfig).
+export const REFERENCE_MINT_METADATA_CONTRACT=Object.freeze({programs:Object.freeze({'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA':Object.freeze([82]),'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb':Object.freeze([82,202,234,278])}),maxAccounts:128,responseBytes:65536,sliceBytes:0});
+const programMetadataContract=(program,options)=>{
+ if(program===REFERENCE_DBC_METADATA_CONTRACT.program)return REFERENCE_DBC_METADATA_CONTRACT;
+ if(program===REFERENCE_GENESIS_V2_METADATA_CONTRACT.program)return REFERENCE_GENESIS_V2_METADATA_CONTRACT;
+ const sizes=Object.hasOwn(REFERENCE_MINT_METADATA_CONTRACT.programs,program)?REFERENCE_MINT_METADATA_CONTRACT.programs[program]:null,size=options?.filters?.[0]?.dataSize;
+ return sizes?.includes(size)?{...REFERENCE_MINT_METADATA_CONTRACT,program,dataSize:size,kind:'mint_candidate',mintOffset:0}:null;
+};
+function activeAuthorityPrefix(value){try{if(typeof value!=='string'||value.length<1||value.length>9)return null;const b=Buffer.from(bs58.decode(value));return typeof value==='string'&&b.length>=5&&b.length<=6&&b.subarray(0,4).equals(Buffer.from([1,0,0,0]))&&bs58.encode(b)===value?b.subarray(4):null;}catch{return null;}}
+function normalizeMintMetadata(target,options,c){
+ const f=options?.filters,extended=c.dataSize!==82;
+ if(!canonicalAddress(target)||!keys(options,['encoding','commitment','withContext','dataSlice','filters'])||options.encoding!=='base64'||options.commitment!=='finalized'||options.withContext!==true||!keys(options.dataSlice,['offset','length'])||options.dataSlice.offset!==0||options.dataSlice.length!==0||!Array.isArray(f)||f.length!==(extended?4:3)||!keys(f[0],['dataSize'])||f[0].dataSize!==c.dataSize||!keys(f[1],['memcmp'])||!keys(f[1].memcmp,['offset','bytes'])||f[1].memcmp.offset!==45||f[1].memcmp.bytes!=='2'||!keys(f[2],['memcmp'])||!keys(f[2].memcmp,['offset','bytes'])||f[2].memcmp.offset!==0||!activeAuthorityPrefix(f[2].memcmp.bytes)||extended&&(!keys(f[3],['memcmp'])||!keys(f[3].memcmp,['offset','bytes'])||f[3].memcmp.offset!==165||f[3].memcmp.bytes!=='2'))fail('INVALID_REFERENCE_PROGRAM_METADATA');
+ return [target,{encoding:'base64',commitment:'finalized',withContext:true,dataSlice:{offset:0,length:0},filters:structuredClone(f)}];
+}
+
 function metadataPrefix(value){
  try{if(typeof value!=='string'||value.length<1||value.length>3)return null;const bytes=Buffer.from(bs58.decode(value));return bytes.length>=1&&bytes.length<=2&&bs58.encode(bytes)===value?bytes:null;}catch{return null;}
 }
@@ -55,7 +70,8 @@ export function normalizeReferenceOperations(operations){
    const limit=options.limit??4;if(!Number.isInteger(limit)||limit<1||limit>12||!['asc','desc'].includes(options.sortOrder||'asc')||options.paginationToken!==undefined&&(typeof options.paginationToken!=='string'||!options.paginationToken.length||options.paginationToken.length>2048))fail('INVALID_REFERENCE_INDEXED_PAGE');
    params=[target,{transactionDetails:'full',sortOrder:options.sortOrder||'asc',limit,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:options.maxSupportedTransactionVersion??1,filters:{status:'succeeded'},...(options.paginationToken?{paginationToken:options.paginationToken}:{})}];
   }else if(op.method==='getProgramAccounts'){
-   const c=programMetadataContract(target),f=options?.filters;
+   const c=programMetadataContract(target,options),f=options?.filters;
+   if(c?.kind==='mint_candidate'){if(op.params.length!==2)fail('INVALID_REFERENCE_PROGRAM_METADATA');return {method:op.method,params:normalizeMintMetadata(target,options,c),provider:op.provider||'alchemy'};}
    if(!c||!canonicalAddress(target)||op.params.length!==2||!keys(options,['encoding','commitment','withContext','dataSlice','filters'])||options.encoding!=='base64'||options.commitment!=='finalized'||options.withContext!==true||!keys(options.dataSlice,['offset','length'])||options.dataSlice.offset!==c.mintOffset||options.dataSlice.length!==c.sliceBytes||!Array.isArray(f)||f.length!==3||!keys(f[0],['dataSize'])||f[0].dataSize!==c.dataSize||!keys(f[1],['memcmp'])||!keys(f[1].memcmp,['offset','bytes'])||f[1].memcmp.offset!==0||!c.discriminators.includes(f[1].memcmp.bytes)||!keys(f[2],['memcmp'])||!keys(f[2].memcmp,['offset','bytes'])||f[2].memcmp.offset!==c.mintOffset||!metadataPrefix(f[2].memcmp.bytes))fail('INVALID_REFERENCE_PROGRAM_METADATA');
    params=[target,{encoding:'base64',commitment:'finalized',withContext:true,dataSlice:{offset:c.mintOffset,length:c.sliceBytes},filters:[{dataSize:c.dataSize},{memcmp:{offset:0,bytes:f[1].memcmp.bytes}},{memcmp:{offset:c.mintOffset,bytes:f[2].memcmp.bytes}}]}];
   }else if(op.method==='getMultipleAccounts'){
@@ -77,7 +93,7 @@ export function normalizeReferenceOperations(operations){
  * values must remain exact for the independent Python/decimal review. */
 export async function readCompleteReferenceResponse(response,{id,operation,signal,maxBytes=REFERENCE_DOWNLOAD_LIMITS.responseBytes}={}){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>REFERENCE_DOWNLOAD_LIMITS.responseBytes)fail('INVALID_REFERENCE_BYTE_LIMIT');
- if(operation?.method==='getProgramAccounts'){const c=programMetadataContract(operation.params?.[0]);if(!c)fail('INVALID_REFERENCE_PROGRAM_METADATA');maxBytes=Math.min(maxBytes,c.responseBytes);}
+ if(operation?.method==='getProgramAccounts'){const c=programMetadataContract(operation.params?.[0],operation.params?.[1]);if(!c)fail('INVALID_REFERENCE_PROGRAM_METADATA');maxBytes=Math.min(maxBytes,c.responseBytes);}
  if(response?.status===429){const n=Number(response.headers.get('retry-after'));throw new ScannerDenied('REFERENCE_PROVIDER_THROTTLED',429,Number.isFinite(n)&&n>=1&&n<=60?Math.ceil(n):5);}
  if(!response?.ok)throw new ScannerDenied('REFERENCE_PROVIDER_UNAVAILABLE',503,5);
  const reader=response.body?.getReader();if(!reader)fail('REFERENCE_BODY_MISSING');
@@ -95,13 +111,13 @@ export async function readCompleteReferenceResponse(response,{id,operation,signa
  if(operation.method==='getTransactionsForAddress'&&(!Array.isArray(result?.data)||result.data.length>operation.params[1].limit||result.data.some(x=>!signature(x?.transaction?.signatures?.[0])||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x.meta||{},'err'))))fail('REFERENCE_INDEXED_PAGE_INVALID');
  if(operation.method==='getMultipleAccounts'&&(!plain(result)||!plain(result.context)||!Number.isSafeInteger(result.context.slot)||result.context.slot<0||!Array.isArray(result.value)||result.value.length!==operation.params[0].length||result.value.some(x=>x!==null&&!plain(x))))fail('REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE');
  if(operation.method==='getProgramAccounts'){
-  const normalized=normalizeReferenceOperations([operation])[0],c=programMetadataContract(normalized.params[0]),prefix=metadataPrefix(normalized.params[1].filters[2].memcmp.bytes),seen=new Set();
+  const normalized=normalizeReferenceOperations([operation])[0],c=programMetadataContract(normalized.params[0],normalized.params[1]),prefix=c.kind==='mint_candidate'?null:metadataPrefix(normalized.params[1].filters[2].memcmp.bytes),seen=new Set();
   if(!keys(result,['context','value'])||!keys(result.context,['slot','apiVersion'])||!Number.isSafeInteger(result.context.slot)||result.context.slot<0||!Array.isArray(result.value)||result.value.length>c.maxAccounts)fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
   for(const row of result.value){
    const a=row?.account,data=a?.data;
    if(!keys(row,['pubkey','account'])||!canonicalAddress(row.pubkey)||seen.has(row.pubkey)||!keys(a,['lamports','data','owner','executable','rentEpoch','space'])||a.owner!==c.program||a.executable!==false||a.space!==c.dataSize||!Array.isArray(data)||data.length!==2||data[1]!=='base64'||typeof data[0]!=='string')fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
    const bytes=Buffer.from(data[0],'base64');
-   if(bytes.length!==c.sliceBytes||bytes.toString('base64')!==data[0]||!bytes.subarray(0,prefix.length).equals(prefix))fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
+   if(bytes.length!==c.sliceBytes||bytes.toString('base64')!==data[0]||prefix&&!bytes.subarray(0,prefix.length).equals(prefix))fail('REFERENCE_PROGRAM_METADATA_BINDING_FAILURE');
    seen.add(row.pubkey);
   }
  }
@@ -118,7 +134,7 @@ export async function createEngineeringReferenceDownload({operations,mint,env=pr
   if(url.protocol!=='https:')fail('REFERENCE_PROVIDER_NOT_CONFIGURED');
   const id=index+1,response=await fetchImpl(url.href,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method:operation.method,params:operation.params}),signal:combined,cache:'no-store'});
   const captured=await readCompleteReferenceResponse(response,{id,operation,signal:combined});total+=captured.rawBytes;if(total>REFERENCE_DOWNLOAD_LIMITS.totalRawBytes)fail('REFERENCE_TOTAL_BYTE_LIMIT');
-  items.push({...operation,...captured,retrievedAt:new Date(now()).toISOString()});
+  items.push({...operation,...captured,...(programMetadataContract(operation.params[0],operation.params[1])?.kind==='mint_candidate'?{metadataScope:'candidate_catalog_only',mintValidityVerified:false,creatorIdentityVerified:false,controlVerified:false}:{}),retrievedAt:new Date(now()).toISOString()});
  }
  combined.throwIfAborted();
  const artifact={schemaVersion:1,kind:'independent_reference_transport',mint,network:'solana-mainnet',commitment:'finalized',sourceSha:env.VERCEL_GIT_COMMIT_SHA,deploymentId:env.VERCEL_DEPLOYMENT_ID,capturedAt:new Date(now()).toISOString(),scope:'Offline reference collection only. No classifications, scanner observations, persistence writes or qualification results are accepted by this transport.',totalRawBytes:total,items};

@@ -1,4 +1,4 @@
-import {sharedMintControlEvidence,applicableMintControls} from './sharedMintControlEvidence.mjs';
+import {sharedMintControlEvidence,applicableMintControls,applicableMintControlConflict} from './sharedMintControlEvidence.mjs';
 import {knownProtocolAuthority} from './protocolAuthorities.mjs';
 import {projectCreatorOriginRoleFact,validCreatorOriginProof} from './creatorOriginRoleFact.mjs';
 import {validPoolAccountFact} from './poolAccountFactValidation.mjs';
@@ -40,7 +40,7 @@ export function sharedAccountEvidence({mint,currentLiquidity,currentCreator,resu
  const selected=roleFacts[0]||currentProof;
  const attribution=!creatorConflict&&selected?{mint,authority:selected.creator,role:'verified_creator',roleScope:'origin',proof:selected,supportingReceiptHashes:[...new Set(roleFacts.map(r=>r.receiptSha256))],supportingDecoderVersions:[...new Set(originProofs.map(r=>r.decoderVersion))],initialMintAuthorityRole:knownProtocolAuthority(currentProof?.initialMintAuthority),beneficialOwnershipVerified:false,currentBalanceVerified:false,historicalBehaviourVerified:false,scoreEligible:false}:null;
  const controls=sharedMintControlEvidence({mint,result,extensions,now}),security=controls.fact;conflicts.push(...controls.conflicts);rejected.push(...controls.rejected);
- return {version:1,network:'solana-mainnet',mint,accounts,creator:attribution,security,conflicts,rejected,riskPointsTransferred:false};
+ return {version:1,network:'solana-mainnet',mint,accounts,creator:attribution,security,securityControlConflict:controls.conflict||null,conflicts,rejected,riskPointsTransferred:false};
 }
 export function reconcileHolderAccountFacts(sample,registry,{now=Date.now()}={}){
  sample=sample?.rawHolderSample||sample;
@@ -48,6 +48,7 @@ export function reconcileHolderAccountFacts(sample,registry,{now=Date.now()}={})
  if(!original||original.mint!==registry?.mint||!fresh(sample.observedAt,now)||!raw(original.supplyRaw)||BigInt(original.supplyRaw)===0n||original.supplyRaw!==sample.supplyRaw)return sample;
  const contradictions=[],reused=[];
  const allocations=original.allocations.map(a=>{
+  const controlConflict=applicableMintControlConflict(registry.securityControlConflict,{mint:registry.mint,slot:sample.contextSlots?.sampledAccounts,observedAt:sample.observedAt,tokenProgram:a.tokenProgram,now});if(controlConflict)a={...a,unrestrictedOwnerControlObserved:false,sharedMintControls:{mint:controlConflict.mint,slot:controlConflict.slot,observedAt:controlConflict.observedAt,verificationStatus:'conflicting_evidence',transferRestrictionStatus:'unassessed'}};
   const control=applicableMintControls(registry.security,{mint:registry.mint,slot:sample.contextSlots?.sampledAccounts,observedAt:sample.observedAt,tokenProgram:a.tokenProgram,now});if(control)a={...a,sharedMintControls:{evidenceKey:control.evidenceKey,mint:control.mint,tokenProgram:control.tokenProgram,slot:control.slot,observedAt:control.observedAt,decoderVersion:control.decoderVersion,hasObservedTransferOrSeizureRestriction:control.hasObservedTransferOrSeizureRestriction,transferRestrictionStatus:control.transferRestrictionStatus},unrestrictedOwnerControlObserved:a.unrestrictedOwnerControlObserved===true&&control.transferRestrictionStatus==='none_observed_in_supported_configuration'};
   const facts=registry.accounts.filter(r=>r.tokenAccount===a.tokenAccount);if(facts.length!==1)return registry.creator?.authority===a.wallet?{...a,verifiedCreatorRole:registry.creator,classification:a.classification==='ordinary_wallet_account'?'creator_wallet':a.classification}:{...a};const r=facts[0];
   if(r.authority!==a.wallet||r.owningProgram!==a.tokenProgram||r.rawBalance!==a.amountRaw||!Number.isSafeInteger(sample.contextSlots?.sampledAccounts)||Math.abs(r.slot-sample.contextSlots.sampledAccounts)>150){contradictions.push({tokenAccount:a.tokenAccount,reason:'identity_balance_or_observation_scope_mismatch'});return {...a};}
