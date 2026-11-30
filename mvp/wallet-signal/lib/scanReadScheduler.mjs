@@ -3,8 +3,9 @@
  * Transport priority favours current decision evidence; it grants no quota.
  * A positively denied worker waits independently for up to four Retry-After
  * intervals; current reads are not stalled behind that worker-only denial.
- * A positively denied duplicate worker joins its existing observation through
- * an admitted read; it never submits another run mutation.
+ * A positively denied duplicate retains its exact request key so durable
+ * admission can serve the leader's completed cached response. Only explicit
+ * non-admission is retried; uncertain mutation outcomes are never retried.
  * A positively denied admission has a strict retry bound and respects Retry-After. Unknown
  * mutation outcomes (including quota-store timeouts) are never retried here. */
 export function createScanReadScheduler({read,signal,limit=3}={}){
@@ -22,8 +23,8 @@ export function createScanReadScheduler({read,signal,limit=3}={}){
   const delay=Math.max(blockedUntil-Date.now(),available.length?0:nextReady-Date.now());if(delay>0){if(!wake)wake=setTimeout(()=>{wake=undefined;drain();},delay);return;}
   while(active<limit&&queue.some(item=>(item.notBefore||0)<=Date.now())){queue.sort((a,b)=>a.priority-b.priority);const index=queue.findIndex(item=>(item.notBefore||0)<=Date.now()),item=queue.splice(index,1)[0];signal?.removeEventListener('abort',item.abort);active++;
    Promise.resolve().then(()=>read(item.path,{signal})).then(item.resolve,error=>{
-    const workerWait=item.path.startsWith('/api/token-investigation')&&['CONCURRENT_LIMIT','DUPLICATE'].includes(error?.code),independentWait=['CONCURRENT_LIMIT','DUPLICATE'].includes(error?.code);
-    if(!signal?.aborted&&item.retries<(independentWait?4:1)&&denied(error)){item.retries++;if(workerWait&&error.code==='DUPLICATE'){const u=new URL(item.path,'https://scanner.invalid');u.searchParams.delete('run');item.path=u.pathname+u.search;}const ready=Date.now()+Math.ceil(error.retryAfterSeconds*1000);if(independentWait)item.notBefore=ready;else blockedUntil=Math.max(blockedUntil,ready);enqueue(item);}
+    const independentWait=['CONCURRENT_LIMIT','DUPLICATE'].includes(error?.code);
+    if(!signal?.aborted&&item.retries<(independentWait?4:1)&&denied(error)){item.retries++;const ready=Date.now()+Math.ceil(error.retryAfterSeconds*1000);if(independentWait)item.notBefore=ready;else blockedUntil=Math.max(blockedUntil,ready);enqueue(item);}
     else item.reject(error);
    }).finally(()=>{active--;drain();});
   }

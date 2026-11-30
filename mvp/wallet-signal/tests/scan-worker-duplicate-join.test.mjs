@@ -3,27 +3,28 @@ import assert from 'node:assert/strict';
 import {createScanReadScheduler} from '../lib/scanReadScheduler.mjs';
 const duplicate=()=>Object.assign(Error('DUPLICATE'),{status:429,code:'DUPLICATE',retryAfterSeconds:1});
 
-test('independent client joins a positively denied worker using admitted observation reads only',async()=>{
- let started=0,release;const running=new Promise(resolve=>release=resolve),seen=[];
+test('duplicate worker preserves the exact durable cache key and completed dashboard evidence',async()=>{
+ let started=0,release,cached;const running=new Promise(resolve=>release=resolve),seen=[];
  const read=async path=>{
   const u=new URL(path,'https://fixture.invalid');seen.push(u);
   if(u.pathname!=='/api/token-investigation')return {current:true};
+  if(cached)return cached;
   if(u.searchParams.get('run')==='1'){
    if(++started>1)throw duplicate();
    return running;
   }
-  assert.equal(u.searchParams.get('mint'),'fixture-mint');
-  assert.equal(u.searchParams.get('dashboard'),'1');
-  return {mint:'fixture-mint',status:'investigation_completed',creator:{status:'attribution_inconclusive'}};
+  throw Error('Changed request key would require another worker admission');
  };
  const leader=createScanReadScheduler({read}),follower=createScanReadScheduler({read,limit:1});
  const first=leader('/api/token-investigation?run=1&dashboard=1&mint=fixture-mint');
  const second=follower('/api/token-investigation?run=1&dashboard=1&mint=fixture-mint');
  await new Promise(resolve=>setTimeout(resolve,20));
  assert.deepEqual(await follower('/api/token-current?mint=fixture-mint'),{current:true});
- const joined=await second;release(joined);assert.deepEqual(await first,joined);
+ cached={mint:'fixture-mint',status:'investigation_completed',dashboardEvidence:{mint:'fixture-mint',version:'1.1'}};
+ release(cached);const joined=await second;assert.deepEqual(await first,joined);assert.deepEqual(joined,cached);
  assert.equal(started,2,'one admitted leader and one positively denied follower; no rerun');
- assert.equal(seen.filter(u=>u.pathname==='/api/token-investigation'&&!u.searchParams.has('run')).length,1);
+ assert.equal(seen.filter(u=>u.pathname==='/api/token-investigation'&&!u.searchParams.has('run')).length,0);
+ assert.equal(new Set(seen.filter(u=>u.pathname==='/api/token-investigation').map(u=>u.href)).size,1);
 });
 
 test('ambiguous worker transport failure cannot join, retry or infer an existing worker',async()=>{
