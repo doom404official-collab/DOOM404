@@ -1,0 +1,56 @@
+name: Scanner universal controlled parallel qualification
+on:
+  push:
+    branches: [qualification/universal-parallel-20261130]
+permissions:
+  contents: read
+concurrency:
+  group: scanner-universal-hosted-two-client
+  cancel-in-progress: false
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [0, 1]
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install isolated browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qualification-browser" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/qualification-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Controlled real full reports with natural independent runner identities
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          CLIENT_INDEX: ${{ matrix.client }}
+          PLAYWRIGHT_ROOT: ${{ runner.temp }}/qualification-browser
+          SYNCHRONIZED_START_UTC: 2026-11-30T12:42:42+00:00
+        run: |
+          cat > "$RUNNER_TEMP/full-report-client.mjs" <<'JS'
+          import {createRequire} from 'node:module';import {createHash} from 'node:crypto';
+          const require=createRequire(process.env.PLAYWRIGHT_ROOT+'/package.json');const{chromium}=require('playwright');
+          const base='https://doom404-wallet-signal-30i8zaay0-doom-404.vercel.app',sha='7b990e98a43dceb0c674984866da59b2c4b9d5d1',deployment='dpl_EMVPhXmGRZNLNycsgh7Jq5eY74vj';
+          const client=Number(process.env.CLIENT_INDEX),mint=['Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw','9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump'][client],secret=process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+          if(!secret||!mint)throw Error('SCOPED_TEST_CONFIGURATION_UNAVAILABLE');
+          const browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844}});const home=await context.newPage();let active=0;const queue=[],calls=[],errors=[];context.on('page',p=>p.on('pageerror',e=>errors.push(e.name)));const take=()=>active<2?(active++,Promise.resolve()):new Promise(resolve=>queue.push(resolve));const give=()=>{if(queue.length)queue.shift()();else active--;};
+          await context.route(base+'/**',async route=>{const request=route.request(),url=new URL(request.url()),api=url.pathname.startsWith('/api/');if(api)await take();const sent=Date.now();try{const headers={...await request.allHeaders(),'x-vercel-protection-bypass':secret};for(const k of ['x-forwarded-for','x-real-ip','x-vercel-forwarded-for'])if(k in headers)throw Error('FORWARDED_IDENTITY_HEADER_PRESENT');const r=await route.fetch({headers,maxRedirects:0,timeout:45000});const body=await r.body();if(api){const h=r.headers();calls.push({path:url.pathname,status:r.status(),elapsedMs:Date.now()-sent,startedAtUtc:new Date(sent).toISOString(),finishedAtUtc:new Date().toISOString(),identityMatched:h['x-glitch-commit']===sha&&h['x-glitch-deployment']===deployment,errorCode:r.status()>=400?(()=>{try{return JSON.parse(body.toString()).error||null;}catch{return 'non_json_error';}})():null,admissionCache:h['x-glitch-admission-cache']||null,providerCalls:Number(h['x-glitch-rpc-requests']||0)});}await route.fulfill({response:r,body});}catch(e){errors.push(e.name);await route.abort();}finally{if(api)give();}});
+          const hash=s=>createHash('sha256').update(s).digest('hex'),outputs=[];
+          try{
+           await home.goto(base,{waitUntil:'domcontentloaded',timeout:30000});await home.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(mint);
+           const target=Date.parse(process.env.SYNCHRONIZED_START_UTC);if(!Number.isFinite(target)||target-Date.now()>240000||Date.now()-target>20000)throw Error('BOUNDED_START_WINDOW_UNAVAILABLE');while(Date.now()<target)await new Promise(r=>setTimeout(r,Math.min(500,target-Date.now())));
+           for(let round=1;round<=2;round++){
+            const start=Date.now(),before=calls.length,popup=home.waitForEvent('popup',{timeout:10000});await home.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();const report=await popup;await report.bringToFront();
+            let waitError=null;try{await report.waitForFunction(()=>{const m=document.querySelector('main');return m?.getAttribute('data-final-report-rendered-ms')||document.body.innerText.includes('Scan interrupted');},{},{timeout:70000});}catch(e){waitError=e.name;}
+            const timing=await report.locator('main').evaluate(e=>Object.fromEntries([...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value])));const complete=timing['data-render-timing-scope']==='live_scan_report_render'&&Number(timing['data-total-end-to-end-ms'])>0;const tabs={};for(const name of ['Overview','Token Security','Holder Intelligence','Liquidity & Safety','Creator Intelligence']){if(await report.getByRole('button',{name,exact:true}).count()){await report.getByRole('button',{name,exact:true}).click();tabs[name]=await report.locator('body').innerText();}}
+            const row={client,round,submittedAtUtc:new Date(start).toISOString(),finishedAtUtc:new Date().toISOString(),completed:complete,fullMs:complete?Number(timing['data-total-end-to-end-ms']):null,timing,tabHashes:Object.fromEntries(Object.entries(tabs).map(([k,v])=>[k,hash(v)])),allFiveTabs:Object.keys(tabs).length===5,waitError,requests:calls.slice(before),pageErrors:[...errors],scope:'Real full browser report, unchanged app, forwarded real responses; at most2inflightAPIrequests per naturalrunner client. No mocked facts, no forwarded identity override.'};
+            if(complete){const n=calls.length;await report.reload();await report.getByRole('button',{name:'Overview',exact:true}).waitFor();let same=true;for(const name of Object.keys(tabs)){await report.getByRole('button',{name,exact:true}).click();same&&=tabs[name]===await report.locator('body').innerText();}row.reopening={allFiveByteIdentical:same,newApiRequests:calls.length-n,liveTimingReused:await report.locator('[data-total-end-to-end-ms]').count()>0};}
+            outputs.push(row);console.log('UNIVERSAL_FULL_REPORT_QUALIFICATION '+JSON.stringify(row));await report.close();if(!complete)break;
+           }
+          }finally{await browser.close();}
+          if(outputs.length!==2||outputs.some(x=>!x.completed||x.fullMs>10000||!x.allFiveTabs||x.pageErrors.length||!x.reopening?.allFiveByteIdentical||x.reopening.newApiRequests||x.reopening.liveTimingReused||x.requests.some(q=>!q.identityMatched)))process.exitCode=1;
+          JS
+          node "$RUNNER_TEMP/full-report-client.mjs"
