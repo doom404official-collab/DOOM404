@@ -2,7 +2,7 @@
   "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "status": "BLOCKED",
   "releaseReady": false,
-  "updatedAt": "2026-11-30T03:44:27.062245+00:00",
+  "updatedAt": "2026-11-30T03:53:12.213798+00:00",
   "rows": [
     {
       "requirement": "RI-91",
@@ -890,13 +890,13 @@
       },
       {
         "gate": "Fresh Helius capacity",
-        "status": "NOT VERIFIED",
-        "evidence": "Fresh Helius usage/reset remains unavailable: secure browser authentication submission_failed; fresh target check shows signed-out page. No provider window extension invented."
+        "status": "PASSED",
+        "evidence": "AuthenticatedHeliusnativeusage9107/1000000credits;displayedcycleNov8\u2013Dec8,8daysremaining,$0autoscalingspend. Baseline7118+durable1989=9107exact. Currentcapacitybasisverifiedwithoutrepeating subscriptionchecks."
       },
       {
         "gate": "Launch-day capacity and credential continuity",
-        "status": "BLOCKED",
-        "evidence": "Both existing server authorizations renewed to2026-11-30T18:29:59Z/23:59:59IST with scope/binding unchanged;protected admitted request succeeded. Alchemy policy renewed to actual billing end. Helius temporary provider authorization still ends14:01IST,requiring actualusage/reset before renewal. End-to-end continuity remainsBLOCKED."
+        "status": "PASSED",
+        "evidence": "BothscopedserverprincipalsandHeliusoperationalwindowrenewedthrough30Nov23:59:59IST;Alchemyvalidtoactualbillingend. Scope,exactdeploymentbindings,providerawaredebits,reserves,abuse/cost/ratecontrolsunchanged. Configurationready;ordinaryPAIDfullrender7.969s,Helius25newunitsdurablycharged. Launchdaycontinuityverifiedforthisauthorizedwindow;notindefiniteexpiryremoval."
       },
       {
         "gate": "Original40capture integrity",
@@ -1000,12 +1000,104 @@
       }
     ],
     "gateCounts": {
-      "PASSED": 15,
-      "NOT VERIFIED": 10,
-      "BLOCKED": 3,
-      "FAILED": 2
+      "PASSED": 17,
+      "FAILED": 2,
+      "NOT VERIFIED": 9,
+      "BLOCKED": 2
     },
     "runtimeModified": false,
-    "productionPromoted": false
+    "productionPromoted": false,
+    "latestCapacityClosure": {
+      "verifiedAt": "2026-11-30T03:53:12.213798+00:00",
+      "status": "PASSED_FOR_LAUNCH_DAY_AUTHORIZED_WINDOW",
+      "heliusNativeUsage": {
+        "usedCredits": 9107,
+        "planCredits": 1000000,
+        "cycleDisplayed": "Nov8toDec8,2026",
+        "daysRemainingDisplayed": 8,
+        "autoscalingSpendUsd": "0.00",
+        "baselineCredits": 7118,
+        "durableTrackedCreditsAtVerification": 1989,
+        "unexplainedDelta": 0
+      },
+      "authorization": {
+        "heliusOperationalValidUntilUtc": "2026-11-30T18:29:59Z",
+        "heliusOperationalValidUntilIst": "30November23:59:59IST",
+        "serverPrincipalsValidUntilUtc": "2026-11-30T18:29:59Z",
+        "alchemyPolicyValidUntilUtc": "2026-12-01T00:00:00Z",
+        "exactBillingResetTimeNotAsserted": true,
+        "scopeAndDeploymentBindingsUnchanged": true,
+        "allocationAndReservesUnchanged": true,
+        "ledgersNotReset": true,
+        "providerApiKeysNotRotated": true,
+        "configurationReadyAfterRenewal": true
+      },
+      "ordinaryHostedScan": {
+        "runtimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+        "reportId": "6a2f48ac-2b25-41ee-8b1e-4084a0582847",
+        "sample": "PAID knownmint configurationacceptance;notfreshblindorcoldworkerqualification",
+        "ackMs": 23,
+        "initialRenderMs": 4121,
+        "fullRenderMs": 7969,
+        "complete": true,
+        "coveragePct": 70.75,
+        "overallRisk": 12.74,
+        "liveMarketRefreshNotSnapshotReopen": "Liquidity24.27vsprior24.28,newliveassessment;prior savedreports unchanged"
+      },
+      "guardedUsageAfterScan": {
+        "alchemyEngineeringUnits": 94820,
+        "heliusEngineeringUnits": 2014,
+        "heliusUnitsBefore": 1989,
+        "heliusNewGuardedUnits": 25
+      },
+      "productionPromoted": false,
+      "runtimeModified": false
+    }
+  },
+  "heliusCapacityClosure20261130": {
+    "verifiedAt": "2026-11-30T03:53:12.213798+00:00",
+    "status": "PASSED_FOR_LAUNCH_DAY_AUTHORIZED_WINDOW",
+    "heliusNativeUsage": {
+      "usedCredits": 9107,
+      "planCredits": 1000000,
+      "cycleDisplayed": "Nov8toDec8,2026",
+      "daysRemainingDisplayed": 8,
+      "autoscalingSpendUsd": "0.00",
+      "baselineCredits": 7118,
+      "durableTrackedCreditsAtVerification": 1989,
+      "unexplainedDelta": 0
+    },
+    "authorization": {
+      "heliusOperationalValidUntilUtc": "2026-11-30T18:29:59Z",
+      "heliusOperationalValidUntilIst": "30November23:59:59IST",
+      "serverPrincipalsValidUntilUtc": "2026-11-30T18:29:59Z",
+      "alchemyPolicyValidUntilUtc": "2026-12-01T00:00:00Z",
+      "exactBillingResetTimeNotAsserted": true,
+      "scopeAndDeploymentBindingsUnchanged": true,
+      "allocationAndReservesUnchanged": true,
+      "ledgersNotReset": true,
+      "providerApiKeysNotRotated": true,
+      "configurationReadyAfterRenewal": true
+    },
+    "ordinaryHostedScan": {
+      "runtimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+      "reportId": "6a2f48ac-2b25-41ee-8b1e-4084a0582847",
+      "sample": "PAID knownmint configurationacceptance;notfreshblindorcoldworkerqualification",
+      "ackMs": 23,
+      "initialRenderMs": 4121,
+      "fullRenderMs": 7969,
+      "complete": true,
+      "coveragePct": 70.75,
+      "overallRisk": 12.74,
+      "liveMarketRefreshNotSnapshotReopen": "Liquidity24.27vsprior24.28,newliveassessment;prior savedreports unchanged"
+    },
+    "guardedUsageAfterScan": {
+      "alchemyEngineeringUnits": 94820,
+      "heliusEngineeringUnits": 2014,
+      "heliusUnitsBefore": 1989,
+      "heliusNewGuardedUnits": 25
+    },
+    "productionPromoted": false,
+    "runtimeModified": false
   }
 }
