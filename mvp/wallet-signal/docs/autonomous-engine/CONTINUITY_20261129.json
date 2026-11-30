@@ -185,7 +185,7 @@
   "productionPromoted": false,
   "latestIntegrationSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "previousCheckpoint": "6ac70b9e5125e736329c4aba58c3213784c99a5c",
-  "updatedAt": "2026-11-30T03:53:12.213798+00:00",
+  "updatedAt": "2026-11-30T04:27:17.016158+00:00",
   "recovery": {
     "workingTreeRecovered": true,
     "uncommittedCorrectionsRecovered": true,
@@ -3687,5 +3687,83 @@
     },
     "productionPromoted": false,
     "runtimeModified": false
+  },
+  "liveClosureResume20261130": {
+    "updatedAt": "2026-11-30T04:27:17.016158+00:00",
+    "frozenRuntimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "selectionCheckpoint": "bccba011bd0d65d4dd23e3b58dec328526e9695a",
+    "selectionSha256": "87a678d6598ee543ae12c56acf6900e6d5a09065798b53f5036da78c9a411a38",
+    "catalogDependency": "RESOLVED_COMPLETE_OFFICIAL_METADATA_WITH_APPLICATION_JSON_HEADERS",
+    "selectionIndependentPreflight": "0identifiermatchesin16Vaulttables;nohistory/risk/price/creator/balanceinput",
+    "captureCounts": {
+      "cold": {
+        "INTERRUPTED": 1,
+        "COMPLETED": 19
+      },
+      "warm": {
+        "COMPLETED": 11,
+        "INTERRUPTED": 2
+      }
+    },
+    "preservedFailures": [
+      {
+        "phase": "cold",
+        "index": 1,
+        "status": "INTERRUPTED"
+      },
+      {
+        "phase": "warm",
+        "index": 7,
+        "status": "INTERRUPTED"
+      },
+      {
+        "phase": "warm",
+        "index": 8,
+        "status": "INTERRUPTED"
+      }
+    ],
+    "independentReferenceHistoryReviewStarted": false,
+    "earlyHarnessIssues": "Twoobsoletebrowser-handle failures before anyscan/providerrequest preserved separately. Initialcapturecadence didnotmeetpredeclared12s;deviationretained,pacingcorrectedfromsample6. Noresultremovedorsubstituted.",
+    "admissionPause": {
+      "hourlyUsed": 344,
+      "hourlyLimit": 360,
+      "nextWindowUtc": "2026-11-30T05:00:00Z",
+      "limitsUnchanged": true
+    },
+    "rootCorrection": {
+      "sourceSha": "ec62e225185a401834a0a8f25a05c5bc7abbf129",
+      "measuredDatabaseRpcMaxMs": {
+        "admit": 3164,
+        "debit": 2523,
+        "finish": 2368
+      },
+      "priorTransportTimeoutMs": 2500,
+      "correctedBoundMs": 4000,
+      "mutationRetries": 0,
+      "budgetOrGuardChange": false,
+      "localRegression": 3344,
+      "localFailed": 0,
+      "productionBuild": "PASS",
+      "independentFocusedReviewPassed": 65,
+      "focusedOverlapRegression": true,
+      "exactShaCiRun": 46353051674,
+      "securityPostgres": "PASS",
+      "regressionBrowser": "IN_PROGRESS",
+      "protectedDeployment": "dpl_GMseKbk6JiGAud6djdhisX3cQx1X",
+      "hostedVerification": "PENDING;frozenoldruntimecapturesnotchangedmidrun",
+      "protectedDeploymentState": "READY",
+      "protectedPreviewUrl": "https://doom404-wallet-signal-etfzcfiyq-doom-404.vercel.app/"
+    },
+    "forensicProgress": "SevenANSEMdestination/authoritybindings independentlyverified;no same-transaction saleconsideration;retained49.2307%snapshotbound toslot474892015/same-readrawsupply,largestaccount/owner differentfromall7destinations. OriginalAndroidlinkage,multihopcommoncontrol andBasketoriginal8unresolved.",
+    "sustainableRenewal": {
+      "status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+      "proposedExistingServerPrincipalExpiryUtc": "2026-12-30T00:00:00Z",
+      "proposedSameCycleHeliusOperatingEnvelopeUtc": "2026-12-07T00:00:00Z",
+      "scopeHashesAllocationsLedgersUnchangedInProposal": true,
+      "rejection": "Exacttargets,datesandaccessdurationrequireexplicitownerapproval;nochangeapplied,noretry/workaround. ExistingNov30launchdayauthorizationremains.",
+      "unattendedBillingRolloverImplemented": false
+    },
+    "runtimeEvidenceManuallySeeded": false,
+    "productionPromoted": false
   }
 }
