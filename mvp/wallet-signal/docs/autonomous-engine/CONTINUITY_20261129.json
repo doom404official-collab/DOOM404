@@ -109,7 +109,7 @@
     "scope": "All40captured is not40successes or intelligence qualification. No cold-start,global precision/recall or complete lifetime claim."
   },
   "productionApplicationChanged": false,
-  "nextAction": "Obtain fresh native Helius subscription,usage,reset and billing-period telemetry; renew existing engineering policy/principal before30November08:31UTC/2:01PMIST within verified remaining capacity and unchanged paid commitments.",
+  "nextAction": "30 November resume: fresh Helius telemetry and capacity/credential continuity are required before live qualification; recorded diverse20 was already consumed and cannot be relabelled blind. See resume20261130 for exact verified state and next actions.",
   "hostedRevision23": {
     "DCTY": {
       "firstFullRenderMs": 11277,
@@ -2687,5 +2687,111 @@
     "freshBlindSelection": false,
     "firstPassGuaranteesColdWorker": false,
     "failedOriginalFirstPassPreserved": true
+  },
+  "resume20261130": {
+    "observedAtUtc": "2026-11-30T00:14:12.490016Z",
+    "status": "PARTIAL_BLOCKED_LIVE",
+    "checkpointParent": "438f5f0e9f58f404063f6bfe6c751c7bd32177ca",
+    "frozenRuntimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "olderQualificationHead": "2fd218b2f0849e7adf99acbcb315eb804748f65c",
+    "exactRuntimeCi": {
+      "runId": 46284149885,
+      "conclusion": "success",
+      "freshlyRead": true
+    },
+    "localRegression": {
+      "passed": 3342,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 22607.707545
+    },
+    "focusedCapacitySecurityReference": {
+      "passed": 198,
+      "failed": 0,
+      "skipped": 0,
+      "overlapsRegression": true
+    },
+    "nativeAlchemy": {
+      "team": "DOOM404",
+      "app": "Analytics App",
+      "dataThrough": "2026-11-30T00:09:00Z",
+      "monthToDateCU": 816560,
+      "usedUsd": "0.43",
+      "existingLimitUsd": "10",
+      "remainingUsd": "9.57",
+      "billingPeriodEnds": "2026-12-01T00:00:00Z",
+      "doesNotVerifyHelius": true
+    },
+    "liveDatabase": {
+      "configurationReady": true,
+      "capacityActive": true,
+      "obsolete6000AggregateActive": false,
+      "engineeringAlchemyCUUsed": 92410,
+      "engineeringAlchemyCUHeadroom": 1875590,
+      "engineeringHeliusCreditsUsed": 1918,
+      "engineeringHeliusCreditsHeadroom": 148082,
+      "alchemyProductionReserveCU": 15000000,
+      "heliusProductionReserveCredits": 800000,
+      "productionReservedLeases": 20,
+      "engineeringMaxLeases": 6,
+      "productionReservedWorkers": 1,
+      "engineeringMaxWorkers": 1,
+      "activeLeases": 0,
+      "serverPrincipalsExpireUtc": "2026-11-30T08:31:00Z",
+      "serverPrincipalsExpireIst": "2026-11-30 14:01 IST",
+      "engineeringBoundToFrozenRuntimeAndHostedDeployment": true,
+      "engineeringBindingIsNotPermissionForArbitraryWorkflowRun": true,
+      "capacityAll18SecurityTablesRls": true,
+      "qualificationAndEvidenceTablesRls": true,
+      "publicGrantsOnPrivateSchemaTables": 0
+    },
+    "migrationState": {
+      "materialArchiveAlreadyAppliedVersion": "20261129082328",
+      "capacityAlreadyAppliedVersion": "20261129101915",
+      "appliedThisRun": false,
+      "currentBackupRecoveryVerifiedThisRun": false,
+      "furtherMigrationGate": "Require verified current recovery point and usable recovery availability; no restore or repeat application."
+    },
+    "retainedReferenceAudit": {
+      "status": "PASS",
+      "checks": {
+        "manifestFilesVerified": 37,
+        "rawEnvelopesVerified": 145,
+        "transactionEnvelopesVerified": 105,
+        "uniqueTransactionsVerified": 105,
+        "ansemRecipientBoundariesReverified": 35,
+        "rawProviderCallsMade": 0
+      },
+      "scope": "Retained finalized receipt integrity and exact parsed token instruction boundaries; no fresh discovery, beneficial control, lifetime recall or new cold/warm qualification."
+    },
+    "holdoutLineage": {
+      "recordedSelectionSha256": "c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540",
+      "sameSelectionAlreadyCapturedOn": "3ffc1d789e883975542f3ebaeef09934a308c651",
+      "priorColdCaptured": 20,
+      "priorWarmCaptured": 20,
+      "priorWarmFailureRetained": true,
+      "alreadyIndependentlyReviewed": true,
+      "cannotLabelUntouchedOrBlindAgain": true,
+      "newHistoryLookupsThisRun": false,
+      "newCaptureThisRun": false
+    },
+    "liveBlockers": [
+      "Fresh authenticated Helius subscription/usage/reset/billing-period telemetry unavailable. Catalog search returned no Helius connector; prior cancelled sign-in was not reissued. Internal debits and a temporary 24-hour authorization envelope are not provider capacity.",
+      "Current isolated engineering binding is for frozen hosted deployment, not a new GitHub workflow run. No authentication bypass or binding change was made.",
+      "Both server principals and Helius temporary envelope expire 30 November 14:01 IST; Alchemy policy validity expires 14:06 IST. Renewal requires verified actual capacity and unchanged paid commitments."
+    ],
+    "nextActions": [
+      "Obtain authenticated native Helius account telemetry; reconcile external consumption, exact billing reset and throughput separately from guarded debits.",
+      "Before expiry renew only reviewed provider-specific allocations and scoped server principals within verified headroom, preserving production reserves and abuse/concurrency/rate/cost controls.",
+      "For live core capture prepare reviewed operational configuration bound to an exact SHA and authorized engineering run; pass its exact-SHA CI before capture. Retain all original cohort failures and label original-set reruns as known replays.",
+      "For a new blind qualification select untouched metadata-only candidates under the recorded stratified method, record selection/candidate hashes and identifier-only exclusion preflight, capture all autonomous cold/warm outputs before independent histories. Never substitute current references for blind discovery.",
+      "Complete broader holder/liquidity/control evidence and hosted lifecycle/reliability; ANSEM beneficial control/disposition/concentration overlap and Basket original-eight source remain unresolved.",
+      "Keep fresh backup/recovery verification mandatory for any further migration; no restore. Physical Android acceptance and separate explicit production authorization remain required."
+    ],
+    "productionPromoted": false,
+    "providerRpcCallsThisRun": 0,
+    "paidCommitmentsChanged": false,
+    "privateRawEvidencePublished": false,
+    "runtimeOrWorkflowModified": false
   }
 }
