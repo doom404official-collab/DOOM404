@@ -50,8 +50,9 @@ export function practicalAssessmentV2({result,extensions,workerEvidence,creatorE
   }
  }
  if(connected!==null&&connected>=10)holder.flags.push({id:'connected_holder_exposure',severity:'high',detail:'Material observed transfer links involve holders of at least 10% of mint supply; common ownership is not established.'});
- const liq=same(currentLiquidity)?currentLiquidity:bridge?.liquidity?.currentScoringV2;
- const l=same(liq)&&liq.version===2&&liq.executableDepth?.verified===true&&fresh(liq.observedAt,now,'executable_quotes')&&liq.referenceQuotes?.length===3?liq:null;
+ const quoteCompatible=liq=>same(liq)&&liq.version===2&&liq.executableDepth?.verified===true&&fresh(liq.observedAt,now,'executable_quotes')&&liq.referenceQuotes?.length===3;
+ // An identity-only sidecar cannot suppress independently compatible quote evidence.
+ const l=[currentLiquidity,bridge?.liquidity?.currentScoringV2].find(quoteCompatible)||null;
  const ref=l?.referenceQuotes?.[2],small=l?.referenceQuotes?.[1];
  const impactLarge=canonicalQuote(ref).value,impactSmall=canonicalQuote(small).value;
  const depth=l?.referenceQuotes.some(q=>q.executable===false)?50:number(impactLarge)&&number(impactSmall)?50*Math.max(ramp(impactLarge,1,15),ramp(impactSmall,1,5)):null;
