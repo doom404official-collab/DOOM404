@@ -1,0 +1,56 @@
+name: Scanner bounded independent-client qualification
+on:
+  push:
+    branches: [qualification/independent-clients-20261130]
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [0, 1]
+    steps:
+      - name: Check two natural runner clients within the existing engineering lane
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          CLIENT_INDEX: ${{ matrix.client }}
+        run: |
+          python3 - <<'PY'
+          import os,time,json,datetime,urllib.request,urllib.parse,urllib.error,concurrent.futures
+          base='https://doom404-wallet-signal-qzw2tbba0-doom-404.vercel.app'
+          sha='63502c7633cee2e5b79b6b9407d4ca1641ce30bf'
+          deployment='dpl_62p3DtikHhWozu5h1EQxsGhcdUJA'
+          index=int(os.environ['CLIENT_INDEX'])
+          mint=['Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw','9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump'][index]
+          bypass=os.environ.get('VERCEL_AUTOMATION_BYPASS_SECRET')
+          if not bypass:raise SystemExit('Existing preview automation credential unavailable')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args):raise RuntimeError('Authenticated redirect refused')
+          target=datetime.datetime.fromisoformat('2026-11-30T10:06:00+00:00').timestamp()
+          remaining=target-time.time()
+          if remaining>180 or remaining < -15:raise SystemExit('Bounded synchronization window unavailable')
+          while time.time()<target:time.sleep(min(1,target-time.time()))
+          summary={'client':index,'scope':'Current-evidence API reads, two per client; natural runner identity, no forwarded-address override; no worker dispatch or full-render claim.','rounds':[]}
+          for round_no in range(2):
+              rows=[];start=time.time()
+              def read(route):
+                  opener=urllib.request.build_opener(NoRedirect)
+                  url=base+'/api/'+route+'?'+urllib.parse.urlencode({'mint':mint})
+                  req=urllib.request.Request(url,headers={'x-vercel-protection-bypass':bypass,'cache-control':'no-cache'},method='GET')
+                  sent=time.time()
+                  try:
+                      with opener.open(req,timeout=15) as response:
+                          status=response.status;headers=response.headers;raw=response.read(1500000)
+                      data=json.loads(raw)
+                      ok=status==200 and data.get('mint')==mint and headers.get('X-Glitch-Commit')==sha and headers.get('X-Glitch-Deployment')==deployment
+                      return {'route':route,'status':status,'ok':ok,'sentAtUtc':datetime.datetime.fromtimestamp(sent,datetime.timezone.utc).isoformat(),'finishedAtUtc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'elapsedMs':round((time.time()-sent)*1000),'rpcCalls':int(headers.get('X-Glitch-Rpc-Calls','0'))}
+                  except urllib.error.HTTPError as e:return {'route':route,'status':e.code,'ok':False,'elapsedMs':round((time.time()-sent)*1000)}
+                  except Exception as e:return {'route':route,'ok':False,'errorType':type(e).__name__,'elapsedMs':round((time.time()-sent)*1000)}
+              with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:rows=list(pool.map(read,['token-current','token-concentration','token-liquidity','current-creator']))
+              summary['rounds'].append({'round':round_no+1,'elapsedMs':round((time.time()-start)*1000),'requests':rows})
+          print(json.dumps(summary))
+          if not all(x['ok'] for r in summary['rounds'] for x in r['requests']):raise SystemExit('Bounded independent-client acceptance failed; originals retained, no request retried')
+          PY
