@@ -36,7 +36,9 @@ export function classifyHolderAllocations({mint,supplyRaw,accounts=[],ownerAccou
  }
  const sum=rows.reduce((n,r)=>n+BigInt(r.amountRaw),0n);if(sum>BigInt(supplyRaw))throw Error('INVALID_ALLOCATION_SUM');
  const accounting={mintSupplyRaw:supplyRaw,uniqueObservedAccountRaw:sum.toString(),unobservedSupplyRaw:(BigInt(supplyRaw)-sum).toString(),infrastructureRaw:rows.filter(r=>r.infrastructureVerified).reduce((n,r)=>n+BigInt(r.amountRaw),0n).toString(),burnRaw:rows.filter(r=>r.classification==='burn_account').reduce((n,r)=>n+BigInt(r.amountRaw),0n).toString(),eligibleWalletRaw:rows.filter(r=>r.eligible).reduce((n,r)=>n+BigInt(r.amountRaw),0n).toString(),unresolvedOrRestrictedRaw:rows.filter(r=>!r.eligible&&!r.infrastructureVerified&&r.classification!=='burn_account').reduce((n,r)=>n+BigInt(r.amountRaw),0n).toString(),denominatorPolicy:'full_raw_mint_supply_unchanged',exhaustiveRanking:false,beneficialOwnersVerified:false};
- const groups=new Map();for(const r of rows.filter(r=>r.eligible))groups.set(r.wallet,(groups.get(r.wallet)||0n)+BigInt(r.amountRaw));
+ // A valid authority/account role is retained even at zero balance, but an
+ // empty token account is not evidence of an observed holder.
+ const groups=new Map();for(const r of rows.filter(r=>r.eligible&&BigInt(r.amountRaw)>0n))groups.set(r.wallet,(groups.get(r.wallet)||0n)+BigInt(r.amountRaw));
  return {version:1,mint,supplyRaw,allocations:rows,accounting,unresolvedRecords,wallets:[...groups].map(([wallet,n])=>({wallet,amountRaw:n.toString()})),
   unclassifiedSharePct:Number(rows.filter(r=>!r.eligible&&!r.infrastructureVerified&&r.classification!=='burn_account').reduce((n,r)=>n+BigInt(r.amountRaw),0n)*1000000n/BigInt(supplyRaw))/10000,
   restrictedSharePct:Number(rows.filter(r=>r.classification==='restricted_token_account').reduce((n,r)=>n+BigInt(r.amountRaw),0n)*1000000n/BigInt(supplyRaw))/10000,
