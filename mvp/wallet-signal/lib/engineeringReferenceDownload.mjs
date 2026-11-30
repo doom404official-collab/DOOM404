@@ -1,7 +1,9 @@
 import {createHash} from 'node:crypto';
+import {PublicKey} from '@solana/web3.js';
 import {ScannerDenied} from './scannerRequestContext.mjs';
 
 const address=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
+const canonicalAddress=x=>{if(!address(x))return false;try{return new PublicKey(x).toBase58()===x;}catch{return false;}};
 const signature=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(x);
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const keys=(x,allowed)=>plain(x)&&Object.keys(x).every(k=>allowed.includes(k));
@@ -28,6 +30,9 @@ export function normalizeReferenceOperations(operations){
    if(!address(target)||op.params.length!==2||!keys(options,['limit','sortOrder','paginationToken','transactionDetails','commitment','encoding','maxSupportedTransactionVersion','filters'])||options.transactionDetails&&options.transactionDetails!=='full'||options.commitment&&options.commitment!=='finalized'||options.encoding&&options.encoding!=='jsonParsed'||options.maxSupportedTransactionVersion!==undefined&&![0,1].includes(options.maxSupportedTransactionVersion)||options.filters!==undefined&&(!keys(options.filters,['status'])||options.filters.status!=='succeeded'))fail('INVALID_REFERENCE_INDEXED_PAGE');
    const limit=options.limit??4;if(!Number.isInteger(limit)||limit<1||limit>12||!['asc','desc'].includes(options.sortOrder||'asc')||options.paginationToken!==undefined&&(typeof options.paginationToken!=='string'||!options.paginationToken.length||options.paginationToken.length>2048))fail('INVALID_REFERENCE_INDEXED_PAGE');
    params=[target,{transactionDetails:'full',sortOrder:options.sortOrder||'asc',limit,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:options.maxSupportedTransactionVersion??1,filters:{status:'succeeded'},...(options.paginationToken?{paginationToken:options.paginationToken}:{})}];
+  }else if(op.method==='getMultipleAccounts'){
+   if(!Array.isArray(target)||target.length<1||target.length>100||target.some(x=>!canonicalAddress(x))||new Set(target).size!==target.length||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment'])||options?.commitment!==undefined&&options.commitment!=='finalized'||options?.encoding!==undefined&&!['base64','jsonParsed'].includes(options.encoding))fail('INVALID_REFERENCE_ACCOUNT_BATCH');
+   params=[[...target],{encoding:options?.encoding??'base64',commitment:'finalized'}];
   }else if(['getAccountInfo','getTokenLargestAccounts','getTokenSupply'].includes(op.method)){
    if(!address(target)||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment'])||options?.commitment&&options.commitment!=='finalized'||options?.encoding&&op.method!=='getAccountInfo'||options?.encoding&&!['base64','jsonParsed'].includes(options.encoding))fail('INVALID_REFERENCE_ACCOUNT');
    params=[target,{commitment:'finalized',...(op.method==='getAccountInfo'?{encoding:options?.encoding||'jsonParsed'}:{})}];
@@ -59,6 +64,7 @@ export async function readCompleteReferenceResponse(response,{id,operation,signa
  if(operation.method==='getTransaction'&&result!==null&&(result?.transaction?.signatures?.[0]!==operation.params[0]||!Number.isSafeInteger(result.slot)||!Object.hasOwn(result.meta||{},'err')))fail('REFERENCE_RECEIPT_BINDING_FAILURE');
  if(operation.method==='getSignaturesForAddress'&&(!Array.isArray(result)||result.length>operation.params[1].limit||result.some(x=>!signature(x?.signature)||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x,'err'))))fail('REFERENCE_SIGNATURE_PAGE_INVALID');
  if(operation.method==='getTransactionsForAddress'&&(!Array.isArray(result?.data)||result.data.length>operation.params[1].limit||result.data.some(x=>!signature(x?.transaction?.signatures?.[0])||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x.meta||{},'err'))))fail('REFERENCE_INDEXED_PAGE_INVALID');
+ if(operation.method==='getMultipleAccounts'&&(!plain(result)||!plain(result.context)||!Number.isSafeInteger(result.context.slot)||result.context.slot<0||!Array.isArray(result.value)||result.value.length!==operation.params[0].length||result.value.some(x=>x!==null&&!plain(x))))fail('REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE');
  return {rawRpcUtf8,rawBytes:size,sha256:createHash('sha256').update(rawRpcUtf8).digest('hex'),available:result!==null};
 }
 

@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import fs from 'node:fs';
+import {PublicKey} from '@solana/web3.js';
 import {normalizeReferenceOperations,engineeringReferenceEnabled,readCompleteReferenceResponse,createEngineeringReferenceDownload,engineeringReferenceForm} from '../lib/engineeringReferenceDownload.mjs';
 const mint='1'.repeat(32),sig='A'.repeat(88),env={VERCEL:'1',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',VERCEL_GIT_COMMIT_REF:'integration/glitch-app-main-20261118',GLITCH_SCANNER_CAPACITY_MODE:'provider',GLITCH_SCANNER_CAPACITY_CHANNEL:'engineering',VERCEL_GIT_COMMIT_SHA:'a'.repeat(40),VERCEL_DEPLOYMENT_ID:'dpl_fixture123456789',ALCHEMY_RPC_URL:'https://solana-mainnet.g.alchemy.com/v2/fixture-secret',HELIUS_RPC_URL:'https://mainnet.helius-rpc.com/?api-key=fixture-secret'};
 const op={method:'getTransaction',params:[sig],provider:'alchemy'};
@@ -18,3 +19,23 @@ test('download artifact is a complete bounded file with source identity and no c
 test('null provider results are explicit unavailable references and never manufactured transactions',async()=>{const r=await readCompleteReferenceResponse(Response.json({jsonrpc:'2.0',id:1,result:null}),{id:1,operation:op});assert.equal(r.available,false);assert.equal(JSON.parse(r.rawRpcUtf8).result,null);});
 test('form is local-origin only and does not embed scripts, credentials or supplied observations',async()=>{const r=engineeringReferenceForm(mint);assert.match(r.headers.get('content-security-policy'),/form-action 'self'/);const html=await r.text();assert.match(html,/Download bounded reference artifact/);assert.doesNotMatch(html,/<script|fixture-secret/);assert.throws(()=>engineeringReferenceForm('<script>'))});
 test('engineering export stays inside the existing admitted route and cannot run on production or cross-origin form submission',()=>{const s=fs.readFileSync(new URL('../app/api/token-investigation/route.js',import.meta.url),'utf8');assert.ok(s.indexOf('return withScannerAdmission')<s.indexOf('createEngineeringReferenceDownload({'));assert.match(s,/engineeringReferenceEnabled\(process.env\)/);assert.match(s,/sec-fetch-site.*same-origin/);assert.match(s,/\},'token-investigation'\)/);});
+test('atomic account references normalize one to100 unique canonical keys without mutating caller metadata',()=>{
+ const targets=Array.from({length:100},(_,n)=>new PublicKey(Uint8Array.from({length:32},(_,i)=>i===31?n:0)).toBase58());
+ const input={method:'getMultipleAccounts',params:[targets]},r=normalizeReferenceOperations([input])[0];
+ assert.deepEqual(r.params,[[...targets],{encoding:'base64',commitment:'finalized'}]);assert.notEqual(r.params[0],targets);assert.equal(input.params.length,1);
+ assert.equal(normalizeReferenceOperations([{method:r.method,params:[[mint],{encoding:'jsonParsed',commitment:'finalized'}]}])[0].params[1].encoding,'jsonParsed');
+ for(const params of [[[]],[Array(101).fill(mint)],[[mint,mint]],[[42]],[['1'.repeat(44)]],[[mint],null],[[mint],{encoding:'base58'}],[[mint],{encoding:''}],[[mint],{commitment:'confirmed'}],[[mint],{commitment:null}],[[mint],{dataSlice:{offset:0,length:32}}],[[mint],{encoding:'base64'},{}]])assert.throws(()=>normalizeReferenceOperations([{method:r.method,params}]),/INVALID_REFERENCE_ACCOUNT_BATCH/);
+});
+test('atomic account files bind the exact requested count and finalized context while preserving unavailable accounts and native integer bytes',async()=>{
+ const operation=normalizeReferenceOperations([{method:'getMultipleAccounts',params:[[mint,'So11111111111111111111111111111111111111112']]}])[0];
+ const raw='{"jsonrpc":"2.0","id":1,"result":{"context":{"slot":123},"value":[{"lamports":18446744073709551615,"owner":"'+mint+'","data":["","base64"],"executable":false},null]}}';
+ const result=await readCompleteReferenceResponse(new Response(raw),{id:1,operation});assert.equal(result.rawRpcUtf8,raw);assert.equal(result.sha256,createHash('sha256').update(raw).digest('hex'));assert.equal(JSON.parse(result.rawRpcUtf8).result.value[1],null);assert.equal(result.available,true);
+ for(const body of [null,{context:{slot:123},value:[null]},{context:{slot:123},value:[null,null,null]},{context:{slot:-1},value:[null,null]},{context:{slot:9007199254740992},value:[null,null]},{context:{slot:'123'},value:[null,null]},{context:{},value:[null,null]},{value:[null,null]},{context:{slot:123},value:[null,42]}])await assert.rejects(readCompleteReferenceResponse(Response.json({jsonrpc:'2.0',id:1,result:body}),{id:1,operation}),/REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE/);
+});
+test('atomic account collection remains engineering-only and preserves unchanged operation and byte budgets',async()=>{
+ const operation={method:'getMultipleAccounts',params:[[mint]]};let calls=0;
+ await assert.rejects(createEngineeringReferenceDownload({mint,env:{...env,VERCEL_ENV:'production'},operations:[operation],fetchImpl:async()=>{calls++;throw Error('must not dispatch');}}),/ENGINEERING_REFERENCE_UNAVAILABLE/);assert.equal(calls,0);
+ const r=await createEngineeringReferenceDownload({mint,env,operations:[operation],fetchImpl:async(url,init)=>{calls++;const body=JSON.parse(init.body);assert.deepEqual(body.params,[[mint],{encoding:'base64',commitment:'finalized'}]);return Response.json({jsonrpc:'2.0',id:body.id,result:{context:{slot:123},value:[null]}});}});
+ const artifact=JSON.parse(await r.text());assert.equal(calls,1);assert.equal(artifact.items.length,1);assert.equal(artifact.items[0].method,'getMultipleAccounts');assert.equal(JSON.parse(artifact.items[0].rawRpcUtf8).result.value[0],null);
+ assert.throws(()=>normalizeReferenceOperations(Array(9).fill(operation)),/INVALID_REFERENCE_OPERATIONS/);
+});
