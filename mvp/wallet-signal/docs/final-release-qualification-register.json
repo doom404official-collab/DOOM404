@@ -248,5 +248,20 @@
     }
   },
   "qualificationSprint": "2026-11-28 final performance and intelligence mandate",
-  "hostedCacheBoundary": "Intermediate4a488d8 probe caught initial/final read cache aliasing and older-algorithm observation reuse. Corrected before final candidate acceptance."
+  "hostedCacheBoundary": "Intermediate4a488d8 probe caught initial/final read cache aliasing and older-algorithm observation reuse. Corrected before final candidate acceptance.",
+  "supplementalInvestigations": [
+    {
+      "id": "ANDROID-CREATOR-20261130-HT6",
+      "path": "docs/android-creator-investigation-20261130/findings.json",
+      "sampleRole": "owner_supplied_case_excluded_from_frozen_blind_sample",
+      "status": "root_cause_corrected_offline_hosted_replay_and_full_continuity_pending",
+      "frozenSampleModified": false,
+      "physicalAndroid": {
+        "overview": "provisionally_accepted",
+        "holders": "provisionally_accepted",
+        "liquidity": "provisionally_accepted",
+        "finalAcceptance": "pending"
+      }
+    }
+  ]
 }

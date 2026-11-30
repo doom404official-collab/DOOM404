@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Keypair,PublicKey} from '@solana/web3.js';
 import {PUMP_GLOBAL_PDA,PUMP_EVENT_AUTHORITY_PDA,PUMP_FEE_CONFIG_PDA,bondingCurvePda} from '@pump-fun/pump-swap-sdk';
@@ -8,11 +9,11 @@ const pk=k=>new PublicKey(k).toBuffer(),u=n=>{const b=Buffer.alloc(8);b.writeBig
 function typedEvent(mint,user,feeCreator,feeRecipient){const name=Buffer.from('buy'),n=Buffer.alloc(4);n.writeUInt32LE(name.length);return encodeBase58Bytes(Buffer.concat([Buffer.from('e445a52e51cb9a1dbddb7fd34ee661ee','hex'),pk(mint),u(1000),u(500),Buffer.from([1]),pk(user),u(1000),...Array.from({length:4},()=>u(0)),pk(feeRecipient),u(100),u(100),pk(feeCreator),u(30),u(30),Buffer.from([0]),...Array.from({length:4},()=>u(0)),n,name,Buffer.from([0]),u(0),u(0),u(5000),u(50)]));}
 // Generated unrelated token/actors and synthetic finalized parsed transaction.
 // No production creator attribution is inferred by this trade-only fixture.
-function fixture({v2=false,count=5}={}){
- const mint=key(),users=Array.from({length:v2?1:count},key),creator=users[0],curve=bondingCurvePda(new PublicKey(mint)).toBase58(),pool=key(),bases=users.map(key),buyback=key(),feeRecipient=key(),vault=key(),event=PUMP_EVENT_AUTHORITY_PDA.toBase58();
+function fixture({v2=false,count=5,seeded=false}={}){
+ const mint=key(),users=Array.from({length:v2?1:count},key),creator=users[0],curve=bondingCurvePda(new PublicKey(mint)).toBase58(),pool=key(),bases=users.map(user=>seeded?new PublicKey(createHash('sha256').update(Buffer.concat([pk(user),Buffer.from('unrelated-seed'),pk(TOKEN)])).digest()).toBase58():key()),buyback=key(),feeRecipient=key(),vault=key(),event=PUMP_EVENT_AUTHORITY_PDA.toBase58();
  const outer=[{programId:key(),accounts:[],data:'1'}],groups=[{index:0,instructions:[]}];
  const sys=(source,destination,lamports)=>({programId:SYSTEM,stackHeight:2,parsed:{type:'transfer',info:{source,destination,lamports}}});
- const birth=(account,owner,payer)=>[{programId:SYSTEM,stackHeight:2,parsed:{type:'createAccount',info:{source:payer,newAccount:account,lamports:10,owner:TOKEN}}},{programId:TOKEN,stackHeight:2,parsed:{type:'initializeAccount3',info:{account,owner,mint}}}];
+ const birth=(account,owner,payer)=>[{programId:SYSTEM,stackHeight:2,parsed:{type:seeded&&bases.includes(account)?'createAccountWithSeed':'createAccount',info:{source:payer,newAccount:account,lamports:10,owner:TOKEN,...(seeded&&bases.includes(account)?{base:owner,seed:'unrelated-seed',space:165}:{})}}},{programId:TOKEN,stackHeight:2,parsed:{type:'initializeAccount3',info:{account,owner,mint}}}];
  groups[0].instructions.push({programId:SYSTEM,stackHeight:2,parsed:{type:'createAccount',info:{source:creator,newAccount:curve,lamports:10,owner:PROGRAM}}},...birth(pool,curve,creator),{programId:TOKEN,stackHeight:2,parsed:{type:'mintTo',info:{mint,account:pool,amount:'100000',mintAuthority:key()}}});
  for(const [j,user]of users.entries()){
   groups[0].instructions.push(...birth(bases[j],user,user));
@@ -52,3 +53,10 @@ for(const [name,change]of[
  ['wrong pool minted amount',i=>i.transaction.meta.innerInstructions[0].instructions.find(x=>x.parsed?.type==='mintTo').parsed.info.amount='100001'],
  ['reward receipt without typed trade event',i=>i.transaction.meta.innerInstructions[1].instructions.pop()]
 ])test('V3 multi-buyer proof rejects '+name,()=>{const i=fixture();change(i);assert.equal(inspect(i).event,null);});
+
+for(const v2 of [true,false]){
+ test('generated seeded account genesis purchase reconciles '+(v2?'V2':'V3 multiple buyers'),()=>{const i=fixture({v2,seeded:true});assert.equal(inspect(i).event?.amountRaw,'500');});
+ for(const [name,change]of [
+  ['wrong seed',p=>p.seed='wrong'],['wrong base',p=>p.base=key()],['wrong program',p=>p.owner=CLASSIC],['oversized seed',p=>p.seed='x'.repeat(33)],['undersized account',p=>p.space=164],['unsafe rent',p=>p.lamports=Number.MAX_SAFE_INTEGER+1]
+ ])test('seeded genesis rejects '+name+' '+v2,()=>{const i=fixture({v2,seeded:true}),p=i.transaction.meta.innerInstructions[0].instructions.find(ix=>ix.parsed?.type==='createAccountWithSeed').parsed.info;change(p);assert.equal(inspect(i).event,null);});
+}
