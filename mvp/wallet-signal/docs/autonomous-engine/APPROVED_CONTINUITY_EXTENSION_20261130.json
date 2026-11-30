@@ -1,0 +1,33 @@
+{
+  "approvedByOwner": true,
+  "applied": true,
+  "readbackVerified": true,
+  "principalsExpiryUtc": "2026-12-30T00:00:00Z",
+  "heliusSameCycleOperationalEndUtc": "2026-12-07T00:00:00Z",
+  "alchemyActualPeriodEndUtc": "2026-12-01T00:00:00Z",
+  "configurationReady": true,
+  "atomicInvariantChecks": "Principal rows identical except expires_at. Helius row identical except operational ends_at,valid_until and appended approval provenance. Credential hashes not exposed. Alchemy row not updated.",
+  "engineeringBinding": "e6063a41a29f2076a7a8e14ef6979135779e46b5 / hosted:dpl_3efoS5zb3pCjo3dRYMGZMoxPyc91",
+  "alchemyNative": {
+    "dataThrough": "2026-11-30T05:09:00Z",
+    "cu": 843860,
+    "usedUsd": "0.44",
+    "limitUsd": "10",
+    "remainingUsd": "9.56"
+  },
+  "renewalTask": {
+    "automationId": "Automation_5fb5656a99048191b199a1e0bf93be50",
+    "nextRun": "2026-12-01T05:31:00+05:30",
+    "cadence": "monthly first day 05:31 Asia/Kolkata",
+    "futureEntitlementAssumed": false,
+    "firstActualRolloverAcceptance": "PENDING",
+    "failClosedOnMissingEvidence": true
+  },
+  "coordination": {
+    "notePath": "/workspace/scratch/a447e1b6580f/EXECUTOR_COORDINATION_RECOVERY_20261130.json",
+    "recoveredExecutorOwns": "Browser, scans, provider reference collection, source corrections, five shared reports and RI/CONTINUITY writes",
+    "recoverySessionOwns": "Approved continuity package and offline audit; no duplicate scans or shared report overwrites",
+    "acknowledgementReceived": false
+  },
+  "productionPromoted": false
+}
