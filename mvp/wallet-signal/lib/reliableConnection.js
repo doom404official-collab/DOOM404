@@ -1,4 +1,4 @@
-import {hasActiveProviderCapacityGuard} from './scannerProviderGuard.mjs';
+import {hasActiveProviderCapacityGuard,createScannerScopedFetch} from './scannerProviderGuard.mjs';
 import {isScannerDenied,scannerContext} from './scannerRequestContext.mjs';
 import {traceSpan,traceEvent} from './scannerTrace.mjs';
 import { Connection } from "@solana/web3.js";
@@ -20,6 +20,9 @@ export function createReliableConnection({
   if (!endpoints.length || !endpoints.every((url) => /^https:\/\//i.test(url))) {
     throw new Error("RPC endpoints must use HTTPS");
   }
+  // The installed factory selects its exact metered dispatcher, even when the
+  // framework later wraps global fetch. Explicit custom transports keep pacing.
+  if(fetchImpl===globalThis.fetch&&scannerContext.getStore()?.store?.capacityMode==='provider')fetchImpl=createScannerScopedFetch();
   let nextSlot = Promise.resolve();
   function wait(ms,signal){
     return new Promise((resolve,reject)=>{

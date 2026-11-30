@@ -21,7 +21,7 @@ if(!globalThis[slot]){
  // Immutable identity for this exact transparent telemetry wrapper only. There
  // is no registration API and arbitrary user wrappers remain unrecognized.
  const ownership=Symbol.for('doom404.scanner.usage-transport.ownership.v1');
- if(!Object.getOwnPropertyDescriptor(globalThis,ownership))Object.defineProperty(globalThis,ownership,{value:Object.freeze({delegateOf:fn=>fn===usageFetch?original:null}),writable:false,configurable:false});
+ if(!Object.getOwnPropertyDescriptor(globalThis,ownership))Object.defineProperty(globalThis,ownership,{value:Object.freeze({delegateOf:fn=>fn===usageFetch?original:null,transport:()=>usageFetch}),writable:false,configurable:false});
  globalThis.fetch=usageFetch;
 }
 export async function withProviderUsage(handler,request){
