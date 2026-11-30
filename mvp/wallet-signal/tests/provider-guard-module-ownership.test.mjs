@@ -67,3 +67,11 @@ test('ordinary forged ownership and legacy installation records fail closed',()=
  delete globalThis[ownership];Object.defineProperty(globalThis,ownership,{value:Object.freeze({owns(){throw Error('malformed');}}),writable:false,configurable:false});
  await scannerContext.run(c,async()=>assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false));
  `));
+
+test('cross-bundle scoped cancellation wrapper retains exact installed provider accounting ownership',()=>isolated(`
+ let debits=0,transports=0;globalThis.fetch=async(_u,init)=>{transports++;const p=JSON.parse(init.body);return Response.json({jsonrpc:'2.0',id:p.id,result:42});};c.store.debit=async()=>{debits++;return {status:'ADMITTED'};};a.installScannerProviderGuard();const scoped=a.createScannerScopedFetch({signal:new AbortController().signal});
+ await scannerContext.run(c,async()=>{assert.equal(b.hasActiveProviderCapacityGuard(scoped),true);assert.equal(b.hasActiveProviderCapacityGuard((...args)=>scoped(...args)),false);await scoped(endpoint,{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[]})});});assert.equal(debits,1);assert.equal(transports,1);
+`));
+for(const mode of ['denied','cancelled','legacy'])test('cross-bundle scoped wrapper preserves '+mode+' protection',()=>isolated(`
+ let debits=0,transports=0;globalThis.fetch=async()=>{transports++;return Response.json({result:42});};a.installScannerProviderGuard();const controller=new AbortController(),scoped=a.createScannerScopedFetch({signal:controller.signal});c.store.debit=async()=>{debits++;return {status:${JSON.stringify(mode==='denied'?'CAPACITY_EXHAUSTED':'ADMITTED')}};};if(${JSON.stringify(mode)}==='legacy')c.store.capacityMode='legacy';if(${JSON.stringify(mode)}==='cancelled')controller.abort();await scannerContext.run(c,async()=>{assert.equal(b.hasActiveProviderCapacityGuard(scoped),${mode!=='legacy'});const op=()=>scoped(endpoint,{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[]})});if(${JSON.stringify(mode)}==='legacy')await op();else if(${JSON.stringify(mode)}==='cancelled')assert.throws(op,{name:'AbortError'});else await assert.rejects(op);});assert.equal(transports,${mode==='legacy'?1:0});assert.equal(debits,${mode==='cancelled'?0:1});
+`));

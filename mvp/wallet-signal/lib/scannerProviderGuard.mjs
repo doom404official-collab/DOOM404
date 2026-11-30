@@ -5,6 +5,14 @@ import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityR
 const installedWrappers=new WeakSet();
 const scopedDelegates=new WeakMap();
 const ownershipKey=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
+function sharedOwnership(){
+ try{const d=Object.getOwnPropertyDescriptor(globalThis,ownershipKey);return d?.writable===false&&d?.configurable===false&&Object.isFrozen(d.value)?d.value:null;}catch{return null;}
+}
+function scopedTransport({signal,beforeRequest},delegates){
+ const delegate=globalThis.fetch;
+ const scoped=(input,init={})=>{const combined=AbortSignal.any([signal,init.signal,input?.signal].filter(Boolean));combined.throwIfAborted();beforeRequest?.(input,init);return delegate(input,{...init,signal:combined});};
+ delegates.set(scoped,delegate);return scoped;
+}
 function sharedOwns(fetchImpl){
  try{
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,ownershipKey);
@@ -16,6 +24,9 @@ function sharedOwns(fetchImpl){
 export function hasActiveProviderCapacityGuard(fetchImpl){
  const ctx=scannerContext.getStore();
  let transport=scopedDelegates.get(fetchImpl)||fetchImpl;
+ // Route bundles can load distinct module instances. Only wrappers created by
+ // the installed immutable factory have a private cross-bundle delegate identity.
+ try{transport=sharedOwnership()?.scopedDelegateOf?.(transport)||transport;}catch{return false;}
  if(transport!==globalThis.fetch)return false;
  try{const d=Object.getOwnPropertyDescriptor(globalThis,Symbol.for('doom404.scanner.usage-transport.ownership.v1'));if(d?.writable===false&&d?.configurable===false&&Object.isFrozen(d.value)&&typeof d.value.delegateOf==='function')transport=d.value.delegateOf(transport)||transport;}catch{return false;}
  return (installedWrappers.has(transport)||sharedOwns(transport))&&typeof ctx?.lease==='string'&&!!ctx.lease&&ctx.store?.capacityMode==='provider'&&typeof ctx.store.debit==='function'&&!!ctx.controller?.signal&&!ctx.closed&&!ctx.denial&&!ctx.controller.signal.aborted;
@@ -25,9 +36,9 @@ export function hasActiveProviderCapacityGuard(fetchImpl){
  * unmetered transport. Recognition affects local pacing only, never debit. */
 export function createScannerScopedFetch({signal,beforeRequest}={}){
  if(beforeRequest!==undefined&&typeof beforeRequest!=='function')throw Error('INVALID_FETCH_OBSERVER');
- const delegate=globalThis.fetch;
- const scoped=(input,init={})=>{const combined=AbortSignal.any([signal,init.signal,input?.signal].filter(Boolean));combined.throwIfAborted();beforeRequest?.(input,init);return delegate(input,{...init,signal:combined});};
- scopedDelegates.set(scoped,delegate);return scoped;
+ const owner=sharedOwnership();
+ if(typeof owner?.createScoped==='function')return owner.createScoped({signal,beforeRequest});
+ return scopedTransport({signal,beforeRequest},scopedDelegates);
 }
 export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
@@ -72,7 +83,8 @@ export function installScannerProviderGuard(){
  // deliberately no registration API; later installations retain local ownership
  // and duplicates conservatively keep pacing if they cannot recognize them.
  if(!Object.getOwnPropertyDescriptor(globalThis,ownershipKey)){
-  Object.defineProperty(globalThis,ownershipKey,{value:Object.freeze({owns:fn=>fn===wrapped}),writable:false,configurable:false});
+  const exactScopedDelegates=new WeakMap();
+  Object.defineProperty(globalThis,ownershipKey,{value:Object.freeze({owns:fn=>fn===wrapped,createScoped:options=>scopedTransport(options,exactScopedDelegates),scopedDelegateOf:fn=>exactScopedDelegates.get(fn)||null}),writable:false,configurable:false});
  }
  globalThis.fetch=wrapped;
  globalThis[key]={installed:true};
