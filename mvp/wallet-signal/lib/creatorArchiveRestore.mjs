@@ -11,6 +11,17 @@ function validArchivedNativeCashback(event){
   return event.type==='VERIFIED_SALE'&&event.protocol==='pump_fun'&&event.quoteMint==='So11111111111111111111111111111111111111112'&&['complete_cashback_82dacacf','buyback_prefix'].includes(event.nativeTradeEventLayout)&&typeof proof?.amountRaw==='string'&&/^[1-9][0-9]*$/.test(proof.amountRaw)&&BigInt(proof.amountRaw)<=18446744073709551615n&&proof.verification==='canonical_user_volume_accumulator_and_exact_lamport_residual'&&proof.economicOwnershipEstablished===false&&proof.withdrawalAvailabilityEstablished===false&&proof.recipient===PublicKey.findProgramAddressSync([Buffer.from('user_volume_accumulator'),new PublicKey(event.creator).toBuffer()],new PublicKey('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'))[0].toBase58();
  }catch{return false;}
 }
+function validArchivedTokenAccountRentRefund(event){
+ if(event.nativeTokenAccountRentRefundEvidence===undefined)return true;
+ try{
+  const proofs=event.nativeTokenAccountRentRefundEvidence,seen=new Set();
+  if(event.type!=='VERIFIED_SALE'||event.protocol!=='pump_fun'||event.quoteMint!=='So11111111111111111111111111111111111111112'||event.quoteSettlement!=='native_sol_direct_program_payout_reconciled'||!Array.isArray(proofs)||proofs.length===0||proofs.length>256)return false;
+  return proofs.every(proof=>{
+   if(!proof||proof.mint!==event.mint||proof.authority!==event.creator||proof.tokenProgram!==event.tokenProgram||!['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(proof.tokenProgram)||typeof proof.account!=='string'||new PublicKey(proof.account).toBase58()!==proof.account||seen.has(proof.account)||typeof proof.lamportsRaw!=='string'||!/^(0|[1-9][0-9]*)$/.test(proof.lamportsRaw)||BigInt(proof.lamportsRaw)>18446744073709551615n||proof.verification!=='terminal_canonical_token_close_and_exact_zero_token_balance'||proof.economicConsideration!==false)return false;
+   seen.add(proof.account);return true;
+  });
+ }catch{return false;}
+}
 function validDirectMintReceipt(event){
  try{
   const uint=value=>typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value)&&BigInt(value)<=18446744073709551615n;
@@ -35,6 +46,7 @@ const currentProducer=e=>({
  'signed-token-transfer-boundary-v3':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-transfer-boundary-v2':()=>['EXTERNAL_RECEIPT','EXTERNAL_TRANSFER_OUT'].includes(e.type)&&e.signatureVerified===true,
  'signed-token-burn-boundary-v3':()=>e.type==='VERIFIED_BURN'&&e.signatureVerified===true,
+ 'pump-trade-cpi-boundary-v10':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e)&&validArchivedTokenAccountRentRefund(e),
  'pump-trade-cpi-boundary-v9':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v8':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
  'pump-trade-cpi-boundary-v7':()=>['PURCHASE','VERIFIED_SALE'].includes(e.type)&&e.settlementVerified===true&&validArchivedNativeCashback(e),
@@ -158,7 +170,7 @@ export function retainCreatorObservationEvents(events=[]){
  * on the same physical acquisition. Producer-specific labels remain in the
  * supporting proof; numeric/account/control disagreements quarantine the group. */
 export function canonicalizeCurrentCreatorTradeProofs(events=[]){
- const launchVersion='pump-create-v2-exact-sol-transaction-local-v1',routedVersions=['pump-trade-cpi-boundary-v7','pump-trade-cpi-boundary-v8','pump-trade-cpi-boundary-v9'],groups=new Map();
+ const launchVersion='pump-create-v2-exact-sol-transaction-local-v1',routedVersions=['pump-trade-cpi-boundary-v7','pump-trade-cpi-boundary-v8','pump-trade-cpi-boundary-v9','pump-trade-cpi-boundary-v10'],groups=new Map();
  const groupId=event=>event.signature+':'+event.instructionIndex+':'+String(event.innerInstructionIndex??'outer');
  for(const event of events)if([launchVersion,...routedVersions].includes(event.decoderVersion)&&event.type==='PURCHASE'&&event.independentlyVerified===true&&event.instructionVerified===true){const id=groupId(event),group=groups.get(id)||[];group.push(event);groups.set(id,group);}
  const replacements=new Map();

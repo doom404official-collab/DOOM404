@@ -57,11 +57,22 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const dashboardTask=task('retained_evidence',()=>get('/api/scoring-evidence'),value=>{snapshot.workerEvidence=value;});
  const currentCreatorTask=task('current_creator',()=>get('/api/current-creator'),value=>{snapshot.currentCreator=value?.mint===mint?value:null;timing.creatorMs=Math.round(now()-started);});
  const marketTask=task('market_pool_discovery',()=>get('/api/token-liquidity'),value=>{snapshot.liquidity=value;});
+ const applyLiquidity=value=>{snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);};
+ const originPool=proof=>{const c=proof?.creationPoolCandidate;return proof?.verified===true&&proof.mint===mint&&c?.mint===mint&&c.network==='solana-mainnet'&&c.protocol==='raydium_launchlab'&&c.source==='verified_transaction_local_creation_roles'&&c.creationSignature===proof.creationSignature&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.pool||'')?c.pool:null;};
+ let originPoolRequested=false;
  const liquidityTask=task('reference_sales',async()=>{
   const market=await marketTask;check();const pools=(market?.pools||[]).slice(0,2).map(p=>p.pairAddress).filter(Boolean);
+  if(!pools.length){
+   // A verified creation role can supply a pool address to investigate when
+   // market metadata has no listing. The endpoint must independently verify
+   // its current pool, vaults and mints; genesis balances are never reused.
+   await currentCreatorTask;check();
+   const creator=snapshot.currentCreator,pool=creator?.mint===mint&&creator.status==='verified_current_wallet'?originPool(creator.attribution):null;
+   if(pool){pools.push(pool);originPoolRequested=true;}
+  }
   if(!pools.length)return null;
   return boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pools[0])+'&alternates='+encodeURIComponent(pools.slice(1).join(',')));
- },value=>{snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);});
+ },applyLiquidity);
  const extensionTask=task('extension_epoch_resolution',async()=>{
   const result=await mintTask;if(!result)return null;
   const fee=result.currentExtensions?.transferFee;
@@ -79,7 +90,11 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // initial publication and report storage never wait for this task.
   const deep=task('bounded_history',async()=>{
    let investigation=await get('/api/token-investigation?run=1&dashboard=1');
-   while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(5000);check();investigation=await get('/api/token-investigation');}
+   // A second client can join an already admitted worker. Short initial reads
+   // avoid adding five seconds to a nearly completed report; later polling is
+   // bounded at the existing interval and never starts another worker.
+   let polls=0;
+   while(investigation?.status==='assessment_in_progress'&&now()-started<completionBudgetMs-5000){await pause(polls++<4?1000:5000);check();investigation=await get('/api/token-investigation');}
    return investigation;
   },value=>{snapshot.investigationState=value;});
   void deep.catch(()=>{});
@@ -99,6 +114,12 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
    snapshot.currentCreator?.status==='verified_current_wallet'&&snapshot.currentCreator.creator===(snapshot.investigationState.creator?.creator||snapshot.investigationState.creator?.attribution?.creator)?Promise.resolve():task('final_creator_evidence',()=>get('/api/current-creator'),value=>{if(value?.version===2)snapshot.currentCreator=value;}),
    task('final_retained_evidence',()=>snapshot.investigationState?.dashboardEvidence?.mint===mint&&snapshot.investigationState.dashboardEvidence?.version==='1.1'&&snapshot.investigationState.dashboardEvidence?.investigation?.mint===mint&&snapshot.investigationState.dashboardEvidence?.investigation?.status==='investigation_completed'?Promise.resolve(snapshot.investigationState.dashboardEvidence):get('/api/scoring-evidence?phase=bounded_final'),value=>{snapshot.workerEvidence=value;})
   ]);
+  // Older retained origin projections can lack a pool candidate. Consume a
+  // newly verified candidate from this worker before finishing the same scan.
+  if(!snapshot.currentLiquidity&&!originPoolRequested&&!(snapshot.liquidity?.pools||[]).length&&snapshot.investigationState?.status==='investigation_completed'){
+   const pool=originPool(snapshot.investigationState.creator?.attribution);
+   if(pool){originPoolRequested=true;await task('recovered_pool_identity',()=>boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pool)),applyLiquidity);}
+  }
   check();harmonize();timing.boundedReportMs=Math.round(now()-started);closed=true;
   const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:readiness().decision}};
   onUpdate(final);return final;

@@ -49,5 +49,14 @@ export function projectCreatorHistoryAccounting(value,mint,creator){
  const equation=out.openingBalanceRaw!==null&&out.closingBalanceRaw!==null&&out.expectedClosingRaw!==null&&out.unexplainedDifferenceRaw!==null&&BigInt(out.expectedClosingRaw)===BigInt(out.openingBalanceRaw)+BigInt(out.verifiedInflowsRaw)-BigInt(out.verifiedOutflowsRaw)&&BigInt(out.unexplainedDifferenceRaw)===BigInt(out.closingBalanceRaw)-BigInt(out.expectedClosingRaw);
  out.continuousHistoryVerified=value.continuousHistoryVerified===true;out.historyComplete=value.status==='FULLY_RECONCILED'&&value.historyComplete===true&&out.continuousHistoryVerified&&equation&&out.unexplainedDifferenceRaw==='0'&&out.rejectedEventCount===0;
  if(value.status==='FULLY_RECONCILED'&&!out.historyComplete)return null;
+ if(value.eventWindow!==undefined){
+  const w=value.eventWindow;
+  if(!w||typeof w!=='object'||Array.isArray(w)||w.historyComplete!==false||typeof w.slotBoundaryVerified!=='boolean'||w.closingObservationSlot!==null&&(!Number.isSafeInteger(w.closingObservationSlot)||w.closingObservationSlot<0))return null;
+  const counts={};for(const k of ['acceptedWithinClosingCount','excludedAfterClosingCount','unknownEventSlotCount','conflictingEventSlotCount']){if(!Number.isSafeInteger(w[k])||w[k]<0||w[k]>100000)return null;counts[k]=w[k];}
+  const verified=w.closingObservationSlot!==null&&counts.unknownEventSlotCount===0&&counts.conflictingEventSlotCount===0;
+  const reason=w.closingObservationSlot===null?'closing_observation_slot_unavailable':counts.conflictingEventSlotCount?'conflicting_event_slot':counts.unknownEventSlotCount?'event_slot_unavailable':null;
+  if(w.slotBoundaryVerified!==verified||w.unassessedReason!==reason||verified&&out.closingBalanceRaw===null||!verified&&(out.closingBalanceRaw!==null||out.unexplainedDifferenceRaw!==null||out.historyComplete))return null;
+  out.eventWindow={scope:'Verified economic events at or before the current-wallet observation slot; later receipts remain in the separate historical ledger.',closingObservationSlot:w.closingObservationSlot,slotBoundaryVerified:verified,...counts,unassessedReason:reason,historyComplete:false};
+ }
  out.qualification=out.historyComplete?'Verified boundary equation within a continuous assessed window.':'Partial diagnostic; no lifetime reconciliation or inactivity conclusion.';return out;
 }

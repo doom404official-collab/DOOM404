@@ -2,6 +2,8 @@ import {creatorAttributionConfidence} from './creatorAttributionConfidence.mjs';
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
 const terminal=e=>['PROVIDER_BUDGET','REQUEST_DEADLINE','CAPACITY_RATE_LIMIT','CAPACITY_EXHAUSTED','LEASE_EXPIRED'].includes(e?.code)||e?.name==='AbortError';
 const status=e=>e?.code===-32601?'indexed_method_unsupported':e?.code===-32602?'indexed_request_rejected':e?.name==='TimeoutError'||e?.name==='AbortError'?'provider_timeout':e?.code==='PROVIDER_BUDGET'?'provider_quota_exhausted':'provider_unavailable';
+const candidateEpoch=value=>{const epoch=typeof value==='number'?(value>1e12?Math.floor(value/1000):Math.floor(value)):NaN;return Number.isSafeInteger(epoch)&&epoch>0&&epoch<=253402293599?epoch:null;};
+const candidateWindowSeconds=7200;
 /** Deterministic retrieval hierarchy. Every operation uses the caller's charged
  * read function; at most nine origin reads, with no repeated signature fetch.
  * A newest-first standard signature window is never called earliest history. */
@@ -18,17 +20,20 @@ export async function recoverCreatorOriginCandidates({mint,read,alternateProvide
  }
  // A candidate is a lead only; all receipts still require protocol-role proof.
  if(typeof loadIndexedCandidates==='function'){try{const rows=await loadIndexedCandidates(mint);indexedCandidates=Array.isArray(rows)?rows:[];}catch{attempts.push({strategy:'retained_index_candidates',status:'unavailable'});}}
- const leads=indexedCandidates.slice(0,2).filter(c=>valid(c?.creator)).map(c=>{const cursor=prior.find(p=>p.address===c.creator&&(p.provider==='primary'||alternateProvider&&p.provider==='secondary')&&typeof p.paginationToken==='string'&&p.paginationToken.length<=2048);return {address:c.creator,provider:cursor?.provider||'primary',createdTimestamp:c.createdTimestamp,...(cursor?{paginationToken:cursor.paginationToken}:{}),source:'indexed_candidate'};});
+ const leads=indexedCandidates.slice(0,2).filter(c=>valid(c?.creator)).map(c=>{const epoch=candidateEpoch(c.createdTimestamp);const cursor=prior.find(p=>p.address===c.creator&&(p.provider==='primary'||alternateProvider&&p.provider==='secondary')&&typeof p.paginationToken==='string'&&p.paginationToken.length<=2048&&(epoch?p.timeWindowSeconds===candidateWindowSeconds&&candidateEpoch(p.createdTimestamp)===epoch:!p.timeWindowSeconds&&!candidateEpoch(p.createdTimestamp)));return {address:c.creator,provider:cursor?.provider||'primary',createdTimestamp:epoch,...(cursor?{paginationToken:cursor.paginationToken}:{}),source:'indexed_candidate'};});
  const targets=(leads.length?leads:checkpoint.cursors.map(c=>({...c,resume:true}))).slice(0,2);
  for(const target of targets){
   try{
-   const page=await read('getTransactionsForAddress',[target.address,{...options,...(target.paginationToken?{paginationToken:target.paginationToken}:{})}],target.provider);
+   const epoch=candidateEpoch(target.createdTimestamp);
+   // Helius and Alchemy document blockTime gte/lte filters. Apply the existing
+   // candidate window server-side so a busy wallet's earliest unrelated page
+   // cannot starve the launch receipt; still verify the returned receipt locally.
+   const page=await read('getTransactionsForAddress',[target.address,{...options,...(epoch?{filters:{...options.filters,blockTime:{gte:Math.max(0,epoch-candidateWindowSeconds),lte:epoch+candidateWindowSeconds}}}:{}),...(target.paginationToken?{paginationToken:target.paginationToken}:{})}],target.provider);
    if(!Array.isArray(page?.data)||page.data.length>12)throw Error('invalid_page');
-   const time=Number(target.createdTimestamp),epoch=time>1e12?Math.floor(time/1000):time;
-   const txs=page.data.filter(tx=>!epoch||Number.isSafeInteger(tx?.blockTime)&&Math.abs(tx.blockTime-epoch)<=7200);
+   const txs=page.data.filter(tx=>!epoch||Number.isSafeInteger(tx?.blockTime)&&Math.abs(tx.blockTime-epoch)<=candidateWindowSeconds);
    merge(txs);attempts.push({strategy:target.resume?'resumed_origin_index':'indexed_candidate_origin',provider:target.provider,status:'returned',candidates:txs.length,candidateVerified:false});
    checkpoint.cursors=checkpoint.cursors.filter(c=>!(c.address===target.address&&c.provider===target.provider));
-   if(typeof page.paginationToken==='string'&&page.paginationToken!==target.paginationToken&&page.paginationToken.length<=2048)checkpoint.cursors.push({address:target.address,provider:target.provider,paginationToken:page.paginationToken,createdTimestamp:target.createdTimestamp??null});
+   if(typeof page.paginationToken==='string'&&page.paginationToken!==target.paginationToken&&page.paginationToken.length<=2048)checkpoint.cursors.push({address:target.address,provider:target.provider,paginationToken:page.paginationToken,createdTimestamp:epoch,...(epoch?{timeWindowSeconds:candidateWindowSeconds}:{})});
    const proofs=[...candidates.values()].filter(tx=>verifyBoundedCreatorOrigin(tx,mint));
    if(proofs.length)return {data:[...proofs,...candidates.values()].filter((tx,i,a)=>a.findIndex(x=>x.transaction.signatures[0]===tx.transaction.signatures[0])===i).slice(0,12),originDiscoveryCheckpoint:checkpoint,originRetrieval:{attempts,terminalReason:'protocol_origin_receipt_recovered',historyComplete:false,attributionConfidence:creatorAttributionConfidence({verifiedRole:verifyBoundedCreatorOrigin(proofs[0],mint),candidates:indexedCandidates})}};
   }catch(e){if(terminal(e))throw e;attempts.push({strategy:'targeted_origin_index',provider:target.provider,status:status(e)});}

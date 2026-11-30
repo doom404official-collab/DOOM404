@@ -39,15 +39,39 @@ import {summarizeCreatorAcquisitionLedger} from './creatorAcquisitionLedger.mjs'
 const TOKEN=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 const key=x=>typeof x==='string'?x:x?.pubkey?.toBase58?.()||x?.pubkey;
+/** The history ledger may contain newer receipts than the current-wallet read.
+ * Keep those economic facts, but never compare them with an earlier closing
+ * observation. A missing or conflicting event slot leaves this equation open. */
+function creatorClosingWindow({mint,creator,events,origin,currentWallet,transactions}){
+ const closingSlot=Number.isSafeInteger(currentWallet?.slot)&&currentWallet.slot>=0?currentWallet.slot:null;
+ let excludedAfterClosingCount=0,unknownEventSlotCount=0,conflictingEventSlotCount=0,acceptedWithinClosingCount=0;
+ const scopedEvents=events.filter(event=>{
+  const accepted=summarizeCreatorAcquisitionLedger({mint,creator,events:[event]}).acceptedCount===1;
+  if(!accepted)return true;
+  const tx=transactions.get(event.signature),receiptSlot=tx?.transaction?.signatures?.[0]===event.signature&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot)&&tx.slot>=0?tx.slot:null;
+  const retainedSlot=Number.isSafeInteger(event.slot)&&event.slot>=0?event.slot:null;
+  if(receiptSlot!==null&&retainedSlot!==null&&receiptSlot!==retainedSlot){conflictingEventSlotCount++;return true;}
+  const slot=receiptSlot??retainedSlot;
+  if(slot===null){unknownEventSlotCount++;return true;}
+  if(closingSlot!==null&&slot>closingSlot){excludedAfterClosingCount++;return false;}
+  acceptedWithinClosingCount++;return true;
+ });
+ const slotBoundaryVerified=closingSlot!==null&&unknownEventSlotCount===0&&conflictingEventSlotCount===0;
+ const opening=verifiedCreatorOpeningBoundary({mint,origin,events:scopedEvents});
+ const accounting=reconcileCreatorHistoryWindow({mint,creator,events:scopedEvents,openingBalanceRaw:opening?.rawBalance,openingVerified:!!opening,closingBalanceRaw:currentWallet?.rawBalance,closingVerified:!!currentWallet&&slotBoundaryVerified});
+ if(opening)accounting.openingBoundary=opening;
+ accounting.eventWindow={scope:'Verified economic events at or before the current-wallet observation slot; later receipts remain in the separate historical ledger.',closingObservationSlot:closingSlot,slotBoundaryVerified,acceptedWithinClosingCount,excludedAfterClosingCount,unknownEventSlotCount,conflictingEventSlotCount,unassessedReason:closingSlot===null?'closing_observation_slot_unavailable':conflictingEventSlotCount?'conflicting_event_slot':unknownEventSlotCount?'event_slot_unavailable':null,historyComplete:false};
+ return {accounting,ledger:summarizeCreatorAcquisitionLedger({mint,creator,events:scopedEvents,historyComplete:false,attributionComplete:false}),slotBoundaryVerified};
+}
 /** A single finite investigation, not a lifetime scanner. Caller supplies admitted RPC.
  * 1 origin read + 2 snapshot reads + 1 classifications + 3 holder histories +
  * 1 current creator inventory + 1 token-specific indexed page + 8 transaction
  * reads = at most 17 logical requests, within the existing 18-request limit. */
 export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,signal=null}={}){
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
- let requests=0;const attempted=[],failures=[],receiptSources=new Map();
- const read=async(method,params,provider='primary')=>{if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const result=await rpc(method,params,{provider});for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}return result;};
- const observation={version:1,investigationRevision:28,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
+ let requests=0;const attempted=[],failures=[],receiptSources=new Map(),inventoryResponses=new Map();
+ const read=async(method,params,provider='primary')=>{signal?.throwIfAborted();if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const result=await rpc(method,params,{provider});signal?.throwIfAborted();if(method==='getTokenAccountsByOwner'&&params?.[1]?.mint===mint)inventoryResponses.set(params[0],result);for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}return result;};
+ const observation={version:1,investigationRevision:29,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
  // Independent archive reads start early; rejection is captured immediately and
  // consumed in the original deterministic merge order. No extra RPC work.
  const preload=operation=>Promise.resolve().then(operation).then(value=>({value}),error=>({error}));
@@ -160,14 +184,15 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  // per-signature fetch is charged for the same immutable transaction.
  observation.routedTradeDiagnostics=[];observation.jupiterLockDiagnostics=[];
  const memberSet=new Set(holders.map(h=>h.wallet)),members=new Set(),relationships=[],fundingObservations=[];
- for(const [signature,tx] of transactions){
+ const interpretTransaction=async(signature,tx)=>{
+  signal?.throwIfAborted();
   if(materialCandidate){const discovered=discoverStreamflowAllocation({mint,tokenAccount:materialCandidate.pubkey,transaction:tx});if(discovered)allocationDiscoveries.push(discovered);}
   // An escrow sender is not automatically the original token creator.
   const fundingSigner=tx.transaction?.message?.instructions?.[1]?.accounts?.[0];
   const escrow=typeof fundingSigner==='string'?verifyStreamflowCreatorEscrowTransfer({mint,creator:fundingSigner,transaction:tx}):null;
   if(escrow?.verified)materialProofs.push({...escrow,fundingSigner,signature,slot:tx.slot});
   if(creator){await traceSpan('creator_transaction_decoding',async()=>{
-   const routed=inspectRoutedTokenTrades({mint,creator,signature,transaction:tx}),launchTrade=inspectLaunchLabTrade({mint,creator,signature,transaction:tx}),dbcTrade=inspectDirectDbcTrade({mint,creator,signature,transaction:tx});const verifiedTrades=[...(routed.events||[]).map(event=>({event})),launchTrade,dbcTrade].filter(p=>p.event);const tradeIds=verifiedTrades.map(p=>p.event.instructionIndex+':'+p.event.innerInstructionIndex),unambiguousTrades=new Set(tradeIds).size===tradeIds.length;if(unambiguousTrades)events.push(...verifiedTrades.map(p=>p.event));observation.routedTradeDiagnostics.push({signature,slot:tx.slot,status:verifiedTrades.length&&unambiguousTrades?'verified_target_trades':!unambiguousTrades?'ambiguous_multiple_trade_proofs':routed.status,reason:verifiedTrades.length&&unambiguousTrades?null:routed.reason,protocolChecks:[{decoder:'pump-trade-cpi-boundary-v9',status:routed.status,reason:routed.reason},{decoder:'launchlab-economic-boundary-v1',status:launchTrade.status,reason:launchTrade.reason},{decoder:'meteora-dbc-direct-exact-in-quote-fee-v2',status:dbcTrade.status,reason:dbcTrade.reason}]});
+   const routed=inspectRoutedTokenTrades({mint,creator,signature,transaction:tx}),launchTrade=inspectLaunchLabTrade({mint,creator,signature,transaction:tx}),dbcTrade=inspectDirectDbcTrade({mint,creator,signature,transaction:tx});const verifiedTrades=[...(routed.events||[]).map(event=>({event})),launchTrade,dbcTrade].filter(p=>p.event);const tradeIds=verifiedTrades.map(p=>p.event.instructionIndex+':'+p.event.innerInstructionIndex),unambiguousTrades=new Set(tradeIds).size===tradeIds.length;if(unambiguousTrades)events.push(...verifiedTrades.map(p=>p.event));observation.routedTradeDiagnostics.push({signature,slot:tx.slot,status:verifiedTrades.length&&unambiguousTrades?'verified_target_trades':!unambiguousTrades?'ambiguous_multiple_trade_proofs':routed.status,reason:verifiedTrades.length&&unambiguousTrades?null:routed.reason,protocolChecks:[{decoder:'pump-trade-cpi-boundary-v10',status:routed.status,reason:routed.reason},{decoder:'launchlab-economic-boundary-v1',status:launchTrade.status,reason:launchTrade.reason},{decoder:'meteora-dbc-direct-exact-in-quote-fee-v2',status:dbcTrade.status,reason:dbcTrade.reason}]});
    const lock=verifyJupiterLockCreatorMovements({mint,creator,transaction:tx});if(lock.verified)events.push(...lock.events);if(tx.transaction?.message?.instructions?.some(ix=>ix.programId===JUPITER_LOCK_PROGRAM))observation.jupiterLockDiagnostics.push({signature,slot:tx.slot,status:lock.verified?'verified_escrow_movement':'unsupported_or_unverified_escrow_movement',reason:lock.reason||null});
    const receipt=verifyCreatorDirectMovement({mint,creator,signature,transaction:tx})||reconcileCreatorReceipt({mint,creator,signature,transaction:tx})||verifyPumpHolderRewardReceipt({mint,creator,signature,transaction:tx});if(receipt)events.push(receipt);
    const independentSettlement=extractIndependentPumpFunBuySettlement({mint,creator,signature,transaction:tx});
@@ -186,6 +211,62 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
    const outflow=reconcileCreatorNonSaleOutflow({mint,creator,signature,transaction:tx});if(outflow.event&&(outflow.event.type!=='VERIFIED_BURN'||verifySignedBurnInstructionV2(tx)))events.push(outflow.event);});}
   const network=extractHolderNetworkTransfers({transaction:tx,signature});
   if(network.valid)for(const t of network.transfers){if(memberSet.has(t.to)&&!memberSet.has(t.from)&&t.assetType==='SOL'&&t.innerInstructionIndex===null&&BigInt(t.amountRaw)>=50000000n&&PublicKey.isOnCurve(new PublicKey(t.from).toBytes()))fundingObservations.push({...t,sourceClassification:'unresolved',commonOwnershipEstablished:false});if(!memberSet.has(t.from)||!memberSet.has(t.to)||t.from===t.to)continue;const material=t.assetType==='SOL'?t.innerInstructionIndex===null&&BigInt(t.amountRaw)>=50000000n:t.mint===mint&&supply&&BigInt(t.amountRaw)*10000n>=BigInt(supply);if(!material)continue;members.add(t.from);members.add(t.to);relationships.push({...t,relation:'observed_material_transfer',commonOwnershipEstablished:false});}
+ };
+ for(const [signature,tx] of transactions)await interpretTransaction(signature,tx);
+ // Recovery is integrated below before final event provenance and scoring.
+ if(creator){
+  const provisionalEvents=deduplicateCreatorEvents(events),provisionalLedger=summarizeCreatorAcquisitionLedger({mint,creator,events:provisionalEvents,historyComplete:false,attributionComplete:false});
+  const provisional=creatorClosingWindow({mint,creator,events:provisionalEvents,origin,currentWallet:observation.adaptiveCreator.currentWallet,transactions}),provisionalAccounting=provisional.accounting;
+  const negativeScopedFlow=provisional.slotBoundaryVerified&&BigInt(provisional.ledger.reconciledRemainingRaw)<0n;
+  const recoveryAccounting=provisionalAccounting.unexplainedDifferenceRaw!==null?provisionalAccounting:negativeScopedFlow?{unexplainedDifferenceRaw:provisional.ledger.reconciledRemainingRaw,scope:'negative_recovered_flow_subtotal_within_closing_slot_opening_balance_unverified'}:null;
+  const recoveryReason=provisionalLedger.acceptedCount===0?'no_recovered_events':negativeScopedFlow?'missing_opening_or_acquisition_evidence':null;
+  if(recoveryReason||recoveryAccounting?.unexplainedDifferenceRaw&&recoveryAccounting.unexplainedDifferenceRaw!=='0'){
+   observation.adaptiveCreator.paginationRemaining=true;
+   observation.creatorRecoveryPlan={status:'bounded_recovery_deferred_request_budget',deferredReason:requests>=18-recipientReadReserve?'remaining_requests_reserved_for_controls':'receipt_budget_exhausted',historyComplete:false,economicEventsInferred:false,samePass:{recoveredReceipts:0,additionalRequests:0}};
+   if(requests<18-recipientReadReserve&&[...transactions.keys()].filter(signature=>signature!==origin.proof.creationSignature).length<maxTransactions)try{
+    const beforeRequests=requests,checkpoint=observation.creatorHistoryCheckpoint||{version:1,mint,creator,decoderEpoch:'creator-history-decoders-v28',completedTargets:[],historyComplete:false};
+    const recoveryRead=(method,params,provider)=>{signal?.throwIfAborted();if(requests>=18-recipientReadReserve)throw Error('BOUNDED_REQUEST_LIMIT');return read(method,params,provider);};
+    const recovered=await discoverCreatorHistoricalAccounts({mint,creator,origin,accounting:recoveryAccounting,recoveryReason,checkpoint,read:recoveryRead,now:now()});
+    const {transactions:discoveryReceipts=[],...discoveryCheckpoint}=recovered;
+    const associations=new Map((checkpoint.accountAssociations||[]).map(a=>[a.address,a]));
+    for(const a of recovered.associations||[])associations.set(a.address,a);
+    let remainingReceiptSlots=Math.max(0,maxTransactions-[...transactions.keys()].filter(signature=>signature!==origin.proof.creationSignature).length),recoveredReceipts=0;
+    const decodeRecovered=async receipts=>{
+     let omitted=0;
+     for(const tx of receipts){
+      signal?.throwIfAborted();
+      const signature=tx?.transaction?.signatures?.[0];
+      if(transactions.has(signature))continue;
+      if(!remainingReceiptSlots){omitted++;continue;}
+      transactions.set(signature,tx);creatorSignatures.add(signature);remainingReceiptSlots--;recoveredReceipts++;
+      await interpretTransaction(signature,tx);
+     }
+     return omitted;
+    };
+    const omittedDiscovery=await decodeRecovered(discoveryReceipts);
+    // Never advance a wallet page beyond receipts left uninterpreted by this
+    // pass. Associations survive so an authorized continuation can resume.
+    const priorDiscovery=checkpoint.walletDiscovery?.mint===mint&&checkpoint.walletDiscovery.creator===creator?checkpoint.walletDiscovery:null;
+    const walletDiscovery=omittedDiscovery?{...discoveryCheckpoint,paginationToken:priorDiscovery?.paginationToken||null,cursorHashes:priorDiscovery?.cursorHashes||[],exhausted:false,receiptBudgetRemaining:false}:discoveryCheckpoint;
+    observation.creatorHistoryCheckpoint={...checkpoint,accountAssociations:[...associations.values()].slice(0,256),walletDiscovery};
+    const pendingAccounts=(recovered.associations||[]).some(a=>!(checkpoint.completedTargets||[]).includes(a.address));
+    let omittedHistory=0,historyStatus='deferred_to_authorized_continuation';
+    if(requests<18-recipientReadReserve&&remainingReceiptSlots>0&&pendingAccounts&&inventoryResponses.has(creator)){
+     const beforeHistory=observation.creatorHistoryCheckpoint;
+     const history=await collectCreatorTokenHistory({mint,creator,origin,previous:beforeHistory,knownTransactions:[...transactions.values()],now,maxPages:1,alternateProvider:!!alternateProviderName,read:(method,params,provider)=>method==='getTokenAccountsByOwner'?Promise.resolve(inventoryResponses.get(creator)):recoveryRead(method,params,provider)});
+     omittedHistory=await decodeRecovered(history.transactions);
+     // A partial interpretation must replay the indexed page, rather than
+     // silently certifying its returned cursor as processed.
+     if(history.checkpoint&&!omittedHistory)observation.creatorHistoryCheckpoint={...history.checkpoint,walletDiscovery};
+     historyStatus=omittedHistory?'receipt_budget_exhausted_page_not_advanced':history.status;
+     observation.creatorHistoryRetrievalPages.push(...history.retrievalPages);
+     observation.adaptiveCreator.tokenAccountsDiscovered=Math.max(observation.adaptiveCreator.tokenAccountsDiscovered||0,history.tokenAccountsDiscovered||0);
+     observation.adaptiveCreator.paginationRemaining=!!(omittedDiscovery||omittedHistory||history.paginationRemaining||!recovered.exhausted||(observation.creatorHistoryCheckpoint.accountAssociations||[]).some(a=>!(observation.creatorHistoryCheckpoint.completedTargets||[]).includes(a.address)));
+    }
+    observation.creatorRecoveryPlan={...discoveryCheckpoint,paginationToken:undefined,cursorHashes:undefined,associations:undefined,samePass:{recoveredReceipts,additionalRequests:requests-beforeRequests,omittedReceipts:omittedDiscovery+omittedHistory,historyStatus,historyComplete:false}};
+    observation.adaptiveCreator.recoveryRequests=requests-beforeRequests;
+   }catch(e){signal?.throwIfAborted();observation.creatorRecoveryPlan={status:'bounded_account_discovery_unavailable',historyComplete:false,economicEventsInferred:false};failures.push({producer:'discrepancy_account_discovery',reason:'bounded_recovery_unavailable'});}
+  }
  }
  observation.verifiedEscrowFundingWindows=materialProofs.filter(p=>p.fundingSigner===creator).map(p=>({mint,creator,signature:p.signature,slot:p.slot,instructionIndex:p.event.instructionIndex,innerInstructionIndex:p.event.innerInstructionIndex,openingRaw:p.sourceRawBefore,outflowRaw:p.event.amountRaw,closingRaw:p.sourceRawAfter,classification:'verified_external_transfer',historyComplete:false}));
  observation.materialAllocationEvidence={version:1,mint,observedAt:observation.observedAt,snapshotSlot:null,allocations:[],limitations:[]};
@@ -247,12 +328,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  if(observation.jupiterLockAllocations.length)observation.jupiterLockAllocations=await refreshJupiterLockAllocations({allocations:observation.jupiterLockAllocations,read,now,minContextSlot:snapshotSlot??0,remainingRequests:Math.max(0,18-requests),sourceProvider:providerName,onEvidence:e=>observation.jupiterLockControlInputs.push(e)});
  const ledger=creator?summarizeCreatorAcquisitionLedger({mint,creator,events,historyComplete:false,attributionComplete:false}):null;
  observation.creator=creator?{creator,attribution:origin.proof,status:'evidence_available',behaviourV2:{version:2,mint,creator,currentWallet:observation.adaptiveCreator.currentWallet,ledger:{protocolEscrowDepositedRaw:ledger.protocolEscrowDepositedRaw,acceptedCount:ledger.acceptedCount,purchasedRaw:ledger.purchasedRaw,verifiedSoldRaw:ledger.verifiedSoldRaw,burnedRaw:ledger.burnedRaw,externalTransferredOutRaw:ledger.externalTransferredOutRaw},signatures:[...transactions.keys()],processedHistoricalSignatures:transactions.size,tokenHistoryDiagnostics:observation.adaptiveCreator.diagnostics,tokenAccountsDiscovered:observation.adaptiveCreator.tokenAccountsDiscovered??0,tokenSpecificTransactionsRecovered:creatorSignatures.size,verifiedEventsRecovered:ledger.acceptedCount,investigationStopReason:observation.earlyStop||(observation.adaptiveCreator.paginationRemaining?'token_account_page_budget_exhausted':observation.creatorHistoryCheckpoint?.addressWindowExhausted?'target_token_account_window_exhausted_other_accounts_unassessed':'bounded_transaction_cap_or_candidate_window'),historyStatus:ledger.acceptedCount?'incomplete_history_with_recovered_events':'no_matching_events_in_incomplete_history',directMintReceivedRaw:ledger.directMintReceivedRaw,launchRaw:ledger.launchRaw,externalReceivedRaw:ledger.externalReceivedRaw,rewardReceivedRaw:ledger.rewardReceivedRaw,ordinaryIncomingRaw:ledger.ordinaryIncomingRaw,escrowDepositedRaw:ledger.escrowDepositedRaw,protocolEscrowDepositedRaw:ledger.protocolEscrowDepositedRaw,escrowWithdrawnRaw:ledger.escrowWithdrawnRaw,protocolFeesPaidRaw:ledger.protocolFeesPaidRaw,ordinaryOutgoingRaw:ledger.ordinaryOutgoingRaw,totalAcquiredRaw:ledger.totalAcquiredRaw,historyComplete:false,lifetimeSellingPct:null,limitations:['Creation plus a bounded token-account-specific page and recent material holder window; acquisitions and disposals remain incomplete.','Unsupported swap instructions never become verified sales; burns and external transfers remain distinct.']},events}: {status:originFailure==='conflicting_evidence'?'attribution_conflict':originFailure?'provider_temporarily_unavailable':'attribution_inconclusive',reason:originFailure||creatorOriginLimitation(originDiagnostics)};
- const opening=creator?verifiedCreatorOpeningBoundary({mint,origin,events}):null;
- observation.creatorAccounting=creator?reconcileCreatorHistoryWindow({mint,creator,events,openingBalanceRaw:opening?.rawBalance,openingVerified:!!opening,closingBalanceRaw:observation.adaptiveCreator.currentWallet?.rawBalance,closingVerified:!!observation.adaptiveCreator.currentWallet}):null;
- if(opening)observation.creatorAccounting.openingBoundary=opening;
- const recoveryAccounting=observation.creatorAccounting?.unexplainedDifferenceRaw!=null?observation.creatorAccounting:ledger&&BigInt(ledger.reconciledRemainingRaw)<0n?{unexplainedDifferenceRaw:ledger.reconciledRemainingRaw,scope:'negative_recovered_flow_subtotal_opening_balance_unverified'}:null;
- const recoveryReason=ledger?.acceptedCount===0?'no_recovered_events':ledger&&BigInt(ledger.reconciledRemainingRaw)<0n?'missing_opening_or_acquisition_evidence':null;
- if(creator&&requests<18&&(recoveryReason||recoveryAccounting?.unexplainedDifferenceRaw&&recoveryAccounting.unexplainedDifferenceRaw!=='0')){try{const recovered=await discoverCreatorHistoricalAccounts({mint,creator,origin,accounting:recoveryAccounting,recoveryReason,checkpoint:previousObservation?.creatorHistoryCheckpoint,read,now:now()});observation.creatorRecoveryPlan={...recovered,paginationToken:undefined,cursorHashes:undefined,associations:undefined};const checkpoint=observation.creatorHistoryCheckpoint||{version:1,mint,creator,decoderEpoch:'creator-history-decoders-v27',completedTargets:[],historyComplete:false};const associations=new Map((checkpoint.accountAssociations||[]).map(a=>[a.address,a]));for(const a of recovered.associations||[])associations.set(a.address,a);observation.creatorHistoryCheckpoint={...checkpoint,accountAssociations:[...associations.values()].slice(0,256),walletDiscovery:recovered};if(recovered.status==='bounded_wallet_account_discovery'&&(!recovered.exhausted||(recovered.associations||[]).some(a=>!(checkpoint.completedTargets||[]).includes(a.address))))observation.adaptiveCreator.paginationRemaining=true;}catch(e){observation.creatorRecoveryPlan={status:'bounded_account_discovery_unavailable',historyComplete:false,economicEventsInferred:false};failures.push({producer:'discrepancy_account_discovery',reason:'bounded_recovery_unavailable'});}}
+ observation.creatorAccounting=creator?creatorClosingWindow({mint,creator,events,origin,currentWallet:observation.adaptiveCreator.currentWallet,transactions}).accounting:null;
  observation.eventReceipts=[...transactions].filter(([signature])=>events.some(e=>e.signature===signature)).map(([signature,tx])=>({signature,slot:tx.slot,timestamp:tx.blockTime,mint,mintDecimals,commitment:'finalized',source:'admitted_rpc',preTokenBalances:(tx.meta?.preTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator),postTokenBalances:(tx.meta?.postTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator)}));
  observation.transactionCache=creator?cacheCreatorTransactions(transactions,mint,origin?.proof.creationSignature):[];
  observation.transactionCacheStatus={policy:'rotating_origin_plus_recent_receipts',retrievedReceipts:transactions.size,retainedReceipts:observation.transactionCache.length,rawCacheComplete:transactions.size===observation.transactionCache.length,historyComplete:false,limitation:'Raw receipt cache is bounded to four receipts/96KB; cache absence does not establish retrieval failure. Decoder epochs replay indexed history.'};

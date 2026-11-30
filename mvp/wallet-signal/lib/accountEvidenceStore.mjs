@@ -21,11 +21,33 @@ export function createAccountEvidenceStore({env=process.env,fetchImpl=fetch,now=
   },
   async read(mint,{signal}={}){
    if(!key(mint))throw Error('INVALID_REGISTRY_MINT');
-   const since=new Date(now()-60000).toISOString();
-   const r=await request(root+'?network=eq.solana-mainnet&mint=eq.'+encodeURIComponent(mint)+'&observed_at=gte.'+encodeURIComponent(since)+'&select=network,mint,token_account,observation_slot,observed_at,evidence_hash,source_sha,evidence&order=observation_slot.desc,observed_at.desc&limit=65',{},signal);
-   const reader=r.body.getReader(),chunks=[];let size=0;
-   try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>262144){await reader.cancel();throw Error('ACCOUNT_REGISTRY_RESPONSE_BOUND');}chunks.push(x.value);}}finally{reader.releaseLock();}
-   const rows=JSON.parse(Buffer.concat(chunks).toString());if(!Array.isArray(rows)||rows.length>64)throw Error('ACCOUNT_REGISTRY_RECORD_BOUND');
+   const started=now(),since=new Date(started-60000).toISOString(),until=new Date(started).toISOString();
+   const readSignal=AbortSignal.any([signal,AbortSignal.timeout(2000)].filter(Boolean));
+   const base=root+'?network=eq.solana-mainnet&mint=eq.'+encodeURIComponent(mint)+'&observed_at=gte.'+encodeURIComponent(since)+'&observed_at=lte.'+encodeURIComponent(until)+'&inserted_at=lte.'+encodeURIComponent(until)+'&select=network,mint,token_account,observation_slot,observed_at,evidence_hash,source_sha,evidence&order=observation_slot.desc,token_account.asc,evidence_hash.asc&limit=65';
+   // Immutable rows use a full primary-key cursor, never shifting offsets. Keep
+   // every visible fact, including older conflicting identity facts; truncating
+   // or choosing one row per account could incorrectly turn a conflict into proof.
+   const rows=[],seen=new Set();let size=0,cursor=null;
+   const rowKey=row=>JSON.stringify([String(row.observation_slot),row.token_account,row.evidence_hash]);
+   for(let page=0;page<4;page++){
+    readSignal.throwIfAborted();
+    const after=cursor?'&or='+encodeURIComponent('(observation_slot.lt.'+cursor.observation_slot+',and(observation_slot.eq.'+cursor.observation_slot+',token_account.gt.'+cursor.token_account+'),and(observation_slot.eq.'+cursor.observation_slot+',token_account.eq.'+cursor.token_account+',evidence_hash.gt.'+cursor.evidence_hash+'))'):'';
+    const r=await request(base+after,{},readSignal),reader=r.body.getReader(),chunks=[];
+    try{while(true){readSignal.throwIfAborted();const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>262144){await reader.cancel();throw Error('ACCOUNT_REGISTRY_RESPONSE_BOUND');}chunks.push(x.value);}}finally{reader.releaseLock();}
+    const batch=JSON.parse(Buffer.concat(chunks).toString());if(!Array.isArray(batch)||batch.length>65)throw Error('ACCOUNT_REGISTRY_RECORD_BOUND');
+    if(cursor||batch.length>64){
+     let previous=cursor;const pageKeys=new Set();
+     // Text ordering follows the database locale, not JavaScript codepoints.
+     // The server uses that same collation for ORDER BY and keyset predicates.
+     for(const row of batch){if(!Number.isSafeInteger(Number(row?.observation_slot))||Number(row.observation_slot)<0||!key(row.token_account)||!/^[a-f0-9]{64}$/.test(row.evidence_hash||'')||previous&&Number(previous.observation_slot)<Number(row.observation_slot)||seen.has(rowKey(row))||pageKeys.has(rowKey(row)))throw Error('ACCOUNT_REGISTRY_PAGE_ORDER');pageKeys.add(rowKey(row));previous=row;}
+    }
+    rows.push(...batch.slice(0,64));
+    for(const row of batch.slice(0,64))seen.add(rowKey(row));
+    if(batch.length<=64)break;
+    if(page===3)throw Error('ACCOUNT_REGISTRY_RECORD_BOUND');
+    cursor=batch[63];
+   }
+   readSignal.throwIfAborted();
    return rows.filter(row=>row.network==='solana-mainnet'&&row.mint===mint&&row.token_account===row.evidence?.tokenAccount&&String(row.observation_slot)===String(row.evidence?.slot)&&Date.parse(row.observed_at)===Date.parse(row.evidence?.observedAt)&&row.evidence_hash===row.evidence?.evidenceHash&&/^[a-f0-9]{40}$/.test(row.source_sha||'')&&validPoolAccountFact(row.evidence,{mint,now:now()})).map(row=>({...row.evidence,registryProvenance:{sourceSha:row.source_sha,restored:true}}));
   }
  };
