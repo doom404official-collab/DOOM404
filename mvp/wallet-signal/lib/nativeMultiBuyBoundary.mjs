@@ -1,3 +1,4 @@
+import {verifiedSeededSystemBirth} from './seededSystemAccountBirth.mjs';
 import {PublicKey} from '@solana/web3.js';
 import {PUMP_GLOBAL_PDA,PUMP_EVENT_AUTHORITY_PDA,PUMP_FEE_CONFIG_PDA,bondingCurvePda} from '@pump-fun/pump-swap-sdk';
 import {readPumpTradeEvent} from './pumpTradeEvent.mjs';
@@ -6,7 +7,7 @@ const safe=x=>Number.isSafeInteger(x)&&x>=0;
 const raw=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 /** Exact actor boundary including unrelated payments and account rents. */
 export function verifyNativeBuyerLamports({tx,flat,keys,user}={}){
- try{let explicit=0n;for(const {ix}of flat){if(ix.programId!==SYSTEM)continue;const i=ix.parsed?.info,type=ix.parsed?.type;if(!['transfer','createAccount'].includes(type)||!i||!safe(i.lamports)){if(ix.accounts?.includes(user)||i?.source===user||i?.destination===user||i?.newAccount===user)return false;continue;}const dest=type==='transfer'?i.destination:i.newAccount;if(i.source===user)explicit-=BigInt(i.lamports);if(dest===user)explicit+=BigInt(i.lamports);}
+ try{let explicit=0n;for(const {ix}of flat){if(ix.programId!==SYSTEM)continue;const i=ix.parsed?.info,type=ix.parsed?.type;if(!(['transfer','createAccount'].includes(type)||verifiedSeededSystemBirth(ix))||!i||!safe(i.lamports)){if(ix.accounts?.includes(user)||i?.source===user||i?.destination===user||i?.newAccount===user)return false;continue;}const dest=type==='transfer'?i.destination:i.newAccount;if(i.source===user)explicit-=BigInt(i.lamports);if(dest===user)explicit+=BigInt(i.lamports);}
  const ui=keys.indexOf(user),pre=tx.meta.preBalances[ui],post=tx.meta.postBalances[ui];return safe(pre)&&safe(post)&&safe(tx.meta.fee)&&BigInt(post)-BigInt(pre)===explicit-(keys[0]===user?BigInt(tx.meta.fee):0n);
  }catch{return false;}
 }
@@ -42,7 +43,7 @@ export function verifyNativeMultiBuyback({tx,flat,groups,keys,legs,target,owners
    recipients.set(a[14],(recipients.get(a[14])||0n)+buyback);curveBuyback+=buyback;
   }
   for(const [recipient,total]of recipients){if(users.has(recipient))return null;const i=keys.indexOf(recipient),pre=tx.meta.preBalances[i],post=tx.meta.postBalances[i];if(!safe(pre)||!safe(post)||keys[0]===recipient)return null;
-   let explicit=0n;for(const {ix}of flat){if(ix.programId!==SYSTEM)continue;const p=ix.parsed?.info,t=ix.parsed?.type;if(!['transfer','createAccount'].includes(t)||!p||!safe(p.lamports)){if(ix.accounts?.includes(recipient)||p?.source===recipient||p?.destination===recipient||p?.newAccount===recipient)return null;continue;}const dest=t==='transfer'?p.destination:p.newAccount;if(dest===recipient)explicit+=BigInt(p.lamports);if(p.source===recipient)explicit-=BigInt(p.lamports);}
+   let explicit=0n;for(const {ix}of flat){if(ix.programId!==SYSTEM)continue;const p=ix.parsed?.info,t=ix.parsed?.type;if(!(['transfer','createAccount'].includes(t)||verifiedSeededSystemBirth(ix))||!p||!safe(p.lamports)){if(ix.accounts?.includes(recipient)||p?.source===recipient||p?.destination===recipient||p?.newAccount===recipient)return null;continue;}const dest=t==='transfer'?p.destination:p.newAccount;if(dest===recipient)explicit+=BigInt(p.lamports);if(p.source===recipient)explicit-=BigInt(p.lamports);}
    if(BigInt(post)-BigInt(pre)-explicit!==total)return null;
   }
   return {curveBuybackRaw:curveBuyback.toString(),legsVerified:sameCurve.length,recipientCount:recipients.size,scope:'Whole-transaction shared buyback recipients across verified distinct direct native V3 buy legs.'};

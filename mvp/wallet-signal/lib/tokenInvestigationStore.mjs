@@ -40,10 +40,10 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    const rows=await call('scanner_token_fact_evidence?namespace=eq.runtime&candidate_sha=eq.&mint=eq.'+encodeURIComponent(mint)+'&evidence_type=eq.recipient_account_transfer&subject_token_account=eq.'+encodeURIComponent(target.destinationTokenAccount)+'&origin_signature=eq.'+encodeURIComponent(target.signature)+'&token_program=eq.'+encodeURIComponent(target.tokenProgram)+'&select=namespace,candidate_sha,mint,signature,instruction_id,evidence_type,decoder_version,amount_raw::text,slot::text,block_timestamp::text,subject_token_account,origin_signature,token_program,source_provider,source_method,observed_at,attribution_basis,verification_status,evidence&order=signature,instruction_id,verification_status,amount_raw&limit=513',undefined,undefined,{signal,maxBytes:1048576});
    return restoreMaterialRecipientArchiveRows(rows,{mint,target,now:now()});
   },
-  async expirePriorRevision(mint,previous,revision=26){
+  async expirePriorRevision(mint,previous,revision=27){
    // Invalidate only the exact completed snapshot: old algorithms or stale
    // dynamic material controls. Immutable receipts/events and CAS leases survive.
-   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26].includes(revision))return false;
+   if(previous?.mint!==mint||previous.status!=='complete'||!Number.isFinite(Date.parse(previous.updated_at))||!Number.isInteger(revision)||![7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27].includes(revision))return false;
    const observation=previous.observation,observedRevision=observation?.investigationRevision;
    if(Number.isInteger(observedRevision)&&observedRevision>revision)return false;
    const dynamicTimes=[...(observation?.jupiterLockAllocations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialTransferInvestigations||[]).map(r=>r.currentObservation?.observedAt||observation.observedAt),...(observation?.materialAllocationEvidence?.allocations||[]).map(r=>r.observedAt||observation.materialAllocationEvidence.observedAt||observation.observedAt)];

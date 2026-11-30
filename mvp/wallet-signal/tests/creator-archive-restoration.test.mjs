@@ -39,7 +39,7 @@ test('obsolete and generic producer tags quarantine the instruction across old/n
 });
 test('current direct DBC archive accepts only the pinned swap producer and settled purchase/sale classes',()=>{
  function dbc(type){const r=row();r.decoder_version=r.evidence.decoderVersion=r.evidence.evidenceProvenance.decoderVersion='meteora-dbc-direct-exact-in-quote-fee-v1';r.evidence_type=r.evidence.type=r.evidence.evidenceProvenance.evidenceType=type;Object.assign(r.evidence,{protocol:'meteora_dbc',protocolInstruction:'swap',settlementVerified:true});return r;}
- for(const type of ['PURCHASE','VERIFIED_SALE'])assert.equal(restoreCreatorArchiveRows([dbc(type)],{mint,creator,now})[0].independentlyVerified,true);
+ for(const version of ['v1','v2'])for(const type of ['PURCHASE','VERIFIED_SALE']){const r=dbc(type);r.decoder_version=r.evidence.decoderVersion=r.evidence.evidenceProvenance.decoderVersion='meteora-dbc-direct-exact-in-quote-fee-'+version;assert.equal(restoreCreatorArchiveRows([r],{mint,creator,now})[0].independentlyVerified,true);}
  for(const mutate of [r=>r.evidence.protocol='other',r=>r.evidence.protocolInstruction='swap2',r=>{r.evidence_type=r.evidence.type=r.evidence.evidenceProvenance.evidenceType='EXTERNAL_RECEIPT';},r=>{r.decoder_version=r.evidence.decoderVersion=r.evidence.evidenceProvenance.decoderVersion='meteora-dbc-direct-exact-in-quote-fee-v0';}]){const r=dbc('PURCHASE');mutate(r);assert.equal(restoreCreatorArchiveRows([r],{mint,creator,now})[0].archiveQuarantined,true);}
  const unproved=dbc('PURCHASE');unproved.evidence.settlementVerified=false;assert.throws(()=>restoreCreatorArchiveRows([unproved],{mint,creator,now}),/INTEGRITY/);
 });

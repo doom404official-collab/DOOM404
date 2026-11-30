@@ -1,3 +1,4 @@
+import {verifiedSeededSystemBirth} from './seededSystemAccountBirth.mjs';
 import {PublicKey} from '@solana/web3.js';
 const SYSTEM='11111111111111111111111111111111',TOKEN='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',WSOL='So11111111111111111111111111111111111111112',CURVE='6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 /** Reconcile a typed native-sale payout against the actor's complete lamport
@@ -7,7 +8,7 @@ export function verifyDirectNativeSale({tx,flat,keys,creator,event,identity,cash
  try{
   const index=keys.indexOf(creator),before=tx.meta.preBalances[index],after=tx.meta.postBalances[index];if(!Number.isSafeInteger(before)||!Number.isSafeInteger(after)||!Number.isSafeInteger(tx.meta.fee)||before<0||after<0||tx.meta.fee<0)return null;
   const lamports=i=>{if(!Number.isSafeInteger(i.lamports)||i.lamports<0)throw Error();return BigInt(i.lamports);};
-  const systemNet=account=>flat.reduce((n,{ix})=>{if(ix.programId!==SYSTEM)return n;const i=ix.parsed?.info,t=ix.parsed?.type;if(t==='transfer')return n+(i.destination===account?lamports(i):0n)-(i.source===account?lamports(i):0n);if(t==='createAccount')return n+(i.newAccount===account?lamports(i):0n)-(i.source===account?lamports(i):0n);return n;},0n);
+  const systemNet=account=>flat.reduce((n,{ix})=>{if(ix.programId!==SYSTEM)return n;const i=ix.parsed?.info,t=ix.parsed?.type;if(t==='transfer')return n+(i.destination===account?lamports(i):0n)-(i.source===account?lamports(i):0n);if(t==='createAccount'||verifiedSeededSystemBirth(ix))return n+(i.newAccount===account?lamports(i):0n)-(i.source===account?lamports(i):0n);return n;},0n);
   const cashbackRaw=event.cashbackRaw??'0';if(typeof cashbackRaw!=='string'||!(/^(0|[1-9][0-9]*)$/).test(cashbackRaw))return null;
   let cashbackCredit=0n;
   if(cashbackRaw!=='0'){
