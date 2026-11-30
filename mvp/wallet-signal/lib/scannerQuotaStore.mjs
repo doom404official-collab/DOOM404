@@ -1,19 +1,21 @@
-import {traceSpan} from './scannerTrace.mjs';
+import {traceSpan,traceEvent} from './scannerTrace.mjs';
 import {ScannerDenied} from './scannerRequestContext.mjs';
 // Bypass provider instrumentation for the quota store itself, never for a provider.
-function quotaTransport({env=process.env,fetchImpl,timeoutMs=2500}={}){
+// Observed database admission RPC execution reaches 3,164 ms before network overhead.
+// Keep a finite transport bound without retrying an unknown committed mutation.
+function quotaTransport({env=process.env,fetchImpl,timeoutMs=4000}={}){
  const endpoint=env.SUPABASE_URL?.replace(/\/$/,''),secret=env.SUPABASE_SERVICE_ROLE_KEY;
  const native=fetchImpl||globalThis[Symbol.for('doom404.scanner.provider-usage.v2')]?.original||globalThis.fetch;
  async function rpc(name,args){return traceSpan(name.startsWith('scanner_debit_')?'quota_debit':name.startsWith('scanner_finish_')?'quota_finish':'quota_admit',async()=>{
   if(!secret||!endpoint||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(endpoint))throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');
   try{
    const response=await native(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(timeoutMs),cache:'no-store'});
-   if(!response.ok)throw Error('STORE_HTTP');
+   if(!response.ok){traceEvent('quota_http_unavailable');throw Error('STORE_HTTP');}
    const data=await response.json();
    if(name.startsWith('scanner_finish_')&&typeof data==='boolean')return data;
-   if(!data||typeof data!=='object')throw Error('STORE_SHAPE');
+   if(!data||typeof data!=='object'){traceEvent('quota_shape_unavailable');throw Error('STORE_SHAPE');}
    return data;
-  }catch{throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');}
+  }catch(error){traceEvent(error?.name==='TimeoutError'?'quota_transport_timeout':'quota_transport_unavailable');throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');}
  });}
  return rpc;
 }
