@@ -20,9 +20,9 @@ function verifiedLaunchExtensions(accounts,base){
 export function verifyLaunchLabCreator(tx,mint){
  try{
   const keys=tx.transaction.message.accountKeys,outer=tx.transaction.message.instructions;
-  const candidates=[];
-  for(let index=0;index<outer.length;index++){
-   const ix=outer[index];if(ix.programId!==PROGRAM||typeof ix.data!=='string'||!Array.isArray(ix.accounts))continue;
+  const candidates=[],scopes=[];
+  for(let index=0;index<outer.length;index++){scopes.push({ix:outer[index],index,innerIndex:null});const group=tx.meta.innerInstructions?.find(g=>g.index===index)?.instructions||[];for(let innerIndex=0;innerIndex<group.length;innerIndex++)scopes.push({ix:group[innerIndex],index,innerIndex});}
+  for(const {ix,index,innerIndex} of scopes){if(ix.programId!==PROGRAM||typeof ix.data!=='string'||!Array.isArray(ix.accounts))continue;
    const a=ix.accounts.map(key),d=Buffer.from(decodeBase58Bytes(ix.data)),kind=d.subarray(0,8).equals(INIT_V1)?'initialize':d.subarray(0,8).equals(INIT_V2)?'initialize-v2':d.subarray(0,8).equals(INIT_22)?'initialize-token-2022':null,is22=kind==='initialize-token-2022',token=is22?TOKEN22:TOKEN;if(!kind||a[6]!==mint||(kind==='initialize'?a.length!==18:is22?a.length<15||a.length>20:a.length<18||a.length>23))continue;
    const extensionRoles=verifiedLaunchExtensions(a,is22?15:18);if(!extensionRoles)continue;
    let offset=9;if(d.length<offset||d[8]>18)continue;
@@ -34,11 +34,13 @@ export function verifyLaunchLabCreator(tx,mint){
    if(!keys.some(k=>key(k)===a[0]&&k.signer===true)||!keys.some(k=>key(k)===mint&&k.signer===true))continue;
    a.forEach(x=>new PublicKey(x));
    if(a[4]!==pda([Buffer.from('vault_auth_seed')])||a[5]!==pda([Buffer.from('pool'),new PublicKey(mint).toBuffer(),new PublicKey(a[7]).toBuffer()])||a[8]!==pda([Buffer.from('pool_vault'),new PublicKey(a[5]).toBuffer(),new PublicKey(mint).toBuffer()])||a[9]!==pda([Buffer.from('pool_vault'),new PublicKey(a[5]).toBuffer(),new PublicKey(a[7]).toBuffer()])||a[is22?13:16]!==pda([Buffer.from('__event_authority')]))continue;
-   const inner=tx.meta.innerInstructions?.find(g=>g.index===index)?.instructions||[];
+   const group=tx.meta.innerInstructions?.find(g=>g.index===index)?.instructions||[];
+   let inner=group;
+   if(innerIndex!==null){const depth=ix.stackHeight;if(!Number.isInteger(depth)||depth<2||depth>8)continue;let end=group.length;for(let j=innerIndex+1;j<group.length;j++){if(!Number.isInteger(group[j].stackHeight)||group[j].stackHeight<2)throw Error('INVALID_CPI_STACK');if(group[j].stackHeight<=depth){end=j;break;}}inner=group.slice(innerIndex+1,end);if(!inner.length)continue;}
    const births=inner.filter(i=>i.programId==='11111111111111111111111111111111'&&i.parsed?.type==='createAccount'&&i.parsed.info?.newAccount===mint&&i.parsed.info.owner===token);
    const init=inner.filter(i=>i.programId===token&&['initializeMint','initializeMint2'].includes(i.parsed?.type)&&i.parsed.info?.mint===mint&&i.parsed.info.decimals===d[8]);
    if(births.length!==1||init.length!==1)continue;
-   candidates.push({version:2,mint,creator:a[1],creationUser:a[0],role:'protocol_assigned_creator',verified:true,verification:'transaction_local_protocol_creator',creationSlot:tx.slot,creationTime:tx.blockTime,creationSignature:tx.transaction.signatures[0],decoderVersion:'raydium-launchlab-'+kind+'-sdk-0.2.87'+(extensionRoles.length?'-extensions-v1':''),extensionRoles,programId:PROGRAM,independentlyReviewed:false,attributionMethod:'decoded_launch_instruction_and_transaction_local_mint_birth',evidenceConfidence:'verified_transaction_local_protocol_role',initialMintAuthority:init[0].parsed.info.mintAuthority??null,observedAt:new Date(tx.blockTime*1000).toISOString(),scope:'LaunchLab designated creator; distinct from payer, mint authority and beneficial ownership.'});
+   candidates.push({version:2,mint,creator:a[1],creationUser:a[0],role:'protocol_assigned_creator',verified:true,verification:'transaction_local_protocol_creator',creationSlot:tx.slot,creationTime:tx.blockTime,creationSignature:tx.transaction.signatures[0],decoderVersion:'raydium-launchlab-'+kind+'-sdk-0.2.87'+(extensionRoles.length?'-extensions-v1':'')+(innerIndex!==null?'-cpi-v1':''),creationInstructionIndex:index,creationInnerInstructionIndex:innerIndex,extensionRoles,programId:PROGRAM,independentlyReviewed:false,attributionMethod:'decoded_launch_instruction_and_transaction_local_mint_birth',evidenceConfidence:'verified_transaction_local_protocol_role',initialMintAuthority:init[0].parsed.info.mintAuthority??null,observedAt:new Date(tx.blockTime*1000).toISOString(),scope:'LaunchLab designated creator; distinct from payer, mint authority and beneficial ownership.'});
   }
   return candidates.length===1?candidates[0]:null;
  }catch{return null;}
