@@ -28,12 +28,12 @@ jobs:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           CLIENT_INDEX: ${{ matrix.client }}
           PLAYWRIGHT_ROOT: ${{ runner.temp }}/qualification-browser
-          SYNCHRONIZED_START_UTC: 2026-11-30T14:37:57+00:00
+          SYNCHRONIZED_START_UTC: 2026-11-30T14:51:53+00:00
         run: |
           cat > "$RUNNER_TEMP/full-report-client.mjs" <<'JS'
           import {createRequire} from 'node:module';import {createHash} from 'node:crypto';
           const require=createRequire(process.env.PLAYWRIGHT_ROOT+'/package.json');const{chromium}=require('playwright');
-          const base='https://doom404-wallet-signal-2bauryt2s-doom-404.vercel.app',sha='afc3540efacbf193121d9762e8770932e7485b3f',deployment='dpl_9w86JLhpqUD2nb6PpgvCZzDchMji';
+          const base='https://doom404-wallet-signal-nmh707vzx-doom-404.vercel.app',sha='a51e050e89b938d1029d7b3fc38647537634ae7a',deployment='dpl_3zjmZJyRaHpKpTpHF1zBL4GxPxqW';
           const client=Number(process.env.CLIENT_INDEX),ownMint=['3fMN5za4iMmatXCeeWpVSjWDurvFGnNRdZFqTwYc2h8U','2xBa3dBS9rh2P16Piafx79miRB6XdCRrtCzvX1VCDF5K'][client],secret=process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
           let mint=ownMint; if(!secret||!mint)throw Error('SCOPED_TEST_CONFIGURATION_UNAVAILABLE');
           const browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:390,height:844}});const home=await context.newPage();const calls=[],errors=[];context.on('page',p=>p.on('pageerror',e=>errors.push(e.name)));
