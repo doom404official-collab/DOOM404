@@ -2,7 +2,7 @@
   "candidateSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
   "status": "BLOCKED",
   "releaseReady": false,
-  "updatedAt": "2026-11-29T18:03:13.456956+00:00",
+  "updatedAt": "2026-11-30T02:37:08.398427+00:00",
   "rows": [
     {
       "requirement": "RI-91",
@@ -205,5 +205,302 @@
       "previousBlockerResolutionStatus": "NOT VERIFIED"
     }
   ],
-  "scope": "Sanitized current requirement index; detailed historical evidence remains in existing owner reports and prior checkpoints. No raw captures or provider account data copied."
+  "scope": "Sanitized current requirement index; detailed historical evidence remains in existing owner reports and prior checkpoints. No raw captures or provider account data copied.",
+  "launchDayClosure": {
+    "verifiedAt": "2026-11-30T02:37:08.398427+00:00",
+    "status": "BLOCKED_FOR_RELEASE",
+    "runtimeSha": "15f22d6d18889a7785acd402e0659520a7fd6751",
+    "checkpointSha": "6cbd1810f6e459630b67b3f2340f488a6c373a5f",
+    "ancestry": {
+      "eba689eIsAncestor": true,
+      "checkpointAheadBy": 29,
+      "runtimeDiffFrom15f22d6": "none; checkpoint changes five documentation files only"
+    },
+    "deployment": {
+      "id": "dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB",
+      "url": "https://doom404-wallet-signal-lta4cahal-doom-404.vercel.app/",
+      "state": "READY",
+      "target": "preview",
+      "sourceSha": "15f22d6d18889a7785acd402e0659520a7fd6751"
+    },
+    "deploymentReconciliation": {
+      "scannerProject": "doom404-wallet-signal",
+      "rootDirectory": "mvp/wallet-signal/",
+      "integrationBranch": "integration/glitch-app-main-20261118",
+      "checkpointBranch": "checkpoint/autonomous-archive-recovery-20261129",
+      "checkpointScannerDeployment": "dpl_EVs4moMXybFNk5oCHYvUp7smUJr6",
+      "checkpointScannerState": "READY",
+      "missingDirectoryFailureProject": "doom404-ai-media-agent",
+      "missingDirectoryFailureDeployment": "dpl_8oySFyYrRuP7vSKimM5CxUBswK3x",
+      "conclusion": "Independent unrelated Vercel project failure. Scanner root is correct; no setting change or redundant deploy necessary. Exact reviewed integration preview remains engineering-bound."
+    },
+    "exactRuntimeCi": {
+      "run": 46284149885,
+      "regression": 3342,
+      "securityOverlapping": 31,
+      "postgresCapacityAssertions": 151,
+      "browserChecks": 353,
+      "productionBuild": "PASS",
+      "freshJobLogsReviewed": true
+    },
+    "freshLocalVerification": {
+      "source": "6cbd181; identical runtime to15f22d6",
+      "regression": 3342,
+      "failed": 0,
+      "skipped": 0,
+      "productionBuild": "PASS"
+    },
+    "freshHostedMeasurements": [
+      {
+        "sample": "PAID",
+        "phase": "first pass in this turn; known mint; no guaranteed cold worker",
+        "reportId": "ead79254-6505-47bf-b069-71907548866c",
+        "ackMs": 20,
+        "initialRenderMs": 3310,
+        "fullRenderMs": 7621
+      },
+      {
+        "sample": "PAID",
+        "phase": "warm",
+        "reportId": "7687f0ac-a81e-4bf3-afc9-88689db5d8cf",
+        "ackMs": 20,
+        "initialRenderMs": 3775,
+        "fullRenderMs": 5924
+      },
+      {
+        "sample": "corrected native security sample19",
+        "phase": "first pass in this turn; known mint",
+        "reportId": "02188749-7941-430d-b1de-44e4a76fe448",
+        "ackMs": 22,
+        "initialRenderMs": 975,
+        "fullRenderMs": 4908
+      },
+      {
+        "sample": "corrected native security sample19",
+        "phase": "warm",
+        "reportId": "fa0464f1-35ba-420d-84e5-9548dbfc81c4",
+        "ackMs": 19,
+        "initialRenderMs": 376,
+        "fullRenderMs": 977
+      }
+    ],
+    "measurementBasis": "DOM main data-final-report-rendered-ms and data-total-end-to-end-ms, live_scan_report_render; not pipeline timing or reopened snapshot latency. All historical attempts preserved. One invalid concatenated-input attempt was rejected by client before scan; corrected before native sample capture.",
+    "nativeControlAcceptance": "PASS: 100security risk, critical delegate/seizure and transfer restrictions; scaledUiAmountConfig remains unresolved, overall insufficient evidence and36%coverage. No unsupported safe score.",
+    "retainedReferenceAudit": {
+      "status": "PASS_WITH_SCOPE_LIMITS",
+      "counts": {
+        "manifestFiles": 37,
+        "rawEnvelopes": 145,
+        "transactionEnvelopes": 105,
+        "ansemRecipientInstructionBoundaries": 35,
+        "completeDiscoveryReceipts": 40,
+        "originalAssertionRows": 42,
+        "originalUniqueAssertionSignatures": 21,
+        "assertionSignaturesRetainedOnlyInRuntimeBackup": 8,
+        "unavailableOriginalAssertionSignatures": 0
+      },
+      "scope": "40 independently selected discovery receipts remain complete. Eight original assertion signatures are retained in the separate runtime-capture backup, not the reference-only package. This is provenance-specific retained receipt verification, not new independently selected discovery or global recall. No provider retrieval repeated.",
+      "providerCalls": 0
+    },
+    "boundedAccuracy": {
+      "originalCreatorRolePrecision": "12/12 asserted roles corroborated",
+      "originalCreatorRoleRecall": "12/14 independently established transaction-local launch roles",
+      "correctedKnownRoleMatches": "14/14 recorded in preserved latest hosted evidence; not a fresh blind set",
+      "tokenBoundaryAssertionChecks": "42/42 rows;21unique identities, original raw receipt verification",
+      "tradeConsiderationBoundaryChecks": "20/20 unique trades from prior independent review; no lifetime denominator",
+      "runtimeRetention": "21/21 original unique event identities retained once per recovered hosted audit",
+      "globalPrecision": null,
+      "globalRecall": null,
+      "reason": "No exhaustive independent holder/liquidity/control or lifetime truth denominator; six initializer-only creator identities remain unresolved."
+    },
+    "forensicLimits": {
+      "ANSEM": "35recipient/22creator transaction boundaries verified;35recipient instructions freshly rechecked. Beneficial control,market-sale disposition and original49.23%overlap remain unestablished, not inferred from transfers.",
+      "Basket": "Original8account membership,amounts and timestamp/slot absent from retained evidence. Current20account review cannot reconstruct that historical cohort. Keep blocked; no claim blockchain itself is unavailable."
+    },
+    "capacityReadOnly": {
+      "active": true,
+      "productionReservedLeases": 20,
+      "engineeringMaxLeases": 6,
+      "productionReservedWorkers": 1,
+      "engineeringMaxWorkers": 1,
+      "principalsExpireUtc": "2026-11-30T08:31:00Z",
+      "principalsExpireIst": "30November2026 14:01IST",
+      "engineeringBinding": "exact15f22d6/dpl_4bFjTHHe8tDBvTF8Ja6ZjAgqMqiB; not arbitrary workflow or6cbd deployment",
+      "renewed": false,
+      "subscriptionChecksRepeated": false
+    },
+    "releaseGates": [
+      {
+        "gate": "Engineering state recovery",
+        "status": "PASSED",
+        "evidence": "Recovered latest source without overwriting newer work; source packages all committed on integration."
+      },
+      {
+        "gate": "Exact source and CI",
+        "status": "PASSED",
+        "evidence": "15f22d6;CI46284149885;3342passed/0failed/0skipped;31security overlap."
+      },
+      {
+        "gate": "PostgreSQL and security",
+        "status": "PASSED",
+        "evidence": "Exact-SHA actual PostgreSQL including151capacity assertions; cross-instance,permission,replay,reserve and atomicity suites."
+      },
+      {
+        "gate": "Production build",
+        "status": "PASSED",
+        "evidence": "Exact-SHA production build passed."
+      },
+      {
+        "gate": "Browser regression",
+        "status": "PASSED",
+        "evidence": "353browser checks:128responsive,197historical,28delivery/replay;plus staged suite."
+      },
+      {
+        "gate": "Protected preview identity/authentication",
+        "status": "PASSED",
+        "evidence": "READY protected15f/4bFj deployment; authenticated engineering binding and actual browser access."
+      },
+      {
+        "gate": "RPC capacity restructuring",
+        "status": "PASSED",
+        "evidence": "Provider-aware accounting active; legacy aggregate RPC caps disabled; separate engineering lane/reserves/security retained."
+      },
+      {
+        "gate": "Fresh Alchemy capacity",
+        "status": "PASSED",
+        "evidence": "Alchemy native telemetry at18:02UTC:813600CU,$0.43/$10,$9.57remaining;paid commitment unchanged."
+      },
+      {
+        "gate": "Fresh Helius capacity",
+        "status": "NOT VERIFIED",
+        "evidence": "Fresh native Helius usage/reset unavailable; sign-in did not complete."
+      },
+      {
+        "gate": "Launch-day capacity and credential continuity",
+        "status": "BLOCKED",
+        "evidence": "Existing engineering policy/principal expires30November2:01PMIST; no unsupported renewal."
+      },
+      {
+        "gate": "Original40capture integrity",
+        "status": "PASSED",
+        "evidence": "40hashes/40unique identities verified; original interrupted warm18 retained."
+      },
+      {
+        "gate": "Original warm18 final rendering",
+        "status": "FAILED",
+        "evidence": "Original HTTP429 interruption has null full-render time; never replaced."
+      },
+      {
+        "gate": "Exact historical429 correlation",
+        "status": "NOT VERIFIED",
+        "evidence": "Client-minute admission is strongest supported explanation; raw failed response/request timestamp unavailable."
+      },
+      {
+        "gate": "Separate affected-sample retry",
+        "status": "PASSED",
+        "evidence": "Latest warm18separate retry3.984s;original failed attempt retained. New sample2timeout/concurrency interruption also retained;retry6.055s."
+      },
+      {
+        "gate": "Archive provenance and isolation audit",
+        "status": "PASSED",
+        "evidence": "11exact hashes/embedded observations/bindings;16qualification creator rows/0fact rows;runtime namespace isolated."
+      },
+      {
+        "gate": "Original manual archive authorization",
+        "status": "NOT VERIFIED",
+        "evidence": "Original manual-insert authorization unresolved;rejection respected. Authorized private recovery backups are not Vault inserts."
+      },
+      {
+        "gate": "Independent20token intelligence qualification",
+        "status": "NOT VERIFIED",
+        "evidence": "All42token boundaries and20trade consideration boundaries corroborated;12originalroles match,2omissions corrected. Broader independent holder/liquidity/control scope unresolved."
+      },
+      {
+        "gate": "Precision/recall and false-negative boundary",
+        "status": "NOT VERIFIED",
+        "evidence": "Bounded originalcreator role precision12/12andrecall12/14;no globaldenominator or globalaccuracy claim. Newsecurityfalse negative corrected and hosted verified."
+      },
+      {
+        "gate": "ANSEM forensic closure",
+        "status": "NOT VERIFIED",
+        "evidence": "All57ANSEMreceipts corroborate35recipient and22creator boundaries;beneficialcontrol/disposition/overlap unresolved."
+      },
+      {
+        "gate": "Basket original-eight reconstruction",
+        "status": "BLOCKED",
+        "evidence": "Exact original eight-account cohort,balances and timestamp/slot unavailable;later cohorts are not substitutes."
+      },
+      {
+        "gate": "Actual runtime database persistence",
+        "status": "PASSED",
+        "evidence": "Normal application revision25 persistence;all21unique originalevents retained once,0missing/duplicates."
+      },
+      {
+        "gate": "Saved assessment consistency",
+        "status": "PASSED",
+        "evidence": "Natural-age previous verification retained;latest new-tab reopening preserves savedtime100securityrisk/coverage andcriticalfindings without invented scan timing."
+      },
+      {
+        "gate": "Full hosted lifecycle/cross-session qualification",
+        "status": "NOT VERIFIED",
+        "evidence": "Latest hosted allfive tabs andsame-browser new-tab reopen verified;complete cross-session/device multi-token lifecycle remains unqualified."
+      },
+      {
+        "gate": "Ten-second full-report requirement",
+        "status": "FAILED",
+        "evidence": "Historical12.620s/11.403s/10.232s preserved. Latest completed renders are under10s but a new503/concurrency interruption prevents an unconditional qualification pass."
+      },
+      {
+        "gate": "Latest candidate cold/warm20token set",
+        "status": "NOT VERIFIED",
+        "evidence": "Latest 20 known-mint first passes and 20 warm replays recorded separately. One first-pass interruption is retained with a successful separate retry. These are not new blind selections or guaranteed cold-worker starts."
+      },
+      {
+        "gate": "Approved dashboard and scoring semantics",
+        "status": "PASSED",
+        "evidence": "Frozen design/15-30-35-20weights;critical known controls preserved alongside unknown extensions;zero versus unavailable retained."
+      },
+      {
+        "gate": "Backup/recovery for a further migration",
+        "status": "NOT VERIFIED",
+        "evidence": "No migration applied in this recovery;any later gated migration requires backup/recovery verification."
+      },
+      {
+        "gate": "Physical Android acceptance",
+        "status": "NOT VERIFIED",
+        "evidence": "Owner acceptance of this exact protected candidate remains outstanding."
+      },
+      {
+        "gate": "Production left unpromoted",
+        "status": "PASSED",
+        "evidence": "No production promotion performed."
+      },
+      {
+        "gate": "V1.0 production promotion readiness",
+        "status": "BLOCKED",
+        "evidence": "Capacity renewal,independent evidence boundaries,freshholdouts,hosted reliability andAndroid acceptance remain open."
+      }
+    ],
+    "gateCounts": {
+      "PASSED": 15,
+      "NOT VERIFIED": 10,
+      "BLOCKED": 3,
+      "FAILED": 2
+    },
+    "androidChecklist": [
+      "Use exact reviewed protected preview on physicalAndroid with keyboard closed;homepage fits and input/buttons work.",
+      "InspectPAID and corrected native security sample;confirm progress,all five tabs,critical controls and clear unknowns.",
+      "Confirm scores/coverage/findings readable without clipped cards;single disclaimer per tab.",
+      "Open saved report in new tab;reload/reopen and compare saved timestamp,scores,coverage andcritical findings.",
+      "Record device/browser and any failed or slow attempt;explicit owner acceptance required."
+    ],
+    "remainingExecutableWorkDependencies": [
+      "Fresh blind core capture requires reviewed exact-SHA/config-bound engineering workflow;current principal is restricted to existing hosted deployment.",
+      "Launch-day renewal requires actual Helius capacity/reset evidence unavailable in current authenticated sources;no unsupported capacity assumptions.",
+      "Independent broader holder/liquidity/control truth and complete cross-session/device qualification remain unverified.",
+      "Basket historical cohort source and physicalAndroid acceptance require missing owner evidence/actions."
+    ],
+    "productionPromoted": false,
+    "runtimeModified": false
+  }
 }

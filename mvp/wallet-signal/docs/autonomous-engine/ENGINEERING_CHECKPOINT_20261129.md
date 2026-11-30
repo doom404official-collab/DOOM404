@@ -189,3 +189,16 @@ Recovered private reference artifact v3 passed its retained archive digest. Inde
 The recorded diverse20 selection hash `c0126d294bb7e1c02ba5a69dc29b7f1b9d5a99844ef1b8441de9153419d5a540` is the same set already captured cold20/warm20 on `3ffc1d7` and independently reviewed. Historical unused/unscanned labels are superseded. Original failed warm18 and later interruptions remain failed, with retries separate. Original-set reruns must be labelled known replays; a new blind pass requires untouched metadata-only selection under the recorded stratified method, frozen candidate/configuration plus exact-SHA CI, and all autonomous snapshots captured before independent comparison. No holdout histories were investigated in this resume.
 
 Remaining: fresh Helius telemetry and scoped capacity continuity; reviewed exact-SHA engineering execution configuration; untouched holdouts; broader independent holder/liquidity/control boundaries; hosted lifecycle/reliability; ANSEM beneficial control/disposition/overlap; Basket original-eight source; physical Android acceptance; explicit production authorization. Production remains unpromoted. Exact structured state and next actions are in `CONTINUITY_20261129.json` under `resume20261130`.
+
+
+## Launch-day deployment reconciliation and verification
+
+2026-11-30T02:37:08.398427+00:00
+
+Scanner6cbd181 deployment is READY; missing ai-media-agent directory belongs solely to doom404-ai-media-agent deploymentdpl_8oySFyYrRuP7vSKimM5CxUBswK3x. Scanner root remains mvp/wallet-signal/. eba689e is ancestor29commits earlier;6cbd181 changes only five documentation files from reviewed runtime15f22d6. Keep exact reviewed engineering-bound protected preview; no unrelated app/settings changes or redundant deployment.
+
+Fresh build3342pass/0fail/0skip. Exact15fCI logs rechecked:3342regression,31overlappingsecurity,PostgreSQL151capacity,productionbuild,353browserchecks. Fresh actualDOMfullrenders:PAID7621ms/warm5924ms;native-controlsample4908ms/warm977ms. No guaranteed cold worker or new blind claim. Native controls100risk/critical remain visible alongside unknownscaledextension and36%coverage.
+
+Retained reference recheck:37manifest hashes,145rawRPCenvelopes,105transaction envelopes,40discovery receipts,35ANSEMrecipientinstruction boundaries. Eight originalassertion signatures reside only in separate originalruntime-capture backup;all21uniqueassertion signatures retained across both packages. Do not describe them all as independently selected discovery receipts.
+
+All20knownwarmreplays previouslycompleted;originalwarm18 failure remains immutable. Releasegates unchanged15PASSED/2FAILED/3BLOCKED/10NOTVERIFIED. Currentcapacitymode/reserves verified read-only;principals expire14:01IST;no renewal or subscription repetition. Full details andAndroid checklist inlaunchDayClosure20261130. Productionunpromoted.
