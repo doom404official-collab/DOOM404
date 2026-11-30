@@ -3,6 +3,24 @@ import {PublicKey} from '@solana/web3.js';
 import {normalizeReferenceOperations,engineeringReferenceEnabled,readCompleteReferenceResponse,createEngineeringReferenceDownload,engineeringReferenceForm} from '../lib/engineeringReferenceDownload.mjs';
 const mint='1'.repeat(32),sig='A'.repeat(88),env={VERCEL:'1',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',VERCEL_GIT_COMMIT_REF:'integration/glitch-app-main-20261118',GLITCH_SCANNER_CAPACITY_MODE:'provider',GLITCH_SCANNER_CAPACITY_CHANNEL:'engineering',VERCEL_GIT_COMMIT_SHA:'a'.repeat(40),VERCEL_DEPLOYMENT_ID:'dpl_fixture123456789',ALCHEMY_RPC_URL:'https://solana-mainnet.g.alchemy.com/v2/fixture-secret',HELIUS_RPC_URL:'https://mainnet.helius-rpc.com/?api-key=fixture-secret'};
 const op={method:'getTransaction',params:[sig],provider:'alchemy'};
+test('loader control retrieval accepts only an explicit fixed base64 header, retaining response scope',async()=>{
+ const options={encoding:'base64',commitment:'finalized',dataSlice:{offset:0,length:64}};
+ for(const method of ['getAccountInfo','getMultipleAccounts']){
+  const target=method==='getAccountInfo'?mint:[mint];
+  const operation=normalizeReferenceOperations([{method,params:[target,options]}])[0];
+  assert.deepEqual(operation.params[1],options);
+  let calls=0;
+  const r=await createEngineeringReferenceDownload({mint,env,operations:[operation],fetchImpl:async(url,init)=>{
+   calls++;const body=JSON.parse(init.body);assert.deepEqual(body.params[1].dataSlice,{offset:0,length:64});
+   const account={owner:mint,executable:false,space:3000000,data:[Buffer.alloc(64).toString('base64'),'base64']};
+   return Response.json({jsonrpc:'2.0',id:body.id,result:{context:{slot:123},value:method==='getAccountInfo'?account:[account]}});
+  }});
+  const artifact=JSON.parse(await r.text());assert.equal(calls,1);assert.deepEqual(artifact.items[0].params[1].dataSlice,{offset:0,length:64});assert.ok(artifact.totalRawBytes<1000);
+  for(const bad of [{offset:1,length:64},{offset:0,length:65},{offset:0,length:-1},{offset:0,length:64,extra:true},null])assert.throws(()=>normalizeReferenceOperations([{method,params:[target,{...options,dataSlice:bad}]}]));
+  assert.throws(()=>normalizeReferenceOperations([{method,params:[target,{...options,encoding:'jsonParsed'}]}]));
+ }
+ assert.throws(()=>normalizeReferenceOperations([{method:'getTokenSupply',params:[mint,options]}]));
+});
 const receipt=(id=1,signature=sig)=>JSON.stringify({jsonrpc:'2.0',id,result:{slot:123,meta:{err:null,logMessages:['x'.repeat(16000)]},transaction:{signatures:[signature]}}});
 test('reference file transport is restricted to exact configured engineering preview',()=>{assert.equal(engineeringReferenceEnabled(env),true);for(const [k,v]of Object.entries({VERCEL:'0',VERCEL_ENV:'production',VERCEL_PROJECT_ID:'other',VERCEL_GIT_COMMIT_REF:'main',GLITCH_SCANNER_CAPACITY_MODE:'legacy',GLITCH_SCANNER_CAPACITY_CHANNEL:'production'}))assert.equal(engineeringReferenceEnabled({...env,[k]:v}),false);});
 test('operation budget, method allowlist and caller-supplied URLs fail before transport',()=>{for(const operations of [[],Array(9).fill(op),[{...op,url:'https://attacker.invalid'}],[{...op,provider:'unconfigured'}],[{method:'sendTransaction',params:[sig]}],[{...op,params:[sig,{commitment:'processed'}]}]])assert.throws(()=>normalizeReferenceOperations(operations));assert.equal(normalizeReferenceOperations([op]).length,1);});

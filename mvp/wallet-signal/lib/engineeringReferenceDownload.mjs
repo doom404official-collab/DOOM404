@@ -7,6 +7,10 @@ const canonicalAddress=x=>{if(!address(x))return false;try{return new PublicKey(
 const signature=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(x);
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const keys=(x,allowed)=>plain(x)&&Object.keys(x).every(k=>allowed.includes(k));
+// Loader metadata fits in 45 bytes. A fixed header prevents downloading the
+// executable payload merely to independently verify upgrade control.
+const headerSlice=options=>options?.dataSlice===undefined?null:
+ keys(options.dataSlice,['offset','length'])&&options.dataSlice.offset===0&&options.dataSlice.length===64&&options.encoding==='base64'?{offset:0,length:64}:false;
 const fail=code=>{throw Object.assign(Error(code),{code});};
 export const REFERENCE_DOWNLOAD_LIMITS=Object.freeze({operations:8,responseBytes:2000000,totalRawBytes:4000000,deadlineMs:33000});
 export function engineeringReferenceEnabled(env){
@@ -31,11 +35,11 @@ export function normalizeReferenceOperations(operations){
    const limit=options.limit??4;if(!Number.isInteger(limit)||limit<1||limit>12||!['asc','desc'].includes(options.sortOrder||'asc')||options.paginationToken!==undefined&&(typeof options.paginationToken!=='string'||!options.paginationToken.length||options.paginationToken.length>2048))fail('INVALID_REFERENCE_INDEXED_PAGE');
    params=[target,{transactionDetails:'full',sortOrder:options.sortOrder||'asc',limit,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:options.maxSupportedTransactionVersion??1,filters:{status:'succeeded'},...(options.paginationToken?{paginationToken:options.paginationToken}:{})}];
   }else if(op.method==='getMultipleAccounts'){
-   if(!Array.isArray(target)||target.length<1||target.length>100||target.some(x=>!canonicalAddress(x))||new Set(target).size!==target.length||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment'])||options?.commitment!==undefined&&options.commitment!=='finalized'||options?.encoding!==undefined&&!['base64','jsonParsed'].includes(options.encoding))fail('INVALID_REFERENCE_ACCOUNT_BATCH');
-   params=[[...target],{encoding:options?.encoding??'base64',commitment:'finalized'}];
+   if(!Array.isArray(target)||target.length<1||target.length>100||target.some(x=>!canonicalAddress(x))||new Set(target).size!==target.length||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment','dataSlice'])||options?.commitment!==undefined&&options.commitment!=='finalized'||options?.encoding!==undefined&&!['base64','jsonParsed'].includes(options.encoding)||headerSlice(options)===false)fail('INVALID_REFERENCE_ACCOUNT_BATCH');
+   params=[[...target],{encoding:options?.encoding??'base64',commitment:'finalized',...(headerSlice(options)?{dataSlice:headerSlice(options)}:{})}];
   }else if(['getAccountInfo','getTokenLargestAccounts','getTokenSupply'].includes(op.method)){
-   if(!address(target)||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment'])||options?.commitment&&options.commitment!=='finalized'||options?.encoding&&op.method!=='getAccountInfo'||options?.encoding&&!['base64','jsonParsed'].includes(options.encoding))fail('INVALID_REFERENCE_ACCOUNT');
-   params=[target,{commitment:'finalized',...(op.method==='getAccountInfo'?{encoding:options?.encoding||'jsonParsed'}:{})}];
+   if(!address(target)||op.params.length>2||options!==undefined&&!keys(options,['encoding','commitment','dataSlice'])||options?.commitment&&options.commitment!=='finalized'||options?.encoding&&op.method!=='getAccountInfo'||options?.encoding&&!['base64','jsonParsed'].includes(options.encoding)||headerSlice(options)===false||options?.dataSlice!==undefined&&op.method!=='getAccountInfo')fail('INVALID_REFERENCE_ACCOUNT');
+   params=[target,{commitment:'finalized',...(op.method==='getAccountInfo'?{encoding:options?.encoding||'jsonParsed'}:{}),...(headerSlice(options)?{dataSlice:headerSlice(options)}:{})}];
   }else if(op.method==='getTokenAccountsByOwner'){
    const filter=op.params[1],config=op.params[2];
    if(!address(target)||op.params.length!==3||!keys(filter,['mint'])||!address(filter.mint)||!keys(config,['encoding','commitment'])||config.encoding!=='jsonParsed'||config.commitment!=='finalized')fail('INVALID_REFERENCE_OWNER_ACCOUNTS');
