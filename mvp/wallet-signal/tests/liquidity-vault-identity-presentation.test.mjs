@@ -7,6 +7,7 @@ import {loadJSX} from './helpers/render-jsx.mjs';
 import {verifyAtomicPoolVaultIdentity} from '../lib/poolVaultIdentity.mjs';
 import {projectRaydiumCpmmV2} from '../lib/raydiumCpmmAssessmentV2.mjs';
 import {practicalAssessmentV2} from '../lib/practicalScoringV2.mjs';
+import {liquidityProtocolObservation,protocolName} from '../lib/evidenceHudPresentation.mjs';
 const Panel=loadJSX(new URL('../app/PracticalAssessmentPanel.jsx',import.meta.url)).default;
 function setup(){
  const raw={...JSON.parse(fs.readFileSync(new URL('./fixtures/raydium-cpmm-live-calibration.json',import.meta.url))),network:'solana-mainnet'},mint=raw.addresses[4],now=Date.parse(raw.observedAt),quote=projectRaydiumCpmmV2(raw,mint);
@@ -24,7 +25,18 @@ test('identity-only vault excluded from Holder stays visible in existing Liquidi
  assert.equal(a.scores.holder_intelligence.metrics.allocationClassification.allocations[0].classification,'liquidity_pool_vault');
  assert.deepEqual(l.metrics.poolVaultIdentities,[{mint,pool:fact.pool,tokenAccount:fact.tokenAccount,authority:fact.authority,protocol:fact.protocol,rawBalance:fact.rawBalance,slot:fact.slot,observedAt:fact.observedAt,withdrawalConditionsVerified:false,beneficialOwnershipVerified:false}]);
  const html=render(a);assert.match(html,/Verified pool-vault identities and balances; withdrawal rights remain unverified/);assert.match(html,/Protocol: raydium cpmm/);assert.ok(html.includes(fact.tokenAccount));assert.ok(html.includes(fact.authority));assert.ok(html.includes(fact.pool));assert.ok(html.includes(fact.mint));assert.ok(html.includes('Raw token balance: '+fact.rawBalance));assert.ok(html.includes('Slot '+fact.slot));assert.ok(html.includes(fact.observedAt));
+ assert.match(html,/Liquidity protocol<\/span><strong>Raydium CPMM/);assert.match(html,/Verified pool vaults; executable quotes unassessed/);assert.doesNotMatch(html,/Unidentified program/);
+ const holder=renderToStaticMarkup(createElement(Panel,{assessment:a,selected:'holder_intelligence'}));assert.match(holder,/Token account:/);assert.match(holder,/Authority:/);assert.ok(holder.includes(fact.tokenAccount));assert.ok(holder.includes(fact.authority));
  assert.ok(html.indexOf('Verified pool-vault identities')>html.indexOf('Evidence Intelligence · Blockchain Details'));
+});
+
+test('verified identities remain distinct from routed quote protocol and deduplicate display names',()=>{
+ const metrics={protocol:'alchemy_executable_routes',poolVaultIdentities:[{protocol:'raydium_cpmm'},{protocol:'raydium_launchlab'},{protocol:'raydium_cpmm'}]};
+ const before=JSON.stringify(metrics),display=liquidityProtocolObservation(metrics);
+ assert.equal(display.value,'Raydium CPMM · Raydium LaunchLab');assert.equal(display.hint,'Verified pool vaults; quote assessment: Underlying protocol unresolved (routed quote).');assert.equal(JSON.stringify(metrics),before);
+});
+test('unverified or unsupported protocol names cannot supply a recognized identity label',()=>{
+ for(const id of ['__proto__','constructor','toString','unsupported',undefined]){assert.equal(protocolName(id),'Unidentified program');assert.deepEqual(liquidityProtocolObservation({poolVaultIdentities:[{protocol:id}]}),{value:'Unidentified program',hint:null});}
 });
 
 for(const [name,change]of [

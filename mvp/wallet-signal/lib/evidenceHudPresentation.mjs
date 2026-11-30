@@ -20,7 +20,14 @@ export function formatTokenQuantity(raw,decimals,compact=true){
 }
 export function exitQuoteValue(q){return canonicalQuote(q).value;}
 
-export function protocolName(id){return ({pump_amm:'PumpSwap',pump_swap:'PumpSwap',alchemy_executable_routes:'Underlying protocol unresolved (routed quote)','spl-token-2022':'Solana Token-2022','token-2022':'Solana Token-2022','spl-token':'Solana Token Program',raydium_amm:'Raydium AMM',raydium_cpmm:'Raydium CPMM',raydium_clmm:'Raydium CLMM',orca_whirlpool:'Orca Whirlpools'})[id]||(['PumpSwap','Raydium','Orca','Raydium AMM','Raydium CPMM','Raydium CLMM','Orca Whirlpools'].includes(id)?id:'Unidentified program');}
+const protocolNames=Object.freeze({pump_amm:'PumpSwap',pump_swap:'PumpSwap',alchemy_executable_routes:'Underlying protocol unresolved (routed quote)','spl-token-2022':'Solana Token-2022','token-2022':'Solana Token-2022','spl-token':'Solana Token Program',raydium_amm:'Raydium AMM',raydium_cpmm:'Raydium CPMM',raydium_clmm:'Raydium CLMM',raydium_launchlab:'Raydium LaunchLab',orca_whirlpool:'Orca Whirlpools'});
+export function protocolName(id){return Object.hasOwn(protocolNames,id)?protocolNames[id]:['PumpSwap','Raydium','Orca','Raydium AMM','Raydium CPMM','Raydium CLMM','Raydium LaunchLab','Orca Whirlpools'].includes(id)?id:'Unidentified program';}
+/** Applicable identities are already validated by the shared registry. Quote
+ * protocol and pool identity remain separate observations, including in saved reports. */
+export function liquidityProtocolObservation(metrics={}){
+ const names=[...new Set((metrics.poolVaultIdentities||[]).map(r=>protocolName(r.protocol)).filter(n=>n!=='Unidentified program'))].sort();
+ return names.length?{value:names.join(' · '),hint:metrics.protocol?'Verified pool vaults; quote assessment: '+protocolName(metrics.protocol)+'.':'Verified pool vaults; executable quotes unassessed.'}:{value:protocolName(metrics.protocol),hint:null};
+}
 export function chartMaximum(values){const max=Math.max(0,...values.filter(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0));if(max===0)return 1;const unit=10**Math.floor(Math.log10(max));return Math.ceil(max/unit/0.25)*unit*0.25;}
 export function securityControls(a,result,extensions){
  const flags=new Set((a.flags||[]).map(f=>f.id)),known=id=>a.components?.find(c=>c.id===id)?.complete===true;
