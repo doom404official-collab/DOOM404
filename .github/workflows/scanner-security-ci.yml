@@ -44,7 +44,7 @@ jobs:
           node tests/security/scanner-intelligence-persistence.mjs
           node tests/security/scanner-capacity-postgres.mjs
           node tests/security/scanner-account-registry-postgres.mjs
-          node --test tests/progressive-continuation.test.mjs
+          node --test tests/progressive-continuation.test.mjs tests/historical-worker-access.test.mjs tests/historical-continuation-scheduler.test.mjs
           node tests/security/scanner-progressive-postgres.mjs
       - name: Publish required Vercel security status
         if: always() && github.ref == 'refs/heads/integration/glitch-app-main-20261118'
