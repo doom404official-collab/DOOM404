@@ -53,6 +53,26 @@ try{
   assert.ok(!(await pool.query("select mint from public.scanner_select_progressive_candidates_v1('',64)")).rows.some(x=>x.mint===candidates[1]));
   for(const role of ['anon','authenticated'])assert.equal((await pool.query("select has_function_privilege($1,'public.scanner_select_progressive_candidates_v1(text,integer)','EXECUTE') allowed",[role])).rows[0].allowed,false);
   await assert.rejects(pool.query("select * from public.scanner_select_progressive_candidates_v1('',65)"),/INVALID_CANDIDATE_PAGE/);
+  await pool.query(await readFile(new URL('../../db/migrations/20261201042000_scanner_historical_scheduler_cursor.sql',import.meta.url),'utf8'));
+  const eligible=async()=> (await pool.query("select mint from public.scanner_select_progressive_candidates_v1('',64)")).rows.map(x=>x.mint);
+  const tick=async c=>(await c.query('select public.scanner_next_progressive_candidate_v1() r')).rows[0].r;
+  const expected=await eligible();assert.ok(expected.length>=2&&expected.length<64);
+  const first=await Promise.all([tick(a),tick(b)]);
+  assert.deepEqual(first.map(x=>x.mint).sort(),expected.slice(0,2).sort());
+  const restart=new pg.Client({connectionString:url.toString()});await restart.connect();
+  try{
+   const observed=[];
+   for(let i=0;i<expected.length*2;i++)observed.push((await tick(restart)).mint);
+   const rotated=[...expected.slice(2),...expected.slice(0,2)];
+   assert.deepEqual(observed,[...rotated,...rotated]);
+   const cooled=expected[0];
+   await pool.query('update public.scanner_token_investigations set updated_at=clock_timestamp() where mint=$1',[cooled]);
+   const remaining=await eligible();assert.ok(!remaining.includes(cooled));
+   const round=[];for(let i=0;i<remaining.length;i++)round.push((await tick(restart)).mint);
+   assert.deepEqual(round.sort(),remaining.slice().sort());
+   for(const role of ['anon','authenticated'])assert.equal((await pool.query("select has_function_privilege($1,'public.scanner_next_progressive_candidate_v1()','EXECUTE') allowed",[role])).rows[0].allowed,false);
+  }finally{await restart.end();}
+  console.log('PASS scheduler concurrent selection, new connection persistence, two complete rotations, cooldown exclusion and restricted access');
   console.log('PASS candidate pagination, traversal, expired lease selection, active lease exclusion and privileges');
   console.log('PASS progressive lease concurrency, cooldown, recovery, stale owner, retained observation and ceiling');
  }finally{a.release();b.release();}
