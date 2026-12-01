@@ -41,6 +41,18 @@ try{
  eq((await scalar(a,'select public.capacity_test_debit_v1($1,$2,$3,$4)',[randomUUID(),'rpc','alchemy',1])).status,'SERVER_CREDENTIAL_REQUIRED');eq(await scalar(a,'select public.capacity_test_finish_v1($1)',[randomUUID()]),false);
  for(const [token,candidate,run]of [[prodToken,sha,'900-1'],['X'.repeat(64),sha,'900-1'],[engToken,'b'.repeat(40),'900-1'],[engToken,sha,'901-1'],[engToken,null,null]])eq((await admitEng(randomUUID(),'7'.repeat(64),token,candidate,run)).status,'SERVER_AUTH_REQUIRED');
  eq((await admitProd(randomUUID(),'7'.repeat(64),engToken)).status,'SERVER_AUTH_REQUIRED');eq((await admitProd(randomUUID(),'7'.repeat(64),prodToken,'production')).status,'RELEASE_NOT_AUTHORIZED');
+ // Historical workers share the existing token-investigation worker policy.
+ const workerIds=[randomUUID(),randomUUID()];
+ const workerAdmit=(c,id,i)=>scalar(c,'select public.capacity_test_admit_engineering_v1($1,$2,$3,$4,$5,$6,$7,$8,$9)',[String(i+70).padStart(64,'0'),String(i+80).padStart(64,'0'),'token-investigation',id,sha,'900-1',project,branch,engToken]);
+ const workers=await Promise.all([workerAdmit(a,workerIds[0],0),workerAdmit(b,workerIds[1],1)]);
+ eq(workers.map(x=>x.status).sort(),['ADMITTED','CONCURRENT_LIMIT']);
+ const workerId=workerIds[workers.findIndex(x=>x.status==='ADMITTED')];
+ let simulatedDispatches=0;
+ const charge=await debit(a,workerId,'helius',[{method:'getTransactionsForAddress',calls:1,maxResults:1}]);
+ eq(charge.status,'ADMITTED');if(charge.status==='ADMITTED')simulatedDispatches++;
+ eq(charge.logicalCalls,simulatedDispatches);
+ eq(await finish(workerId,engToken),true);
+ console.log('PASS historical worker concurrent capacity and admitted logical dispatch fixture');
  const pid=randomUUID(),eid=randomUUID();eq((await admitProd(pid)).status,'ADMITTED');eq((await admitEng(eid)).status,'ADMITTED','identical client/key must be isolated across authenticated lanes');eq((await admitEng(randomUUID())).status,'DUPLICATE');
 
  // Non-RPC market/other traffic keeps original bounded technical controls.
