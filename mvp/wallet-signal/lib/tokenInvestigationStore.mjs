@@ -1,3 +1,4 @@
+import {continuationDecision} from './progressiveContinuation.mjs';
 import {postgresJsonbTextBytes,INVESTIGATION_OBSERVATION_BYTES} from './restoredArchiveProjection.mjs';
 import {buildGenericMintArchive,reverifyGenericMintArchive,mergeGenericMintArchiveEvidence,privateMintArchiveReceipts} from './genericMintArchive.mjs';
 import {genericMintOriginEvidence} from './genericMintOriginFacts.mjs';
@@ -71,6 +72,12 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    }
    const durable=reverifyGenericMintArchive({mint,rows,now:now()}),evidence=mergeGenericMintArchiveEvidence(cached,durable,cacheProvenance);
    return {evidence,quarantinedSignatures:durable.quarantinedSignatures,receipts:privateMintArchiveReceipts({mint,rows,now:now()}),status:more?'bounded_archive_view':'reverified_archive_view',checkpoint:more?{cursor:after,status:'bounded_archive_continuation',historyComplete:false}:null};
+  },
+  async expireForContinuation(mint,previous){
+   if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1'||previous?.mint!==mint||!continuationDecision(previous,now()).eligible)return false;
+   // Compare-and-set the exact completed observation; never expire a running lease.
+   await call('scanner_token_investigations?mint=eq.'+encodeURIComponent(mint)+'&status=eq.complete&updated_at=eq.'+encodeURIComponent(previous.updated_at),{expires_at:new Date(0).toISOString()},'PATCH');
+   return true;
   },
   async claim(mint){const owner=randomUUID();const r=await call('rpc/scanner_claim_investigation_v1',{p_mint:mint,p_owner:owner});return {...r,owner};},
   async finish(mint,owner,observation,{originReceipts=[],originReceiptSources={}}={}){
