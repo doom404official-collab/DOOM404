@@ -34,7 +34,14 @@ try{
   assert.equal((await ledger()).attempts,64);
   assert.equal((await pool.query("select has_function_privilege('anon','public.scanner_claim_progressive_investigation_v1(text,uuid)','EXECUTE') allowed")).rows[0].allowed,false);
   await pool.query(await readFile(new URL('../../db/migrations/20261201041000_scanner_progressive_candidates.sql',import.meta.url),'utf8'));
-  const candidates=['B','C','D'].map(x=>x.repeat(32));
+  const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const candidates=[];
+  for(let i=0;i<3;i++){
+   const bytes=Buffer.from(randomUUID().replaceAll('-',''),'hex');
+   const m='P'+Array.from(bytes,b=>alphabet[b%alphabet.length]+alphabet[Math.floor(b/alphabet.length)]).join('');
+   assert.equal((await pool.query('select count(*)::int n from public.scanner_token_investigations where mint=$1',[m])).rows[0].n,0,'fixture mint must be unused');
+   candidates.push(m);
+  }
   for(const m of candidates)await pool.query("insert into public.scanner_token_investigations(mint,status,observation,updated_at,expires_at) values($1,'complete',$2,clock_timestamp()-interval '2 minutes',clock_timestamp()-interval '1 minute')",[m,{...obs,mint:m}]);
   await pool.query("update public.scanner_token_investigations set status='running',lease_owner=$2,lease_until=clock_timestamp()-interval '1 second' where mint=$1",[candidates[1],randomUUID()]);
   const page=async after=>(await pool.query('select mint from public.scanner_select_progressive_candidates_v1($1,1)',[after])).rows.map(x=>x.mint);
