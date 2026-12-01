@@ -1,4 +1,4 @@
-import {timingSafeEqual} from 'node:crypto';
+import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
 import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
@@ -59,10 +59,8 @@ async function executeInvestigation(request,workerMint=null){
  // Separate authenticated method; same admitted execution and provider guard.
 export async function POST(request){
  const env=process.env;
- if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1'||env.SCANNER_HISTORICAL_WORKER_ENABLED!=='1')return Response.json({status:'disabled'},{status:503});
- const expected=env.GLITCH_HISTORICAL_WORKER_TOKEN||'',actual=request.headers.get('x-glitch-historical-worker-token')||'';
- const a=Buffer.from(actual),b=Buffer.from(expected);
- if(b.length<43||a.length!==b.length||!timingSafeEqual(a,b))return Response.json({error:'Unauthorized'},{status:401});
+ const access=historicalWorkerAccess(env,request);
+ if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
  return withScannerAdmission(request,async admitted=>{
   const input=await admitted.json();
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='after')||typeof (input.after??'')!=='string')return Response.json({error:'INVALID_WORKER_INPUT'},{status:400});
