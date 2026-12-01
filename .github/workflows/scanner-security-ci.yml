@@ -1,7 +1,7 @@
 name: Scanner security and regression
 on:
   push:
-    branches: [integration/glitch-app-main-20261118, qualification/autonomous-engine-20261128, engineering/universal-intelligence-20261130]
+    branches: [integration/glitch-app-main-20261118, qualification/autonomous-engine-20261128, engineering/universal-intelligence-20261130, engineering/progressive-intelligence-20261201]
     paths: ['mvp/wallet-signal/**', '.github/workflows/scanner-security-ci.yml', '.github/workflows/glitch-evidence-validation-manual.yml']
 permissions:
   contents: read
@@ -44,6 +44,8 @@ jobs:
           node tests/security/scanner-intelligence-persistence.mjs
           node tests/security/scanner-capacity-postgres.mjs
           node tests/security/scanner-account-registry-postgres.mjs
+          node --test tests/progressive-continuation.test.mjs
+          node tests/security/scanner-progressive-postgres.mjs
       - name: Publish required Vercel security status
         if: always() && github.ref == 'refs/heads/integration/glitch-app-main-20261118'
         env:
