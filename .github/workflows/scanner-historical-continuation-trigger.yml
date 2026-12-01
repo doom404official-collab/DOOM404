@@ -1,0 +1,33 @@
+name: Historical continuation trigger (disabled by default)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: scanner-historical-continuation-trigger
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Invoke one authenticated bounded tick
+        env:
+          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          WORKER_TOKEN: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
+          PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^https://doom404-wallet-signal-[a-z0-9]+-doom-404\.vercel\.app/api/token-investigation$ ]]
+          [[ "$WORKER_TOKEN" =~ ^[A-Za-z0-9_-]{43,128}$ ]]
+          [[ "$PREVIEW_TOKEN" =~ ^[A-Za-z0-9_-]{16,256}$ ]]
+          status=$(curl --silent --show-error --max-time 55 --proto '=https' --output /dev/null --write-out '%{http_code}' --request POST --header 'Content-Type: application/json' --header "x-glitch-historical-worker-token: $WORKER_TOKEN" --header "x-vercel-protection-bypass: $PREVIEW_TOKEN" --data '{}' "$TARGET")
+          case "$status" in
+            200|202) echo "Tick returned HTTP $status" ;;
+            429|503) echo "Tick deferred HTTP $status" ;;
+            *) echo "Tick rejected HTTP $status"; exit 1 ;;
+          esac
