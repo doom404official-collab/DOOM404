@@ -39,3 +39,26 @@ test('all API routes have admission wrappers and independent policy entries',()=
 test('privileged job assessment cannot escape auth through shared cache',async()=>{const h=fixture({admit:async()=>{throw Error('must not reach cache');}});const r=await h.run(request('mint='+mint+'&jobId=9c184d9a-2659-408a-a304-000000000002'),()=>Response.json({private:'job'}),'holder-assessment');assert.equal(r.status,401);assert.equal(h.calls.length,0);});
 
 test('uncertain committed finish is never retried and remains a closed failure',async()=>{let finishes=0;const h=fixture({finish:async()=>{finishes++;throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');}});const r=await h.run(request(),async()=>Response.json({mint}),'token-current');assert.equal(r.status,503);assert.equal(finishes,1);});
+
+const historicalEnv={...env,SCANNER_PROGRESSIVE_CONTINUATION_ENABLED:'1',SCANNER_HISTORICAL_WORKER_ENABLED:'1',GLITCH_HISTORICAL_WORKER_TOKEN:'h'.repeat(48)};
+const historicalRequest=(token=historicalEnv.GLITCH_HISTORICAL_WORKER_TOKEN)=>new Request('https://fixture.invalid/api/token-investigation',{method:'POST',body:'{}',headers:{'x-vercel-forwarded-for':'203.0.113.10','x-glitch-historical-worker-token':token}});
+test('historical worker rejects unauthorized and disabled requests before admission',async()=>{
+ for(const [e,token] of [[historicalEnv,'wrong'],[{...historicalEnv,SCANNER_HISTORICAL_WORKER_ENABLED:'0'},historicalEnv.GLITCH_HISTORICAL_WORKER_TOKEN],[{...historicalEnv,SCANNER_PROGRESSIVE_CONTINUATION_ENABLED:'0'},historicalEnv.GLITCH_HISTORICAL_WORKER_TOKEN]]){
+  const h=fixture();const run=makeScannerAdmission({env:e,store:h.store,reportUsage:(fn,r)=>fn(r)});
+  const r=await run(historicalRequest(token),()=>{assert.fail('handler reached');},'token-investigation');assert.equal(r.status,401);assert.equal(h.calls.length,0);
+ }
+});
+test('authenticated historical worker obeys admission and debit denial',async()=>{
+ for(const status of ['RATE_LIMIT','CONCURRENT_LIMIT','SERVER_AUTH_REQUIRED']){
+  const h=fixture({admit:async()=>({status})});const run=makeScannerAdmission({env:historicalEnv,store:h.store,reportUsage:(fn,r)=>fn(r)});
+  const r=await run(historicalRequest(),()=>{assert.fail('handler reached');},'token-investigation');assert.equal(r.status,status==='SERVER_AUTH_REQUIRED'?503:429);
+ }
+ const h=fixture({debit:async()=>({status:'PROVIDER_BUDGET',retryAfter:17})});const run=makeScannerAdmission({env:historicalEnv,store:h.store,reportUsage:(fn,r)=>fn(r)});
+ let providers=0;const r=await run(historicalRequest(),async()=>{await guardedProviderFetch(async()=>{providers++;return Response.json({result:1});},'https://mainnet.helius-rpc.com/',{body:JSON.stringify({jsonrpc:'2.0',method:'getTransaction'})});return Response.json({});},'token-investigation');assert.equal(r.status,429);assert.equal(providers,0);
+});
+test('historical worker uses existing route and debits before transport',async()=>{
+ const h=fixture(),order=[];h.store.debit=async a=>{order.push('debit');return {status:'ADMITTED'};};
+ const run=makeScannerAdmission({env:historicalEnv,store:h.store,reportUsage:(fn,r)=>fn(r)});
+ const r=await run(historicalRequest(),async()=>{await guardedProviderFetch(async()=>{order.push('provider');return Response.json({result:1});},'https://mainnet.helius-rpc.com/',{body:JSON.stringify({jsonrpc:'2.0',method:'getTransaction'})});return Response.json({});},'token-investigation');
+ assert.equal(r.status,200);assert.deepEqual(order,['debit','provider']);assert.equal(h.calls[0][1].p_route,'token-investigation');assert.equal(h.calls.at(-1)[0],'finish');
+});
