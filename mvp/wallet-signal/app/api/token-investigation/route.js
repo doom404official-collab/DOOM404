@@ -10,7 +10,7 @@ import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringRe
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export async function GET(request){
- return withScannerAdmission(request,request=>executeInvestigation(request),'token-investigation');
+ return withScannerAdmission(request,async request=>executeInvestigation(request),'token-investigation');
 }
 async function executeInvestigation(request,workerMint=null){
   const u=new URL(request.url),mint=workerMint??u.searchParams.get('mint');
