@@ -33,6 +33,20 @@ try{
   assert.equal(await claim(a,randomUUID()),'cached');
   assert.equal((await ledger()).attempts,64);
   assert.equal((await pool.query("select has_function_privilege('anon','public.scanner_claim_progressive_investigation_v1(text,uuid)','EXECUTE') allowed")).rows[0].allowed,false);
+  await pool.query(await readFile(new URL('../../db/migrations/20261201041000_scanner_progressive_candidates.sql',import.meta.url),'utf8'));
+  const candidates=['B','C','D'].map(x=>x.repeat(32));
+  for(const m of candidates)await pool.query("insert into public.scanner_token_investigations(mint,status,observation,updated_at,expires_at) values($1,'complete',$2,clock_timestamp()-interval '2 minutes',clock_timestamp()-interval '1 minute')",[m,{...obs,mint:m}]);
+  await pool.query("update public.scanner_token_investigations set status='running',lease_owner=$2,lease_until=clock_timestamp()-interval '1 second' where mint=$1",[candidates[1],randomUUID()]);
+  const page=async after=>(await pool.query('select mint from public.scanner_select_progressive_candidates_v1($1,1)',[after])).rows.map(x=>x.mint);
+  // Traverse pages even when earlier candidates remain eligible.
+  let after='',found=[];for(let i=0;i<64;i++){const p=await page(after);if(!p.length)break;assert.ok(p[0]>after);found.push(p[0]);after=p[0];}
+  for(const m of candidates)assert.ok(found.includes(m));
+  assert.ok(!found.includes(mint),'exhausted attempt ledger excluded');
+  await pool.query("update public.scanner_token_investigations set lease_until=clock_timestamp()+interval '1 minute' where mint=$1",[candidates[1]]);
+  assert.ok(!(await pool.query("select mint from public.scanner_select_progressive_candidates_v1('',64)")).rows.some(x=>x.mint===candidates[1]));
+  for(const role of ['anon','authenticated'])assert.equal((await pool.query("select has_function_privilege($1,'public.scanner_select_progressive_candidates_v1(text,integer)','EXECUTE') allowed",[role])).rows[0].allowed,false);
+  await assert.rejects(pool.query("select * from public.scanner_select_progressive_candidates_v1('',65)"),/INVALID_CANDIDATE_PAGE/);
+  console.log('PASS candidate pagination, traversal, expired lease selection, active lease exclusion and privileges');
   console.log('PASS progressive lease concurrency, cooldown, recovery, stale owner, retained observation and ceiling');
  }finally{a.release();b.release();}
 }finally{await pool.end();}
