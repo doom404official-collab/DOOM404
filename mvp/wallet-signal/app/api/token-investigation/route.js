@@ -1,3 +1,4 @@
+import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
@@ -24,6 +25,7 @@ export async function GET(request){
   if(u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
   await store.expirePriorRevision(mint,previous);
+  await store.expireForContinuation(mint,previous);
   const claim=await store.claim(mint);
   if(claim.status==='cached')return Response.json({...await responseFor(claim.observation),cached:true});
   if(claim.status!=='claimed')return Response.json({mint,status:claim.status},{status:202});
@@ -42,6 +44,10 @@ export async function GET(request){
     if(!r.ok)throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(x.value);}}finally{reader.releaseLock();}const payload=JSON.parse(Buffer.concat(chunks).toString());if(payload.error){const e=Error('RPC_METHOD_ERROR');e.code=payload.error.code;throw e;}return payload.result;
    }});
    const resumed=await archiveResume;if(resumed?.checkpoint&&postgresJsonbTextBytes({...observation,genericOriginArchiveCheckpoint:resumed.checkpoint})<=262144)observation.genericOriginArchiveCheckpoint=resumed.checkpoint;
+   if(process.env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED==='1'){
+    const continuation=recordContinuation(previous?.observation,observation);
+    if(continuation&&postgresJsonbTextBytes({...observation,progressiveContinuation:continuation})<=262144)observation.progressiveContinuation=continuation;
+   }
    await store.finish(mint,claim.owner,observation,{originReceipts,originReceiptSources});
    return Response.json(await responseFor(observation),{headers:{'Cache-Control':'no-store'}});
   }finally{clearTimeout(timer);controller.abort();}
