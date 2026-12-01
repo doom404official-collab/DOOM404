@@ -72,6 +72,14 @@ try{
    assert.deepEqual(round.sort(),remaining.slice().sort());
    for(const role of ['anon','authenticated'])assert.equal((await pool.query("select has_function_privilege($1,'public.scanner_next_progressive_candidate_v1()','EXECUTE') allowed",[role])).rows[0].allowed,false);
   }finally{await restart.end();}
+  await pool.query(await readFile(new URL('../../db/migrations/20261201043000_scanner_unify_continuation_claims.sql',import.meta.url),'utf8'));
+  const beforeRollback=await retained();
+  const beforeAttempts=await ledger();
+  const legacy=(await pool.query('select public.scanner_claim_investigation_v1($1,$2) r',[mint,randomUUID()])).rows[0].r;
+  assert.equal(legacy.status,'cached','legacy claim cannot bypass exhausted continuation budget');
+  assert.deepEqual(await ledger(),beforeAttempts);
+  assert.deepEqual(await retained(),beforeRollback);
+  console.log('PASS legacy claim ceiling and retained state after entry-point unification');
   console.log('PASS scheduler concurrent selection, new connection persistence, two complete rotations, cooldown exclusion and restricted access');
   console.log('PASS candidate pagination, traversal, expired lease selection, active lease exclusion and privileges');
   console.log('PASS progressive lease concurrency, cooldown, recovery, stale owner, retained observation and ceiling');
