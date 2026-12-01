@@ -1,3 +1,4 @@
+import {historicalWorkerAccess} from './historicalWorkerAccess.mjs';
 import {traceSpan,traceEvent,withScannerTrace} from './scannerTrace.mjs';
 import {createHash,createHmac,randomUUID,timingSafeEqual} from 'node:crypto';
 import {isIP} from 'node:net';
@@ -35,6 +36,7 @@ export function trustedScannerClient(request,env=process.env){
  return createHmac('sha256',env.SUPABASE_SERVICE_ROLE_KEY).update('doom404-scanner-client-v1:'+ip).digest('hex');
 }
 function authorized(request,route,env){
+ if(route==='token-investigation'&&request.method==='POST')return historicalWorkerAccess(env,request)===200;
  let key,header;
  if(workerRoutes.has(route)){key='GLITCH_HOLDER_WORKER_TOKEN';header='x-glitch-worker-token';}
  else if(internalRoutes.has(route)||route==='holder-assessment'&&new URL(request.url).searchParams.has('jobId')){key='GLITCH_HOLDER_SCAN_INTERNAL_TOKEN';header='x-glitch-internal-token';}
