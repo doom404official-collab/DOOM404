@@ -79,7 +79,7 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    await call('scanner_token_investigations?mint=eq.'+encodeURIComponent(mint)+'&status=eq.complete&updated_at=eq.'+encodeURIComponent(previous.updated_at),{expires_at:new Date(0).toISOString()},'PATCH');
    return true;
   },
-  async claim(mint){const owner=randomUUID();const r=await call('rpc/scanner_claim_investigation_v1',{p_mint:mint,p_owner:owner});return {...r,owner};},
+  async claim(mint){const owner=randomUUID();const rpc=env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED==='1'?'rpc/scanner_claim_progressive_investigation_v1':'rpc/scanner_claim_investigation_v1';const r=await call(rpc,{p_mint:mint,p_owner:owner});return {...r,owner};},
   async finish(mint,owner,observation,{originReceipts=[],originReceiptSources={}}={}){
    const enabled=env.SCANNER_GENERIC_ORIGIN_ARCHIVE_ENABLED==='1'&&env.SCANNER_GENERIC_ORIGIN_ARCHIVE_SCHEMA_VERIFIED==='20261130162353';
    let path='rpc/scanner_finish_investigation_v1',body={p_mint:mint,p_owner:owner,p_observation:observation};
