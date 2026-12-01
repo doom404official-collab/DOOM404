@@ -79,6 +79,38 @@ try{
   assert.equal(legacy.status,'cached','legacy claim cannot bypass exhausted continuation budget');
   assert.deepEqual(await ledger(),beforeAttempts);
   assert.deepEqual(await retained(),beforeRollback);
+  // Existing immutable archives must survive mixed-version execution.
+  const archive=async()=>Promise.all(['scanner_creator_evidence','scanner_token_fact_evidence'].map(table=>pool.query('select to_jsonb(t) as row from public.'+table+' t order by to_jsonb(t)::text').then(x=>x.rows)));
+  const archived=await archive();assert.ok(archived.every(x=>x.length>0),'existing immutable fixtures required');
+  const mixedMint=candidates[2], mixedObs={...obs,mint:mixedMint};
+  await pool.query("update public.scanner_token_investigations set updated_at=clock_timestamp()-interval '2 minutes',expires_at=clock_timestamp()-interval '1 minute' where mint=$1",[mixedMint]);
+  const mixedClaim=async(c,legacy,id)=>(await c.query('select public.'+(legacy?'scanner_claim_investigation_v1':'scanner_claim_progressive_investigation_v1')+'($1,$2) r',[mixedMint,id])).rows[0].r.status;
+  const ids=[randomUUID(),randomUUID()];
+  const mixed=await Promise.all([mixedClaim(a,true,ids[0]),mixedClaim(b,false,ids[1])]);
+  assert.deepEqual(mixed.slice().sort(),['assessment_in_progress','claimed']);
+  const mixedLedger=async()=> (await pool.query('select attempts,last_owner from public.scanner_continuation_attempts where mint=$1',[mixedMint])).rows[0];
+  assert.equal((await mixedLedger()).attempts,1);
+  const stale=(await mixedLedger()).last_owner;
+  await pool.query("update public.scanner_token_investigations set lease_until=clock_timestamp()-interval '1 second' where mint=$1",[mixedMint]);
+  assert.equal(await mixedClaim(a,true,randomUUID()),'cached');
+  assert.equal(await mixedClaim(b,false,randomUUID()),'cached');
+  assert.equal((await mixedLedger()).attempts,1);
+  assert.deepEqual(await archive(),archived);
+  await pool.query("update public.scanner_token_investigations set updated_at=clock_timestamp()-interval '2 minutes' where mint=$1",[mixedMint]);
+  await pool.query("update public.scanner_continuation_attempts set last_attempt_at=clock_timestamp()-interval '2 minutes' where mint=$1",[mixedMint]);
+  const recovered=randomUUID();
+  assert.equal(await mixedClaim(a,true,recovered),'claimed');
+  assert.equal((await mixedLedger()).attempts,2);
+  assert.equal((await pool.query('select public.scanner_finish_investigation_v1($1,$2,$3) r',[mixedMint,stale,mixedObs])).rows[0].r,false);
+  assert.equal((await pool.query('select public.scanner_finish_investigation_v1($1,$2,$3) r',[mixedMint,recovered,mixedObs])).rows[0].r,true);
+  assert.deepEqual(await archive(),archived);
+  const cursorBefore=(await pool.query('select * from public.scanner_historical_scheduler_cursor')).rows;
+  // Simulate old application using only legacy RPC after worker shutdown.
+  assert.equal(await mixedClaim(a,true,randomUUID()),'cached');
+  assert.equal((await mixedLedger()).attempts,2);
+  assert.deepEqual((await pool.query('select * from public.scanner_historical_scheduler_cursor')).rows,cursorBefore);
+  assert.deepEqual(await archive(),archived);
+  console.log('PASS mixed-version concurrency, both cooldown paths, legacy recovery, immutable archive retention and legacy-only rollback simulation');
   console.log('PASS legacy claim ceiling and retained state after entry-point unification');
   console.log('PASS scheduler concurrent selection, new connection persistence, two complete rotations, cooldown exclusion and restricted access');
   console.log('PASS candidate pagination, traversal, expired lease selection, active lease exclusion and privileges');
