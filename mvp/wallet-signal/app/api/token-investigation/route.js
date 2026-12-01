@@ -1,3 +1,4 @@
+import {timingSafeEqual} from 'node:crypto';
 import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
@@ -9,11 +10,13 @@ import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringRe
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export async function GET(request){
- return withScannerAdmission(request,async (request)=>{
-  const u=new URL(request.url),mint=u.searchParams.get('mint');
+ return withScannerAdmission(request,request=>executeInvestigation(request),'token-investigation');
+}
+async function executeInvestigation(request,workerMint=null){
+  const u=new URL(request.url),mint=workerMint??u.searchParams.get('mint');
   // A file transport for offline independent review, within this route's existing
   // authenticated engineering lease/debit policy. No observation/archive writes.
-  if(u.searchParams.has('reference')){
+  if(!workerMint&&u.searchParams.has('reference')){
    if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
    if(u.searchParams.get('reference')==='form-v1')return engineeringReferenceForm(mint);
    if(u.searchParams.get('reference')!=='download-v1'||request.headers.get('sec-fetch-site')!=='same-origin')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
@@ -22,7 +25,7 @@ export async function GET(request){
   }
   const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
   const store=createTokenInvestigationStore();
-  if(u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
+  if(!workerMint&&u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
   await store.expirePriorRevision(mint,previous);
   await store.expireForContinuation(mint,previous);
@@ -51,5 +54,23 @@ export async function GET(request){
    await store.finish(mint,claim.owner,observation,{originReceipts,originReceiptSources});
    return Response.json(await responseFor(observation),{headers:{'Cache-Control':'no-store'}});
   }finally{clearTimeout(timer);controller.abort();}
+}
+
+ // Separate authenticated method; same admitted execution and provider guard.
+export async function POST(request){
+ const env=process.env;
+ if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1'||env.SCANNER_HISTORICAL_WORKER_ENABLED!=='1')return Response.json({status:'disabled'},{status:503});
+ const expected=env.GLITCH_HISTORICAL_WORKER_TOKEN||'',actual=request.headers.get('x-glitch-historical-worker-token')||'';
+ const a=Buffer.from(actual),b=Buffer.from(expected);
+ if(b.length<43||a.length!==b.length||!timingSafeEqual(a,b))return Response.json({error:'Unauthorized'},{status:401});
+ return withScannerAdmission(request,async admitted=>{
+  const input=await admitted.json();
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='after')||typeof (input.after??'')!=='string')return Response.json({error:'INVALID_WORKER_INPUT'},{status:400});
+  const store=createTokenInvestigationStore();
+  const rows=await store.selectProgressiveCandidates({after:input.after??'',limit:1,signal:admitted.signal});
+  if(!rows.length)return Response.json({status:'idle',nextCursor:null});
+  const mint=rows[0].mint;
+  const response=await executeInvestigation(admitted,mint);
+  return Response.json({status:'batch_returned',nextCursor:mint,batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
  },'token-investigation');
 }
