@@ -73,6 +73,13 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    const durable=reverifyGenericMintArchive({mint,rows,now:now()}),evidence=mergeGenericMintArchiveEvidence(cached,durable,cacheProvenance);
    return {evidence,quarantinedSignatures:durable.quarantinedSignatures,receipts:privateMintArchiveReceipts({mint,rows,now:now()}),status:more?'bounded_archive_view':'reverified_archive_view',checkpoint:more?{cursor:after,status:'bounded_archive_continuation',historyComplete:false}:null};
   },
+  async selectProgressiveCandidates({after='',limit=16,signal}={}){
+   if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1')return [];
+   if(!Number.isInteger(limit)||limit<1||limit>64||typeof after!=='string'||after!==''&&!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(after))throw Error('INVALID_CANDIDATE_PAGE');
+   const rows=await call('rpc/scanner_select_progressive_candidates_v1',{p_after:after,p_limit:limit},undefined,{signal,maxBytes:8192});
+   if(!Array.isArray(rows)||rows.length>limit||rows.some(r=>!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(r?.mint||'')))throw Error('INVALID_CANDIDATE_RESPONSE');
+   return rows;
+  },
   async expireForContinuation(mint,previous){
    if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1'||previous?.mint!==mint||!continuationDecision(previous,now()).eligible)return false;
    // Compare-and-set the exact completed observation; never expire a running lease.
