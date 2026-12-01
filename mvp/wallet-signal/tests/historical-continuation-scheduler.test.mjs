@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {selectHistoricalContinuation,runHistoricalContinuationTick} from '../lib/historicalContinuationScheduler.mjs';
+const now=Date.parse('2026-12-01T00:10:00Z');
+function row(mint,age=120000){return {mint,status:'complete',updated_at:new Date(now-age).toISOString(),observation:{mint,creator:{creator:'creator'},adaptiveCreator:{paginationRemaining:true,checkpoint:{mint,creator:'creator',historyComplete:false,targetAddress:'account',paginationToken:'page'}}}};}
+test('oldest eligible mint first, duplicates excluded',()=>{const a=row('A'.repeat(32)),b=row('B'.repeat(32),180000);assert.deepEqual(selectHistoricalContinuation([a,b,a],{now,limit:4}).map(x=>x.mint),[b.mint,a.mint]);});
+test('cooldown, active lease, exhausted history and cycle excluded',()=>{const a=row('A'.repeat(32),1000),b=row('B'.repeat(32)),c=row('C'.repeat(32)),d=row('D'.repeat(32));b.status='running';c.observation.adaptiveCreator.paginationRemaining=false;d.observation.progressiveContinuation={cycle:true};assert.deepEqual(selectHistoricalContinuation([a,b,c,d],{now}),[]);});
+test('disabled and idle ticks do not execute',async()=>{let n=0;const execute=()=>{n++;};assert.equal((await runHistoricalContinuationTick({execute})).status,'disabled');assert.equal((await runHistoricalContinuationTick({enabled:true,select:async()=>null,execute})).status,'idle');assert.equal(n,0);});
+test('one tick invokes exactly one bounded execution',async()=>{let n=0;const mint='A'.repeat(32);const r=await runHistoricalContinuationTick({enabled:true,select:async()=>({mint}),execute:async m=>{assert.equal(m,mint);n++;return {status:'cached'};}});assert.equal(n,1);assert.equal(r.result.status,'cached');});
+test('abort prevents execution',async()=>{const c=new AbortController();c.abort();await assert.rejects(runHistoricalContinuationTick({enabled:true,select:async()=>{throw Error('unexpected');},execute:async()=>{},signal:c.signal}),{name:'AbortError'});});

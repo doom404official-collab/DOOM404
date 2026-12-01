@@ -1,0 +1,31 @@
+{
+  "selectionSeed": "DOOM404-RI109-20261129-fresh-after-transfer-correction",
+  "selectionMethod": "Ten hash-ranked source-unused mainnet registry mints, metadata only. Recent boost catalog unavailable; launch-mechanism diversity unverified until post-scan comparison. No on-chain lookup or performance filtering.",
+  "catalogSources": [
+    "https://raw.githubusercontent.com/solana-labs/token-list/main/src/tokens/solana.tokenlist.json"
+  ],
+  "mints": [
+    "BwmQtUizFn5aoTidsAF5afq4Ty4UfWrXK3xxeXZMo6HF",
+    "FZKnpMfrDtxB5j2xQFN1YHtxZgWEEpHAhi1HDGZDhubo",
+    "12Yqttjac9py7cnEUMHaXWfuPPcJ9Nym8ifaxNgvT6HY",
+    "8ghWaAQ2WkYh16ZWfYEEWwFn9a5KNzzJpPJsDqEqRbXX",
+    "DF1CXqAv9SoVjpG318CgyLkAorTDcHraUBwSqoAcervS",
+    "Ewv5Y641TPYoFLBdb8XkWCukHbvW49ACzXMhcKtAy4xD",
+    "F6ST1wWkx2PeH45sKmRxo1boyuzzWCfpnvyKL4BGeLxF",
+    "93hB3wZSaz2h25hhUA9wDovVgaDLXKx8aR7hECahkMSp",
+    "8T4vXgwZUWwsbCDiptHFHjdfexvLG9UP8oy1psJWEQdS",
+    "7CeDq7g178wgQeDPQea5Mvh3i1ACy9AMjrLBqogw8yG3"
+  ],
+  "sourceOccurrences": 0,
+  "candidateSha": "recorded_by_github_sha_at_capture",
+  "scope": "Normal bounded core; hosted qualification separate",
+  "engineModificationDuringRun": false,
+  "vaultPreflight": {
+    "timestamp": "2026-11-29T02:27:12.231242+00:00",
+    "tablesChecked": 12,
+    "matchingTokenRecords": 0,
+    "productionEvidenceDeleted": false,
+    "qualificationNamespace": "run_id + candidate_sha + mint + phase",
+    "note": "No token-specific evidence was read to select these mints."
+  }
+}

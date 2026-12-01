@@ -1,0 +1,35 @@
+{
+  "selectionSeed": "DOOM404-RI109-20261129-vesting-native-companion-fresh-mixed",
+  "selectionMethod": "Five hash-ranked source/forensic-unused Solana listing metadata addresses plus five source/forensic-unused mainnet registry addresses; no chain investigation or outcome filtering.",
+  "catalogSources": [
+    "https://api.dexscreener.com/token-boosts/latest/v1",
+    "https://raw.githubusercontent.com/solana-labs/token-list/main/src/tokens/solana.tokenlist.json"
+  ],
+  "mints": [
+    "E3271Le2YAzDK5ZyHwSwhg7gsrsGBL9LoUmZH7Cipump",
+    "3zKhzZhbfU2wgpaTwNTL6tietudCQFZFC9c3MuNRpump",
+    "DLjVQ4naEGR5ykUvfWNVggQMcyyuwQqX7ZYHGoaDpump",
+    "8GtGDshohaYFsUaZGeVAS2i7Zgm3W537DrGtoVAbVM6u",
+    "HH1bwPou8HwM8K8EMVCA7APKotS41xnUaWgj2sqypump",
+    "CTEpsih91ZLo5gunvryLpJ3pzMjmt5jbS6AnSQrzYw7V",
+    "9ZLBKPCzkvDv85hojKofsogsESkJMN164QCVUtxvBxEQ",
+    "EiJb6S5zo9a5Gfbu5PhteHCCxPRUMG7jVt5NiRdVfd1x",
+    "6XrbsKScacEwpEW5DVNko9t5vW3cim9wktAeT9mmiYHS",
+    "CZKnYioKuX2YzA2wnUMVXsSe3j259aaPsz7TfY2xnLmV"
+  ],
+  "sourceOccurrences": 0,
+  "sourceOccurrencesScope": "Identifier-only preflight before this selection is recorded in workflow/test metadata; excludes dependency/build/Git output.",
+  "priorForensicEvidenceIsolation": {
+    "sourceFilesChecked": 1334,
+    "forensicFilesChecked": 96,
+    "selectedMintOccurrences": 0
+  },
+  "candidateBinding": "Exact immutable github.sha captured by checkout, normal qualification run/SHA namespace and REFERENCE_CANDIDATE_SHA before mint-only execution; no mutable branch candidate binding.",
+  "scope": "Next fresh engine qualification, not a lifetime-completeness or all-protocol support claim.",
+  "vaultPreflight": {
+    "tablesChecked": 16,
+    "matchingTokenRecords": 0,
+    "observedAt": "2026-11-29 05:10:16.662167+00",
+    "scope": "Read-only identifier-only counts across all16 public-schema mint-keyed evidence, jobs, snapshots, admission, checkpoint and qualification tables. No chain investigation, evidence reads, seeding or deletion."
+  }
+}

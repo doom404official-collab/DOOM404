@@ -1,0 +1,52 @@
+{
+  "selectionSeed": "DOOM404-RI109-20261129-integrated-archive-v18-fresh",
+  "selectionMethod": "Hash-ranked identifier-unused retained Solana listing metadata plus mainnet registry addresses; metadata only, no on-chain investigation or outcome filtering. Known selected addresses from both concurrently developed checkpoints excluded.",
+  "catalogSources": [
+    "https://api.dexscreener.com/token-boosts/latest/v1",
+    "https://raw.githubusercontent.com/solana-labs/token-list/main/src/tokens/solana.tokenlist.json"
+  ],
+  "mints": [
+    "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+    "RecRFwNXRbTuDwDnvokNv5h4hLQubaDZMJwKfshpump",
+    "BeE2fepAq5JrovCruxGXQd5aHfbPFtk1JKS4a1M9pump",
+    "9WX6FsC8DGCvGBn4GYwZuGR4cAGCZqYtpKopRBVxpump",
+    "DtHEJQgYSjx3HoBqVtCzr4sojbjbSxFrRnKeAWv4qwjR",
+    "HELZsSZmdzjsh4yP36cxG9R1z9fenennZtP35FbV6EdF",
+    "BCLJ2TepWJcz57UpZJooizJywbFrLf5sD1ZdaT8aZcrR",
+    "Ho9wbHLmYEUNgD6qLReTJnNmMN3G8iZ6D8fa77ktnB1E",
+    "ECQkERLRgPGW34P5jjLvEGy449qGjq75BinqynBNyCqp",
+    "Dg7p7c3AYyPyGvXcntPb1rd8CrbTY3TtfqDkAVtWEG2T"
+  ],
+  "listingMetadataCount": 4,
+  "registryMetadataCount": 6,
+  "sourceOccurrences": 0,
+  "identifierPreflightFiles": 1460,
+  "eligibleListingMetadataCount": 4,
+  "status": "recorded_before_scanning",
+  "candidateBinding": "Exact immutable workflow github.sha and isolated run/attempt namespace; no creator or signature inputs.",
+  "vaultPreflight": {
+    "tablesChecked": 16,
+    "matchingTokenRecords": 0,
+    "observedAt": "2026-11-29 05:28:43.289863+00",
+    "scope": "Read-only identifier counts across all mint-keyed retained tables; no chain investigation, evidence seeding or deletion."
+  },
+  "candidateRevision": 19,
+  "priorCandidateWithdrawal": {
+    "candidateSha": "48a2bcf2ed250f5e3548ec3f5a4cb6b50a87d2a0",
+    "runId": "46230239997-1",
+    "mintCaptures": 0,
+    "providerAdmissionStarted": false,
+    "reason": "Stopped before capture while independent121holdout established a historical Pump event grammar defect; this prespecified selection remains uninvestigated and was not used to tune the correction."
+  },
+  "captureOutcome": {
+    "candidateSha": "0606a721135d6386898db6ed0049d826b8c8ef31",
+    "runId": "46231912544-1",
+    "coldCaptures": 10,
+    "warmCaptures": 10,
+    "postScanReferenceSets": 10,
+    "boundedCreatorEventsMatched": 4,
+    "boundedCreatorReferenceEvents": 4,
+    "broadQualificationPassed": false,
+    "limitation": "Sparse observed mechanisms; requested protocol and event strata absent. This list has now been used and is not a future unseen holdout."
+  }
+}

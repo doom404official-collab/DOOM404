@@ -1,0 +1,47 @@
+{
+  "evidenceSha256": {
+    "findings.json": "abeb92b3fd3f65da91feb37825652533f0d71ed2c9f41c4754dcc9fef381ce5a",
+    "origin-retained-receipt.json": "8656de7773202dfc30dd58d3d2cf183023fa913208375c4b39a7a75696b68620",
+    "independent-final-sale-base64.json": "47ff2a35a404eb29c025604757a930f30ccef4f010a2e593a11e9f9d46af65d3",
+    "independent-first-sale-base64.json": "ab0afc5b5a8dab5393464ddf919ec18ca2803f423475737f49a93aa2ffa0b205"
+  },
+  "frozenQualificationRowsUnchanged": true,
+  "productionChanged": false,
+  "regression": {
+    "passed": 3361,
+    "failed": 0
+  },
+  "additionalArchiveCompatibilityCheck": {
+    "passed": 1,
+    "failed": 0
+  },
+  "archiveSuiteFinal": {
+    "passed": 12,
+    "failed": 0
+  },
+  "focusedSeededBoundary": {
+    "passed": 32,
+    "failed": 0
+  },
+  "correctedOriginReplay": {
+    "decoderVersion": "pump-trade-cpi-boundary-v8",
+    "amountRaw": "176989690673615"
+  },
+  "hostedReplay": "blocked_SERVER_AUTH_REQUIRED",
+  "continuousHistoryVerified": false,
+  "successorLocalValidation": {
+    "baseReleaseSource": "19082714969b4e4590f643c5376df44031fe5415",
+    "regressionPassed": 3403,
+    "failed": 0,
+    "build": "PASS",
+    "investigationRevision": 27,
+    "historyDecoderEpoch": 26,
+    "accountWindowSales": 9,
+    "accountWindowRaw": "62169940469263",
+    "successfulIndependentReceipts": 54,
+    "signaturePages": 61,
+    "signatureRows": 1218,
+    "runtimeEvidenceSeeded": false,
+    "hostedColdWarm": "PENDING"
+  }
+}

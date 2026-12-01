@@ -1,0 +1,40 @@
+name: Scanner isolated autonomous core qualification
+on:
+  push:
+    branches: [qualification/autonomous-engine-20261128]
+    paths: ['mvp/wallet-signal/lib/**', 'mvp/wallet-signal/scripts/qualification/live-core.mjs', '.github/workflows/scanner-autonomous-qualification.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ !contains(github.event.head_commit.message, '[reference-only]') && 'scanner-autonomous-live' || format('scanner-core-skipped-{0}', github.sha) }}
+  cancel-in-progress: false
+jobs:
+  qualification:
+    if: github.repository == 'doom404official-collab/DOOM404' && !contains(github.event.head_commit.message, '[reference-only]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:smoke
+      # Known-token correction replay only. This is not a new unseen holdout.
+      # Three tokens / six passes: existing per-pass18 and all durable limits apply.
+      - name: Cashbacks legacy trades and rewards known cold and warm replay
+        env:
+          ALCHEMY_RPC_URL: ${{ secrets.ALCHEMY_RPC_URL }}
+          ALCHEMY_SOLANA_ARCHIVE_RPC_URL: ${{ secrets.ALCHEMY_SOLANA_ARCHIVE_RPC_URL }}
+          HELIUS_RPC_URL: ${{ secrets.HELIUS_RPC_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN: ${{ secrets.GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN }}
+          QUALIFICATION_MINTS: '["Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump","CQpb2WSz3GiS3geRyxukRrE1DyxxV8XBFwCaWuNwpump","9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump"]'
+        run: node scripts/qualification/live-core.mjs

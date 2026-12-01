@@ -1,0 +1,72 @@
+import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
+import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
+import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
+import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
+import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
+import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
+import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
+import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
+import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringReferenceDownload} from '../../../lib/engineeringReferenceDownload.mjs';
+export const dynamic='force-dynamic';
+export const maxDuration=60;
+export async function GET(request){
+ return withScannerAdmission(request,async request=>executeInvestigation(request),'token-investigation');
+}
+async function executeInvestigation(request,workerMint=null){
+  const u=new URL(request.url),mint=workerMint??u.searchParams.get('mint');
+  // A file transport for offline independent review, within this route's existing
+  // authenticated engineering lease/debit policy. No observation/archive writes.
+  if(!workerMint&&u.searchParams.has('reference')){
+   if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
+   if(u.searchParams.get('reference')==='form-v1')return engineeringReferenceForm(mint);
+   if(u.searchParams.get('reference')!=='download-v1'||request.headers.get('sec-fetch-site')!=='same-origin')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+   let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}
+   return createEngineeringReferenceDownload({operations,mint,signal:request.signal});
+  }
+  const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
+  const store=createTokenInvestigationStore();
+  if(!workerMint&&u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
+  const previous=await store.read(mint);
+  await store.expirePriorRevision(mint,previous);
+  await store.expireForContinuation(mint,previous);
+  const claim=await store.claim(mint);
+  if(claim.status==='cached')return Response.json({...await responseFor(claim.observation),cached:true});
+  if(claim.status!=='claimed')return Response.json({mint,status:claim.status},{status:202});
+  const endpoint=process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL;
+  const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),34000);let requests=0;
+  try{
+   let originReceipts=[],originReceiptSources={};
+   const archiveResume=store.genericOriginArchiveEnabled?store.restoreMintOriginEvidence(mint,{schemaVersion:1,mint,facts:[],cpiIssuanceFacts:[],diagnostics:[]},{signal:controller.signal,cursor:previous?.observation?.genericOriginArchiveCheckpoint?.cursor}).catch(()=>null):Promise.resolve(null);
+   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
+    controller.signal.throwIfAborted();
+    // The durable guard reserves every logical request across all instances
+    // and waits only for an actual aggregate burst. No unconditional delay.
+    if(++requests>18)throw Error('BOUNDED_REQUEST_LIMIT');
+    const r=await fetch(provider==='secondary'&&secondary?secondary:endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:requests,method,params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(3500)])});
+    if(!r.ok)throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(x.value);}}finally{reader.releaseLock();}const payload=JSON.parse(Buffer.concat(chunks).toString());if(payload.error){const e=Error('RPC_METHOD_ERROR');e.code=payload.error.code;throw e;}return payload.result;
+   }});
+   const resumed=await archiveResume;if(resumed?.checkpoint&&postgresJsonbTextBytes({...observation,genericOriginArchiveCheckpoint:resumed.checkpoint})<=262144)observation.genericOriginArchiveCheckpoint=resumed.checkpoint;
+   if(process.env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED==='1'){
+    const continuation=recordContinuation(previous?.observation,observation);
+    if(continuation&&postgresJsonbTextBytes({...observation,progressiveContinuation:continuation})<=262144)observation.progressiveContinuation=continuation;
+   }
+   await store.finish(mint,claim.owner,observation,{originReceipts,originReceiptSources});
+   return Response.json(await responseFor(observation),{headers:{'Cache-Control':'no-store'}});
+  }finally{clearTimeout(timer);controller.abort();}
+}
+
+ // Separate authenticated method; same admitted execution and provider guard.
+export async function POST(request){
+ const env=process.env;
+ const access=historicalWorkerAccess(env,request);
+ if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
+ return withScannerAdmission(request,async admitted=>{
+  const store=createTokenInvestigationStore();
+  const candidate=await store.nextProgressiveCandidate({signal:admitted.signal});
+  if(!candidate)return Response.json({status:'idle'});
+  const mint=candidate.mint;
+  const response=await executeInvestigation(admitted,mint);
+  return Response.json({status:'batch_returned',batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
+ },'token-investigation');
+}

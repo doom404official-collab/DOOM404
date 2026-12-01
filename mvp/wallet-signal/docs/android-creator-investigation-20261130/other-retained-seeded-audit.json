@@ -1,0 +1,85 @@
+{
+  "scope": "Only retained runtime receipts containing seeded System creation; not a population-wide false-negative audit.",
+  "rows": [
+    {
+      "mint": "J21WwLodXbmoCGGitLFvJamzJsKRzgbQN6sfB9R66jKC",
+      "creator": "9g29AHzRs869KaZTqbD8XJ9yNRtYnJf8cXQdqdkySLmk",
+      "retainedReceipts": 4,
+      "proofs": [
+        {
+          "signature": "dv51c8d5n42SB3zZBGgxSKaW2rocqNVf8chtQAcbV2wmofCC8pSh7ho59F9zMh6w5SMRrTW9UnP8ySdXgD2WLoY",
+          "slot": 475601792,
+          "accepted": [],
+          "reasons": [
+            "ambiguous_or_unsupported_target_trade_count",
+            "invalid_transaction_identity",
+            "ambiguous_or_unsupported_target_trade_count"
+          ]
+        },
+        {
+          "signature": "FgEdTj39E6DXgoJziaQbMwB7e21z1Evabtprz8jiz9QrB6pHWDtnbpxFJ5qrktvRwefR7TKyQh1SqN5a3KeGFrF",
+          "slot": 475601799,
+          "accepted": [],
+          "reasons": [
+            "ambiguous_or_unsupported_target_trade_count",
+            "invalid_transaction_identity",
+            "ambiguous_or_unsupported_target_trade_count"
+          ]
+        },
+        {
+          "signature": "krmcvWbC2MRpiuVCL7LJTQDod1AodiHwQYyaH9yJEiMxVAcnnVPFJGy5DV2RzdZBDrx2CiRLxCxMDowQ7o3SV2V",
+          "slot": 475601841,
+          "accepted": [],
+          "reasons": [
+            "ambiguous_or_unsupported_target_trade_count",
+            "invalid_transaction_identity",
+            "ambiguous_or_unsupported_target_trade_count"
+          ]
+        },
+        {
+          "signature": "5hqA2xhiu8uTKx2wMe2bswh7SgqfENfXapjDgynxB5yKvpZpyKsVnXAqKut9bNLt8NDBKnMBtN7zagzuf1XYGVh1",
+          "slot": 475601843,
+          "accepted": [],
+          "reasons": [
+            "ambiguous_or_unsupported_target_trade_count",
+            "invalid_transaction_identity",
+            "ambiguous_or_unsupported_target_trade_count"
+          ]
+        }
+      ]
+    },
+    {
+      "mint": "FF96oHGw1sYhU6orSo7fky9eevWiqxb1TbSqiTSHj9Hr",
+      "creator": "3UxqqBUhf7PGTHyHgNeNVF6MazEdqk66QyzV1Qs9yGxS",
+      "retainedReceipts": 2,
+      "proofs": [
+        {
+          "signature": "2eS8484iyVm1gyATAh9QV6V2iXzrfs3g95hqwBTLxpZqFKLNxirKqqoxrfr8j5SsYfgr5abB3eoLboioAEEedL7q",
+          "slot": 475155642,
+          "accepted": [],
+          "reasons": [
+            "zero_target_boundary_delta_intermediate_movements_excluded",
+            "supported_direct_dbc_swap_not_found",
+            "zero_target_boundary_delta"
+          ]
+        },
+        {
+          "signature": "2FGXUz6ukPt794fmzLeoVHngfbCqdNq3Z954yKg67VatLcYGUQKXBb25yLgXSUr21yk5qRrt6kGaZg2cKaBfCKqC",
+          "slot": 475167796,
+          "accepted": [
+            {
+              "type": "PURCHASE",
+              "amountRaw": "3736457499",
+              "decoderVersion": "launchlab-economic-boundary-v1"
+            }
+          ],
+          "reasons": [
+            "ambiguous_or_unsupported_target_trade_count",
+            "invalid_transaction_identity",
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}
