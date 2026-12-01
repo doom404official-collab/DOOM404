@@ -62,13 +62,11 @@ export async function POST(request){
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
  return withScannerAdmission(request,async admitted=>{
-  const input=await admitted.json();
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>k!=='after')||typeof (input.after??'')!=='string')return Response.json({error:'INVALID_WORKER_INPUT'},{status:400});
   const store=createTokenInvestigationStore();
-  const rows=await store.selectProgressiveCandidates({after:input.after??'',limit:1,signal:admitted.signal});
-  if(!rows.length)return Response.json({status:'idle',nextCursor:null});
-  const mint=rows[0].mint;
+  const candidate=await store.nextProgressiveCandidate({signal:admitted.signal});
+  if(!candidate)return Response.json({status:'idle'});
+  const mint=candidate.mint;
   const response=await executeInvestigation(admitted,mint);
-  return Response.json({status:'batch_returned',nextCursor:mint,batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
+  return Response.json({status:'batch_returned',batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
  },'token-investigation');
 }
