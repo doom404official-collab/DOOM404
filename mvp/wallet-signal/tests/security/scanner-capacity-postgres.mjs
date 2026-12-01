@@ -41,6 +41,8 @@ try{
  eq((await scalar(a,'select public.capacity_test_debit_v1($1,$2,$3,$4)',[randomUUID(),'rpc','alchemy',1])).status,'SERVER_CREDENTIAL_REQUIRED');eq(await scalar(a,'select public.capacity_test_finish_v1($1)',[randomUUID()]),false);
  for(const [token,candidate,run]of [[prodToken,sha,'900-1'],['X'.repeat(64),sha,'900-1'],[engToken,'b'.repeat(40),'900-1'],[engToken,sha,'901-1'],[engToken,null,null]])eq((await admitEng(randomUUID(),'7'.repeat(64),token,candidate,run)).status,'SERVER_AUTH_REQUIRED');
  eq((await admitProd(randomUUID(),'7'.repeat(64),engToken)).status,'SERVER_AUTH_REQUIRED');eq((await admitProd(randomUUID(),'7'.repeat(64),prodToken,'production')).status,'RELEASE_NOT_AUTHORIZED');
+ // Mirror the bounded intelligence route policy in the isolated capacity schema.
+ await admin.query(`insert into ${schema}.policy(route,rpc_limit,market_limit,other_limit,deadline_seconds,cache_seconds,worker) values('token-investigation',18,0,0,40,15,true) on conflict(route) do nothing`);
  // Historical workers share the existing token-investigation worker policy.
  const workerIds=[randomUUID(),randomUUID()];
  const workerAdmit=(c,id,i)=>scalar(c,'select public.capacity_test_admit_engineering_v1($1,$2,$3,$4,$5,$6,$7,$8,$9)',[String(i+70).padStart(64,'0'),String(i+80).padStart(64,'0'),'token-investigation',id,sha,'900-1',project,branch,engToken]);
