@@ -1,0 +1,105 @@
+name: Historical continuation trigger (disabled by default)
+on:
+  workflow_dispatch:
+    inputs:
+      qualify_one_tick:
+        description: 'Run exactly one test tick while recurring execution remains disabled'
+        type: boolean
+        required: true
+        default: false
+  schedule:
+    - cron: '*/5 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: scanner-historical-continuation-trigger
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '1') ||
+       (github.event_name == 'workflow_dispatch' && inputs.qualify_one_tick && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '0'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Invoke one authenticated bounded tick
+        env:
+          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          WORKER_TOKEN: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
+          PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+        shell: python
+        run: |
+          import json, os, sys, time, urllib.error, urllib.request
+          # Deliberately self-contained: no checkout or third-party code sees secrets.
+          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          expected = {
+              'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372',
+              'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY',
+              'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',
+              'X-Glitch-Branch': 'integration/glitch-app-main-20261118',
+          }
+          def stop(outcome):
+              print(outcome)
+              sys.exit(1)
+          if os.environ.get('TARGET') != target:
+              stop('CONFIGURATION_TARGET_MISMATCH')
+          worker, preview = os.environ.get('WORKER_TOKEN', ''), os.environ.get('PREVIEW_TOKEN', '')
+          if len(worker.encode()) < 43 or not preview or any(c in worker + preview for c in '\r\n'):
+              stop('CONFIGURATION_CREDENTIAL_UNAVAILABLE')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          deadline = time.monotonic() + 70
+          def request(method, headers, data=None):
+              remaining = deadline - time.monotonic()
+              if remaining <= 0:
+                  stop('INFRASTRUCTURE_DEADLINE')
+              req = urllib.request.Request(target, data=data, headers=headers, method=method)
+              try:
+                  response = opener.open(req, timeout=min(55, remaining))
+              except urllib.error.HTTPError as error:
+                  response = error
+              except Exception:
+                  stop('INFRASTRUCTURE_TRANSPORT_FAILURE_DISPATCH_UNCERTAIN')
+              with response:
+                  if 300 <= response.code < 400:
+                      stop('REDIRECT_REJECTED')
+                  if any(response.headers.get(key) != value for key, value in expected.items()):
+                      stop('RUNTIME_IDENTITY_MISMATCH')
+                  if 'application/json' not in response.headers.get('Content-Type', ''):
+                      stop('INFRASTRUCTURE_INVALID_CONTENT_TYPE')
+                  body = response.read(262145)
+                  if len(body) > 262144:
+                      stop('INFRASTRUCTURE_RESPONSE_LIMIT')
+                  try:
+                      payload = json.loads(body)
+                  except Exception:
+                      stop('INFRASTRUCTURE_INVALID_JSON')
+                  if not isinstance(payload, dict):
+                      stop('INFRASTRUCTURE_INVALID_SCHEMA')
+                  return response.code, payload
+          # Missing mint is rejected before admission/provider dispatch; check runtime
+          # identity before transmitting the historical worker credential.
+          status, body = request('GET', {'x-vercel-protection-bypass': preview})
+          if status != 400 or body.get('error') != 'INVALID_ADDRESS':
+              stop('PREFLIGHT_FAILED')
+          status, body = request('POST', {
+              'Content-Type': 'application/json',
+              'x-vercel-protection-bypass': preview,
+              'x-glitch-historical-worker-token': worker,
+          }, b'{}')
+          if status in (401, 403):
+              stop('AUTHENTICATION_OR_AUTHORIZATION_FAILED')
+          if status == 503:
+              stop('DISABLED_OR_INFRASTRUCTURE_FAILURE')
+          if status == 429:
+              stop('CAPACITY_OR_ADMISSION_DEFERRED_NO_RECOVERY')
+          if status == 200 and body.get('status') == 'idle':
+              print('IDLE_NO_RECOVERY')
+          elif status in (200, 202) and body.get('status') == 'batch_returned' and body.get('batchHttpStatus') == status:
+              print('BATCH_RETURNED_RECOVERY_NOT_YET_VERIFIED')
+          else:
+              stop('UNEXPECTED_WORKER_RESULT')
+          # A returned batch alone never certifies evidence/coverage progress.
