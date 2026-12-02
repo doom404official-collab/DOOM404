@@ -293,10 +293,13 @@
       "savedReportImmutability": "NOT VERIFIED",
       "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
       "nativeThroughputMetering": "NOT VERIFIED",
-      "scheduledExecution": "NOT VERIFIED; activation variable 1",
+      "scheduledExecution": "NOT VERIFIED; activation variable restored to 0 after newly exposed defect",
       "fullCohortFairness": "NOT VERIFIED",
       "originalCohort": "16 preserved; 12 eligible verified cursors",
-      "universal100TokenAndroidPerformance": "NOT VERIFIED freshly"
+      "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
+      "providerScopedCursorCycle": "FAIL hosted old runtime; generic correction passes focused checks, CI/hosted pending",
+      "fullReportAcceptance": "FAIL interrupted report b38c774f-868c-4700-8e22-71bd1e1547f0; Holder503 and quote rate limit",
+      "laterFailedDispatchAccounting": "NOT VERIFIED provider billing; 11 Alchemy attempts450 units and7 Helius attempts34 units preserved"
     }
   }
 }

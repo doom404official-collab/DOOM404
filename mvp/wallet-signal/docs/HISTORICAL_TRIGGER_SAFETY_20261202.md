@@ -1,5 +1,21 @@
 # Historical trigger safety checkpoint — 2 December 2026
 
+## Provider-switch defect and safe stop — 2 December, approximately 14:08 IST
+
+Recurring admission is back to `SCANNER_HISTORICAL_TRIGGER_ENABLED=0`, verified in authenticated GitHub settings after a newly exposed generic defect. No native scheduled event has yet been recorded. The bounded cohort option was submitted once from engineering source `156d67366ceccec69917eed00b70d0cf32b663d7`, but no new workflow run ID or scheduler movement was observed. It is NOT VERIFIED, not running/success by assertion. Do not blindly repeat an uncertain dispatch. Newly admitted cohort jobs require variable 1 and will now be ineligible.
+
+A normal hosted full report for the original cohort mint 59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump produced a preserved interrupted snapshot: report ID `b38c774f-868c-4700-8e22-71bd1e1547f0`, saved at 08:26:15.822Z; coverage15%, insufficient overall evidence; initial report6.15s and bounded pipeline8.64s. Holder and extended sample routes returned503; liquidity quote was rate limited. A single diagnostic Holder GET confirmed `provider_temporarily_unavailable`. This is a FAIL for completed full-report acceptance; timing alone is not a pass.
+
+During that report, failed primary indexed history restarted the address on the secondary index. The inner history collector correctly treated its cursor as provider specific, but outer `progressiveContinuation` hashed only address+opaque cursor. Repeating a string used by the other index incorrectly set cycle=true. This is a universal provider-scope defect, not a token-specific economic/scoring correction. The old cycle record remains unchanged and blocked; no attempt count, evidence or debit is reset to reopen it.
+
+Prepared correction versions cursor fingerprints with primary/secondary index identity, preserves legacy fingerprints separately, carries all cumulative counts and sticky cycle failures, retains conservative same-index legacy cycle detection at first upgrade, and does not label provider restarts as retrieval progress. Scoped same-provider repeats still stop immediately. Legacy cross-provider history cannot retrospectively be fully assigned to an index from one-way digests; no historical cycle flag is automatically cleared. Focused continuation/scheduler/authentication/admission suite:22 passed. Broader CI and hosted successor qualification remain pending.
+
+Post-reconciliation failed-report attempts are a distinct accounting phase: IDs7417–7434 include11 Alchemy logical attempts /450 conservative billing units and7 Helius attempts /34 units. Logs distinguish16 RPC HTTP attempts plus1 quote for the report and one diagnostic RPC. Alchemy native usage still5790 CU through08:32Z, so these later failed/uncertain attempts are NOT provider-confirmed billing. All debits retained. The earlier80 successful requests /3690 CU reconciliation remains valid only for its original phase.
+
+Browser CI inspection encountered `net::ERR_HTTP2_PROTOCOL_ERROR`. Reporting the resulting internal browser error page was refused by URL policy because its protocol was not http/https. That refused observation is not protected-preview access. No raw browser, alternate surface or indirect browser workaround was used to inspect the refused page. Supported connector operations remain available. Earlier Auto-review main-commit and build-setting rejections remain separately documented below.
+
+Production remains unchanged and NO-GO. A newly qualified application source is required before recurrence is reactivated. Current deployed source remains3a8190b, containing the old cursor scope. No successor is claimed qualified.
+
 ## Controlled cohort qualification preparation — 13:53 IST
 
 The native scheduled event has not appeared despite installed default-branch cron, workflow enabled state and activation variable 1. No cron success is claimed. GitHub documentation permits schedule delays/dropped jobs; this is not an established root cause. A reversible workflow disable/re-enable was observed in hosted GitHub UI with no active database leases. This qualifies the trigger stop control, not a full hosted application rollback.
