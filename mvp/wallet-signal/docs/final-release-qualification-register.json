@@ -388,6 +388,16 @@
         "eligible": 10,
         "production": "baseline deployment/source/aliases/protections independently matched"
       }
+    },
+    "hostedSupabaseSecurity20261202": {
+      "record": "HOSTED_SCHEDULER_SECURITY_QUALIFICATION_20261202.json",
+      "status": "PARTIAL PASS / PUBLIC FUNCTION DEPLOYMENT BLOCKED BY AUTO-REVIEW",
+      "qualificationSchema": "Installed; disabled; no Cron; no worker credentials",
+      "hostedDatabaseTests": "PASS one accepted/11 duplicate rejections; RLS/ACL; Vault encryption; native crypto; disable/preserve",
+      "rotationAndHostedEdge": "NOT VERIFIED / BLOCKED",
+      "providerBaselineMeaning": "max ID7464;7463rows; per-window units separately reconciled",
+      "sourceGateRace": "NOT VERIFIED on current7d runtime",
+      "productionPromotion": "UNAUTHORIZED"
     }
   }
 }

@@ -99,5 +99,18 @@ try{
  await c.query('update scanner_scheduler_private.control set active_attempt=null');check(await gate('github')===true);
  await c.query('update scanner_scheduler_private.control set enabled=false');check(await gate('github')===false);
  await c.query('set role '+name+'_untrusted');try{await gate('github');assert.fail('public gate allowed');}catch(e){check(e.code==='42501');}await c.query('reset role');
+ for(const role of ['anon','authenticated','service_role'])await c.query(`do $$begin if not exists(select 1 from pg_roles where rolname='${role}') then create role ${role};end if;end$$;`);
+ await c.query(`create function vault.create_secret(value text,secret_name text,description text) returns uuid language plpgsql as $$begin insert into vault.decrypted_secrets values(secret_name,value);return gen_random_uuid();end$$;`);
+ await c.query(fs.readFileSync(new URL('./hosted/qualification.sql',import.meta.url),'utf8'));
+ check((await rows("select public.scanner_scheduler_qualification_rpc_v1('key') as r"))[0].r.outcome==='DISABLED');
+ await c.query('update scanner_scheduler_qualification.control set enabled=true');
+ const qkey=(await rows("select public.scanner_scheduler_qualification_rpc_v1('key') as r"))[0].r;check(qkey.enc.length===64&&qkey.mac.length===64);
+ await c.query('set role anon');try{await rows("select public.scanner_scheduler_qualification_rpc_v1('key')");assert.fail('anon key read');}catch(e){check(e.code==='42501');}await c.query('reset role');
+ await c.query('set role service_role');check((await rows("select public.scanner_scheduler_qualification_rpc_v1('key') as r"))[0].r.enc===qkey.enc);await c.query('reset role');
+ const qi=crypto.randomUUID(),qo=crypto.randomUUID();await c.query("insert into scanner_scheduler_qualification.tickets(id,owner,revision,expires_at) values($1,$2,1,clock_timestamp()+interval '60seconds')",[qi,qo]);
+ check((await rows("select public.scanner_scheduler_qualification_rpc_v1('accept',$1,$2) as r",[qi,qo]))[0].r.allowed===true);
+ check((await rows("select public.scanner_scheduler_qualification_rpc_v1('accept',$1,$2) as r",[qi,qo]))[0].r.allowed===false);
+ await c.query('update scanner_scheduler_qualification.control set enabled=false');check((await rows("select public.scanner_scheduler_qualification_rpc_v1('accept',$1,$2) as r",[qi,qo]))[0].r.outcome==='DISABLED');
+ check((await rows('select count(*)::int n from scanner_scheduler_qualification.tickets'))[0].n===1);
  console.log(JSON.stringify({status:'PASS',checks,concurrentClaimants:12,postgres:(await rows('show server_version'))[0].server_version,hosted:false,schedulerExtensionsInstalled:false,isolatedPgcryptoInstalled:true,realProviderCalls:0,simulatedTargetRequests:providerCalls}));
 }finally{await c.end();await root.query(`drop database ${name}`);await root.end();}

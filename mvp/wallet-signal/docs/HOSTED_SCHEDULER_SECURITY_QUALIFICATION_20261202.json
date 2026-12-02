@@ -1,0 +1,133 @@
+{
+  "baselineCommit": "e786031c7bb5a20344d13b1cacfb2d1c00ad54b7",
+  "preservedExactSourceCI": 46929245080,
+  "preQualificationIntegrity": {
+    "capturedAt": "2026-12-02T17:19:58.314053Z",
+    "evidence": [
+      {
+        "name": "scanner_account_evidence",
+        "rows": 28,
+        "fingerprint": "c5455ef6ea3aeb0474f89327d58aafdf"
+      },
+      {
+        "name": "scanner_creator_evidence",
+        "rows": 2415,
+        "fingerprint": "baea94bab1b0d1f1ca0feb30479a17e0"
+      },
+      {
+        "name": "scanner_token_fact_evidence",
+        "rows": 268,
+        "fingerprint": "0a259fc58b4de848753be2dcdbe2fa70"
+      },
+      {
+        "name": "scanner_token_investigations",
+        "rows": 123,
+        "fingerprint": "eeb30e9c6900a85dc5a84951fd7f4a77"
+      },
+      {
+        "name": "scanner_qualification_observations",
+        "rows": 651,
+        "fingerprint": "35e82952e4d34896c357c6ff3561003a"
+      },
+      {
+        "name": "scanner_qualification_references",
+        "rows": 104,
+        "fingerprint": "c8f40564d3c661c46017ff99ef2dd5c9"
+      }
+    ],
+    "debitRows": 7463,
+    "maxDebitId": 7464,
+    "debitFingerprint": "c093cd2bb2ab8118f3241adb57c8132a"
+  },
+  "accountingMeaning": {
+    "maxDebitId": "Database-generated identity high-water mark; not consumption, capacity, request count or billable usage",
+    "rowCount": 7463,
+    "logicalCalls": 7463,
+    "byWindow": [
+      {
+        "provider": "helius",
+        "window": "40147294-775d-45cc-bbb9-19c125a4fbbb",
+        "rows": 1309,
+        "logicalCalls": 1309,
+        "billingUnits": 5449,
+        "throughputUnits": 1309
+      },
+      {
+        "provider": "alchemy",
+        "window": "7e276c79-acdc-4807-ba25-a70584ad6759",
+        "rows": 6038,
+        "logicalCalls": 6038,
+        "billingUnits": 233290,
+        "throughputUnits": 225290
+      },
+      {
+        "provider": "alchemy",
+        "window": "de7b3d33-a397-414e-b240-972d7a43cd7d",
+        "rows": 116,
+        "logicalCalls": 116,
+        "billingUnits": 5240,
+        "throughputUnits": 5220
+      }
+    ],
+    "nativeUsage": "Not inferred from debit reservations; Alchemy710CU uncertainty and Helius1credit residual preserved"
+  },
+  "hostedQualification": {
+    "migration": "20261202172316_scanner_scheduler_hosted_security_qualification.sql",
+    "installed": true,
+    "qualificationOnly": true,
+    "cronInstalled": false,
+    "edgeFunctions": 0,
+    "workerCredentialsCopied": false,
+    "previewCredentialsCopied": false,
+    "newSealKey": "One qualification-only Vault key generated internally; values never retrieved",
+    "atRestEncrypted": true,
+    "anonAuthenticatedRpcAccess": false,
+    "privateTablesRls": true,
+    "concurrentAcceptRequests": 12,
+    "accepted": 1,
+    "duplicatesRejected": 11,
+    "nativeCryptoRoundtrip": true,
+    "tamperedMacDiffers": true,
+    "rollback": {
+      "disabled": true,
+      "keyResponse": "DISABLED",
+      "ticketsPreserved": 1,
+      "acceptedTicketsPreserved": 1,
+      "maxDebit": 7464
+    },
+    "interruptedRotationCheck": "Exec runtime replaced before result; read-back showed revision1 and unchanged original ticket. Rotation not claimed or retried.",
+    "rotation": "NOT VERIFIED",
+    "expiredTicketThroughHostedEdge": "BLOCKED",
+    "hostedTlsRedirectChecks": "BLOCKED",
+    "sourceExclusionOnCurrentWorker": "NOT VERIFIED; existing7d preview lacks new common gate"
+  },
+  "autoReviewRejection": {
+    "operation": "deploy_edge_function",
+    "project": "acwmtobcbpkjfqiatyke",
+    "name": "doom404-historical-relay-qualification",
+    "verify_jwt": false,
+    "reason": "Persistent publicly reachable Edge Function with JWT verification disabled and service-role credentials internally available requires specific owner approval",
+    "bypassAttempted": false,
+    "endpointCreated": false,
+    "sourceFiles": [
+      {
+        "path": "hosted/index.mjs",
+        "sha256": "97d5f7ce39ea0bc92da981d90469b1a1beb520c603016c575d53d31e77e95b47"
+      },
+      {
+        "path": "envelope.mjs",
+        "sha256": "d7e57b9c358b00a2add530eb6925f28277e7dde89720c8b7ddc35fce68467d1d"
+      },
+      {
+        "path": "relay.mjs",
+        "sha256": "174eb03325603e96e5bdc24a3e9e1d9795bcce817139bff314b1beadb998836d"
+      }
+    ]
+  },
+  "newLocalChecks": {
+    "handler": 9,
+    "postgres": 74,
+    "prior66": "Preserved; no hosted worker qualification inferred"
+  },
+  "productionPromotion": "UNAUTHORIZED"
+}
