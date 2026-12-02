@@ -1,0 +1,2771 @@
+{
+  "capturedAt": "2026-12-02T13:44:34Z",
+  "originalDenominator": 16,
+  "distinctWorkerAttempted": 5,
+  "totalAttempts": 8,
+  "currentEligible": 10,
+  "actualScheduledExecutions": 0,
+  "controlledRunPreserved": 46878817593,
+  "negativeRunPreserved": 46879300213,
+  "noDebitsAfter": 7464,
+  "noActiveLeases": true,
+  "records": [
+    {
+      "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T14:54:41.128Z",
+        "eventCount": 0,
+        "observationHash": "c9f1b7dbac77b53572ced4555a0b577d",
+        "creator": "82PFx9xhQWKEW5fKAuSvopmCt2TjuSxQPMC1sYexqfDU",
+        "history": {
+          "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+          "creator": "82PFx9xhQWKEW5fKAuSvopmCt2TjuSxQPMC1sYexqfDU",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v28",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "AUVJGuWruugojggjcH2MeSxx8qhk8NBWZYn1di68bwHu",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "walletDiscovery": {
+            "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+            "scope": "Historical account associations and matching finalized receipts only; economic classification and current ownership require separate verification.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "82PFx9xhQWKEW5fKAuSvopmCt2TjuSxQPMC1sYexqfDU",
+            "version": 1,
+            "exhausted": true,
+            "assessedAt": "2026-11-30T14:54:42.924Z",
+            "associations": [],
+            "cursorHashes": [],
+            "recoveryReason": "no_recovered_events",
+            "historyComplete": false,
+            "paginationToken": null,
+            "retrievedReceipts": 6,
+            "observedDifferenceRaw": "0",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [
+            "AUVJGuWruugojggjcH2MeSxx8qhk8NBWZYn1di68bwHu"
+          ],
+          "accountAssociations": [],
+          "lastWindowAssessedAt": "2026-11-30T14:54:42.434Z",
+          "addressWindowExhausted": true
+        }
+      },
+      "current": {
+        "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+        "status": "complete",
+        "updated_at": "2026-12-02 07:32:04.451794+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 1,
+        "last_attempt_at": "2026-12-02 07:31:58.874067+00",
+        "historical_checkpoint": {
+          "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+          "creator": "82PFx9xhQWKEW5fKAuSvopmCt2TjuSxQPMC1sYexqfDU",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "AUVJGuWruugojggjcH2MeSxx8qhk8NBWZYn1di68bwHu",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "walletDiscovery": {
+            "mint": "2694rWhz3ZGP41Q5HTKASuLXK9grbsiCK7FaY7ZfLoat",
+            "scope": "Historical account associations and matching finalized receipts only; economic classification and current ownership require separate verification.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "82PFx9xhQWKEW5fKAuSvopmCt2TjuSxQPMC1sYexqfDU",
+            "version": 1,
+            "exhausted": true,
+            "assessedAt": "2026-12-02T07:32:02.983Z",
+            "associations": [],
+            "cursorHashes": [],
+            "recoveryReason": "no_recovered_events",
+            "historyComplete": false,
+            "paginationToken": null,
+            "retrievedReceipts": 6,
+            "observedDifferenceRaw": "0",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [
+            "AUVJGuWruugojggjcH2MeSxx8qhk8NBWZYn1di68bwHu"
+          ],
+          "accountAssociations": [],
+          "lastWindowAssessedAt": "2026-12-02T07:32:01.028Z",
+          "addressWindowExhausted": true
+        },
+        "continuation": {
+          "cycle": false,
+          "cursor": null,
+          "passes": 1,
+          "stalls": 0,
+          "visited": [],
+          "retrievalAdvanced": false,
+          "economicEvidenceProgress": "unverified"
+        },
+        "execution": {
+          "failures": [],
+          "requests": 13,
+          "attempted": [
+            "getTransaction",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 2,
+          "transactionsChecked": 7,
+          "holderWalletsInvestigated": 1
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "0e3fefd32c30bdc7b19b2a132b7b533d"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-29T12:34:56.264Z",
+        "eventCount": 0,
+        "observationHash": "d346bda892db20ef6dd5b7cadd3e20d7",
+        "creator": "5pZph7WVu66medeMT4Rq6eCPZmNBFkLEYACXjnZTpdwc",
+        "history": {
+          "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+          "creator": "5pZph7WVu66medeMT4Rq6eCPZmNBFkLEYACXjnZTpdwc",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v23",
+          "cursorHistory": [
+            "fef143833f766f637fddf626164f401d238ba1d014e688feee83fc5acc3fe68a",
+            "dd9a097898af7740496e932bed8b3b4f1a023ccee889be06467483ecf5f720cf"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "CigHjLZhbDpnQaesXzD53MTG3KsRstbEsoyX3FQQSxML",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "473687707:122",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+              "slot": 473687707,
+              "owner": "5pZph7WVu66medeMT4Rq6eCPZmNBFkLEYACXjnZTpdwc",
+              "source": "finalized_token_balance",
+              "address": "CigHjLZhbDpnQaesXzD53MTG3KsRstbEsoyX3FQQSxML",
+              "signature": "2ih5US51Bg2qLKJprqqHuv25JergcWjT7QZieXWeHwmMSDG8Nxe2kWAj3Ufs5iHpAwDmKWNHPadXXL3ycMsWciZ1",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-29T12:34:59.722Z",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+        "status": "complete",
+        "updated_at": "2026-12-02 07:47:31.426587+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 1,
+        "last_attempt_at": "2026-12-02 07:47:24.738964+00",
+        "historical_checkpoint": {
+          "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+          "creator": "5pZph7WVu66medeMT4Rq6eCPZmNBFkLEYACXjnZTpdwc",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "fef143833f766f637fddf626164f401d238ba1d014e688feee83fc5acc3fe68a",
+            "dd9a097898af7740496e932bed8b3b4f1a023ccee889be06467483ecf5f720cf"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "CigHjLZhbDpnQaesXzD53MTG3KsRstbEsoyX3FQQSxML",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "473687707:122",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+              "slot": 473687707,
+              "owner": "5pZph7WVu66medeMT4Rq6eCPZmNBFkLEYACXjnZTpdwc",
+              "source": "finalized_token_balance",
+              "address": "CigHjLZhbDpnQaesXzD53MTG3KsRstbEsoyX3FQQSxML",
+              "signature": "2ih5US51Bg2qLKJprqqHuv25JergcWjT7QZieXWeHwmMSDG8Nxe2kWAj3Ufs5iHpAwDmKWNHPadXXL3ycMsWciZ1",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-12-02T07:47:28.550Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": {
+          "cycle": false,
+          "cursor": "0a16ae2331fd631d3a3c993897308ce66d70fd50316beda6d227edd7790db199",
+          "passes": 1,
+          "stalls": 1,
+          "visited": [
+            "0a16ae2331fd631d3a3c993897308ce66d70fd50316beda6d227edd7790db199"
+          ],
+          "retrievalAdvanced": false,
+          "economicEvidenceProgress": "unverified"
+        },
+        "execution": {
+          "failures": [],
+          "requests": 18,
+          "attempted": [
+            "getTransaction",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getMultipleAccounts"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 44,
+          "holderWalletsInvestigated": 2
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "f9254b5f155a973a5f5ffa729b0a6855"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T11:08:44.671Z",
+        "eventCount": 0,
+        "observationHash": "fd85b4c5e62d7fd85706a58e7bc92b11",
+        "creator": "7x6AHogMm2SYoYmJwiRm691ro3eWTQoVz4taHK6Q19AR",
+        "history": {
+          "mint": "59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump",
+          "creator": "7x6AHogMm2SYoYmJwiRm691ro3eWTQoVz4taHK6Q19AR",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "7pSEDCA7bS77cnvwt9Zt3v3xUSUfH1z4CpycJ2wbcLyt",
+          "historyComplete": false,
+          "paginationToken": "474474586:150",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump",
+        "status": "complete",
+        "updated_at": "2026-12-02 08:26:14.81365+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 4,
+        "last_attempt_at": "2026-12-02 08:26:12.607295+00",
+        "historical_checkpoint": {
+          "mint": "59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump",
+          "creator": "7x6AHogMm2SYoYmJwiRm691ro3eWTQoVz4taHK6Q19AR",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "82225540dc9109dd3d1355f2200d71b792702fccb635c4cff1df1b4c9aec2778",
+            "ad25f2c512bd89cbcad8c179b6e106cf6beea1b43378f6920c026f615585f608"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "7pSEDCA7bS77cnvwt9Zt3v3xUSUfH1z4CpycJ2wbcLyt",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "secondary",
+          "paginationToken": "474474589:170",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump",
+              "slot": 474474589,
+              "owner": "7x6AHogMm2SYoYmJwiRm691ro3eWTQoVz4taHK6Q19AR",
+              "source": "finalized_token_balance",
+              "address": "7pSEDCA7bS77cnvwt9Zt3v3xUSUfH1z4CpycJ2wbcLyt",
+              "signature": "48bKyxVD5gNTexEQZFQNHPyaiTyMjfQeeJyUaEHhbxBgybABB8XmfCZMmBXX3jcXkjJT8rFANMhoYpnuv9XYD9Dc",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-12-02T08:26:14.377Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": {
+          "cycle": true,
+          "cursor": "876aed2d1f67b4be826af1be34f7e3665b7d61c805bab5506d96bf0c4058f9e1",
+          "passes": 4,
+          "stalls": 0,
+          "visited": [
+            "08be11ca09020a5422e72281f64e0ed3266c44525b141eaccdbbd97028cf0acf",
+            "876aed2d1f67b4be826af1be34f7e3665b7d61c805bab5506d96bf0c4058f9e1",
+            "9d13904878ee687046dc9eeaa703a31ab7d77497a501c62c2ac203356628af73",
+            "5d119d8580562d5c1e333767730c45abf891e5d5b07ab9b0f673d4a56b583925"
+          ],
+          "retrievalAdvanced": false,
+          "economicEvidenceProgress": "unverified"
+        },
+        "execution": {
+          "failures": [
+            {
+              "phase": "largest_accounts",
+              "reason": "eligible_snapshot_or_recent_history_unavailable",
+              "producer": "holder_relationships",
+              "failureCode": "PROVIDER_TEMPORARILY_UNAVAILABLE"
+            }
+          ],
+          "requests": 8,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_pass_completed_with_gaps",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 39,
+          "holderWalletsInvestigated": 0
+        },
+        "event_count": 1,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "dc418a351b66a66b5603f4bd865f3df0"
+      },
+      "economicEventCountDelta": 1,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "8i2ssMZBaS3HShu5hoDEV4tVLf5RGXeNJnK3LNTHTH9e",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T11:12:57.960Z",
+        "eventCount": 0,
+        "observationHash": "e8b2f51211487bcd62c9e0dfe2b2d15d",
+        "creator": "4aaB432CugkvFrAKgxtkNpUkPoThhiCh9uyR3XHuj7ew",
+        "history": {
+          "mint": "8i2ssMZBaS3HShu5hoDEV4tVLf5RGXeNJnK3LNTHTH9e",
+          "creator": "4aaB432CugkvFrAKgxtkNpUkPoThhiCh9uyR3XHuj7ew",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "Fin3kUyNnM1E7LBMRWpFewVJsYkK5zHXDGCZrCWk3dbj",
+          "historyComplete": false,
+          "paginationToken": "474894225:162",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "8i2ssMZBaS3HShu5hoDEV4tVLf5RGXeNJnK3LNTHTH9e",
+        "status": "complete",
+        "updated_at": "2026-12-02 09:16:03.847859+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 1,
+        "last_attempt_at": "2026-12-02 09:16:01.672274+00",
+        "historical_checkpoint": {
+          "mint": "8i2ssMZBaS3HShu5hoDEV4tVLf5RGXeNJnK3LNTHTH9e",
+          "creator": "4aaB432CugkvFrAKgxtkNpUkPoThhiCh9uyR3XHuj7ew",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "a2c5847e1be3909b665bc951b74c3e5338eac759784bf463ab13a3ffe1df5c70",
+            "9dc02a9e41df3314600433f18148efe12c8bfd10d0215eb7e7957cd8ada2cf10"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "Fin3kUyNnM1E7LBMRWpFewVJsYkK5zHXDGCZrCWk3dbj",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "secondary",
+          "paginationToken": "474992911:274",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "8i2ssMZBaS3HShu5hoDEV4tVLf5RGXeNJnK3LNTHTH9e",
+              "slot": 474992911,
+              "owner": "4aaB432CugkvFrAKgxtkNpUkPoThhiCh9uyR3XHuj7ew",
+              "source": "finalized_token_balance",
+              "address": "Fin3kUyNnM1E7LBMRWpFewVJsYkK5zHXDGCZrCWk3dbj",
+              "signature": "ZoPJLusLTM95xMEM3Hn8bo9h3nQMtqBfA1DTZdhvaXyMEG8rF9S5HY5BKkuEkcYNnEzLcgSbZr7627tbQ7QpCF1",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-12-02T09:16:03.307Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": {
+          "cycle": false,
+          "cursor": "9af400398988b42a5e7ffca93178dfc6fc8bc03bc97a45aa9bbb611cfb645907",
+          "passes": 1,
+          "stalls": 1,
+          "visited": [
+            "810aa0fe2dddcc4434afec0ae5136a2bf69226dfe884b67a72333fd41716671b",
+            "9af400398988b42a5e7ffca93178dfc6fc8bc03bc97a45aa9bbb611cfb645907"
+          ],
+          "cursorVersion": 2,
+          "legacyVisited": [],
+          "providerChanged": true,
+          "retrievalAdvanced": false,
+          "economicEvidenceProgress": "unverified"
+        },
+        "execution": {
+          "failures": [
+            {
+              "phase": "largest_accounts",
+              "reason": "eligible_snapshot_or_recent_history_unavailable",
+              "producer": "holder_relationships",
+              "failureCode": "PROVIDER_TEMPORARILY_UNAVAILABLE"
+            }
+          ],
+          "requests": 10,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_pass_completed_with_gaps",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 29,
+          "holderWalletsInvestigated": 0
+        },
+        "event_count": 2,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "22df83c0054132c995992348e3b01c65"
+      },
+      "economicEventCountDelta": 2,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T11:08:00.731Z",
+        "eventCount": 1,
+        "observationHash": "9cdb7fb49d3dc6aa5b8aae8b966000e6",
+        "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+        "history": {
+          "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+          "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [
+            "dcdc0abf05ed03ca504fabefbc94289d5cf3ae9f6df4cdcbd7633f77a8603140"
+          ],
+          "pagesAssessed": 2,
+          "targetAddress": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+          "historyComplete": false,
+          "paginationToken": "474484395:27",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+        "status": "complete",
+        "updated_at": "2026-12-02 12:12:59.609705+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 1,
+        "last_attempt_at": "2026-12-02 12:12:52.991531+00",
+        "historical_checkpoint": {
+          "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+          "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "dcdc0abf05ed03ca504fabefbc94289d5cf3ae9f6df4cdcbd7633f77a8603140",
+            "35c98b07cccaa86d9469b6244e685c9c31e712ed62ed6f079050b040882975a8"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "completedTargets": [
+            "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+              "slot": 476564204,
+              "owner": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+              "source": "finalized_owner_inventory",
+              "address": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+              "signature": "",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-12-02T12:12:57.159Z",
+          "addressWindowExhausted": true,
+          "obsoleteProofSupersessions": [
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v29",
+              "oldProofSha256": "a90045fd9f7cfa3662bfe4aeb5b36f62d9c048b54e1d4d52bc513eb2731def78",
+              "freshReceiptSha256": "6cc005ab4ffd15ff0f67691d39fbd57ff08c2f2748c488dba9adaf6d74e077e7",
+              "oldCompactAssertion": {
+                "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+                "type": "PURCHASE",
+                "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+                "amountRaw": "426004962756358",
+                "signature": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D",
+                "timestamp": 1795768098,
+                "instructionIndex": 4,
+                "settlementVerified": true,
+                "instructionVerified": true,
+                "bothWalletsAttributed": false,
+                "innerInstructionIndex": 1
+              },
+              "instructionIdentifier": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D:4:1"
+            }
+          ]
+        },
+        "continuation": {
+          "cycle": false,
+          "cursor": null,
+          "passes": 1,
+          "stalls": 0,
+          "visited": [
+            "de5d80f208a9054afe10a3534534e419ee0a74d5a00eddf2eae62bd3acc392ad"
+          ],
+          "cursorVersion": 2,
+          "legacyVisited": [],
+          "providerChanged": false,
+          "retrievalAdvanced": false,
+          "economicEvidenceProgress": "unverified"
+        },
+        "execution": {
+          "failures": [],
+          "requests": 17,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 30,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 11,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "b9e7af323898db5d0ca7ccaee824e692"
+      },
+      "economicEventCountDelta": 10,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T03:52:08.399Z",
+        "eventCount": 42,
+        "observationHash": "3fb7df1eb51a3f73e646959f18ec8070",
+        "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+        "history": {
+          "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+          "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v24",
+          "cursorHistory": [
+            "b7b00c2f872583586e99036fee241ee6bb695966c754eddb3b3c37119355639d",
+            "d21384133ce75ef782c3f260819466530bcfe660244f52f8ba95137319046add",
+            "ea1a4347f4819f5af6f797e8c627a077c8f478e3e8fc388e60e388382995029d",
+            "c3dca3d65c4f1b21ae1a34dcc7ce31a5a24388cb642c4a84b9d2cf43be962c69",
+            "423226086de05144f19f64f59e9443f1ff668ba8074c00ea179a5870e7888644",
+            "4024fac0eb5fdbece015896dfcf45777fcf912d6b7c7968b10b12314f7d5ba18",
+            "7a7a97aea0cde740b9cbf9c4f136952776bf6ad7026ced74e1d565c4bb5b7ce2",
+            "4422ea030da35aa190cdc2d779f65fcdd2378a4180213a39643b616eabcf6613"
+          ],
+          "pagesAssessed": 9,
+          "targetAddress": "E1pSP2NaMpEvof3vPoYJtPaxE5nANPvFcfKXpt6HfPsb",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "secondary",
+          "paginationToken": "448939723:1247",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+              "slot": 448939723,
+              "owner": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+              "source": "finalized_token_balance",
+              "address": "E1pSP2NaMpEvof3vPoYJtPaxE5nANPvFcfKXpt6HfPsb",
+              "signature": "5mBwwEzZ3Mc8sPiaezurRvThyfJM7Bxxas1tWtfgJ53iLUS8oF9VaReT4r8zUPmDQus499PFEEjhuWgjonx6KELg",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T03:52:09.616Z",
+          "addressWindowExhausted": false,
+          "obsoleteProofSupersessions": [
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "18053bed5ae7f48d7396739f61d113c1b6722624cccc4a94087033a8df04fc56",
+              "freshReceiptSha256": "46222d46f6f946765874b54eee7f01cb5a76924b0f886000fcbe2bc34dd935d6",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "PURCHASE",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "15664233491746",
+                "signature": "KMoj9pQq8XncaZPHQ5bTNZPDgQwfCBgdihVkxc5Y27fh7iGYwMbti2Mcscprhia1NBJauBbEvs5DE8ooWKWg6bs",
+                "timestamp": 1789500020,
+                "instructionIndex": 5,
+                "settlementVerified": true,
+                "instructionVerified": true,
+                "bothWalletsAttributed": false,
+                "innerInstructionIndex": 2
+              },
+              "instructionIdentifier": "KMoj9pQq8XncaZPHQ5bTNZPDgQwfCBgdihVkxc5Y27fh7iGYwMbti2Mcscprhia1NBJauBbEvs5DE8ooWKWg6bs:5:2"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "5bc0bdebf900d6f10ae219d72853c26b093e6b7a9a32285641f68c66db135b7f",
+              "freshReceiptSha256": "5cd72da037f66d77d8e1b2897d15ed5d93f1ed89f1e8213655f3ff56c2f44210",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1373465652",
+                "signature": "2717moCXLXKYsj9J6UTT5GN3vRka5PmY8Fi28dNVNgCdhKeWDfsqXfZHNXjEmxUmREwHFTkdVDDAV1tqqNKppGEn",
+                "timestamp": 1795792037,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2717moCXLXKYsj9J6UTT5GN3vRka5PmY8Fi28dNVNgCdhKeWDfsqXfZHNXjEmxUmREwHFTkdVDDAV1tqqNKppGEn:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "aef0761b888f67d85ffa7a9fa356efe2f8aa04fb59f8c35a17275f0554e3a7ee",
+              "freshReceiptSha256": "e8c036ab8872283cf0cbb0ede6c1045615d99b24b4b116dd9748fbca0bb6355b",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3798958524",
+                "signature": "24oRFSLcM5oz7Kec1iWECcRDb76FBiCmk1jxiFN8Jw23eyHALtXVepUP4fDpuvZMYs5gd2qvdqapDHuumt5sKu3S",
+                "timestamp": 1795854122,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "24oRFSLcM5oz7Kec1iWECcRDb76FBiCmk1jxiFN8Jw23eyHALtXVepUP4fDpuvZMYs5gd2qvdqapDHuumt5sKu3S:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "8a06889ab0e518c181a1e0a16192e747ce2c2b741beba82e9274d4345debd31d",
+              "freshReceiptSha256": "0ba06a28432ff8303bd11e4c38650ef9c3c6fdbcacdc3608a03cb048f86bb062",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3551218976",
+                "signature": "2NbEc6jzYt2TyZWQaa8pi12XdfZG96RN74zcYG9wWzQEot61TxFkaMzHKVWXRbs9i7H9cHB7fwf5TsneNAJc3ADe",
+                "timestamp": 1795782114,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2NbEc6jzYt2TyZWQaa8pi12XdfZG96RN74zcYG9wWzQEot61TxFkaMzHKVWXRbs9i7H9cHB7fwf5TsneNAJc3ADe:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "c6591e2f7cf4329721e30bb530a8133b41cbac2cceb14f013985247b855a507c",
+              "freshReceiptSha256": "debde1d479353948380fcd9d9d25c2999eab91f709974cd628d724d377ae6f26",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1411573814",
+                "signature": "29ErH6cBJRxvMbEro6pWLBoqYArZtNSAQD5vFsnDKJjwNJdhqSeWjbXNxge1Q8MSUgF8DCJFbutRWfgA5ndD7oPV",
+                "timestamp": 1795799243,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "29ErH6cBJRxvMbEro6pWLBoqYArZtNSAQD5vFsnDKJjwNJdhqSeWjbXNxge1Q8MSUgF8DCJFbutRWfgA5ndD7oPV:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "fb30c5f1ff5454e4b053194cb90b2eae917bdc84c1d4694a9e6c6b6ae35990d9",
+              "freshReceiptSha256": "979c962d516d21ff80fd9262468f1620726eab128d82d52cc3f177c841aaea80",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3443219186",
+                "signature": "2qoUgK5TTtRJAuZGhwsvNwH72wYmNV54GVVJyEfz9ojsg64mZJCBVcDPx7CTjWemsus4kL2pqwF8U4kgFQkvztR",
+                "timestamp": 1795792005,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2qoUgK5TTtRJAuZGhwsvNwH72wYmNV54GVVJyEfz9ojsg64mZJCBVcDPx7CTjWemsus4kL2pqwF8U4kgFQkvztR:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "d466e0fc510cf083861f4e6afab4918d201bf1d44b9880ac5922bf37146d6636",
+              "freshReceiptSha256": "180c6cc623769bd84f781db33cd1c9e2bf2d7a8fc2389ac71ed32351083b6930",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1462564633",
+                "signature": "2ovZrBHZS5KhfP6TLRQbTLC9rZCYps97g95j8oBJ21FPzbbFK61Kc7BzLDVUuczQjYd1ca3DDGkDp1xZqR6GTPu2",
+                "timestamp": 1795840637,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2ovZrBHZS5KhfP6TLRQbTLC9rZCYps97g95j8oBJ21FPzbbFK61Kc7BzLDVUuczQjYd1ca3DDGkDp1xZqR6GTPu2:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "8b2999bbf737ca8b0d8855595a8dc78622f03d57faf44cb69423423e8d94359a",
+              "freshReceiptSha256": "bb80a6362481fbd3bda8a225b7f8ce371c377e510ce22128c69e2e268cfa6d3b",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3551863917",
+                "signature": "2wgJ7UuyxSzcfiyuyVJuQkurjPjxpWYT4hA96NfZjzDxMYbSorqGk3tAN2ySRrkXXZeLb1s9KeZMDmZRY2dt3drS",
+                "timestamp": 1795799211,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2wgJ7UuyxSzcfiyuyVJuQkurjPjxpWYT4hA96NfZjzDxMYbSorqGk3tAN2ySRrkXXZeLb1s9KeZMDmZRY2dt3drS:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "c9b26beb5525a74df2787b664255b985847fe9d4421f96f18ffb2e841bad2413",
+              "freshReceiptSha256": "6a6a38a23695df7820ade0af97bd52bddd442afad9ebe1468f1b13a7baf8e76e",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3368062493",
+                "signature": "36YBcsxCHEQYzrStSnWrGwnKHQFESAXGdvYxsQ6ryzgncthgWxXD4sTrdApisegbKF1TYU6naiARDsoWmqkFYssE",
+                "timestamp": 1795840605,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "36YBcsxCHEQYzrStSnWrGwnKHQFESAXGdvYxsQ6ryzgncthgWxXD4sTrdApisegbKF1TYU6naiARDsoWmqkFYssE:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "949ef9240ceef2452765fc953bbf0feb2d9d28f97c5eb63229c441bdb608d1d9",
+              "freshReceiptSha256": "e04131553ac66f45351b002c3650b8910508ec8605baf8b2edb72c92479e9255",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3526318179",
+                "signature": "397TtCR72yS6DbEkAJNCQHXrCpktzenzwbo8Kiy7LVWJHA2WUoaLKNQweTdNq1KXbDbPCEKyERhrkgzmfShDHoPP",
+                "timestamp": 1795802816,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "397TtCR72yS6DbEkAJNCQHXrCpktzenzwbo8Kiy7LVWJHA2WUoaLKNQweTdNq1KXbDbPCEKyERhrkgzmfShDHoPP:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "eca12047573bee5140f8ec93b017a4539b41d1aa576fb5fb4d909ddfedd7f159",
+              "freshReceiptSha256": "757b2e1d364454ce9f7baf9c17523d4affa1df0f308690452e2bb1882743a7cd",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "780167937",
+                "signature": "39DLf87rguXQPbJdC5oJxHitFpCM9ptjcrjKRSydUKTozsYKD1DBzczmF1CUPTywJZEaQR35CqxKJs8DrsapatKN",
+                "timestamp": 1795845142,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "39DLf87rguXQPbJdC5oJxHitFpCM9ptjcrjKRSydUKTozsYKD1DBzczmF1CUPTywJZEaQR35CqxKJs8DrsapatKN:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "d75b939ee26686efc0e1db6712239d7384857bf289b72aac8b2203fade0ad8bc",
+              "freshReceiptSha256": "7686e023c42a6d5faf707ef2ab1d034ae7f65abdd88e52bb0f962660651bcf08",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1414086306",
+                "signature": "3GmUejB9HqNNQShDxqdC9ZKDAF1ttkyaNUNDN5fTUMoDybTgbXCthzmiZNftb683YVRGBukuD9YRBST4k37CtxSv",
+                "timestamp": 1795782146,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3GmUejB9HqNNQShDxqdC9ZKDAF1ttkyaNUNDN5fTUMoDybTgbXCthzmiZNftb683YVRGBukuD9YRBST4k37CtxSv:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "dff4ad314d25d67cd795a2f484d10a9f51865eb7875f58d5c3667f591426ef30",
+              "freshReceiptSha256": "32e5ba9e9045ea96ee1b7ee126cbb1b3edec6531fff43499e44950777ea01086",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1402729896",
+                "signature": "3MgyW5BghMwCDCcBM7msQ9dGuTdGqY2eQohbcn6sR8aXz8tu1sPtR8Y6YLkdmTGGLys5CaecjD5uvuszaVszkVPF",
+                "timestamp": 1795802848,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3MgyW5BghMwCDCcBM7msQ9dGuTdGqY2eQohbcn6sR8aXz8tu1sPtR8Y6YLkdmTGGLys5CaecjD5uvuszaVszkVPF:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "32129dd55dde95c633bf7c97da89b71824dcaf4167d828461a29a953f8f7b821",
+              "freshReceiptSha256": "956cad3cd01a213ed8c04dc487207f177e09a127def62cf37b1947c1ad2c8adc",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3571525604",
+                "signature": "3pBGcQyMuC6a2uj3N1oBEg3rTS1sxA4Dmka3BKdEVq2BXxEU4WwqA7Txt7jYkUp8kyxua5JGX9RcRv3k4JqqB37R",
+                "timestamp": 1795771310,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3pBGcQyMuC6a2uj3N1oBEg3rTS1sxA4Dmka3BKdEVq2BXxEU4WwqA7Txt7jYkUp8kyxua5JGX9RcRv3k4JqqB37R:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "3730c3893be85da83aef6cd40675399b60c8e151a174f4fa211034873d98aeb7",
+              "freshReceiptSha256": "f72f841b262c12daf26d0317fc322d8b8545e2b50d8c601ac4098e6e7f163d45",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1384783448",
+                "signature": "3RAq6n9NRs8Gqig3jerLxUJkyqKYx9r57qY4QaF8uE7YTehLoUoox8y9dpCE7RkL9skdRVhx4xFRFuoDAMNhnJa7",
+                "timestamp": 1795770439,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3RAq6n9NRs8Gqig3jerLxUJkyqKYx9r57qY4QaF8uE7YTehLoUoox8y9dpCE7RkL9skdRVhx4xFRFuoDAMNhnJa7:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "659e108ad27112d24275e02ac33f8b08ae28a0ca88c0d7bd61531f03ecf49206",
+              "freshReceiptSha256": "c0dcb2eac58ea8f9ce40606fd85cca2b5e8b30d1327a14de6c5d77924162b015",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3329475503",
+                "signature": "3yMPsdidQMXXC7abd4Cn4WNUSh2bbccGVm3kW577UJn5Vvwws8i1Re9whBn133MQvkMLcC2rAN8RErGSdyZMuW3Y",
+                "timestamp": 1795845111,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3yMPsdidQMXXC7abd4Cn4WNUSh2bbccGVm3kW577UJn5Vvwws8i1Re9whBn133MQvkMLcC2rAN8RErGSdyZMuW3Y:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "b084d547ac47da79207787715adb777d295e09acf5d8571a81efb45cdda9c637",
+              "freshReceiptSha256": "782aa07771791c0c223815d6321de58d12d0b3386b74b1344a69386f0b67c632",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3868719798",
+                "signature": "3YJJEVfjn7Ld1LCUuZn9dPF8GA62ueUYdnJtpTwS2dW92UaNXYALTiVooi4sRarbGtNwZsLENHvfzgnkVKekxHyh",
+                "timestamp": 1795856814,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3YJJEVfjn7Ld1LCUuZn9dPF8GA62ueUYdnJtpTwS2dW92UaNXYALTiVooi4sRarbGtNwZsLENHvfzgnkVKekxHyh:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "0f30f686ccfac7057e2717c6a6c787cc6d8421d9e8b1dd42b97705ddfa116913",
+              "freshReceiptSha256": "2c86306df786348b3e6fc4c6a3c24c79d783d75ede916dd8793ddf5bef792e78",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1424911145",
+                "signature": "48ZJbQK91XR1GBN51sxvWjynvSvrNM61ZpeeGUJ2No6W1hdGY6Jsnu87BfHgVQvmEpFU1tVT8XTEiP7B88dUxaZX",
+                "timestamp": 1795774939,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "48ZJbQK91XR1GBN51sxvWjynvSvrNM61ZpeeGUJ2No6W1hdGY6Jsnu87BfHgVQvmEpFU1tVT8XTEiP7B88dUxaZX:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "7eaf44fdb3c8d72eb412650dc973d39032c7ac469083c7c5babad89a2d376436",
+              "freshReceiptSha256": "9a27d8189c6334c918e908fccd5d7177fa09162211ce2d6103f3c5477862f2b1",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3567786364",
+                "signature": "41tX9aWeEgvTvvgQdzMmv1nbua2NWMtr7WiY929cirWDM4VrbFQKqdb7LqLe6geNpXteRGey7y6XRKVigvMKz4Fd",
+                "timestamp": 1795781211,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "41tX9aWeEgvTvvgQdzMmv1nbua2NWMtr7WiY929cirWDM4VrbFQKqdb7LqLe6geNpXteRGey7y6XRKVigvMKz4Fd:2:outer"
+            }
+          ]
+        }
+      },
+      "current": {
+        "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+        "status": "complete",
+        "updated_at": "2026-11-30 03:52:11.133383+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+          "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v24",
+          "cursorHistory": [
+            "b7b00c2f872583586e99036fee241ee6bb695966c754eddb3b3c37119355639d",
+            "d21384133ce75ef782c3f260819466530bcfe660244f52f8ba95137319046add",
+            "ea1a4347f4819f5af6f797e8c627a077c8f478e3e8fc388e60e388382995029d",
+            "c3dca3d65c4f1b21ae1a34dcc7ce31a5a24388cb642c4a84b9d2cf43be962c69",
+            "423226086de05144f19f64f59e9443f1ff668ba8074c00ea179a5870e7888644",
+            "4024fac0eb5fdbece015896dfcf45777fcf912d6b7c7968b10b12314f7d5ba18",
+            "7a7a97aea0cde740b9cbf9c4f136952776bf6ad7026ced74e1d565c4bb5b7ce2",
+            "4422ea030da35aa190cdc2d779f65fcdd2378a4180213a39643b616eabcf6613"
+          ],
+          "pagesAssessed": 9,
+          "targetAddress": "E1pSP2NaMpEvof3vPoYJtPaxE5nANPvFcfKXpt6HfPsb",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "secondary",
+          "paginationToken": "448939723:1247",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+              "slot": 448939723,
+              "owner": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+              "source": "finalized_token_balance",
+              "address": "E1pSP2NaMpEvof3vPoYJtPaxE5nANPvFcfKXpt6HfPsb",
+              "signature": "5mBwwEzZ3Mc8sPiaezurRvThyfJM7Bxxas1tWtfgJ53iLUS8oF9VaReT4r8zUPmDQus499PFEEjhuWgjonx6KELg",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T03:52:09.616Z",
+          "addressWindowExhausted": false,
+          "obsoleteProofSupersessions": [
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "18053bed5ae7f48d7396739f61d113c1b6722624cccc4a94087033a8df04fc56",
+              "freshReceiptSha256": "46222d46f6f946765874b54eee7f01cb5a76924b0f886000fcbe2bc34dd935d6",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "PURCHASE",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "15664233491746",
+                "signature": "KMoj9pQq8XncaZPHQ5bTNZPDgQwfCBgdihVkxc5Y27fh7iGYwMbti2Mcscprhia1NBJauBbEvs5DE8ooWKWg6bs",
+                "timestamp": 1789500020,
+                "instructionIndex": 5,
+                "settlementVerified": true,
+                "instructionVerified": true,
+                "bothWalletsAttributed": false,
+                "innerInstructionIndex": 2
+              },
+              "instructionIdentifier": "KMoj9pQq8XncaZPHQ5bTNZPDgQwfCBgdihVkxc5Y27fh7iGYwMbti2Mcscprhia1NBJauBbEvs5DE8ooWKWg6bs:5:2"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "5bc0bdebf900d6f10ae219d72853c26b093e6b7a9a32285641f68c66db135b7f",
+              "freshReceiptSha256": "5cd72da037f66d77d8e1b2897d15ed5d93f1ed89f1e8213655f3ff56c2f44210",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1373465652",
+                "signature": "2717moCXLXKYsj9J6UTT5GN3vRka5PmY8Fi28dNVNgCdhKeWDfsqXfZHNXjEmxUmREwHFTkdVDDAV1tqqNKppGEn",
+                "timestamp": 1795792037,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2717moCXLXKYsj9J6UTT5GN3vRka5PmY8Fi28dNVNgCdhKeWDfsqXfZHNXjEmxUmREwHFTkdVDDAV1tqqNKppGEn:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "aef0761b888f67d85ffa7a9fa356efe2f8aa04fb59f8c35a17275f0554e3a7ee",
+              "freshReceiptSha256": "e8c036ab8872283cf0cbb0ede6c1045615d99b24b4b116dd9748fbca0bb6355b",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3798958524",
+                "signature": "24oRFSLcM5oz7Kec1iWECcRDb76FBiCmk1jxiFN8Jw23eyHALtXVepUP4fDpuvZMYs5gd2qvdqapDHuumt5sKu3S",
+                "timestamp": 1795854122,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "24oRFSLcM5oz7Kec1iWECcRDb76FBiCmk1jxiFN8Jw23eyHALtXVepUP4fDpuvZMYs5gd2qvdqapDHuumt5sKu3S:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "8a06889ab0e518c181a1e0a16192e747ce2c2b741beba82e9274d4345debd31d",
+              "freshReceiptSha256": "0ba06a28432ff8303bd11e4c38650ef9c3c6fdbcacdc3608a03cb048f86bb062",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3551218976",
+                "signature": "2NbEc6jzYt2TyZWQaa8pi12XdfZG96RN74zcYG9wWzQEot61TxFkaMzHKVWXRbs9i7H9cHB7fwf5TsneNAJc3ADe",
+                "timestamp": 1795782114,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2NbEc6jzYt2TyZWQaa8pi12XdfZG96RN74zcYG9wWzQEot61TxFkaMzHKVWXRbs9i7H9cHB7fwf5TsneNAJc3ADe:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "c6591e2f7cf4329721e30bb530a8133b41cbac2cceb14f013985247b855a507c",
+              "freshReceiptSha256": "debde1d479353948380fcd9d9d25c2999eab91f709974cd628d724d377ae6f26",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1411573814",
+                "signature": "29ErH6cBJRxvMbEro6pWLBoqYArZtNSAQD5vFsnDKJjwNJdhqSeWjbXNxge1Q8MSUgF8DCJFbutRWfgA5ndD7oPV",
+                "timestamp": 1795799243,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "29ErH6cBJRxvMbEro6pWLBoqYArZtNSAQD5vFsnDKJjwNJdhqSeWjbXNxge1Q8MSUgF8DCJFbutRWfgA5ndD7oPV:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "fb30c5f1ff5454e4b053194cb90b2eae917bdc84c1d4694a9e6c6b6ae35990d9",
+              "freshReceiptSha256": "979c962d516d21ff80fd9262468f1620726eab128d82d52cc3f177c841aaea80",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3443219186",
+                "signature": "2qoUgK5TTtRJAuZGhwsvNwH72wYmNV54GVVJyEfz9ojsg64mZJCBVcDPx7CTjWemsus4kL2pqwF8U4kgFQkvztR",
+                "timestamp": 1795792005,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2qoUgK5TTtRJAuZGhwsvNwH72wYmNV54GVVJyEfz9ojsg64mZJCBVcDPx7CTjWemsus4kL2pqwF8U4kgFQkvztR:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "d466e0fc510cf083861f4e6afab4918d201bf1d44b9880ac5922bf37146d6636",
+              "freshReceiptSha256": "180c6cc623769bd84f781db33cd1c9e2bf2d7a8fc2389ac71ed32351083b6930",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1462564633",
+                "signature": "2ovZrBHZS5KhfP6TLRQbTLC9rZCYps97g95j8oBJ21FPzbbFK61Kc7BzLDVUuczQjYd1ca3DDGkDp1xZqR6GTPu2",
+                "timestamp": 1795840637,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2ovZrBHZS5KhfP6TLRQbTLC9rZCYps97g95j8oBJ21FPzbbFK61Kc7BzLDVUuczQjYd1ca3DDGkDp1xZqR6GTPu2:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "8b2999bbf737ca8b0d8855595a8dc78622f03d57faf44cb69423423e8d94359a",
+              "freshReceiptSha256": "bb80a6362481fbd3bda8a225b7f8ce371c377e510ce22128c69e2e268cfa6d3b",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3551863917",
+                "signature": "2wgJ7UuyxSzcfiyuyVJuQkurjPjxpWYT4hA96NfZjzDxMYbSorqGk3tAN2ySRrkXXZeLb1s9KeZMDmZRY2dt3drS",
+                "timestamp": 1795799211,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "2wgJ7UuyxSzcfiyuyVJuQkurjPjxpWYT4hA96NfZjzDxMYbSorqGk3tAN2ySRrkXXZeLb1s9KeZMDmZRY2dt3drS:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "c9b26beb5525a74df2787b664255b985847fe9d4421f96f18ffb2e841bad2413",
+              "freshReceiptSha256": "6a6a38a23695df7820ade0af97bd52bddd442afad9ebe1468f1b13a7baf8e76e",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3368062493",
+                "signature": "36YBcsxCHEQYzrStSnWrGwnKHQFESAXGdvYxsQ6ryzgncthgWxXD4sTrdApisegbKF1TYU6naiARDsoWmqkFYssE",
+                "timestamp": 1795840605,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "36YBcsxCHEQYzrStSnWrGwnKHQFESAXGdvYxsQ6ryzgncthgWxXD4sTrdApisegbKF1TYU6naiARDsoWmqkFYssE:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "949ef9240ceef2452765fc953bbf0feb2d9d28f97c5eb63229c441bdb608d1d9",
+              "freshReceiptSha256": "e04131553ac66f45351b002c3650b8910508ec8605baf8b2edb72c92479e9255",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3526318179",
+                "signature": "397TtCR72yS6DbEkAJNCQHXrCpktzenzwbo8Kiy7LVWJHA2WUoaLKNQweTdNq1KXbDbPCEKyERhrkgzmfShDHoPP",
+                "timestamp": 1795802816,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "397TtCR72yS6DbEkAJNCQHXrCpktzenzwbo8Kiy7LVWJHA2WUoaLKNQweTdNq1KXbDbPCEKyERhrkgzmfShDHoPP:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "eca12047573bee5140f8ec93b017a4539b41d1aa576fb5fb4d909ddfedd7f159",
+              "freshReceiptSha256": "757b2e1d364454ce9f7baf9c17523d4affa1df0f308690452e2bb1882743a7cd",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "780167937",
+                "signature": "39DLf87rguXQPbJdC5oJxHitFpCM9ptjcrjKRSydUKTozsYKD1DBzczmF1CUPTywJZEaQR35CqxKJs8DrsapatKN",
+                "timestamp": 1795845142,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "39DLf87rguXQPbJdC5oJxHitFpCM9ptjcrjKRSydUKTozsYKD1DBzczmF1CUPTywJZEaQR35CqxKJs8DrsapatKN:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "d75b939ee26686efc0e1db6712239d7384857bf289b72aac8b2203fade0ad8bc",
+              "freshReceiptSha256": "7686e023c42a6d5faf707ef2ab1d034ae7f65abdd88e52bb0f962660651bcf08",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1414086306",
+                "signature": "3GmUejB9HqNNQShDxqdC9ZKDAF1ttkyaNUNDN5fTUMoDybTgbXCthzmiZNftb683YVRGBukuD9YRBST4k37CtxSv",
+                "timestamp": 1795782146,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3GmUejB9HqNNQShDxqdC9ZKDAF1ttkyaNUNDN5fTUMoDybTgbXCthzmiZNftb683YVRGBukuD9YRBST4k37CtxSv:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "dff4ad314d25d67cd795a2f484d10a9f51865eb7875f58d5c3667f591426ef30",
+              "freshReceiptSha256": "32e5ba9e9045ea96ee1b7ee126cbb1b3edec6531fff43499e44950777ea01086",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1402729896",
+                "signature": "3MgyW5BghMwCDCcBM7msQ9dGuTdGqY2eQohbcn6sR8aXz8tu1sPtR8Y6YLkdmTGGLys5CaecjD5uvuszaVszkVPF",
+                "timestamp": 1795802848,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3MgyW5BghMwCDCcBM7msQ9dGuTdGqY2eQohbcn6sR8aXz8tu1sPtR8Y6YLkdmTGGLys5CaecjD5uvuszaVszkVPF:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "32129dd55dde95c633bf7c97da89b71824dcaf4167d828461a29a953f8f7b821",
+              "freshReceiptSha256": "956cad3cd01a213ed8c04dc487207f177e09a127def62cf37b1947c1ad2c8adc",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3571525604",
+                "signature": "3pBGcQyMuC6a2uj3N1oBEg3rTS1sxA4Dmka3BKdEVq2BXxEU4WwqA7Txt7jYkUp8kyxua5JGX9RcRv3k4JqqB37R",
+                "timestamp": 1795771310,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3pBGcQyMuC6a2uj3N1oBEg3rTS1sxA4Dmka3BKdEVq2BXxEU4WwqA7Txt7jYkUp8kyxua5JGX9RcRv3k4JqqB37R:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "3730c3893be85da83aef6cd40675399b60c8e151a174f4fa211034873d98aeb7",
+              "freshReceiptSha256": "f72f841b262c12daf26d0317fc322d8b8545e2b50d8c601ac4098e6e7f163d45",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1384783448",
+                "signature": "3RAq6n9NRs8Gqig3jerLxUJkyqKYx9r57qY4QaF8uE7YTehLoUoox8y9dpCE7RkL9skdRVhx4xFRFuoDAMNhnJa7",
+                "timestamp": 1795770439,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3RAq6n9NRs8Gqig3jerLxUJkyqKYx9r57qY4QaF8uE7YTehLoUoox8y9dpCE7RkL9skdRVhx4xFRFuoDAMNhnJa7:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "659e108ad27112d24275e02ac33f8b08ae28a0ca88c0d7bd61531f03ecf49206",
+              "freshReceiptSha256": "c0dcb2eac58ea8f9ce40606fd85cca2b5e8b30d1327a14de6c5d77924162b015",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3329475503",
+                "signature": "3yMPsdidQMXXC7abd4Cn4WNUSh2bbccGVm3kW577UJn5Vvwws8i1Re9whBn133MQvkMLcC2rAN8RErGSdyZMuW3Y",
+                "timestamp": 1795845111,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3yMPsdidQMXXC7abd4Cn4WNUSh2bbccGVm3kW577UJn5Vvwws8i1Re9whBn133MQvkMLcC2rAN8RErGSdyZMuW3Y:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "b084d547ac47da79207787715adb777d295e09acf5d8571a81efb45cdda9c637",
+              "freshReceiptSha256": "782aa07771791c0c223815d6321de58d12d0b3386b74b1344a69386f0b67c632",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3868719798",
+                "signature": "3YJJEVfjn7Ld1LCUuZn9dPF8GA62ueUYdnJtpTwS2dW92UaNXYALTiVooi4sRarbGtNwZsLENHvfzgnkVKekxHyh",
+                "timestamp": 1795856814,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "3YJJEVfjn7Ld1LCUuZn9dPF8GA62ueUYdnJtpTwS2dW92UaNXYALTiVooi4sRarbGtNwZsLENHvfzgnkVKekxHyh:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "0f30f686ccfac7057e2717c6a6c787cc6d8421d9e8b1dd42b97705ddfa116913",
+              "freshReceiptSha256": "2c86306df786348b3e6fc4c6a3c24c79d783d75ede916dd8793ddf5bef792e78",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "1424911145",
+                "signature": "48ZJbQK91XR1GBN51sxvWjynvSvrNM61ZpeeGUJ2No6W1hdGY6Jsnu87BfHgVQvmEpFU1tVT8XTEiP7B88dUxaZX",
+                "timestamp": 1795774939,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "48ZJbQK91XR1GBN51sxvWjynvSvrNM61ZpeeGUJ2No6W1hdGY6Jsnu87BfHgVQvmEpFU1tVT8XTEiP7B88dUxaZX:2:outer"
+            },
+            {
+              "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+              "source": "previous_private_observation",
+              "decoderEpoch": "creator-history-decoders-v24",
+              "oldProofSha256": "7eaf44fdb3c8d72eb412650dc973d39032c7ac469083c7c5babad89a2d376436",
+              "freshReceiptSha256": "9a27d8189c6334c918e908fccd5d7177fa09162211ce2d6103f3c5477862f2b1",
+              "oldCompactAssertion": {
+                "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+                "type": "VERIFIED_BURN",
+                "creator": "6RKsroTt2NgJvyUyhUcKqANrpHwDw6eE52X9TMBsQ7WC",
+                "amountRaw": "3567786364",
+                "signature": "41tX9aWeEgvTvvgQdzMmv1nbua2NWMtr7WiY929cirWDM4VrbFQKqdb7LqLe6geNpXteRGey7y6XRKVigvMKz4Fd",
+                "timestamp": 1795781211,
+                "instructionIndex": 2,
+                "instructionVerified": true,
+                "innerInstructionIndex": null
+              },
+              "instructionIdentifier": "41tX9aWeEgvTvvgQdzMmv1nbua2NWMtr7WiY929cirWDM4VrbFQKqdb7LqLe6geNpXteRGey7y6XRKVigvMKz4Fd:2:outer"
+            }
+          ]
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 16,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 24,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 42,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "3fb7df1eb51a3f73e646959f18ec8070"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T12:42:51.738Z",
+        "eventCount": 22,
+        "observationHash": "6de74b7aea7baff70c19e943721ec2e3",
+        "creator": "yHCxHBEaJW5tbndqC8JciSThr7U1cqLpdcsvHcx6PRe",
+        "history": {
+          "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+          "creator": "yHCxHBEaJW5tbndqC8JciSThr7U1cqLpdcsvHcx6PRe",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [
+            "2780f65635b1b688db8b30d8c2205b8cd7b7d8fbc0f7f1d80f23e1f5d13587a7",
+            "6ef92c54fc72c8a8c8d46a97465fdd33e3722962ae605212e923d8ad8c21cd12"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "completedTargets": [
+            "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+              "slot": 469863733,
+              "owner": "yHCxHBEaJW5tbndqC8JciSThr7U1cqLpdcsvHcx6PRe",
+              "source": "finalized_token_balance",
+              "address": "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA",
+              "signature": "4GrTa36Yurwwv2MuEW9qSyRi4YmFvUJsrTR28x4CYoLB9Cb6XGzh9Xm5unQj6yzzpvuYZcr3uo7tskBCjncNcGb",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:42:55.322Z",
+          "addressWindowExhausted": true
+        }
+      },
+      "current": {
+        "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+        "status": "complete",
+        "updated_at": "2026-11-30 12:42:56.646922+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+          "creator": "yHCxHBEaJW5tbndqC8JciSThr7U1cqLpdcsvHcx6PRe",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [
+            "2780f65635b1b688db8b30d8c2205b8cd7b7d8fbc0f7f1d80f23e1f5d13587a7",
+            "6ef92c54fc72c8a8c8d46a97465fdd33e3722962ae605212e923d8ad8c21cd12"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "completedTargets": [
+            "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+              "slot": 469863733,
+              "owner": "yHCxHBEaJW5tbndqC8JciSThr7U1cqLpdcsvHcx6PRe",
+              "source": "finalized_token_balance",
+              "address": "4T8fGRJtHQeDn4PhXAehEvFYrXho21h8RPYWsbkmpTLA",
+              "signature": "4GrTa36Yurwwv2MuEW9qSyRi4YmFvUJsrTR28x4CYoLB9Cb6XGzh9Xm5unQj6yzzpvuYZcr3uo7tskBCjncNcGb",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:42:55.322Z",
+          "addressWindowExhausted": true
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [
+            {
+              "phase": "mint_holder_snapshot",
+              "reason": "eligible_snapshot_or_recent_history_unavailable",
+              "producer": "holder_relationships",
+              "failureCode": -32016
+            }
+          ],
+          "requests": 8,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getMultipleAccounts",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_pass_completed_with_gaps",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 31,
+          "holderWalletsInvestigated": 0
+        },
+        "event_count": 22,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "6de74b7aea7baff70c19e943721ec2e3"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-29T12:35:32.045Z",
+        "eventCount": 14,
+        "observationHash": "44b2dda018b8fad878999234554dc8ff",
+        "creator": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+        "history": {
+          "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+          "creator": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v23",
+          "cursorHistory": [
+            "b27cb2ceded9a468a1b7cb5c8a016d0d08952ba9535af6f63d46149040cd4db4",
+            "1655d9639e7f5f28983141f07f5c4da5959ce669959e9624c70115774ec3c936"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "A9fFuQyyRNR8FRppe37A8UkymSE48rBiEcAUhEdbfNdJ",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "448290487:191",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+              "slot": 448290487,
+              "owner": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+              "source": "finalized_token_balance",
+              "address": "A9fFuQyyRNR8FRppe37A8UkymSE48rBiEcAUhEdbfNdJ",
+              "signature": "3rcg6YvUSfKFGHCfhw5wdKrRAVWeFYHX2M6hf8zd3CPgvd1qzpKghmnsftWygJce44MYbA8g6Gqm4ie91P73orGj",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-29T12:35:36.232Z",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+        "status": "complete",
+        "updated_at": "2026-11-29 12:35:37.028469+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+          "creator": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v23",
+          "cursorHistory": [
+            "b27cb2ceded9a468a1b7cb5c8a016d0d08952ba9535af6f63d46149040cd4db4",
+            "1655d9639e7f5f28983141f07f5c4da5959ce669959e9624c70115774ec3c936"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "A9fFuQyyRNR8FRppe37A8UkymSE48rBiEcAUhEdbfNdJ",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "448290487:191",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+              "slot": 448290487,
+              "owner": "D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA",
+              "source": "finalized_token_balance",
+              "address": "A9fFuQyyRNR8FRppe37A8UkymSE48rBiEcAUhEdbfNdJ",
+              "signature": "3rcg6YvUSfKFGHCfhw5wdKrRAVWeFYHX2M6hf8zd3CPgvd1qzpKghmnsftWygJce44MYbA8g6Gqm4ie91P73orGj",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-29T12:35:36.232Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 16,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 42,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 14,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "44b2dda018b8fad878999234554dc8ff"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T13:41:54.062Z",
+        "eventCount": 1,
+        "observationHash": "ad8b9916a82b5be91056d602dd1b6df7",
+        "creator": "2rQ13KrAdDsAtd1LuKV1kGj6nFB4V4GsD9GAYKXi353T",
+        "history": {
+          "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "creator": "2rQ13KrAdDsAtd1LuKV1kGj6nFB4V4GsD9GAYKXi353T",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [
+            "74b7a1a2a80921f1ca6274a2944685f26394a12799aadb2db7692eec89762d85",
+            "11e0552fec108a3939985c379a075d2f3485fbb9a1402bff8b6f19a43b71a5aa"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "4xebxoXTaPwUnXY9fYEhEoohniB2RqhbXq2J7QBZYnPm",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "paginationToken": "474254941:89",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+              "slot": 474254941,
+              "owner": "2rQ13KrAdDsAtd1LuKV1kGj6nFB4V4GsD9GAYKXi353T",
+              "source": "finalized_token_balance",
+              "address": "4xebxoXTaPwUnXY9fYEhEoohniB2RqhbXq2J7QBZYnPm",
+              "signature": "4fdAZ9jMx2qvtNs4PZ2RZWLCeDmkkGDo2WuhUPvLuxR1G1xzm3iExtHx1V7Hitg3PS1aS5GvjsjyP5nraETxVcB3",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+        "status": "complete",
+        "updated_at": "2026-11-28 13:42:04.748442+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "creator": "2rQ13KrAdDsAtd1LuKV1kGj6nFB4V4GsD9GAYKXi353T",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [
+            "74b7a1a2a80921f1ca6274a2944685f26394a12799aadb2db7692eec89762d85",
+            "11e0552fec108a3939985c379a075d2f3485fbb9a1402bff8b6f19a43b71a5aa"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "4xebxoXTaPwUnXY9fYEhEoohniB2RqhbXq2J7QBZYnPm",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "paginationToken": "474254941:89",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+              "slot": 474254941,
+              "owner": "2rQ13KrAdDsAtd1LuKV1kGj6nFB4V4GsD9GAYKXi353T",
+              "source": "finalized_token_balance",
+              "address": "4xebxoXTaPwUnXY9fYEhEoohniB2RqhbXq2J7QBZYnPm",
+              "signature": "4fdAZ9jMx2qvtNs4PZ2RZWLCeDmkkGDo2WuhUPvLuxR1G1xzm3iExtHx1V7Hitg3PS1aS5GvjsjyP5nraETxVcB3",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 18,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTransactionsForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getMultipleAccounts"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 26,
+          "holderWalletsInvestigated": 2
+        },
+        "event_count": 1,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "ad8b9916a82b5be91056d602dd1b6df7"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T12:52:31.474Z",
+        "eventCount": 4,
+        "observationHash": "4c555e0ec1b0e6ff755e4611db2c9cce",
+        "creator": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+        "history": {
+          "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+          "creator": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "walletDiscovery": {
+            "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+            "scope": "Historical account associations only; discovery resumes token-specific verification and never establishes current ownership.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+            "version": 1,
+            "exhausted": false,
+            "assessedAt": "2026-11-30T12:52:35.387Z",
+            "associations": [],
+            "cursorHashes": [
+              "daeb96efb7a01aea7a8fb39ba37ddebb7719fe0a44efb82facda7ee0b9373fd3"
+            ],
+            "recoveryReason": "missing_opening_or_acquisition_evidence",
+            "historyComplete": false,
+            "paginationToken": "459211562:498",
+            "retrievedReceipts": 12,
+            "observedDifferenceRaw": "-1362484223993",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [
+            "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+              "slot": 475612802,
+              "owner": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+              "source": "finalized_token_balance",
+              "address": "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak",
+              "signature": "2xK1Y95eoDQ8wwLDZHvWujQvApefFAvgCnTP65a6mRvmbvrFMhEyqg61SkNWX76YwziMn5zdMgzCkhhgFnwyV5ez",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:52:34.403Z",
+          "addressWindowExhausted": true
+        }
+      },
+      "current": {
+        "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+        "status": "complete",
+        "updated_at": "2026-11-30 12:52:36.421118+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+          "creator": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "walletDiscovery": {
+            "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+            "scope": "Historical account associations only; discovery resumes token-specific verification and never establishes current ownership.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+            "version": 1,
+            "exhausted": false,
+            "assessedAt": "2026-11-30T12:52:35.387Z",
+            "associations": [],
+            "cursorHashes": [
+              "daeb96efb7a01aea7a8fb39ba37ddebb7719fe0a44efb82facda7ee0b9373fd3"
+            ],
+            "recoveryReason": "missing_opening_or_acquisition_evidence",
+            "historyComplete": false,
+            "paginationToken": "459211562:498",
+            "retrievedReceipts": 12,
+            "observedDifferenceRaw": "-1362484223993",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [
+            "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "CHFLVxidAiXG1dw6QQwSNqr3SvWvJKYcXHu9DvnMzFPz",
+              "slot": 475612802,
+              "owner": "G5ToJUDRq7acesiQyKd3CSASH2eD4bt4JQnLHKgkVJcQ",
+              "source": "finalized_token_balance",
+              "address": "4bjK3mRSprZkZQoTk4QP3Kmzx8brouX47toob8SJXcak",
+              "signature": "2xK1Y95eoDQ8wwLDZHvWujQvApefFAvgCnTP65a6mRvmbvrFMhEyqg61SkNWX76YwziMn5zdMgzCkhhgFnwyV5ez",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:52:34.403Z",
+          "addressWindowExhausted": true
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 17,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 0,
+          "transactionsChecked": 17,
+          "holderWalletsInvestigated": 2
+        },
+        "event_count": 4,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "4c555e0ec1b0e6ff755e4611db2c9cce"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T13:43:05.149Z",
+        "eventCount": 0,
+        "observationHash": "0c9b5bdecc36ccd61b7fb92da46d95af",
+        "creator": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+        "history": {
+          "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+          "creator": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [
+            "37726da1984996deffb16d034fee2e4cdf189f93f6d7faa479914cc0391e5dfb",
+            "e6ad6812a1189f4a050e6d193a5291ba33397a5f1b4dbc6479f08986a2c2a90a"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "39d4ZS4WRLuaJzMPD9meCd98ExA8PSHyDEqYcarXTjdv",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "paginationToken": "449099449:175",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+              "slot": 449099449,
+              "owner": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+              "source": "finalized_token_balance",
+              "address": "39d4ZS4WRLuaJzMPD9meCd98ExA8PSHyDEqYcarXTjdv",
+              "signature": "4HzKpPhKAXTYuzSCHBobiDei7XRaAxoMJNcFtDcM6WAhTcbst3J692pQtSMcvxdy5YLnU5T9o1FBBmcJkW6P8ykS",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+        "status": "complete",
+        "updated_at": "2026-11-28 13:43:16.188292+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+          "creator": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [
+            "37726da1984996deffb16d034fee2e4cdf189f93f6d7faa479914cc0391e5dfb",
+            "e6ad6812a1189f4a050e6d193a5291ba33397a5f1b4dbc6479f08986a2c2a90a"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "39d4ZS4WRLuaJzMPD9meCd98ExA8PSHyDEqYcarXTjdv",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "paginationToken": "449099449:175",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+              "slot": 449099449,
+              "owner": "9pkJqJLtefuna3GLtKZyF5DBWwEGUdxZUSGCmf5jZhA9",
+              "source": "finalized_token_balance",
+              "address": "39d4ZS4WRLuaJzMPD9meCd98ExA8PSHyDEqYcarXTjdv",
+              "signature": "4HzKpPhKAXTYuzSCHBobiDei7XRaAxoMJNcFtDcM6WAhTcbst3J692pQtSMcvxdy5YLnU5T9o1FBBmcJkW6P8ykS",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 17,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 0,
+          "transactionsChecked": 21,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "0c9b5bdecc36ccd61b7fb92da46d95af"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T16:23:10.846Z",
+        "eventCount": 0,
+        "observationHash": "540a3d242de3d519e6b69cd66487bc70",
+        "creator": "HcBL8fVBWiHcgKphqqChzvcUVRzQqa7ynwbetTRD38Ln",
+        "history": {
+          "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+          "creator": "HcBL8fVBWiHcgKphqqChzvcUVRzQqa7ynwbetTRD38Ln",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v28",
+          "cursorHistory": [
+            "8fe96289b7f9702c95c0db42c475fbbd5175173f7053c5e456d05da5da624b02"
+          ],
+          "pagesAssessed": 2,
+          "targetAddress": "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "completedTargets": [
+            "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+              "slot": 381558502,
+              "owner": "HcBL8fVBWiHcgKphqqChzvcUVRzQqa7ynwbetTRD38Ln",
+              "source": "finalized_token_balance",
+              "address": "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg",
+              "signature": "5x2NiRJEpdUhQLFvCKi1cBYbJFGDfrHMSBmbc6taKnFUkorHSXs2GYyCwetJJ5wwqbpjQ6EzMTUKPhaGmb8Pw2Ao",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T16:23:14.588Z",
+          "addressWindowExhausted": true
+        }
+      },
+      "current": {
+        "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+        "status": "complete",
+        "updated_at": "2026-11-30 16:23:14.853087+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+          "creator": "HcBL8fVBWiHcgKphqqChzvcUVRzQqa7ynwbetTRD38Ln",
+          "version": 1,
+          "cursorStatus": "explicit_address_window_end",
+          "decoderEpoch": "creator-history-decoders-v28",
+          "cursorHistory": [
+            "8fe96289b7f9702c95c0db42c475fbbd5175173f7053c5e456d05da5da624b02"
+          ],
+          "pagesAssessed": 2,
+          "targetAddress": "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": null,
+          "completedTargets": [
+            "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg"
+          ],
+          "accountAssociations": [
+            {
+              "mint": "EGDnConyQBEy3oz3rmfQCRzs4woaafibUMGLyfhMRRDY",
+              "slot": 381558502,
+              "owner": "HcBL8fVBWiHcgKphqqChzvcUVRzQqa7ynwbetTRD38Ln",
+              "source": "finalized_token_balance",
+              "address": "Egw1TDhk7ZTB2q46UQCwLinaKm24y2XF8Ne17m1eorKg",
+              "signature": "5x2NiRJEpdUhQLFvCKi1cBYbJFGDfrHMSBmbc6taKnFUkorHSXs2GYyCwetJJ5wwqbpjQ6EzMTUKPhaGmb8Pw2Ao",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T16:23:14.588Z",
+          "addressWindowExhausted": true
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 10,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 0,
+          "transactionsChecked": 19,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "540a3d242de3d519e6b69cd66487bc70"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T19:02:18.385Z",
+        "eventCount": 0,
+        "observationHash": "a0e3d5ad4b1d4c4005e5e66e349f217d",
+        "creator": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+        "history": {
+          "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+          "creator": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "5d381f90b16515c38dc33b6d87998a77fd020273d9e6ea30a53ebf282cfad442",
+            "b32c0b1d05d721ab6924703fa6fa4ae5035d66eccb55c641622c2cb507d95378"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "24q8V81TU18DzUe2YvEiJKc4PTUDEA6ynCJcp1uUDdro",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "475248664:192",
+          "walletDiscovery": {
+            "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+            "scope": "Historical account associations and matching finalized receipts only; economic classification and current ownership require separate verification.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+            "version": 1,
+            "exhausted": false,
+            "assessedAt": "2026-11-30T17:01:04.589Z",
+            "associations": [],
+            "cursorHashes": [
+              "df63a2e3eaee3efdf48ac1d59e4084c9304a535e08679c3f4a27e9ca24b528dc",
+              "cb1e300d80f7bfe29ff80e03e98f8900feaf40390702c12ce0253c489e5d82d0",
+              "b8040db01fd3b7a149670e8c4d4fe30193594fcf30e48d1d97df994f2c96ed4c",
+              "a15922057b6abb3f529f83b26304786b12e98e370c4074a817147e15991a1f1f"
+            ],
+            "recoveryReason": "no_recovered_events",
+            "historyComplete": false,
+            "paginationToken": "474730477:365",
+            "retrievedReceipts": 12,
+            "observedDifferenceRaw": "0",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+              "slot": 475248664,
+              "owner": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+              "source": "finalized_token_balance",
+              "address": "24q8V81TU18DzUe2YvEiJKc4PTUDEA6ynCJcp1uUDdro",
+              "signature": "RWxcgH17AbgR4hPWy4iJ7CmwA3NU4uXCWgD949XH69G6apgtNKEyhaU4rPK1JkrcmuiRSme2abVEoQkB5x7rY2D",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T19:02:22.935Z",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+        "status": "complete",
+        "updated_at": "2026-11-30 19:02:24.098659+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+          "creator": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v29",
+          "cursorHistory": [
+            "5d381f90b16515c38dc33b6d87998a77fd020273d9e6ea30a53ebf282cfad442",
+            "b32c0b1d05d721ab6924703fa6fa4ae5035d66eccb55c641622c2cb507d95378"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "24q8V81TU18DzUe2YvEiJKc4PTUDEA6ynCJcp1uUDdro",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "475248664:192",
+          "walletDiscovery": {
+            "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+            "scope": "Historical account associations and matching finalized receipts only; economic classification and current ownership require separate verification.",
+            "status": "bounded_wallet_account_discovery",
+            "creator": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+            "version": 1,
+            "exhausted": false,
+            "assessedAt": "2026-11-30T17:01:04.589Z",
+            "associations": [],
+            "cursorHashes": [
+              "df63a2e3eaee3efdf48ac1d59e4084c9304a535e08679c3f4a27e9ca24b528dc",
+              "cb1e300d80f7bfe29ff80e03e98f8900feaf40390702c12ce0253c489e5d82d0",
+              "b8040db01fd3b7a149670e8c4d4fe30193594fcf30e48d1d97df994f2c96ed4c",
+              "a15922057b6abb3f529f83b26304786b12e98e370c4074a817147e15991a1f1f"
+            ],
+            "recoveryReason": "no_recovered_events",
+            "historyComplete": false,
+            "paginationToken": "474730477:365",
+            "retrievedReceipts": 12,
+            "observedDifferenceRaw": "0",
+            "economicEventsInferred": false
+          },
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+              "slot": 475248664,
+              "owner": "2M3yAKLBDaNMQe4ZXNBGPSoWZX7ywH5witqzy7wAnXBh",
+              "source": "finalized_token_balance",
+              "address": "24q8V81TU18DzUe2YvEiJKc4PTUDEA6ynCJcp1uUDdro",
+              "signature": "RWxcgH17AbgR4hPWy4iJ7CmwA3NU4uXCWgD949XH69G6apgtNKEyhaU4rPK1JkrcmuiRSme2abVEoQkB5x7rY2D",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T19:02:22.935Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 17,
+          "attempted": [
+            "getTransaction",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 46,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "a0e3d5ad4b1d4c4005e5e66e349f217d"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "FgGYazS7QTmuQYK8M4k2EC1xfsD62aJweKHvcYPBpump",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-28T11:10:39.328Z",
+        "eventCount": 5,
+        "observationHash": "fe16078e1ae810f9c7f422b08412346a",
+        "creator": "67Pc2qmqwdwKVxkuhxWG1GxcCdHXVwTTADVqUtLJECGh",
+        "history": {
+          "mint": "FgGYazS7QTmuQYK8M4k2EC1xfsD62aJweKHvcYPBpump",
+          "creator": "67Pc2qmqwdwKVxkuhxWG1GxcCdHXVwTTADVqUtLJECGh",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "7A2geP3fQFg93sDhsw5SBeQ4smvChvVFrxRsD1QzNY5D",
+          "historyComplete": false,
+          "paginationToken": "474893353:155",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "FgGYazS7QTmuQYK8M4k2EC1xfsD62aJweKHvcYPBpump",
+        "status": "complete",
+        "updated_at": "2026-11-28 11:10:49.024436+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "FgGYazS7QTmuQYK8M4k2EC1xfsD62aJweKHvcYPBpump",
+          "creator": "67Pc2qmqwdwKVxkuhxWG1GxcCdHXVwTTADVqUtLJECGh",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "cursorHistory": [],
+          "pagesAssessed": 1,
+          "targetAddress": "7A2geP3fQFg93sDhsw5SBeQ4smvChvVFrxRsD1QzNY5D",
+          "historyComplete": false,
+          "paginationToken": "474893353:155",
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 17,
+          "attempted": [
+            "getTransactionsForAddress",
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 0,
+          "transactionsChecked": 20,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 5,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "fe16078e1ae810f9c7f422b08412346a"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T07:13:20.086Z",
+        "eventCount": 0,
+        "observationHash": "9a1a836a3aca917bca909d6a7de02e37",
+        "creator": "3EYU4YvRNtfbxCquWqYxtj5Hg1tGPwS7YutQJkUNVK94",
+        "history": {
+          "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+          "creator": "3EYU4YvRNtfbxCquWqYxtj5Hg1tGPwS7YutQJkUNVK94",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v26",
+          "cursorHistory": [
+            "086900ec8df219bde780a012ff05c12509019aba7f67daee0d6a82e8ac332f4d",
+            "9b5567ee5291fcf3150aaaff7a2a442c121feac781fd8f4abc687c1f658122a3",
+            "bfea29d668dc3dd611f63af00d2cb61accbaab6b7efa8d7ee04ccb45abe0c653",
+            "116c3ff71daf623af12ac0a2e104658f224925a24631ba8820fde5c3ca6bfd7a",
+            "9b573f9927dc33d60c64f71e1679769d3a32130298ad5dfc74f6b6ee8256fa34",
+            "588311382c8c40e215182b9f60f1d19886a710375622e73a1f72f04a9275a8f2",
+            "5883ca20e0b3b580c27a74e574593f01fe5adee92524db21c4fd945606e462ae",
+            "bb47e520534b72f79da191f7699ad7eacafd8b5e19fd88e533f641a40fef12b4",
+            "7f47e2d2e7f02d6144a95e02b82cd11b117e8f8c2a6f97465317c84d826f56df",
+            "6568980bc44f091e0318ab23b2fe250e647269bd518426c82a20fed48d776f9e",
+            "085b384d4e29b8de1f899a8375f63025ae9cb80d35cee8577b13950b3aa5030a",
+            "9fd9bca61cb3aa045df81a4b2349b8ec67c2e821c338866a250e511d9dd3debe",
+            "f01f3055fb3ea1971d86d0c3478f7bd0206e2b957265ba28317707a010740323",
+            "e44eae7f5c138e9e0cd38c04d15107f7c92e6c8f6d3a1319064e41e9f80409f5"
+          ],
+          "pagesAssessed": 15,
+          "targetAddress": "CiCCCqx7Y9tJd3KtvR23Y4vBe5HqHjfJgY19NohodNmf",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "340788220:1452",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+              "slot": 340788220,
+              "owner": "3EYU4YvRNtfbxCquWqYxtj5Hg1tGPwS7YutQJkUNVK94",
+              "source": "finalized_token_balance",
+              "address": "CiCCCqx7Y9tJd3KtvR23Y4vBe5HqHjfJgY19NohodNmf",
+              "signature": "5aNa7sKE7nqRTctHkEYsQ5yPzshhsVh3VvZaCxBfivr3oFvWQac9bwYwF1CV2sYELTLDSGj9SUpbNZsJm1t8pwk6",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T07:13:24.868Z",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+        "status": "complete",
+        "updated_at": "2026-11-30 07:13:25.148077+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+          "creator": "3EYU4YvRNtfbxCquWqYxtj5Hg1tGPwS7YutQJkUNVK94",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v26",
+          "cursorHistory": [
+            "086900ec8df219bde780a012ff05c12509019aba7f67daee0d6a82e8ac332f4d",
+            "9b5567ee5291fcf3150aaaff7a2a442c121feac781fd8f4abc687c1f658122a3",
+            "bfea29d668dc3dd611f63af00d2cb61accbaab6b7efa8d7ee04ccb45abe0c653",
+            "116c3ff71daf623af12ac0a2e104658f224925a24631ba8820fde5c3ca6bfd7a",
+            "9b573f9927dc33d60c64f71e1679769d3a32130298ad5dfc74f6b6ee8256fa34",
+            "588311382c8c40e215182b9f60f1d19886a710375622e73a1f72f04a9275a8f2",
+            "5883ca20e0b3b580c27a74e574593f01fe5adee92524db21c4fd945606e462ae",
+            "bb47e520534b72f79da191f7699ad7eacafd8b5e19fd88e533f641a40fef12b4",
+            "7f47e2d2e7f02d6144a95e02b82cd11b117e8f8c2a6f97465317c84d826f56df",
+            "6568980bc44f091e0318ab23b2fe250e647269bd518426c82a20fed48d776f9e",
+            "085b384d4e29b8de1f899a8375f63025ae9cb80d35cee8577b13950b3aa5030a",
+            "9fd9bca61cb3aa045df81a4b2349b8ec67c2e821c338866a250e511d9dd3debe",
+            "f01f3055fb3ea1971d86d0c3478f7bd0206e2b957265ba28317707a010740323",
+            "e44eae7f5c138e9e0cd38c04d15107f7c92e6c8f6d3a1319064e41e9f80409f5"
+          ],
+          "pagesAssessed": 15,
+          "targetAddress": "CiCCCqx7Y9tJd3KtvR23Y4vBe5HqHjfJgY19NohodNmf",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "340788220:1452",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "GZC4TPmGj6kGy7dGxS1Hno6GSDPtVup2YmniScwn43iB",
+              "slot": 340788220,
+              "owner": "3EYU4YvRNtfbxCquWqYxtj5Hg1tGPwS7YutQJkUNVK94",
+              "source": "finalized_token_balance",
+              "address": "CiCCCqx7Y9tJd3KtvR23Y4vBe5HqHjfJgY19NohodNmf",
+              "signature": "5aNa7sKE7nqRTctHkEYsQ5yPzshhsVh3VvZaCxBfivr3oFvWQac9bwYwF1CV2sYELTLDSGj9SUpbNZsJm1t8pwk6",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T07:13:24.868Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 10,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 40,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 0,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "9a1a836a3aca917bca909d6a7de02e37"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    },
+    {
+      "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+      "baseline": {
+        "attempts": 0,
+        "observedAt": "2026-11-30T12:42:46.405Z",
+        "eventCount": 12,
+        "observationHash": "6d6f8045d9f9a8f3abe9d365987b38ae",
+        "creator": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+        "history": {
+          "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+          "creator": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [
+            "de2fd3d299659971266b394dc95a5589318a8e0f6e32f720e97d20778c3760c0",
+            "a68a6be637c6d0a13a545ec7eca218147bc82504f2c8d1acf75f2c18241cce8a"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "HbR6iawLHfLtcNJd3sMeFdEGebiuyGqntiJW5nZY5Cqv",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "475134123:253",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+              "slot": 475134123,
+              "owner": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+              "source": "finalized_token_balance",
+              "address": "HbR6iawLHfLtcNJd3sMeFdEGebiuyGqntiJW5nZY5Cqv",
+              "signature": "22UNCZ4ukT38fkCrWoYniCRhh42wWFXgDtwtZkipkuDs8omjF7LpAXkNHC9vji5pZgeXucTdHHGqxT6X845ohMwa",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:42:49.664Z",
+          "addressWindowExhausted": false
+        }
+      },
+      "current": {
+        "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+        "status": "complete",
+        "updated_at": "2026-11-30 12:42:50.438444+00",
+        "lease_owner": null,
+        "lease_until": null,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "historical_checkpoint": {
+          "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+          "creator": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+          "version": 1,
+          "cursorStatus": "more_history_available",
+          "decoderEpoch": "creator-history-decoders-v27",
+          "cursorHistory": [
+            "de2fd3d299659971266b394dc95a5589318a8e0f6e32f720e97d20778c3760c0",
+            "a68a6be637c6d0a13a545ec7eca218147bc82504f2c8d1acf75f2c18241cce8a"
+          ],
+          "pagesAssessed": 3,
+          "targetAddress": "HbR6iawLHfLtcNJd3sMeFdEGebiuyGqntiJW5nZY5Cqv",
+          "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+          "historyComplete": false,
+          "historyProvider": "primary",
+          "paginationToken": "475134123:253",
+          "completedTargets": [],
+          "accountAssociations": [
+            {
+              "mint": "Ht6NzHQ2fhsbV8DFBEGuQcWRoTroNcuLrhY8JdNU4wvw",
+              "slot": 475134123,
+              "owner": "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa",
+              "source": "finalized_token_balance",
+              "address": "HbR6iawLHfLtcNJd3sMeFdEGebiuyGqntiJW5nZY5Cqv",
+              "signature": "22UNCZ4ukT38fkCrWoYniCRhh42wWFXgDtwtZkipkuDs8omjF7LpAXkNHC9vji5pZgeXucTdHHGqxT6X845ohMwa",
+              "decoderVersion": "creator-token-account-association-v1"
+            }
+          ],
+          "lastWindowAssessedAt": "2026-11-30T12:42:49.664Z",
+          "addressWindowExhausted": false
+        },
+        "continuation": null,
+        "execution": {
+          "failures": [],
+          "requests": 16,
+          "attempted": [
+            "getTokenLargestAccounts",
+            "getMultipleAccounts",
+            "getMultipleAccounts",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getSignaturesForAddress",
+            "getTokenAccountsByOwner",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransactionsForAddress",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction",
+            "getTransaction"
+          ],
+          "automatic": true,
+          "stopReason": "bounded_material_evidence_pass_completed",
+          "maxTransactions": 8,
+          "boundedWindowDays": 7,
+          "reusedTransactions": 4,
+          "transactionsChecked": 45,
+          "holderWalletsInvestigated": 3
+        },
+        "event_count": 12,
+        "coverage": null,
+        "risk_scores": null,
+        "observation_hash": "6d6f8045d9f9a8f3abe9d365987b38ae"
+      },
+      "economicEventCountDelta": 0,
+      "qualification": "Event-count delta alone is not independent new-event or scoring/coverage qualification; per-event receipt evidence remains required."
+    }
+  ],
+  "scoringAndCoverage": "No new reports retrieved this milestone; scores/coverage are NOT VERIFIED. Null observation fields are not zero coverage/risk.",
+  "billing": {
+    "alchemyNative": 6630,
+    "alchemyBaseline": 2100,
+    "alchemyDebits": 5240,
+    "alchemyLogicalCalls": 116,
+    "alchemyThroughputDebits": 5220,
+    "priorFailedOrUncertainReservedCU": 710,
+    "heliusNative": 12566,
+    "heliusBaseline": 7118,
+    "heliusDebits": 5449,
+    "heliusLogicalCalls": 1309,
+    "priorResidualCredits": 1
+  },
+  "controls": {
+    "helius": {
+      "total": 1000000,
+      "productionReserve": 800000,
+      "engineeringMax": 150000,
+      "validUntil": "2026-12-07T00:00Z"
+    },
+    "alchemy": {
+      "total": 18968000,
+      "productionReserve": 15000000,
+      "engineeringMax": 1968000,
+      "validUntil": "2026-12-30T00:00Z",
+      "nativeSpendingCapUSD": 10
+    },
+    "execution": {
+      "maxLeases": 26,
+      "productionReservedLeases": 20,
+      "engineeringMaxLeases": 6,
+      "maxWorkers": 2,
+      "productionReservedWorkers": 1,
+      "engineeringMaxWorkers": 1
+    }
+  },
+  "triggerDiagnostic": {
+    "workflowEnabled": true,
+    "activationVariable": 1,
+    "main": "c72bdf81a5a280a3c71b97b7ae4b6df268e04aa7",
+    "observedRuns": 9,
+    "allObservedRunsManual": true,
+    "rootCause": "NOT ESTABLISHED; documented schedule delivery delays and actor failure are possibilities,not incident findings",
+    "proposalTree": "13fdb6335f15fda3c3ef108a962a67daf85994b9",
+    "proposedCron": "2-59/5 * * * *",
+    "cadenceMinutes": 5,
+    "applied": false,
+    "authorizationBoundary": "Existing safeguard approval exclusive7bba tree; new guard needs exact-tree owner authorization"
+  }
+}
