@@ -36,9 +36,9 @@ Validation: YAML and embedded Python parse passed. Twelve isolated scenarios pas
 | GitHub secret/variable metadata | PASS | Signed-in browser confirms both existing secret names; trigger enabled is `0`; target URL matches exact authorized preview. Secret values were not retrieved. |
 | Manual authenticated tick | NOT VERIFIED | No tick executed |
 | Recurring execution | NOT VERIFIED | No activation performed |
-| Refreshed 16-investigation cohort and baseline | NOT VERIFIED | Preserve original cohort; query live database before execution |
+| Refreshed 16-investigation cohort and baseline | PASS | Live selector returned 16; full observations and capacity baseline captured in private JSON artifacts before any worker tick |
 | Hosted auth, shared evidence, fairness and provider reconciliation | NOT VERIFIED | No new hosted acceptance evidence |
-| Database integrity | NOT VERIFIED freshly | Owner supplied installed migrations/integrity baseline; no migrations or database writes performed here |
+| Database integrity | PASS | All six row counts and sorted-row MD5 fingerprints exactly match the supplied baseline, 3,575 records |
 | Universal qualification and release gates | NOT VERIFIED freshly | Existing failures and cancellations remain unchanged; no broader gate closure claimed |
 
 ## Continuation
@@ -51,3 +51,26 @@ Validation: YAML and embedded Python parse passed. Twelve isolated scenarios pas
 6. Enable recurrence only after manual qualification succeeds; then qualify fairness and independent clients.
 
 No credentials were retrieved, printed, rotated or regenerated. No production configuration, alias, principal, provider policy, billing record, reserve, scoring criterion or evidence table was changed.
+
+
+## Subsequent read-only verification
+
+- GitHub browser authentication succeeded. Both worker secret names exist; the activation variable remains `0`; exact preview endpoint variable is correct. Values of secrets were not accessed.
+- All six evidence-table counts and fingerprints exactly match the owner's integrity baseline. The query uses `md5(string_agg(md5(to_jsonb(row)::text), '' order by md5(to_jsonb(row)::text)))`.
+- All four relevant live claim/selector functions exist, and both new tables are present. Their installation is not recorded under the four supplied version numbers in `supabase_migrations.schema_migrations`; this does not justify reinstalling them. The user reports installation in one direct transaction.
+- The engineering principal remains enabled, bound to qualified commit `3a8190bcf74d786ea9f3456132017e8cb1051372` and deployment `dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY`, expires 2026-12-30T00:00Z (30 December 05:30 IST). No credential hash was selected.
+- Refreshed eligible cohort contains 16 investigations. Private baseline artifacts: `HISTORICAL_COHORT_BASELINE_20261202.json` (full observations) and `HISTORICAL_CAPACITY_BASELINE_20261202.json`. Scheduler cursor table has no rows; no scheduler tick is evidenced by that table at capture time.
+- Durable debit baseline: 7,335 rows, max ID 7,336, 7,335 logical calls, 238,664 billing units and 226,587 throughput units. Alchemy: 6,038 calls / 233,290 units. Helius: 1,297 calls / 5,374 units. This is internal accounting, not current provider-confirmed usage.
+- Alchemy's only configured billing window ended and expired 2026-12-01T00:00Z (1 December 05:30 IST). Helius's operational validity remains through 2026-12-07T00:00Z. Provider renewal verification is a live blocker, not provider subscription exhaustion.
+- Browser GET of the exact protected `/api/token-investigation` endpoint without a mint returned `INVALID_ADDRESS`, consistent with rejection before admission. Fresh runtime response headers and authenticated worker POST remain unverified.
+- The same repository connects three Vercel projects. Main site `doom404` retains a workflow-only ignored-build rule; its listed production identity is `dpl_2kdezWG9MjHDM2j5LJeu5q2bUoGp`. Media project production settings now track main, while its latest listed production deployment is `dpl_DxE7wqWc8CbWCwAgjYT2weowEAid` from feature branch source `a87568e0ba757f66504fd3319206235d59f7202b`; its configured `ai-media-agent` root does not exist on inspected main. Do not assume scanner-only inspection is sufficient for a main push.
+
+## Approval boundary
+
+Automatic approval review rejected creating the workflow-only main commit because safe production isolation was unresolved. It separately rejected changing the scanner project's ignored-build command as a production configuration change requiring separate authorization. Neither action succeeded. No workaround or indirect retry was performed.
+
+A specific owner decision is pending for an additive scanner build guard: on main, skip only exact proposed workflow-only tree `d785bfbc931181e0d814a22ab3524e55c1125a3b`; otherwise run the unchanged existing command. No production aliases, deployments, authentication controls or app source would change. The prepared command has not been applied. Recheck main before any eventual installation; changes to the workflow or base require a new exact-tree guard.
+
+Alchemy dashboard is signed out in the browser. Existing-account sign-in is needed to inspect the renewed billing period, spend cap, usage and rate policies. No new subscription or quota increase is authorized.
+
+Remaining worker outcomes are BLOCKED (safe default-branch installation, Alchemy renewal verification) or NOT VERIFIED (manual/authenticated ticks, recurring execution, fairness, cross-user recovery, actual provider usage reconciliation). No hosted recovery acceptance or release gate closure is claimed.
