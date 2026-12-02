@@ -275,8 +275,8 @@
     "productionPromoted": false
   },
   "historicalWorkerQualification20261202": {
-    "runtimeCommit": "3a8190bcf74d786ea9f3456132017e8cb1051372",
-    "deploymentId": "dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY",
+    "runtimeCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+    "deploymentId": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
     "mainWorkflowCommit": "61c698c497abebe893d16b7561a921a06cca4c4c",
     "ciRun": "46834177514",
     "productionPromotion": "UNAUTHORIZED",
@@ -289,22 +289,28 @@
       "hostedCorrectCredential": "PASS",
       "isolatedDisabledFlagsCapacityLaneProtection": "PASS",
       "sharedCrossClientContinuation": "PASS",
-      "newWorkerEconomicEvidence": "NOT VERIFIED",
+      "newWorkerEconomicEvidence": "PASS: two newly persisted events, independently revalidated",
       "savedReportImmutability": "NOT VERIFIED",
       "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
       "nativeThroughputMetering": "NOT VERIFIED",
-      "scheduledExecution": "NOT VERIFIED; activation variable restored to 0 after newly exposed defect",
+      "scheduledExecution": "BLOCKED: successor main workflow retarget guard requires exact-tree authorization; variable0",
       "fullCohortFairness": "NOT VERIFIED",
       "originalCohort": "16 preserved; 12 eligible verified cursors",
       "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
-      "providerScopedCursorCycle": "PASS isolated exact-source CI; old hosted failure preserved; successor hosted acceptance BLOCKED pending exact-target authorization",
+      "providerScopedCursorCycle": "PASS hosted successor fallback; prior old-runtime cycle record retained",
       "fullReportAcceptance": "FAIL interrupted report b38c774f-868c-4700-8e22-71bd1e1547f0; Holder503 and quote rate limit",
-      "laterFailedDispatchAccounting": "NOT VERIFIED; 11 Alchemy attempts450 units,7 Helius attempts34 units retained; native Helius total differs from conservative cumulative baseline by1 credit"
+      "laterFailedDispatchAccounting": "NOT VERIFIED; 11 Alchemy attempts450 units,7 Helius attempts34 units retained; native Helius total differs from conservative cumulative baseline by1 credit",
+      "successorNativeBilling": "PASS Helius40 worker credits and1 separate reference credit; Alchemy no added reported billing, conservative reservations retained",
+      "primaryProviderAvailability": "BLOCKED: upstream Alchemy429 diagnosed; no automatic retry or quota change",
+      "mainGuardProposal": "Prepared tree7bba09dd7a4a0e14837b11d76aa229b21e7d7e96; four predicate tests pass; no main/settings mutation"
     },
     "qualifiedCorrectionCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
     "qualifiedCorrectionTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
     "qualifiedCorrectionCI": "46844462731 PASS",
     "successorDeployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB READY metadata; protected runtime NOT VERIFIED",
-    "activationVariable": "0"
+    "activationVariable": "0",
+    "runtimePreflightRun": "46847808044 PASS",
+    "controlledTickRun": "46849235378 PASS bounded recovery with gaps",
+    "engineeringPrincipalBinding": "Atomically rebound; expiry2026-12-30T00:00Z unchanged"
   }
 }

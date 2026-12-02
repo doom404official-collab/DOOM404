@@ -1,0 +1,30 @@
+{
+  "status": "PREPARED ONLY; no project setting or main ref changed",
+  "proposedMainTree": "7bba09dd7a4a0e14837b11d76aa229b21e7d7e96",
+  "command": "if [ \"$VERCEL_GIT_COMMIT_REF\" = main ] && [ \"$(git rev-parse 'HEAD^{tree}' 2>/dev/null)\" = 7bba09dd7a4a0e14837b11d76aa229b21e7d7e96 ]; then exit 0; fi; node scripts/vercel-ignore-unrelated.mjs",
+  "originalCommand": "node scripts/vercel-ignore-unrelated.mjs",
+  "cases": [
+    {
+      "case": "exact",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "case": "other_tree",
+      "status": "PASS",
+      "exit": 23
+    },
+    {
+      "case": "other_branch",
+      "status": "PASS",
+      "exit": 23
+    },
+    {
+      "case": "git_failure",
+      "status": "PASS",
+      "exit": 23
+    }
+  ],
+  "productionDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
+  "approvalBoundary": "Earlier owner approval was exclusive to d785bfbc931181e0d814a22ab3524e55c1125a3b; this new tree requires separate authorization"
+}
