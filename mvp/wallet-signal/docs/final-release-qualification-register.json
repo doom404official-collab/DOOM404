@@ -293,7 +293,7 @@
       "savedReportImmutability": "NOT VERIFIED",
       "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
       "nativeThroughputMetering": "NOT VERIFIED",
-      "scheduledExecution": "NOT VERIFIED after approved staggered cron publication; enabled variable1, no manual dispatch substituted",
+      "scheduledExecution": "BLOCKED / NOT VERIFIED: no schedule event visible after approved cron offset;9 preserved manual runs only. No further configuration change until root cause established.",
       "fullCohortFairness": "NOT VERIFIED: original16 denominator preserved;5 distinct worker-attempted,8 total attempts;10 currently eligible",
       "originalCohort": "16 retained; all baseline/current states in HISTORICAL_COHORT_PROGRESS_20261202.json",
       "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
@@ -323,6 +323,18 @@
       "target": "https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation",
       "immediateDisable": "Set SCANNER_HISTORICAL_TRIGGER_ENABLED=0",
       "productionPromotion": false
+    },
+    "scheduleRecovery": {
+      "commit": "84aadf01264a89082d458bb8066f5ce39107b377",
+      "tree": "13fdb6335f15fda3c3ef108a962a67daf85994b9",
+      "skipDeployment": "dpl_3KRCDXEv3QgMq5dFrTkerhShoRdE CANCELED exit0",
+      "restoration": "PASS independently read back",
+      "production": "UNCHANGED deployment/source/aliases/SSO protection",
+      "eventDelivery": "No schedule event observed; timing guarantee not asserted",
+      "rootCause": "NOT ESTABLISHED. Main file, enabled state,activation1,validPOSIX5-minute cadence verified; no worker/provider request added.",
+      "furtherConfigurationChanges": "NONE",
+      "nextEvidenceRequired": "GitHub schedule event run ID,event type,exactmainSHA,job result,correlated runtime/investigation/debits. Manual runs excluded.",
+      "ownerInterventionIfPersistent": "GitHub account owner may request support inspection of native scheduler registration/delivery for this workflow; do not send support messages without explicit authorization."
     }
   }
 }
