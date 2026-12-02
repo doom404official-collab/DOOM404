@@ -2,6 +2,11 @@ name: Historical continuation trigger (disabled by default)
 on:
   workflow_dispatch:
     inputs:
+      collect_alt_reference:
+        description: 'Engineering only: one admitted unclassified finalized reference page; no worker or scanner writes'
+        type: boolean
+        required: false
+        default: false
       qualify_isolated_engineering:
         description: 'Engineering only: isolated build/security/PostgreSQL qualification; zero hosted worker or provider calls'
         type: boolean
@@ -426,3 +431,33 @@ jobs:
       - run: npm run build
       - name: Isolated scheduler security concurrency crypto and rollback
         run: node qualification/scheduler/qualify-postgres.mjs postgres://scanner_fixture:scanner_fixture_only@127.0.0.1:55439/postgres
+
+  independent-alt-reference:
+    if: >-
+      github.ref == 'refs/heads/engineering/progressive-intelligence-20261201' &&
+      github.event_name == 'workflow_dispatch' && inputs.collect_alt_reference &&
+      !inputs.qualify_isolated_engineering && !inputs.qualify_one_tick &&
+      !inputs.qualify_rejections && !inputs.qualify_cohort && !inputs.verify_runtime_only &&
+      inputs.shared_evidence_mint == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Capture one independent native reference page
+        env:
+          PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+        run: python3 scripts/qualification/collect-alt-reference.py
+      - name: Preserve native receipt or failed-capture record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-alt-reference-${{ github.run_id }}
+          path: mvp/wallet-signal/qualification-alt-reference/
+          if-no-files-found: error
+          retention-days: 30

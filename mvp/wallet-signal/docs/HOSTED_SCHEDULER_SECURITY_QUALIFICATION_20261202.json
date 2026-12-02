@@ -127,7 +127,17 @@
   "newLocalChecks": {
     "handler": 9,
     "postgres": 74,
-    "prior66": "Preserved; no hosted worker qualification inferred"
+    "prior66": "Preserved; no hosted worker qualification inferred",
+    "fullRegression": 4310,
+    "failed": 0
   },
-  "productionPromotion": "UNAUTHORIZED"
+  "productionPromotion": "UNAUTHORIZED",
+  "postQualificationIntegrity": {
+    "allSixEvidenceCountsAndFingerprints": "MATCH pre-qualification baseline",
+    "providerDebitRows": 7463,
+    "maxDebitId": 7464,
+    "debitFingerprint": "c093cd2bb2ab8118f3241adb57c8132a",
+    "unchanged": true
+  },
+  "approvalStatus": "Owner question pending for rejected public qualification endpoint; no deployment retry"
 }

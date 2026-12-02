@@ -1,0 +1,32 @@
+{
+  "frozenBeforeCapture": true,
+  "source": "finalized native reference via exact authorized preview admission",
+  "selector": {
+    "method": "getTransactionsForAddress",
+    "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "limit": 12,
+    "sortOrder": "desc",
+    "pages": 1,
+    "provider": "alchemy"
+  },
+  "selectionUsesEngineOutput": false,
+  "caseDenominator": "All returned receipts retained, including non-versioned, no-lookup, no-close and failed/unassessable reference cases. Eligible component denominator reported separately.",
+  "labelScope": "Past token-account owner/mint association only; no creator attribution, trade classification, lifetime continuity or full coverage inferred.",
+  "independence": "Freeze native receipt artifact and derive labels in standalone Python from RPC account sources, token balances and explicit close instructions before invoking engine. No engine imports in labeller.",
+  "knownReplaySubstitution": false,
+  "universalTokenDenominator": 100,
+  "universalStrata": {
+    "pump_fun": 20,
+    "raydium_launchlab": 15,
+    "meteora_dbc": 15,
+    "other_launchpads": 10,
+    "direct_spl": 15,
+    "token_2022": 10,
+    "older_tokens": 10,
+    "custom": 5
+  },
+  "maxProviderDispatches": 1,
+  "retry": false,
+  "accounting": "Reconcile new durable debit with capture and native provider usage; preserve any failure/uncertainty.",
+  "collectorTests": "3/3 PASS: exact octet-stream digest, runtime mismatch stops before provider reference, digest failure no retry"
+}
