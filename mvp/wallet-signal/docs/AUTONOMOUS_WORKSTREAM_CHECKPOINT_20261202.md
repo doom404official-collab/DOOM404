@@ -31,3 +31,10 @@ Read-only live snapshot2026-12-02T16:40:27.219527Z (22:10:27IST): original16 den
 Local rootless apt installation was denied (no escalation attempted). First embedded PostgreSQL launch could not create a Unix socket in/tmp; isolated TCP-only loopback setup corrected this. A first client in a separate execution context saw ECONNREFUSED; starting/testing in the same isolated process corrected it. An intermediate expanded PostgreSQL test script had a duplicate local variable SyntaxError; corrected before final49checks. None was a hosted worker/provider attempt. Earlier controlled-run failures and accounting uncertainty remain in their original records.
 
 Runtime binding remains7d416b9398255d23b4a34d76b7e69233cc4f017c /dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB. New discovery code is engineering-only and not deployed. Hosted acceptance of this code requires exact-source CI and an explicitly authorized successor preview/binding. Main cron/install/source and production remain untouched.
+
+
+## Follow-up engineering after b67c03a
+
+Expanded isolated PostgreSQL suite66/66PASS. Added fixed-name Vault issuer with a durable ISSUE_FAILED record if key lookup/enqueue fails; no raw credential headers. Added common-source boolean RPC and an opt-in worker-side gate checked after worker authentication and before provider admission. Active Supabase lease blocks a premature GitHub handover; wrong/missing lease identity cannot select the Supabase source.11new source-gate tests PASS. None is installed/enabled live.
+
+Added an engineering-only manual isolated CI mode to the already registered historical workflow path, without editing any cron line or main. It checks out the exact engineering SHA, uses PostgreSQL17 fixtures, runs build/regression and the66checks, and receives no hosted/provider secrets. A manual CI run, if delivered, is not automatic worker evidence. GitHub push-run query for b67c03a remained empty; that is recorded separately from the schedule blocker and is not a proven common cause.

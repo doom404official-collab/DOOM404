@@ -1,7 +1,7 @@
 -- ISOLATED PROPOSAL. Requires pgcrypto in extensions + control.sql.
 -- p_key is synthetic in tests; hosted issuer MUST read exact fixed-name Vault
 -- secret internally, never accept public caller key/claims or return plaintext.
-create function scanner_scheduler_private.seal_fixture(p_claim jsonb,p_key jsonb) returns jsonb
+create function scanner_scheduler_private.seal_envelope(p_claim jsonb,p_key jsonb) returns jsonb
 language plpgsql security invoker set search_path='' as $$
 declare iv bytea; cipher bytea; iv_hex text; cipher_hex text; mac text;
 begin
@@ -12,7 +12,7 @@ begin
  mac=encode(extensions.hmac(convert_to('v1.'||iv_hex||'.'||cipher_hex,'UTF8'),decode(p_key->>'mac','hex'),'sha256'),'hex');
  return jsonb_build_object('version',1,'iv',iv_hex,'ciphertext',cipher_hex,'mac',mac);
 end $$;
-revoke all on function scanner_scheduler_private.seal_fixture(jsonb,jsonb) from public;
+revoke all on function scanner_scheduler_private.seal_envelope(jsonb,jsonb) from public;
 -- Accept only the original committed lease. Replay cannot issue/claim new work.
 create function scanner_scheduler_private.accept_ticket(p_id uuid,p_owner uuid) returns boolean
 language plpgsql security invoker set search_path='' as $$

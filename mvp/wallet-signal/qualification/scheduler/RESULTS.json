@@ -69,5 +69,15 @@
       "bytes": 2047,
       "durability": "Local reproducible run; summary and source committed. Full logs not represented as hosted CI artifacts."
     }
+  },
+  "followup": {
+    "baseline": "b67c03a57d7c1d6a1890eccb69d36854ad6a5b72",
+    "build": "PASS 4301/4301 regression, creator evidence persistence validation and Next build",
+    "postgresChecks": 66,
+    "sourceGateTests": 11,
+    "hostedCI": "Pending manual isolated CI on exact engineering source; no provider/hosted secrets supplied",
+    "currentRuntime": "UNCHANGED 7d416b9 /dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
+    "issuer": "Implemented isolated; Vault/net fixtures only",
+    "activation": "NOT REQUESTED"
   }
 }

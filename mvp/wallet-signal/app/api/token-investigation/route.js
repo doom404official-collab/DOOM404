@@ -1,3 +1,4 @@
+import {historicalSchedulerSourceAllowed} from '../../../lib/historicalSchedulerSourceGate.mjs';
 import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
 import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
@@ -61,6 +62,7 @@ export async function POST(request){
  const env=process.env;
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
+ if(!await historicalSchedulerSourceAllowed(env,request))return Response.json({status:'scheduler_source_not_authorized'},{status:503});
  return withScannerAdmission(request,async admitted=>{
   const store=createTokenInvestigationStore();
   const candidate=await store.nextProgressiveCandidate({signal:admitted.signal});

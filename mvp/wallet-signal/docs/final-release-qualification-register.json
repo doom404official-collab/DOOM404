@@ -365,7 +365,13 @@
         "eligible": 10,
         "maxDebit": 7464
       },
-      "productionPromotion": "UNAUTHORIZED"
+      "productionPromotion": "UNAUTHORIZED",
+      "followup": {
+        "schedulerIssuerAndSourceGate": "PASS 66 isolated PostgreSQL checks and11 source-gate tests; no live installation",
+        "build": "PASS 4301/4301 local regression and production build",
+        "hostedCI": "NOT VERIFIED yet; manual isolated CI mode added only on engineering branch, no cron changes",
+        "alternativeActivation": "BLOCKED pending hosted compatibility,grants/provisioning,TLS,admission/accounting/rollback; NOT REQUESTED"
+      }
     }
   }
 }

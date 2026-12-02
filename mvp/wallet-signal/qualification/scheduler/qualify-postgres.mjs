@@ -46,7 +46,7 @@ try{
  await c.query(fs.readFileSync(new URL('./seal.sql',import.meta.url),'utf8'));
  const ticket=await next(),now=Math.floor(Date.now()/1000),key={enc:'11'.repeat(32),mac:'22'.repeat(32)};
  const claims={...ticket,aud:AUDIENCE,target:TARGET,commit:IDENTITY['x-glitch-commit'],deployment:IDENTITY['x-glitch-deployment'],source:'supabase',iat:now,exp:now+60};
- const seal=async(claim)=> (await rows('select scanner_scheduler_private.seal_fixture($1,$2) as envelope',[claim,key]))[0].envelope;
+ const seal=async(claim)=> (await rows('select scanner_scheduler_private.seal_envelope($1,$2) as envelope',[claim,key]))[0].envelope;
  const envelope=await seal(claims);
  check(JSON.stringify(envelope).includes(ticket.owner)===false);
  check(JSON.stringify(envelope).includes(key.enc)===false);
@@ -69,5 +69,35 @@ try{
  check(providerCalls===2&&secretReads===2);
  check((await handleRelay(request(liveEnvelope),{store:adapter,secrets,fetchImpl})).status===409);
  check(providerCalls===2); // ciphertext replay/redirect cannot dispatch again
+ // Vault/net fixtures isolate the issuer; no extension or real network call.
+ await c.query(`create schema vault;create table vault.decrypted_secrets(name text,decrypted_secret text);create schema net;create table net.fixture_queue(id bigint generated always as identity,url text,body jsonb,headers jsonb,timeout_ms int);create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int) returns bigint language plpgsql as $$declare n bigint;begin insert into net.fixture_queue(url,body,headers,timeout_ms) values(url,body,headers,timeout_milliseconds) returning id into n;return n;end$$;`);
+ await c.query(fs.readFileSync(new URL('./issuer.sql',import.meta.url),'utf8'));
+ await c.query("insert into vault.decrypted_secrets values('doom404_historical_relay_seal_v1',$1)",[JSON.stringify(key)]);
+ await c.query("update scanner_scheduler_private.control set enabled=true,active_attempt=null,last_started_at=null");
+ const issued=(await rows('select scanner_scheduler_private.issue_tick() as id'))[0].id;check(!!issued);
+ const queued=(await rows('select * from net.fixture_queue'))[0];
+ check(queued.url===AUDIENCE&&queued.timeout_ms===90000);
+ check(Object.keys(queued.headers).join(',')==='Content-Type');
+ check((await openEnvelope(queued.body,key)).id===issued);
+ check(!JSON.stringify(queued).includes(key.enc)&&!JSON.stringify(queued).includes('fixture-worker'));
+ check((await rows('select scanner_scheduler_private.issue_tick() as id'))[0].id===null);
+ check((await rows('select count(*)::int n from net.fixture_queue'))[0].n===1);
+ await c.query('delete from vault.decrypted_secrets');
+ await c.query("update scanner_scheduler_private.control set active_attempt=null,last_started_at=null");
+ const failed=(await rows('select scanner_scheduler_private.issue_tick() as id'))[0].id;
+ check((await rows('select outcome from scanner_scheduler_private.attempts where id=$1',[failed]))[0].outcome==='ISSUE_FAILED');
+ check((await rows('select enabled from scanner_scheduler_private.control'))[0].enabled===false);
+ await c.query(fs.readFileSync(new URL('./source-gate.sql',import.meta.url),'utf8'));
+ const gate=async(source,id=null,owner=null)=>(await rows('select public.scanner_historical_scheduler_gate_v1($1,$2,$3) as ok',[source,id,owner]))[0].ok;
+ const gated=await next();
+ check(await gate('github')===false);check(await gate('supabase',gated.id,gated.owner)===false);
+ await rows('select scanner_scheduler_private.accept_ticket($1,$2)',[gated.id,gated.owner]);
+ await rows('select scanner_scheduler_private.mark_dispatch($1,$2)',[gated.id,gated.owner]);
+ check(await gate('supabase',gated.id,gated.owner)===true);
+ check(await gate('supabase',gated.id,'00000000-0000-0000-0000-000000000000')===false);
+ await c.query("update scanner_scheduler_private.control set source='github'");check(await gate('github')===false); // active alternative lease blocks handover
+ await c.query('update scanner_scheduler_private.control set active_attempt=null');check(await gate('github')===true);
+ await c.query('update scanner_scheduler_private.control set enabled=false');check(await gate('github')===false);
+ await c.query('set role '+name+'_untrusted');try{await gate('github');assert.fail('public gate allowed');}catch(e){check(e.code==='42501');}await c.query('reset role');
  console.log(JSON.stringify({status:'PASS',checks,concurrentClaimants:12,postgres:(await rows('show server_version'))[0].server_version,hosted:false,schedulerExtensionsInstalled:false,isolatedPgcryptoInstalled:true,realProviderCalls:0,simulatedTargetRequests:providerCalls}));
 }finally{await c.end();await root.query(`drop database ${name}`);await root.end();}

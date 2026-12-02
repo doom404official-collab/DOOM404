@@ -2,6 +2,11 @@ name: Historical continuation trigger (disabled by default)
 on:
   workflow_dispatch:
     inputs:
+      qualify_isolated_engineering:
+        description: 'Engineering only: isolated build/security/PostgreSQL qualification; zero hosted worker or provider calls'
+        type: boolean
+        required: false
+        default: false
       verify_runtime_only:
         description: 'Engineering only: identity preflight, no worker token and zero provider dispatch'
         type: boolean
@@ -388,3 +393,36 @@ jobs:
                   sys.exit('PREFLIGHT_BODY_INVALID')
           print('EXACT_SUCCESSOR_RUNTIME_VERIFIED_NO_WORKER_DISPATCH')
           print(json.dumps(expected,sort_keys=True))
+
+  isolated-engineering:
+    if: >-
+      github.ref == 'refs/heads/engineering/progressive-intelligence-20261201' &&
+      github.event_name == 'workflow_dispatch' && inputs.qualify_isolated_engineering &&
+      !inputs.qualify_one_tick && !inputs.qualify_rejections && !inputs.qualify_cohort &&
+      !inputs.verify_runtime_only && inputs.shared_evidence_mint == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: scanner_fixture
+          POSTGRES_PASSWORD: scanner_fixture_only
+        ports: ['55439:5432']
+        options: --health-cmd "pg_isready -U scanner_fixture -d postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Isolated scheduler security concurrency crypto and rollback
+        run: node qualification/scheduler/qualify-postgres.mjs postgres://scanner_fixture:scanner_fixture_only@127.0.0.1:55439/postgres

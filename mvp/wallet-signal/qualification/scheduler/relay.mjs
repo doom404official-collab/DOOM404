@@ -46,7 +46,7 @@ export async function runRelayTick({store,secrets,fetchImpl=fetch,target=TARGET,
   if(!await store.markDispatch(claim.id,claim.owner))throw fault('DISABLED_BEFORE_DISPATCH');
   if(controller.signal.aborted)throw fault('DEADLINE');
   dispatched=true;
-  const r=await call('POST',{'content-type':'application/json','x-vercel-protection-bypass':preview,'x-glitch-historical-worker-token':worker,'x-glitch-scheduler-source':'supabase'},'{}');
+  const r=await call('POST',{'content-type':'application/json','x-vercel-protection-bypass':preview,'x-glitch-historical-worker-token':worker,'x-glitch-scheduler-source':'supabase','x-glitch-scheduler-attempt':claim.id,'x-glitch-scheduler-owner':claim.owner},'{}');
   status=r.status;
   if(status===401||status===403)return 'AUTHENTICATION_FAILURE';
   if(status===429)return 'CAPACITY_DEFERRED';
