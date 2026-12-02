@@ -1,0 +1,341 @@
+{
+  "status": "CONTROLLED_TICK_PASS_RECURRING_NOT_YET_ENABLED",
+  "mainCommit": "c72bdf81a5a280a3c71b97b7ae4b6df268e04aa7",
+  "runtimeCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+  "deployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
+  "sourceTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
+  "ci": "46844462731 PASS",
+  "preTick": [
+    {
+      "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+      "status": "complete",
+      "updated_at": "2026-11-28 11:08:11.644206+00",
+      "observation_hash": "9cdb7fb49d3dc6aa5b8aae8b966000e6",
+      "history": {
+        "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+        "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+        "version": 1,
+        "cursorStatus": "more_history_available",
+        "cursorHistory": [
+          "dcdc0abf05ed03ca504fabefbc94289d5cf3ae9f6df4cdcbd7633f77a8603140"
+        ],
+        "pagesAssessed": 2,
+        "targetAddress": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+        "historyComplete": false,
+        "paginationToken": "474484395:27",
+        "addressWindowExhausted": false
+      },
+      "continuation": null,
+      "event_count": 1,
+      "accounting": {
+        "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+        "status": "VERIFIED_CURRENT_BALANCE_ONLY",
+        "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+        "version": 1,
+        "qualification": "Bounded events are not a continuous balance ledger; no lifetime inactivity or complete reconciliation claim.",
+        "historyComplete": false,
+        "closingBalanceRaw": "5968326477957",
+        "openingBalanceRaw": null,
+        "acceptedEventCount": 1,
+        "expectedClosingRaw": null,
+        "rejectedEventCount": 0,
+        "verifiedInflowsRaw": "426004962756358",
+        "verifiedOutflowsRaw": "0",
+        "unexplainedDifferenceRaw": null,
+        "continuousHistoryVerified": false
+      }
+    }
+  ],
+  "afterTick": [
+    {
+      "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+      "status": "complete",
+      "lease_owner": null,
+      "lease_until": null,
+      "updated_at": "2026-12-02 12:12:59.609705+00",
+      "history": {
+        "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+        "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+        "version": 1,
+        "cursorStatus": "explicit_address_window_end",
+        "decoderEpoch": "creator-history-decoders-v29",
+        "cursorHistory": [
+          "dcdc0abf05ed03ca504fabefbc94289d5cf3ae9f6df4cdcbd7633f77a8603140",
+          "35c98b07cccaa86d9469b6244e685c9c31e712ed62ed6f079050b040882975a8"
+        ],
+        "pagesAssessed": 3,
+        "targetAddress": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+        "decoderVersion": "creator-token-history-v2-balance-mint-binding",
+        "historyComplete": false,
+        "historyProvider": "primary",
+        "paginationToken": null,
+        "completedTargets": [
+          "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ"
+        ],
+        "accountAssociations": [
+          {
+            "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+            "slot": 476564204,
+            "owner": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+            "source": "finalized_owner_inventory",
+            "address": "6GQfrqedE37vXZS9DhsVdBBqKWWwLKhCpik1vRwELyhZ",
+            "signature": "",
+            "decoderVersion": "creator-token-account-association-v1"
+          }
+        ],
+        "lastWindowAssessedAt": "2026-12-02T12:12:57.159Z",
+        "addressWindowExhausted": true,
+        "obsoleteProofSupersessions": [
+          {
+            "reason": "compact_legacy_assertion_replaced_after_exact_fresh_receipt_and_qualified_same_instruction_proof",
+            "source": "previous_private_observation",
+            "decoderEpoch": "creator-history-decoders-v29",
+            "oldProofSha256": "a90045fd9f7cfa3662bfe4aeb5b36f62d9c048b54e1d4d52bc513eb2731def78",
+            "freshReceiptSha256": "6cc005ab4ffd15ff0f67691d39fbd57ff08c2f2748c488dba9adaf6d74e077e7",
+            "oldCompactAssertion": {
+              "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+              "type": "PURCHASE",
+              "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+              "amountRaw": "426004962756358",
+              "signature": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D",
+              "timestamp": 1795768098,
+              "instructionIndex": 4,
+              "settlementVerified": true,
+              "instructionVerified": true,
+              "bothWalletsAttributed": false,
+              "innerInstructionIndex": 1
+            },
+            "instructionIdentifier": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D:4:1"
+          }
+        ]
+      },
+      "continuation": {
+        "cycle": false,
+        "cursor": null,
+        "passes": 1,
+        "stalls": 0,
+        "visited": [
+          "de5d80f208a9054afe10a3534534e419ee0a74d5a00eddf2eae62bd3acc392ad"
+        ],
+        "cursorVersion": 2,
+        "legacyVisited": [],
+        "providerChanged": false,
+        "retrievalAdvanced": false,
+        "economicEvidenceProgress": "unverified"
+      },
+      "event_count": 11,
+      "execution": {
+        "failures": [],
+        "requests": 17,
+        "attempted": [
+          "getTransactionsForAddress",
+          "getTokenLargestAccounts",
+          "getMultipleAccounts",
+          "getMultipleAccounts",
+          "getSignaturesForAddress",
+          "getSignaturesForAddress",
+          "getSignaturesForAddress",
+          "getTokenAccountsByOwner",
+          "getTransactionsForAddress",
+          "getTransactionsForAddress",
+          "getTransactionsForAddress",
+          "getTransaction",
+          "getTransaction",
+          "getTransaction",
+          "getTransaction",
+          "getTransaction",
+          "getTransaction"
+        ],
+        "automatic": true,
+        "stopReason": "bounded_material_evidence_pass_completed",
+        "maxTransactions": 8,
+        "boundedWindowDays": 7,
+        "reusedTransactions": 4,
+        "transactionsChecked": 30,
+        "holderWalletsInvestigated": 3
+      }
+    }
+  ],
+  "events": [
+    {
+      "jsonb_build_object": {
+        "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+        "events": [
+          {
+            "slot": 474483119,
+            "type": "PURCHASE",
+            "amountRaw": "426004962756358",
+            "signature": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D",
+            "instructionIndex": 4,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483124,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "59906947887613",
+            "signature": "3v8mgxQHNqWkxfRtNidZ2ZR3re1cBCALBxyV95Tg88mJE7MNtNzegyoGbGxH91JDmwW1eg4j4eTZAMe2GRpPg4Uj",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483124,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "44930210915709",
+            "signature": "63doP9WCMfiCuFVkPEvJTk4jPyPPMUDKBqgtRywEfpAgyhqazqMb21RU72GtRociPaFHhzWnDwfpHaffomFixCjB",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483131,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "33697658186782",
+            "signature": "5xuiQAr2d4uzLJBLVJscKBWXKTtfzQLStWCFCnMCPEeeNruYtY2euPkbgjE4veEANCPzLRgrststgG1gMDAFw1vN",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483123,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "106501240689089",
+            "signature": "4G8uSiyUo16SLYP4EVLhqiNDPszDnQQs1tobUCaU7vhF3v7Qp93XPEmvawETNMeJoCd1rwgTLou8HXw2Y2M2fYLb",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483123,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "79875930516817",
+            "signature": "5u9pnBviq2HVVijFz9n3nnzWZC7vbgaDtKdtKZVXKax5ufSaBZCS89pH2ZhLMMNnYvhgCu913ZAbkX6cbLa98DLG",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483135,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "25273243640087",
+            "signature": "4VSFNhgXGtsSQoTv3BZ3thhhp1o2DH6eXGdsYufiUb3k6S1wbsSN9N2pCUsahzD9kYj2pnMn7LMGUU5vb9Y6aK3y",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483138,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "37909865460130",
+            "signature": "5Y1snz3cnncoGipbyYaeHMokfc1nkuoqvs3tD5RiC6PANNf2rauM2xwcW7Xfm7wLWNRyXgeyXvmiS53GhdSYJwAq",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483149,
+            "type": "VERIFIED_SALE",
+            "amountRaw": "37909865460131",
+            "signature": "46zCxSZ1U3geXAFWXjyg48t53NeuiRonhRunVe2ssnc4SKn5gij9NA9kVaNU3yLfESdxJYVBHjKN9RnQ3kvuDHHa",
+            "instructionIndex": 2,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 1
+          },
+          {
+            "slot": 474483279,
+            "type": "PURCHASE",
+            "amountRaw": "4554540439941",
+            "signature": "5rVEr3F4anZaq5ksDEfd4iWLQecP4hdQMGz3NS3WMsfUaZVhr5ymRBkxDaZ3BLwtrPJqm8oyjkgQSB1nrXGqrgec",
+            "instructionIndex": 3,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 0
+          },
+          {
+            "slot": 474484395,
+            "type": "PURCHASE",
+            "amountRaw": "1413786038016",
+            "signature": "573z3BhZY3xsSRwZc79FBHvhxjNeYhWEhsRymS3PMc7zayATWsPdFQuXbHptAzeFdFm7gYjeWEvcwVEXDHj8WR7J",
+            "instructionIndex": 3,
+            "verificationStatus": "verified_instruction_and_balance_evidence",
+            "innerInstructionIndex": 0
+          }
+        ],
+        "accounting": {
+          "mint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+          "status": "PARTIALLY_RECONCILED",
+          "creator": "5FbBgUuWSpX5gFkSFEpgFPLG2CQbGouEhK6SQLtE1Zt6",
+          "version": 1,
+          "eventWindow": {
+            "scope": "Verified economic events at or before the current-wallet observation slot; later receipts remain in the separate historical ledger.",
+            "historyComplete": false,
+            "unassessedReason": null,
+            "slotBoundaryVerified": true,
+            "unknownEventSlotCount": 0,
+            "closingObservationSlot": 476564204,
+            "conflictingEventSlotCount": 0,
+            "excludedAfterClosingCount": 0,
+            "acceptedWithinClosingCount": 11
+          },
+          "qualification": "Bounded events are not a continuous balance ledger; no lifetime inactivity or complete reconciliation claim.",
+          "historyComplete": false,
+          "openingBoundary": {
+            "slot": 474483119,
+            "basis": "verified_token2022_mint_birth_zero_preissuance_supply",
+            "scope": "Mint generation only; no lifetime account-control or complete-history assertion.",
+            "verified": true,
+            "signature": "3u7hcTEKZYkH615cBZpDEjyYY7pjScHLkeRnVGxLip3uJ3BTVS2gXn4b3YRodk7ivvhHbUdMrAiW7ez68gSmXq5D",
+            "rawBalance": "0",
+            "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "historyComplete": false,
+            "continuousHistoryVerified": false
+          },
+          "closingBalanceRaw": "5968326477957",
+          "openingBalanceRaw": "0",
+          "acceptedEventCount": 11,
+          "expectedClosingRaw": "5968326477957",
+          "rejectedEventCount": 0,
+          "verifiedInflowsRaw": "431973289234315",
+          "verifiedOutflowsRaw": "426004962756358",
+          "unexplainedDifferenceRaw": "0",
+          "continuousHistoryVerified": false
+        },
+        "updated_at": "2026-12-02T12:12:59.609705+00:00"
+      }
+    }
+  ],
+  "qualification": {
+    "workerRun": 46878817593,
+    "negativeRun": 46879300213,
+    "lease": "c10de292-28d8-49b9-a5a3-ce5728c1dd36",
+    "principal": "5da69ec9-47e2-4337-b691-8621b9901aac",
+    "debits": "7448-7464",
+    "logicalCalls": 17,
+    "httpRequests": 17,
+    "rateDebitEvents": 17,
+    "rateDebitRequests": 17,
+    "alchemyBillingCU": 830,
+    "admissionThroughputUnits": 830,
+    "nativeBillingBefore": 5800,
+    "nativeBillingAfter": 6630,
+    "methodUnits": {
+      "getTransactionsForAddress": 400,
+      "getTokenLargestAccounts": 20,
+      "getMultipleAccounts": 40,
+      "getSignaturesForAddress": 120,
+      "getTokenAccountsByOwner": 10,
+      "getTransaction": 240
+    },
+    "nativeThroughputMeter": "NOT VERIFIED",
+    "frozenOriginalCreatorRows": 2401,
+    "frozenOriginalCreatorFingerprint": "2d4b5a4d8726adf66b9821e82c0e662b",
+    "allCreatorRows": 2415,
+    "notes": [
+      "Observation 1->11 economic events;8 sales,3 purchases; current bounded balance difference zero,continuous history false.",
+      "11 rows appended includes qualified replacement proof for existing purchase,not11 new economic events.",
+      "Earlier710 Alchemy reserved units for failed/uncertain requests remain retained; no refunds or reset.",
+      "Confirmed earlier429; invoice now Paid and full controlled request success observed; causal provider account restriction not independently attested."
+    ]
+  },
+  "releaseReady": false
+}

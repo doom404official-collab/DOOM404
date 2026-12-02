@@ -13,7 +13,7 @@
     {
       "requirement": "RI-17",
       "status": "Partially complete",
-      "baselineFinding": "Independent largest-wallet alert was absent. Implemented \u226520 critical and exact boundaries. Full custodian/vesting/treasury control classification still not established for all candidates.",
+      "baselineFinding": "Independent largest-wallet alert was absent. Implemented ≥20 critical and exact boundaries. Full custodian/vesting/treasury control classification still not established for all candidates.",
       "thisSprint": "Current ANSEM system-signing authority verified; beneficial custody remains unknown. Material allocations retained separately.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -27,14 +27,14 @@
     {
       "requirement": "RI-19",
       "status": "Complete and verified",
-      "baselineFinding": "No compound explanation. Added concentration \u226530% plus quote metric \u22655% conditional interaction, with zero additional score points.",
+      "baselineFinding": "No compound explanation. Added concentration ≥30% plus quote metric ≥5% conditional interaction, with zero additional score points.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
     {
       "requirement": "RI-20",
       "status": "Complete and verified",
-      "baselineFinding": "Old critical classification followed saturated depth points, including 15% large-order impact. Replaced with size-specific \u226520% critical policy; 10\u2013<20 high. Numerical depth formula retained.",
+      "baselineFinding": "Old critical classification followed saturated depth points, including 15% large-order impact. Replaced with size-specific ≥20% critical policy; 10–<20 high. Numerical depth formula retained.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -97,7 +97,7 @@
     {
       "requirement": "RI-29",
       "status": "Partially complete",
-      "baselineFinding": "Enrichment required a previously verified \u22651% purchase, excluding FLOAT with zero purchases. Positive holdings plus zero acquired events now trigger the existing two spare reads. Added a strict direct SPL receipt verifier; actual FLOAT acquisition mechanism remains unestablished.",
+      "baselineFinding": "Enrichment required a previously verified ≥1% purchase, excluding FLOAT with zero purchases. Positive holdings plus zero acquired events now trigger the existing two spare reads. Added a strict direct SPL receipt verifier; actual FLOAT acquisition mechanism remains unestablished.",
       "thisSprint": "Verified creator-funded Streamflow transfer explains49.89M movement, exactone-transaction equation and schedulednet/surplus separated. Earlieracquisition remains unassessed; finalhostedreplaypending.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -118,7 +118,7 @@
     {
       "requirement": "RI-32",
       "status": "Complete and verified",
-      "baselineFinding": "Incomplete creator history event zeroes now say \u201cNone recovered in assessed history\u201d; current verified zero balance stays numeric.",
+      "baselineFinding": "Incomplete creator history event zeroes now say “None recovered in assessed history”; current verified zero balance stays numeric.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -132,7 +132,7 @@
     {
       "requirement": "RI-34",
       "status": "Partially complete",
-      "baselineFinding": "RPC largest-account endpoint returns at most twenty token accounts; exclusions/grouping produce 17\u201319 wallets. Counts/scope exposed. No approved paginated holder index was added, so twenty eligible wallets cannot always be recovered.",
+      "baselineFinding": "RPC largest-account endpoint returns at most twenty token accounts; exclusions/grouping produce 17–19 wallets. Counts/scope exposed. No approved paginated holder index was added, so twenty eligible wallets cannot always be recovered.",
       "thisSprint": "One bounded existing-provider candidate expansion page and same-slot reread implemented;20discovered owners are a sample, not an exhaustive rankedTop20.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -174,7 +174,7 @@
     {
       "requirement": "RI-40",
       "status": "Partially complete",
-      "baselineFinding": "59.5/63/66.5/70 = 17/18/19/20 \u00d7 3.5 distribution coverage, separate from relationship criterion. Saturation exception removed. Eligibility-classification limitations remain as RI-35.",
+      "baselineFinding": "59.5/63/66.5/70 = 17/18/19/20 × 3.5 distribution coverage, separate from relationship criterion. Saturation exception removed. Eligibility-classification limitations remain as RI-35.",
       "thisSprint": "Raw holder proof required for points and coverage. Unordered20sample label truthful. No denominator changes.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -277,40 +277,42 @@
   "historicalWorkerQualification20261202": {
     "runtimeCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
     "deploymentId": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
-    "mainWorkflowCommit": "61c698c497abebe893d16b7561a921a06cca4c4c",
-    "ciRun": "46834177514",
+    "mainWorkflowCommit": "c72bdf81a5a280a3c71b97b7ae4b6df268e04aa7",
+    "ciRun": "46844462731",
     "productionPromotion": "UNAUTHORIZED",
     "sourceOfEvidence": "HISTORICAL_TRIGGER_SAFETY_20261202.md",
     "gates": {
       "workflowInstallation": "PASS",
       "buildSafeguardRestoration": "PASS",
       "productionIdentityPreservation": "PASS",
-      "hostedMissingIncorrectCredentialZeroDebit": "PASS",
+      "hostedMissingIncorrectCredentialZeroDebit": "PASS successor run46879300213;401 missing/wrong; max debit7464 unchanged",
       "hostedCorrectCredential": "PASS",
       "isolatedDisabledFlagsCapacityLaneProtection": "PASS",
-      "sharedCrossClientContinuation": "PASS",
+      "sharedCrossClientContinuation": "Prior runtime bounded cross-client test preserved; strict successor A-worker-B sequence NOT VERIFIED",
       "newWorkerEconomicEvidence": "PASS: two newly persisted events, independently revalidated",
       "savedReportImmutability": "NOT VERIFIED",
       "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
       "nativeThroughputMetering": "NOT VERIFIED",
-      "scheduledExecution": "BLOCKED: successor main workflow retarget guard requires exact-tree authorization; variable0",
+      "scheduledExecution": "NOT VERIFIED; retarget and variable saved; activation planned after qualified manual tick",
       "fullCohortFairness": "NOT VERIFIED",
-      "originalCohort": "16 preserved; 12 eligible verified cursors",
+      "originalCohort": "16 baseline preserved; 11 eligible before post-billing controlled tick",
       "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
       "providerScopedCursorCycle": "PASS hosted successor fallback; prior old-runtime cycle record retained",
       "fullReportAcceptance": "FAIL interrupted report b38c774f-868c-4700-8e22-71bd1e1547f0; Holder503 and quote rate limit",
       "laterFailedDispatchAccounting": "NOT VERIFIED; 11 Alchemy attempts450 units,7 Helius attempts34 units retained; native Helius total differs from conservative cumulative baseline by1 credit",
-      "successorNativeBilling": "PASS Helius40 worker credits and1 separate reference credit; Alchemy no added reported billing, conservative reservations retained",
-      "primaryProviderAvailability": "BLOCKED: upstream Alchemy429 diagnosed; no automatic retry or quota change",
-      "mainGuardProposal": "Prepared tree7bba09dd7a4a0e14837b11d76aa229b21e7d7e96; four predicate tests pass; no main/settings mutation"
+      "successorNativeBilling": "PASS post-billing tick:17 calls,830 CU and830 admission TCU; native billed total5800->6630 and method breakdown match; earlier uncertain debits preserved",
+      "primaryProviderAvailability": "PASS controlled successor tick 46878817593:17 Alchemy requests, zero recorded failures after owner billing review",
+      "mainGuardProposal": "APPLIED only approved tree7bba; deployment Bdu canceled exit0; original command restored/read back"
     },
     "qualifiedCorrectionCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
     "qualifiedCorrectionTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
     "qualifiedCorrectionCI": "46844462731 PASS",
-    "successorDeployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB READY metadata; protected runtime NOT VERIFIED",
+    "successorDeployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB READY; runtime preflight verified",
     "activationVariable": "0",
     "runtimePreflightRun": "46847808044 PASS",
     "controlledTickRun": "46849235378 PASS bounded recovery with gaps",
-    "engineeringPrincipalBinding": "Atomically rebound; expiry2026-12-30T00:00Z unchanged"
+    "engineeringPrincipalBinding": "Atomically rebound; expiry2026-12-30T00:00Z unchanged",
+    "postBillingControlledTick": "46878817593",
+    "postBillingNegativeAuth": "46879300213"
   }
 }
