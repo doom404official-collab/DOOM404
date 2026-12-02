@@ -13,7 +13,7 @@
     {
       "requirement": "RI-17",
       "status": "Partially complete",
-      "baselineFinding": "Independent largest-wallet alert was absent. Implemented ≥20 critical and exact boundaries. Full custodian/vesting/treasury control classification still not established for all candidates.",
+      "baselineFinding": "Independent largest-wallet alert was absent. Implemented \u226520 critical and exact boundaries. Full custodian/vesting/treasury control classification still not established for all candidates.",
       "thisSprint": "Current ANSEM system-signing authority verified; beneficial custody remains unknown. Material allocations retained separately.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -27,14 +27,14 @@
     {
       "requirement": "RI-19",
       "status": "Complete and verified",
-      "baselineFinding": "No compound explanation. Added concentration ≥30% plus quote metric ≥5% conditional interaction, with zero additional score points.",
+      "baselineFinding": "No compound explanation. Added concentration \u226530% plus quote metric \u22655% conditional interaction, with zero additional score points.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
     {
       "requirement": "RI-20",
       "status": "Complete and verified",
-      "baselineFinding": "Old critical classification followed saturated depth points, including 15% large-order impact. Replaced with size-specific ≥20% critical policy; 10–<20 high. Numerical depth formula retained.",
+      "baselineFinding": "Old critical classification followed saturated depth points, including 15% large-order impact. Replaced with size-specific \u226520% critical policy; 10\u2013<20 high. Numerical depth formula retained.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -97,7 +97,7 @@
     {
       "requirement": "RI-29",
       "status": "Partially complete",
-      "baselineFinding": "Enrichment required a previously verified ≥1% purchase, excluding FLOAT with zero purchases. Positive holdings plus zero acquired events now trigger the existing two spare reads. Added a strict direct SPL receipt verifier; actual FLOAT acquisition mechanism remains unestablished.",
+      "baselineFinding": "Enrichment required a previously verified \u22651% purchase, excluding FLOAT with zero purchases. Positive holdings plus zero acquired events now trigger the existing two spare reads. Added a strict direct SPL receipt verifier; actual FLOAT acquisition mechanism remains unestablished.",
       "thisSprint": "Verified creator-funded Streamflow transfer explains49.89M movement, exactone-transaction equation and schedulednet/surplus separated. Earlieracquisition remains unassessed; finalhostedreplaypending.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -118,7 +118,7 @@
     {
       "requirement": "RI-32",
       "status": "Complete and verified",
-      "baselineFinding": "Incomplete creator history event zeroes now say “None recovered in assessed history”; current verified zero balance stays numeric.",
+      "baselineFinding": "Incomplete creator history event zeroes now say \u201cNone recovered in assessed history\u201d; current verified zero balance stays numeric.",
       "thisSprint": "Approved policy retained; integrated2301regression tests and680severity browser checks passed. Hosted live qualification remains separately recorded.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -132,7 +132,7 @@
     {
       "requirement": "RI-34",
       "status": "Partially complete",
-      "baselineFinding": "RPC largest-account endpoint returns at most twenty token accounts; exclusions/grouping produce 17–19 wallets. Counts/scope exposed. No approved paginated holder index was added, so twenty eligible wallets cannot always be recovered.",
+      "baselineFinding": "RPC largest-account endpoint returns at most twenty token accounts; exclusions/grouping produce 17\u201319 wallets. Counts/scope exposed. No approved paginated holder index was added, so twenty eligible wallets cannot always be recovered.",
       "thisSprint": "One bounded existing-provider candidate expansion page and same-slot reread implemented;20discovered owners are a sample, not an exhaustive rankedTop20.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -174,7 +174,7 @@
     {
       "requirement": "RI-40",
       "status": "Partially complete",
-      "baselineFinding": "59.5/63/66.5/70 = 17/18/19/20 × 3.5 distribution coverage, separate from relationship criterion. Saturation exception removed. Eligibility-classification limitations remain as RI-35.",
+      "baselineFinding": "59.5/63/66.5/70 = 17/18/19/20 \u00d7 3.5 distribution coverage, separate from relationship criterion. Saturation exception removed. Eligibility-classification limitations remain as RI-35.",
       "thisSprint": "Raw holder proof required for points and coverage. Unordered20sample label truthful. No denominator changes.",
       "verification": "Integrated local regression2345/2345; frozen dashboard50+120 and severity720 browser checks. Independent live chain receipts in wp06-independent-chain.json. Hosted consolidated candidate qualification follows."
     },
@@ -305,7 +305,8 @@
       "mainGuardProposal": "PASS approved tree13fdb; skip deployment3KR exit0; original command restored/read back",
       "sustainedProviderAvailability": "NOT VERIFIED: no automatic executions since activation; controlled17-request tick PASS preserved",
       "cumulativeProviderAccounting": "Alchemy baseline2100+ledger5240=7340 vsnative6630:710 priorfailed/uncertain reservations retained. Helius7118+5449=12567 vsnative12566:prior1credit residual unchanged; no new discrepancy.",
-      "economicEventDeduplication": "PASS current server observations across original16: all event counts equal distinct instruction/type/amount keys; not a substitute for repeated-client replay"
+      "economicEventDeduplication": "PASS current server observations across original16: all event counts equal distinct instruction/type/amount keys; not a substitute for repeated-client replay",
+      "universal100RecordAuditor": "PASS 6 synthetic contract tests only; live100-token corpus, independent accuracy, Android and performance remain NOT VERIFIED"
     },
     "qualifiedCorrectionCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
     "qualifiedCorrectionTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
@@ -322,7 +323,9 @@
       "cadence": "*/5 * * * *",
       "target": "https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation",
       "immediateDisable": "Set SCANNER_HISTORICAL_TRIGGER_ENABLED=0",
-      "productionPromotion": false
+      "productionPromotion": false,
+      "currentCadence": "2-59/5 * * * *",
+      "cadenceNote": "Original cadence retained above as historical activation evidence"
     },
     "scheduleRecovery": {
       "commit": "84aadf01264a89082d458bb8066f5ce39107b377",
@@ -335,6 +338,14 @@
       "furtherConfigurationChanges": "NONE",
       "nextEvidenceRequired": "GitHub schedule event run ID,event type,exactmainSHA,job result,correlated runtime/investigation/debits. Manual runs excluded.",
       "ownerInterventionIfPersistent": "GitHub account owner may request support inspection of native scheduler registration/delivery for this workflow; do not send support messages without explicit authorization."
+    },
+    "scheduleRootCauseInvestigation": {
+      "status": "BLOCKED: internal GitHub cause NOT ESTABLISHED",
+      "report": "HISTORICAL_SCHEDULE_ROOT_CAUSE_20261202.md",
+      "changes": "No cron/configuration/scheduler activation changes",
+      "scheduledRuns": "No recent schedule run records across reviewed workflows; manual runs excluded",
+      "alternative": "NOT QUALIFIED; pg_net redirect/queued-header concerns require hardened relay and isolated security qualification",
+      "productionPromotion": "UNAUTHORIZED"
     }
   }
 }
