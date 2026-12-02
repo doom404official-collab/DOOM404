@@ -297,9 +297,14 @@
       "fullCohortFairness": "NOT VERIFIED",
       "originalCohort": "16 preserved; 12 eligible verified cursors",
       "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
-      "providerScopedCursorCycle": "FAIL hosted old runtime; generic correction passes focused checks, CI/hosted pending",
+      "providerScopedCursorCycle": "PASS isolated exact-source CI; old hosted failure preserved; successor hosted acceptance BLOCKED pending exact-target authorization",
       "fullReportAcceptance": "FAIL interrupted report b38c774f-868c-4700-8e22-71bd1e1547f0; Holder503 and quote rate limit",
-      "laterFailedDispatchAccounting": "NOT VERIFIED provider billing; 11 Alchemy attempts450 units and7 Helius attempts34 units preserved"
-    }
+      "laterFailedDispatchAccounting": "NOT VERIFIED; 11 Alchemy attempts450 units,7 Helius attempts34 units retained; native Helius total differs from conservative cumulative baseline by1 credit"
+    },
+    "qualifiedCorrectionCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+    "qualifiedCorrectionTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
+    "qualifiedCorrectionCI": "46844462731 PASS",
+    "successorDeployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB READY metadata; protected runtime NOT VERIFIED",
+    "activationVariable": "0"
   }
 }
