@@ -1,5 +1,17 @@
 # Historical trigger safety checkpoint — 2 December 2026
 
+## Controlled cohort qualification preparation — 13:53 IST
+
+The native scheduled event has not appeared despite installed default-branch cron, workflow enabled state and activation variable 1. No cron success is claimed. GitHub documentation permits schedule delays/dropped jobs; this is not an established root cause. A reversible workflow disable/re-enable was observed in hosted GitHub UI with no active database leases. This qualifies the trigger stop control, not a full hosted application rollback.
+
+An engineering-only manual dispatch option now prepares exactly twelve autonomous worker ticks, five minutes apart, within a 65-minute job deadline. Each tick reuses the original exact-target/runtime preflight, no-redirect handling, 70-second request bound, fixed outcome classification and no retry. The same workflow concurrency group prevents overlap with native scheduled runs. Any failed tick exits the whole job. Recurring variable must be 1 at dispatch. Cancel the active GitHub run to stop future ticks in this bounded job; setting variable 0 prevents new jobs but does not cancel an already running job. No indefinite runner or new service is introduced. Native cron acceptance remains separate.
+
+Local qualification passed six mocked scenarios: twelve successful batch ticks; twelve idle ticks; immediate stop on first 503; immediate stop on first 401; wrong runtime rejected before POST; wrong target rejected before any request. Eleven sleep intervals occur only for successful twelve-tick runs. No provider requests were made by these mocks. YAML and all embedded Python scripts parse.
+
+Provider native request-log pagination independently confirms exactly 80 responses, all HTTP 200; maximum response time 323 ms. Method counts: getTransaction31, indexed history16, owner accounts5, signatures12, account batches11, largest accounts5. These exactly match durable dispatch accounting. The original 2,401 creator evidence rows reproduce baseline fingerprint `2d4b5a4d8726adf66b9821e82c0e662b`; one verified purchase was appended, bringing the total to 2,402. Other frozen evidence fingerprints remain unchanged. No append is attributed to worker economic recovery: the new purchase was recovered by Client A.
+
+Alchemy displays an unpaid-invoice warning that on-demand usage may be blocked after included allocation exhaustion. Current calls succeeded within existing allocation. No payment, provider setting or spending commitment was changed; future paid continuity is not certified by the current billing reconciliation.
+
 ## Hosted milestone — 2 December 2026, 13:43 IST
 
 - Independent client sequence PASS for shared continuation: browser Client A reached 3 history pages; worker run `46836943913` advanced to 6 without a token scan; independent GitHub runner Client B run `46837352511` resumed the exact persisted worker cursor and reached 9. Distinct trusted client admission identities verified. One verified purchase remained unique in all three observations. Worker added no economic event; no coverage or risk increase is certified. Browser-local saved report immutability and cross-device saved report synchronization remain NOT VERIFIED.
