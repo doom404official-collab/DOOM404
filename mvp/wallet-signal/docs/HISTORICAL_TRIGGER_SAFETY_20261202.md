@@ -1,5 +1,15 @@
 # Historical trigger safety checkpoint — 2 December 2026
 
+## Hosted milestone — 2 December 2026, 13:43 IST
+
+- Independent client sequence PASS for shared continuation: browser Client A reached 3 history pages; worker run `46836943913` advanced to 6 without a token scan; independent GitHub runner Client B run `46837352511` resumed the exact persisted worker cursor and reached 9. Distinct trusted client admission identities verified. One verified purchase remained unique in all three observations. Worker added no economic event; no coverage or risk increase is certified. Browser-local saved report immutability and cross-device saved report synchronization remain NOT VERIFIED.
+- Five admitted batches total 80 Alchemy logical calls, 80 HTTP transport requests, 3,690 durable billing units and 3,690 catalog throughput units; zero Helius calls. Provider-native December total 5,790 CU minus frozen baseline 2,100 CU equals 3,690 CU. Freshness through 08:12 UTC. Per-method native units exactly match durable debits: multiple accounts 220; signatures 480; owner token accounts 50; largest accounts 100; transactions 1,240; indexed history 1,600. Earlier differences were preserved and subsequently cleared as provider reporting updated. This verifies billing CU; native per-dispatch throughput metering remains separately unverified.
+- GitHub variable `SCANNER_HISTORICAL_TRIGGER_ENABLED` set to `1` through authenticated settings UI after successful manual recovery and independently verified cross-client sequence. Five-minute workflow remains pinned to exact authorized protected runtime. At 08:13 UTC no scheduled run was yet listed, scheduler remained after 59J68geN6rWTM9csfPC4h23wV6g9hZ2kzubuvHBApump, and no new debits appeared. Automatic execution and full cohort fairness remain NOT VERIFIED, not PASS from activation alone.
+- Existing rejection-only run `46834789663` and all failed/no-progress records retained. No secret values retrieved. Original production identity, aliases and restored ignore command remain as recorded below.
+- Corrected eligibility is 12 of original 16. Original cohort preserved; four absent-cursor records are not declared recovered. Full-report performance, saved-report immutability, new worker economic evidence, complete cohort rotation and broader Universal Engine acceptance remain open. Production remains NO-GO.
+
+Earlier dated snapshots below are preserved as historical evidence; this milestone supersedes conflicting status labels.
+
 ## Latest qualified execution state (supersedes earlier status snapshots below)
 
 - Default-branch dedicated workflow installed at `61c698c497abebe893d16b7561a921a06cca4c4c`, exact tree `d785bfbc931181e0d814a22ab3524e55c1125a3b`. Independent compare confirmed exactly one added workflow, no application changes.

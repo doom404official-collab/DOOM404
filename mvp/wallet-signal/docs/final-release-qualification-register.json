@@ -273,5 +273,30 @@
     "interveningSaleCount": 9,
     "manualRuntimeEvidenceWrites": false,
     "productionPromoted": false
+  },
+  "historicalWorkerQualification20261202": {
+    "runtimeCommit": "3a8190bcf74d786ea9f3456132017e8cb1051372",
+    "deploymentId": "dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY",
+    "mainWorkflowCommit": "61c698c497abebe893d16b7561a921a06cca4c4c",
+    "ciRun": "46834177514",
+    "productionPromotion": "UNAUTHORIZED",
+    "sourceOfEvidence": "HISTORICAL_TRIGGER_SAFETY_20261202.md",
+    "gates": {
+      "workflowInstallation": "PASS",
+      "buildSafeguardRestoration": "PASS",
+      "productionIdentityPreservation": "PASS",
+      "hostedMissingIncorrectCredentialZeroDebit": "PASS",
+      "hostedCorrectCredential": "PASS",
+      "isolatedDisabledFlagsCapacityLaneProtection": "PASS",
+      "sharedCrossClientContinuation": "PASS",
+      "newWorkerEconomicEvidence": "NOT VERIFIED",
+      "savedReportImmutability": "NOT VERIFIED",
+      "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
+      "nativeThroughputMetering": "NOT VERIFIED",
+      "scheduledExecution": "NOT VERIFIED; activation variable 1",
+      "fullCohortFairness": "NOT VERIFIED",
+      "originalCohort": "16 preserved; 12 eligible verified cursors",
+      "universal100TokenAndroidPerformance": "NOT VERIFIED freshly"
+    }
   }
 }
