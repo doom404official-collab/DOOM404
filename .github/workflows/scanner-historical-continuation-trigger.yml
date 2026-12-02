@@ -7,6 +7,11 @@ on:
         type: boolean
         required: true
         default: false
+      qualify_rejections:
+        description: 'Engineering only: verify missing and incorrect worker credentials without provider dispatch'
+        type: boolean
+        required: true
+        default: false
   schedule:
     - cron: '*/5 * * * *'
 permissions:
@@ -103,3 +108,64 @@ jobs:
           else:
               stop('UNEXPECTED_WORKER_RESULT')
           # A returned batch alone never certifies evidence/coverage progress.
+  reject-unauthorized:
+    if: >-
+      github.ref == 'refs/heads/engineering/progressive-intelligence-20261201' &&
+      github.event_name == 'workflow_dispatch' && inputs.qualify_rejections &&
+      !inputs.qualify_one_tick && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Qualify unauthorized worker rejection
+        env:
+          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error
+          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          def fail(reason):
+              print(reason)
+              sys.exit(1)
+          if os.environ.get('TARGET') != target:
+              fail('TARGET_MISMATCH')
+          preview = os.environ.get('PREVIEW_TOKEN', '')
+          if not preview or any(c in preview for c in '\r\n'):
+              fail('PREVIEW_AUTH_UNAVAILABLE')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def call(method, extra=None):
+              headers = {'x-vercel-protection-bypass': preview, 'Content-Type': 'application/json'}
+              headers.update(extra or {})
+              req = urllib.request.Request(target, headers=headers, method=method, data=b'{}' if method == 'POST' else None)
+              try:
+                  response = opener.open(req, timeout=15)
+              except urllib.error.HTTPError as error:
+                  response = error
+              except Exception:
+                  fail('TRANSPORT_FAILURE')
+              with response:
+                  if 300 <= response.code < 400:
+                      fail('REDIRECT_REJECTED')
+                  if 'application/json' not in response.headers.get('Content-Type', ''):
+                      fail('INVALID_CONTENT_TYPE')
+                  payload = response.read(262145)
+                  if len(payload) > 262144:
+                      fail('RESPONSE_LIMIT')
+                  try:
+                      body = json.loads(payload)
+                  except Exception:
+                      fail('INVALID_JSON')
+                  return response.code, body, response.headers
+          status, body, headers = call('GET')
+          expected = {'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372', 'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY', 'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e', 'X-Glitch-Branch': 'integration/glitch-app-main-20261118'}
+          if status != 400 or body.get('error') != 'INVALID_ADDRESS' or any(headers.get(k) != v for k,v in expected.items()):
+              fail('RUNTIME_PREFLIGHT_FAILED')
+          for label, extra in [('MISSING', {}), ('INCORRECT', {'x-glitch-historical-worker-token': 'invalid-rejection-probe'})]:
+              status, body, headers = call('POST', extra)
+              if status != 401 or body.get('error') != 'Unauthorized':
+                  fail(label + '_CREDENTIAL_REJECTION_FAILED')
+              print(label + '_CREDENTIAL_REJECTED_401')
+          print('VERIFY_ZERO_PROVIDER_DEBIT_DELTA_IN_DATABASE')
