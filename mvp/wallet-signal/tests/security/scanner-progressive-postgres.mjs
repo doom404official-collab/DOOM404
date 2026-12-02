@@ -110,6 +110,39 @@ try{
   assert.equal((await mixedLedger()).attempts,2);
   assert.deepEqual((await pool.query('select * from public.scanner_historical_scheduler_cursor')).rows,cursorBefore);
   assert.deepEqual(await archive(),archived);
+  // Hosted regression: paginationRemaining alone selected exhausted/null cursors.
+  // Keep every original fixture and archive; only scheduling eligibility changes.
+  await pool.query(await readFile(new URL('../../db/migrations/20261202073444_scanner_require_verified_pending_cursor.sql',import.meta.url),'utf8'));
+  const cursorObservation=m=>({...obs,mint:m,creator:{creator:'creator'},adaptiveCreator:{paginationRemaining:true,checkpoint:{mint:m,creator:'creator',historyComplete:false,targetAddress:'account',paginationToken:'page-2'}}});
+  const fixture=candidates[0], baselineArchive=await archive();
+  const setCandidate=async observation=>pool.query("update public.scanner_token_investigations set status='complete',observation=$2,updated_at=clock_timestamp()-interval '20 minutes',expires_at=clock_timestamp()-interval '1 minute',lease_owner=null,lease_until=null where mint=$1",[fixture,observation]);
+  const selected=async()=> (await eligible()).includes(fixture);
+  for(const [label,change] of [
+   ['null cursor',o=>{o.adaptiveCreator.checkpoint.paginationToken=null;}],
+   ['empty cursor',o=>{o.adaptiveCreator.checkpoint.paginationToken='';}],
+   ['object cursor',o=>{o.adaptiveCreator.checkpoint.paginationToken={page:2};}],
+   ['wrong mint',o=>{o.adaptiveCreator.checkpoint.mint=mint;}],
+   ['wrong creator',o=>{o.adaptiveCreator.checkpoint.creator='other';}],
+   ['complete history',o=>{o.adaptiveCreator.checkpoint.historyComplete=true;}],
+   ['unverified completion',o=>{delete o.adaptiveCreator.checkpoint.historyComplete;}],
+   ['missing target',o=>{delete o.adaptiveCreator.checkpoint.targetAddress;}],
+   ['exhausted pagination',o=>{o.adaptiveCreator.paginationRemaining=false;}],
+  ]){
+   const o=cursorObservation(fixture);change(o);await setCandidate(o);
+   assert.equal(await selected(),false,label+' excluded without a claim');
+   assert.deepEqual((await pool.query('select observation from public.scanner_token_investigations where mint=$1',[fixture])).rows[0].observation,o,'selector cannot rewrite observation');
+  }
+  await setCandidate(cursorObservation(fixture));
+  assert.equal(await selected(),true,'verified pending cursor remains eligible');
+  const other=candidates[1];
+  await pool.query("update public.scanner_token_investigations set status='complete',observation=$2,updated_at=clock_timestamp()-interval '20 minutes',lease_owner=null,lease_until=null where mint=$1",[other,cursorObservation(other)]);
+  const remaining=await eligible();assert.equal(remaining.length,2);
+  const rotated=[];for(let i=0;i<4;i++)rotated.push((await tick(a)).mint);
+  assert.deepEqual(rotated.slice(0,2).sort(),remaining.slice().sort());
+  assert.deepEqual(rotated.slice(2,4),rotated.slice(0,2),'fair round robin survives eligibility correction');
+  assert.deepEqual(await archive(),baselineArchive,'eligibility correction preserves immutable evidence');
+  for(const role of ['anon','authenticated'])assert.equal((await pool.query("select has_function_privilege($1,'public.scanner_select_progressive_candidates_v1(text,integer)','EXECUTE') allowed",[role])).rows[0].allowed,false);
+  console.log('PASS verified pending cursor selector: nine invalid shapes excluded, valid cursor retained, round-robin fairness, evidence preservation and privileges');
   console.log('PASS mixed-version concurrency, both cooldown paths, legacy recovery, immutable archive retention and legacy-only rollback simulation');
   console.log('PASS legacy claim ceiling and retained state after entry-point unification');
   console.log('PASS scheduler concurrent selection, new connection persistence, two complete rotations, cooldown exclusion and restricted access');
