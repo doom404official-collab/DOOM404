@@ -79,5 +79,51 @@
     "currentRuntime": "UNCHANGED 7d416b9 /dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
     "issuer": "Implemented isolated; Vault/net fixtures only",
     "activation": "NOT REQUESTED"
+  },
+  "hostedIsolatedCI": {
+    "runId": 46929245080,
+    "jobId": 143632876294,
+    "event": "workflow_dispatch",
+    "sourceCommit": "cb9985ea047e56cbf5935ab2159441946d89db4a",
+    "sourceTree": "3e77ab43c2154af127b06de81791a25087c487da",
+    "branch": "engineering/progressive-intelligence-20261201",
+    "conclusion": "success",
+    "regressionPassed": 4301,
+    "regressionFailed": 0,
+    "productionBuild": "PASS",
+    "schedulerChecks": 66,
+    "parallelClaimants": 12,
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "actualProviderCalls": 0,
+    "simulatedWorkerTargetRequests": 2,
+    "liveWorkerJobs": "ALL SKIPPED",
+    "hostedPreviewRequests": 0,
+    "automaticExecutionEvidence": false,
+    "supabaseCronInstalled": false,
+    "edgeFunctionDeployed": false,
+    "secretsProvisioned": false,
+    "evidence": [
+      "native GitHub run summary exact SHA and success",
+      "connector job steps success",
+      "decoded GitHub job log4301PASS/66PASS/server version17.12",
+      "live database max debit7464 unchanged at2026-12-02T16:55:18.211942Z"
+    ],
+    "connectorLimitation": "Commit/event run-list wrapper returned empty even for this independently verified manual run. Negative wrapper results are not conclusive run absence. Native UI remains authoritative for schedule observations.",
+    "currentIntegrationCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+    "currentMainCommit": "84aadf01264a89082d458bb8066f5ce39107b377",
+    "productionDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
+    "productionCommit": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
+    "productionAliases": [
+      "doom404-wallet-signal.vercel.app",
+      "doom404-wallet-signal-doom-404.vercel.app",
+      "doom404-wallet-signal-git-main-doom-404.vercel.app"
+    ],
+    "productionProtections": {
+      "sso": true,
+      "deploymentType": "all_except_custom_domains",
+      "password": false,
+      "trustedIPs": false
+    },
+    "productionPromotion": "UNAUTHORIZED"
   }
 }

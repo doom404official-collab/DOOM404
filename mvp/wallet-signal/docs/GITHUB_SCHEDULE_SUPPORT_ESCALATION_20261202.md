@@ -29,3 +29,6 @@ Please inspect:
 5. A supported corrective action and how to independently verify automatic event delivery afterwards.
 
 Our worker targets a protected engineering preview. Please do not run it or request its credentials. Production promotion is not authorized. We can supply redacted settings screenshots through the secure support case if needed.
+
+
+Update after isolated CI: manual run46929245080 on engineering sourcecb9985ea047e56cbf5935ab2159441946d89db4a completed successfully on2December2026 (4301regressions and66PostgreSQL checks). Every live worker job was skipped. This is not automatic event evidence. A connector commit/event run-list query returned empty even for this known manual run, so those negative API-wrapper results must not be treated as conclusive run absence. The native workflow UI still provides the independently observed manual-only history. Please prioritize native scheduler/backend telemetry rather than the wrapper's negative result.

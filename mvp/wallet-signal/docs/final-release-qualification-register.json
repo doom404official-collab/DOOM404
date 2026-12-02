@@ -371,6 +371,22 @@
         "build": "PASS 4301/4301 local regression and production build",
         "hostedCI": "NOT VERIFIED yet; manual isolated CI mode added only on engineering branch, no cron changes",
         "alternativeActivation": "BLOCKED pending hosted compatibility,grants/provisioning,TLS,admission/accounting/rollback; NOT REQUESTED"
+      },
+      "hostedIsolatedCI": {
+        "run": 46929245080,
+        "source": "cb9985ea047e56cbf5935ab2159441946d89db4a",
+        "tree": "3e77ab43c2154af127b06de81791a25087c487da",
+        "result": "PASS 4301regression/build/66PostgreSQL17.12checks",
+        "event": "MANUAL; NOT automatic-worker evidence",
+        "record": "HOSTED_ISOLATED_CI_20261202.json"
+      },
+      "afterCI": {
+        "maxDebit": 7464,
+        "originalDenominator": 16,
+        "distinctAttempted": 5,
+        "attempts": 8,
+        "eligible": 10,
+        "production": "baseline deployment/source/aliases/protections independently matched"
       }
     }
   }

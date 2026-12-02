@@ -38,3 +38,14 @@ Runtime binding remains7d416b9398255d23b4a34d76b7e69233cc4f017c /dpl_12KsTKn1fng
 Expanded isolated PostgreSQL suite66/66PASS. Added fixed-name Vault issuer with a durable ISSUE_FAILED record if key lookup/enqueue fails; no raw credential headers. Added common-source boolean RPC and an opt-in worker-side gate checked after worker authentication and before provider admission. Active Supabase lease blocks a premature GitHub handover; wrong/missing lease identity cannot select the Supabase source.11new source-gate tests PASS. None is installed/enabled live.
 
 Added an engineering-only manual isolated CI mode to the already registered historical workflow path, without editing any cron line or main. It checks out the exact engineering SHA, uses PostgreSQL17 fixtures, runs build/regression and the66checks, and receives no hosted/provider secrets. A manual CI run, if delivered, is not automatic worker evidence. GitHub push-run query for b67c03a remained empty; that is recorded separately from the schedule blocker and is not a proven common cause.
+
+
+## Hosted isolated CI result (not worker execution)
+
+PASS: run46929245080 /job143632876294, manual workflow_dispatch, exactcb9985ea047e56cbf5935ab2159441946d89db4a/tree3e77ab43c2154af127b06de81791a25087c487da. Native GitHub UI and decoded job logs independently confirm4301/4301regressions, build success and66isolated PostgreSQL checks on17.12. All five live worker/preview jobs were skipped. No hosted provider credential was supplied to the isolated job. Its manual run must never count toward automatic execution or live100-token qualification.
+
+After CI, read-only snapshot16:55:18Z (22:25:18IST) still shows maximum debit7464,5distinct investigations/8attempts/10eligible, original16preserved. Git remote main84aadf0 and integration7d416b9 unchanged. Vercel production deployment/source/three aliases and SSO/password/trusted-IP protection metadata match the preserved baseline. No production access request was made, only metadata inspection.
+
+Connector reliability limit: commit/event workflow-run wrapper returned empty even for this known manual run. Its negative results are now explicitly non-conclusive. Native UI observations and direct job logs support the recorded findings; this does not establish a GitHub backend cause. The support draft preserves this correction.
+
+Remaining boundaries: current authorized runtime7d has not received the new discovery or source-gate code. No new preview was accessed or principal rebound. Secure Vault provisioning, hosted function/RPC/extension/grant review, actual TLS and delivery tests, common-source handover, actual provider accounting and hosted rollback remain required before scheduler activation approval. Broader independent labels/100-token corpus, final Android and exact-runtime full-report performance remain open; no known replay is substituted.
