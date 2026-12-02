@@ -1,0 +1,73 @@
+{
+  "baseline": "6f67bd52ec4e06a125fdabf741473c16b6a2356a",
+  "build": {
+    "command": "npm run build",
+    "status": "PASS",
+    "regressionPassed": 4290,
+    "regressionFailed": 0,
+    "creatorEvidencePersistenceValidation": "PASS",
+    "nextProductionBuild": "PASS with pre-existing warnings",
+    "node": "v24.22.3"
+  },
+  "focusedHistoryAndExistingAuditor": {
+    "passed": 36,
+    "newHistoricalAccountTests": 8,
+    "existingAuditorTests": 6
+  },
+  "relayAndVaultTests": {
+    "passed": 33,
+    "failed": 0
+  },
+  "isolatedPostgres": {
+    "passed": 49,
+    "concurrentClaimants": 12,
+    "postgresVersion": "19.0",
+    "toolVersion": "embedded-postgres19.0.0-beta.20",
+    "hosted": false,
+    "pgcryptoInstalledInDisposableDatabase": true,
+    "schedulerExtensionsInstalled": false,
+    "simulatedTargetRequests": 2,
+    "realProviderCalls": 0
+  },
+  "liveMetadata": {
+    "supabaseProject": "acwmtobcbpkjfqiatyke",
+    "vaultSecretCount": 0,
+    "anonDecryptedSelect": false,
+    "authenticatedDecryptedSelect": false,
+    "existingServiceRoleDecryptedSelect": true,
+    "edgeFunctions": 0,
+    "cohort": {
+      "originalDenominator": 16,
+      "distinctAttempted": 5,
+      "attempts": 8,
+      "eligible": 10,
+      "maxDebit": 7464,
+      "capturedAt": "2026-12-02T16:40:27.219527Z"
+    }
+  },
+  "hostedActivation": "NOT QUALIFIED / NOT REQUESTED",
+  "productionPromotion": "UNAUTHORIZED",
+  "preservedEngineeringFailures": [
+    "rootless apt permission denial",
+    "local Unix socket creation failure",
+    "separate execution context loopback refused",
+    "intermediate expanded test duplicate variable syntax error"
+  ],
+  "logs": {
+    "doom404-build-20261202.log": {
+      "sha256": "358061b02c0116b58be1eb2aa1708c2d01e295616fcd97069c37cdf9bb517901",
+      "bytes": 390184,
+      "durability": "Local reproducible run; summary and source committed. Full logs not represented as hosted CI artifacts."
+    },
+    "scheduler-relay-qualification.log": {
+      "sha256": "2833cbf95cb84f746c277ab9c11fb1748fbcff8983e9eda9201b17eb496bd976",
+      "bytes": 2701,
+      "durability": "Local reproducible run; summary and source committed. Full logs not represented as hosted CI artifacts."
+    },
+    "scheduler-pg-qualification-final.log": {
+      "sha256": "6999e8cb70521fa84a58aa7da2e9dbae00cbf8ee259a9526ce828e57cc9f4cde",
+      "bytes": 2047,
+      "durability": "Local reproducible run; summary and source committed. Full logs not represented as hosted CI artifacts."
+    }
+  }
+}

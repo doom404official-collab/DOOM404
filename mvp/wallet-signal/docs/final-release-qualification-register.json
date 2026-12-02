@@ -346,6 +346,26 @@
       "scheduledRuns": "No recent schedule run records across reviewed workflows; manual runs excluded",
       "alternative": "NOT QUALIFIED; pg_net redirect/queued-header concerns require hardened relay and isolated security qualification",
       "productionPromotion": "UNAUTHORIZED"
+    },
+    "parallelWorkstreams20261202": {
+      "baseline": "6f67bd52ec4e06a125fdabf741473c16b6a2356a",
+      "report": "AUTONOMOUS_WORKSTREAM_CHECKPOINT_20261202.md",
+      "supportDraft": "GITHUB_SCHEDULE_SUPPORT_ESCALATION_20261202.md",
+      "schedulerRelayTests": "PASS 27 isolated",
+      "vaultAdapterTests": "PASS 6 synthetic; live ACL metadata checked;0 secrets provisioned",
+      "postgresSchedulerTests": "PASS 49 isolated PostgreSQL19;12claimants,crypto compatibility/replay/rollback; no hosted extension test",
+      "alternativeActivation": "BLOCKED pending fixed-name issuer,least privilege,hosted TLS/delivery,common-source gate,accounting,rollback; NOT REQUESTED",
+      "historicalAccountDiscovery": "Implemented engineering-only;8new tests PASS; lookup-table closed accounts and metadata conflicts",
+      "live100TokenAccuracyAndroidPerformance": "NOT VERIFIED; original denominators/failures retained",
+      "cohortSnapshot": {
+        "at": "2026-12-02T16:40:27.219527Z",
+        "denominator": 16,
+        "distinctAttempted": 5,
+        "attempts": 8,
+        "eligible": 10,
+        "maxDebit": 7464
+      },
+      "productionPromotion": "UNAUTHORIZED"
     }
   }
 }

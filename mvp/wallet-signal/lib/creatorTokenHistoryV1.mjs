@@ -1,3 +1,5 @@
+import {discoverHistoricalTokenAccounts} from './historicalAccountDiscovery.mjs';
+import {resolveTokenBalanceAccounts} from './solanaTokenBalanceAccountResolver.mjs';
 import {compactInvocationTrace} from './tokenCpiInvocationEvidence.mjs';
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
 import {createHash} from 'node:crypto';
@@ -8,11 +10,8 @@ const key=k=>typeof k==='string'?k:k?.pubkey;
 // token-balance metadata binds those transactions to the assessed mint.
 export function creatorTransactionMentionsMint(tx,mint){
  const keys=tx?.transaction?.message?.accountKeys||[];
- return keys.some(k=>key(k)===mint)||['preTokenBalances','postTokenBalances'].some(name=>(tx?.meta?.[name]||[]).some(b=>b.mint===mint&&Number.isSafeInteger(b.accountIndex)&&b.accountIndex>=0&&b.accountIndex<keys.length&&PROGRAMS.has(b.programId)&&uint(b.uiTokenAmount?.amount)));
-}
-function ownedAccounts(tx,mint,creator){
- const keys=tx?.transaction?.message?.accountKeys||[];
- return ['preTokenBalances','postTokenBalances'].flatMap(name=>(tx?.meta?.[name]||[]).filter(b=>b.mint===mint&&b.owner===creator&&PROGRAMS.has(b.programId)&&uint(b.uiTokenAmount?.amount)).map(b=>key(keys[b.accountIndex]))).filter(address);
+ const resolved=resolveTokenBalanceAccounts({transaction:tx});
+ return keys.some(k=>key(k)===mint)||[...resolved.pre,...resolved.post].some(b=>b.mint===mint&&address(b.accountPubkey)&&PROGRAMS.has(b.programId)&&uint(b.uiTokenAmount?.amount));
 }
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 const address=x=>{try{return typeof x==='string'&&new PublicKey(x).toBase58()===x;}catch{return false;}};
@@ -71,7 +70,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
  // never claims of present ownership or complete archival discovery.
  const retainedAssociations=bound&&Array.isArray(previous.accountAssociations)?previous.accountAssociations.slice(0,256).filter(a=>address(a?.address)&&a.mint===mint&&a.owner===creator&&Number.isSafeInteger(a.slot)&&a.slot>=0&&a.decoderVersion==='creator-token-account-association-v1'&&['finalized_token_balance','finalized_owner_inventory'].includes(a.source)&&typeof a.signature==='string'&&a.signature.length<=128):[];
  const associations=new Map(retainedAssociations.map(a=>[a.address,a]));
- for(const tx of knownTransactions.filter(tx=>tx?.meta?.err===null&&Number.isSafeInteger(tx.slot)&&typeof tx.transaction?.signatures?.[0]==='string'))for(const account of ownedAccounts(tx,mint,creator))associations.set(account,{address:account,mint,owner:creator,slot:tx.slot,signature:tx.transaction.signatures[0],source:'finalized_token_balance',decoderVersion:'creator-token-account-association-v1'});
+ for(const tx of knownTransactions)for(const association of discoverHistoricalTokenAccounts({transaction:tx,mint,creator}))associations.set(association.address,association);
  if(result.currentWallet)for(const a of accounts)associations.set(a.address,{address:a.address,mint,owner:creator,slot:result.currentWallet.slot,signature:'',source:'finalized_owner_inventory',decoderVersion:'creator-token-account-association-v1'});
  const historicalAccounts=[...associations.keys()];
  const targets=[...new Set([...launchAccounts,...historicalAccounts,...accounts.sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:1).map(a=>a.address)])];
@@ -119,7 +118,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
   const next=token||null,hasCursor=Object.hasOwn(page,'paginationToken')||Object.hasOwn(page,'paginationKey'),hash=x=>createHash('sha256').update(x).digest('hex'),cursorHistory=compatible&&sameIndex&&Array.isArray(previous.cursorHistory)?previous.cursorHistory.filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(-16):[];
   if(next&&(compatible&&historyProvider===(previous.historyProvider||'primary')&&next===previousToken||historyProvider===(previous?.historyProvider||'primary')&&cursorHistory.includes(hash(next))))throw Error('PAGINATION_STALLED');
   result.status='bounded_token_history_assessed';result.candidateCount=page.data.length;result.paginationRemaining=!!next;
-  for(const tx of result.transactions)for(const account of ownedAccounts(tx,mint,creator))associations.set(account,{address:account,mint,owner:creator,slot:tx.slot,signature:tx.transaction.signatures[0],source:'finalized_token_balance',decoderVersion:'creator-token-account-association-v1'});
+  for(const tx of result.transactions)for(const association of discoverHistoricalTokenAccounts({transaction:tx,mint,creator}))associations.set(association.address,association);
   result.checkpoint={version:1,mint,creator,decoderEpoch:CREATOR_HISTORY_DECODER_EPOCH,lastWindowAssessedAt:new Date(now()).toISOString(),accountAssociations:[...associations.values()].slice(0,256),decoderVersion:'creator-token-history-v2-balance-mint-binding',completedTargets:[...new Set([...completedTargets,...(hasCursor&&!next?[target]:[])])],targetAddress:target,historyProvider,paginationToken:next,addressWindowExhausted:hasCursor&&!next,cursorStatus:hasCursor?(next?'more_history_available':'explicit_address_window_end'):'pagination_metadata_missing',cursorHistory:[...cursorHistory,...(compatible&&sameIndex?[hash(previousToken)]:[])].slice(-16),pagesAssessed:(compatible&&sameIndex&&Number.isSafeInteger(previous.pagesAssessed)?previous.pagesAssessed:0)+1,historyComplete:false};
   if(maxPages>1&&(next||hasCursor&&!next&&targets.some(a=>!result.checkpoint.completedTargets.includes(a)))){
    // Inventory has just been verified. Reuse that observation only within this
