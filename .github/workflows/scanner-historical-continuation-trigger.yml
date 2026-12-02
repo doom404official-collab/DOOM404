@@ -2,6 +2,11 @@ name: Historical continuation trigger (disabled by default)
 on:
   workflow_dispatch:
     inputs:
+      verify_runtime_only:
+        description: 'Engineering only: identity preflight, no worker token and zero provider dispatch'
+        type: boolean
+        required: false
+        default: false
       qualify_one_tick:
         description: 'Run exactly one test tick while recurring execution remains disabled'
         type: boolean
@@ -37,7 +42,8 @@ concurrency:
 jobs:
   tick:
     if: >-
-      github.ref == 'refs/heads/main' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/engineering/progressive-intelligence-20261201') &&
+      !inputs.verify_runtime_only &&
       ((github.event_name == 'schedule' && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '1') ||
        (github.event_name == 'workflow_dispatch' && inputs.qualify_one_tick && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '0'))
     runs-on: ubuntu-24.04
@@ -45,17 +51,17 @@ jobs:
     steps:
       - name: Invoke one authenticated bounded tick
         env:
-          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          TARGET: https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation
           WORKER_TOKEN: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
         shell: python
         run: |
           import json, os, sys, time, urllib.error, urllib.request
           # Deliberately self-contained: no checkout or third-party code sees secrets.
-          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
           expected = {
-              'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372',
-              'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY',
+              'X-Glitch-Commit': '7d416b9398255d23b4a34d76b7e69233cc4f017c',
+              'X-Glitch-Deployment': 'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB',
               'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',
               'X-Glitch-Branch': 'integration/glitch-app-main-20261118',
           }
@@ -133,12 +139,12 @@ jobs:
     steps:
       - name: Qualify unauthorized worker rejection
         env:
-          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          TARGET: https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
         shell: python
         run: |
           import json, os, sys, urllib.request, urllib.error
-          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
           def fail(reason):
               print(reason)
               sys.exit(1)
@@ -175,7 +181,7 @@ jobs:
                       fail('INVALID_JSON')
                   return response.code, body, response.headers
           status, body, headers = call('GET')
-          expected = {'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372', 'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY', 'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e', 'X-Glitch-Branch': 'integration/glitch-app-main-20261118'}
+          expected = {'X-Glitch-Commit': '7d416b9398255d23b4a34d76b7e69233cc4f017c', 'X-Glitch-Deployment': 'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB', 'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e', 'X-Glitch-Branch': 'integration/glitch-app-main-20261118'}
           if status != 400 or body.get('error') != 'INVALID_ADDRESS' or any(headers.get(k) != v for k,v in expected.items()):
               fail('RUNTIME_PREFLIGHT_FAILED')
           for label, extra in [('MISSING', {}), ('INCORRECT', {'x-glitch-historical-worker-token': 'invalid-rejection-probe'})]:
@@ -195,14 +201,14 @@ jobs:
     steps:
       - name: Retrieve shared evidence through ordinary engineering admission
         env:
-          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          TARGET: https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
           MINT: ${{ inputs.shared_evidence_mint }}
           REFRESH: ${{ inputs.refresh_shared_evidence }}
         shell: python
         run: |
           import json, os, re, sys, urllib.error, urllib.request
-          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
           def fail(reason):
               print(reason)
               sys.exit(1)
@@ -220,7 +226,7 @@ jobs:
           try:
               response = urllib.request.build_opener(NoRedirect()).open(req, timeout=55)
               with response:
-                  expected = {'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372', 'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY', 'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e', 'X-Glitch-Branch': 'integration/glitch-app-main-20261118'}
+                  expected = {'X-Glitch-Commit': '7d416b9398255d23b4a34d76b7e69233cc4f017c', 'X-Glitch-Deployment': 'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB', 'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e', 'X-Glitch-Branch': 'integration/glitch-app-main-20261118'}
                   if response.code != 200 or any(response.headers.get(k) != v for k,v in expected.items()):
                       fail('IDENTITY_OR_HTTP_FAILURE')
                   payload = response.read(262145)
@@ -248,7 +254,7 @@ jobs:
     steps:
       - name: Twelve bounded autonomous ticks without token scans
         env:
-          TARGET: ${{ vars.SCANNER_HISTORICAL_TRIGGER_URL }}
+          TARGET: https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation
           WORKER_TOKEN: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
         shell: python
@@ -258,10 +264,10 @@ jobs:
           def tick():
               import json, os, sys, time, urllib.error, urllib.request
               # Deliberately self-contained: no checkout or third-party code sees secrets.
-              target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+              target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
               expected = {
-                  'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372',
-                  'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY',
+                  'X-Glitch-Commit': '7d416b9398255d23b4a34d76b7e69233cc4f017c',
+                  'X-Glitch-Deployment': 'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB',
                   'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',
                   'X-Glitch-Branch': 'integration/glitch-app-main-20261118',
               }
@@ -337,3 +343,48 @@ jobs:
               if index < 11:
                   time.sleep(max(0, 300 - (time.monotonic() - started)))
           print('CONTROLLED_COHORT_FINISHED_RECOVERY_REQUIRES_DATABASE_VERIFICATION')
+
+  verify-successor-runtime:
+    if: >-
+      github.ref == 'refs/heads/engineering/progressive-intelligence-20261201' &&
+      github.event_name == 'workflow_dispatch' && inputs.verify_runtime_only &&
+      !inputs.qualify_one_tick && !inputs.qualify_rejections && !inputs.qualify_cohort &&
+      inputs.shared_evidence_mint == '' && vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Exact successor identity without worker dispatch
+        env:
+          PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+        shell: python
+        run: |
+          import json, os, sys, urllib.request, urllib.error
+          target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
+          expected = {'X-Glitch-Commit':'7d416b9398255d23b4a34d76b7e69233cc4f017c','X-Glitch-Deployment':'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB','X-Glitch-Project':'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e','X-Glitch-Branch':'integration/glitch-app-main-20261118'}
+          token = os.environ.get('PREVIEW_TOKEN','')
+          if not token or any(c in token for c in '\r\n'):
+              sys.exit('CREDENTIAL_CONFIGURATION_INVALID')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          req = urllib.request.Request(target, headers={'x-vercel-protection-bypass':token}, method='GET')
+          try:
+              response = urllib.request.build_opener(NoRedirect()).open(req,timeout=55)
+          except urllib.error.HTTPError as error:
+              response = error
+          except Exception:
+              sys.exit('PREFLIGHT_TRANSPORT_FAILURE')
+          with response:
+              if response.code != 400 or any(response.headers.get(k)!=v for k,v in expected.items()):
+                  sys.exit('PREFLIGHT_STATUS_OR_RUNTIME_IDENTITY_MISMATCH')
+              raw = response.read(262145)
+              if len(raw)>262144 or 'application/json' not in response.headers.get('Content-Type',''):
+                  sys.exit('PREFLIGHT_RESPONSE_INVALID')
+              try:
+                  body=json.loads(raw)
+              except Exception:
+                  sys.exit('PREFLIGHT_JSON_INVALID')
+              if body.get('error')!='INVALID_ADDRESS':
+                  sys.exit('PREFLIGHT_BODY_INVALID')
+          print('EXACT_SUCCESSOR_RUNTIME_VERIFIED_NO_WORKER_DISPATCH')
+          print(json.dumps(expected,sort_keys=True))
