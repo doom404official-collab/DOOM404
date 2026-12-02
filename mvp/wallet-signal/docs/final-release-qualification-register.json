@@ -293,7 +293,7 @@
       "savedReportImmutability": "NOT VERIFIED",
       "actualAlchemyBillingReconciliation": "PASS for 80 calls and 3690 CU",
       "nativeThroughputMetering": "NOT VERIFIED",
-      "scheduledExecution": "NOT VERIFIED; retarget and variable saved; activation planned after qualified manual tick",
+      "scheduledExecution": "ENABLED after controlled qualification and native830CU reconciliation; actual schedule event NOT VERIFIED",
       "fullCohortFairness": "NOT VERIFIED",
       "originalCohort": "16 baseline preserved; 11 eligible before post-billing controlled tick",
       "universal100TokenAndroidPerformance": "NOT VERIFIED freshly",
@@ -308,11 +308,18 @@
     "qualifiedCorrectionTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
     "qualifiedCorrectionCI": "46844462731 PASS",
     "successorDeployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB READY; runtime preflight verified",
-    "activationVariable": "0",
+    "activationVariable": "1",
     "runtimePreflightRun": "46847808044 PASS",
     "controlledTickRun": "46849235378 PASS bounded recovery with gaps",
     "engineeringPrincipalBinding": "Atomically rebound; expiry2026-12-30T00:00Z unchanged",
     "postBillingControlledTick": "46878817593",
-    "postBillingNegativeAuth": "46879300213"
+    "postBillingNegativeAuth": "46879300213",
+    "activationRecord": {
+      "date": "2026-12-02",
+      "cadence": "*/5 * * * *",
+      "target": "https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation",
+      "immediateDisable": "Set SCANNER_HISTORICAL_TRIGGER_ENABLED=0",
+      "productionPromotion": false
+    }
   }
 }
