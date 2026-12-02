@@ -1,0 +1,45 @@
+{
+  "checkpoint": "2026-12-02 successor main installation",
+  "status": "PASS_INSTALLATION_RECURRENCE_DISABLED",
+  "mainCommit": "c72bdf81a5a280a3c71b97b7ae4b6df268e04aa7",
+  "mainTree": "7bba09dd7a4a0e14837b11d76aa229b21e7d7e96",
+  "parent": "61c698c497abebe893d16b7561a921a06cca4c4c",
+  "changedFiles": [
+    ".github/workflows/scanner-historical-continuation-trigger.yml"
+  ],
+  "guard": {
+    "approvedExactTreeOnly": true,
+    "verifiedBeforePublish": "Vercel browser settings readback",
+    "deployment": "dpl_BduYHvDcX697fX5ybXZSjkzoQyP1",
+    "result": "CANCELED",
+    "log": "The deployment was canceled because the Ignored Build Step command returned exit code 0.",
+    "restoredCommand": "node scripts/vercel-ignore-unrelated.mjs",
+    "restoration": "API success and fresh browser command readback"
+  },
+  "production": {
+    "deployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
+    "source": "a24e1411d0e3749b6e1029ff98855d72c1a68078",
+    "aliases": [
+      "doom404-wallet-signal.vercel.app",
+      "doom404-wallet-signal-doom-404.vercel.app",
+      "doom404-wallet-signal-git-main-doom-404.vercel.app"
+    ],
+    "status": "UNCHANGED_METADATA_VERIFIED",
+    "ssoProtection": "all_except_custom_domains",
+    "credentials": "No credential values retrieved or mutated; worker secret metadata unchanged"
+  },
+  "trigger": {
+    "enabled": "0",
+    "targetVariableUpdate": "PENDING_GITHUB_MOBILE_CONFIRMATION",
+    "expectedTarget": "https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation"
+  },
+  "alchemy": {
+    "nativeCU": 5790,
+    "dataThrough": "2026-12-02T11:45:00Z",
+    "billingPage": "invoice now Paid; previous Payment Failed warning absent; spending and throughput unchanged",
+    "rootCause": "NOT VERIFIED; billing restriction plausible",
+    "recovery": "NOT VERIFIED; no new provider probe this checkpoint",
+    "reconciliation": "Prior failed/uncertain dispatch reservations preserved; no accounting reset"
+  },
+  "releaseReady": false
+}
