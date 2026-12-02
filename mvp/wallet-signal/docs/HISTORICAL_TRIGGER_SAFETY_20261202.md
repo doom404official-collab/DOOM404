@@ -1,5 +1,41 @@
 # Historical trigger safety checkpoint — 2 December 2026
 
+## Latest qualified execution state (supersedes earlier status snapshots below)
+
+- Default-branch dedicated workflow installed at `61c698c497abebe893d16b7561a921a06cca4c4c`, exact tree `d785bfbc931181e0d814a22ab3524e55c1125a3b`. Independent compare confirmed exactly one added workflow, no application changes.
+- Owner specifically authorized the exact-tree build guard. Browser readback and four isolated predicate tests verified it before the main update. Scanner deployment attempt `dpl_GecjY5Hr7DNVcqsN9eqrBgNhDde2` was CANCELED. Original project command `node scripts/vercel-ignore-unrelated.mjs` was restored and verified in the browser.
+- Production remains `dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF` at old main application source `a24e1411d0e3749b6e1029ff98855d72c1a68078`, with all three original scanner aliases still attached. No production promotion, credential or access-protection change occurred.
+- Hosted runtime remains explicitly pinned to integration commit `3a8190bcf74d786ea9f3456132017e8cb1051372`, deployment `dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY`. Other engineering previews created by Git integration have not been used for protected execution or principal rebinding.
+- Alchemy authenticated native dashboard verified December UTC cycle, January 1 reset, 2,100 CU pre-tick baseline, unchanged $10 cap and 10,000 CU/s. New internal window `de7b3d33-a397-414e-b240-972d7a43cd7d` copies existing lower total/reserves/engineering/method/rate limits exactly, valid only through existing principal expiry December 30 00:00Z. Old window and all historical accounting preserved. First insertion failed for missing explicit ID and rolled back; corrected transaction committed 12 method rows and one rate row.
+- Manual tick run `46833399972` succeeded on exact runtime: one finalized investigation, 13 Alchemy logical calls / 13 HTTP requests, 550 catalog billing/throughput units, engineering lease `5c58e45e-08a9-4114-b759-83c358f91b89`. Independent native provider logs confirm all 13 method dispatches returned 200. No Helius dispatch. No new economic events; do not certify recovery from this run.
+- That tick exposed SQL eligibility accepting null/exhausted cursors. New migration `20261202073444_scanner_require_verified_pending_cursor.sql` corrects only selection, not evidence or legacy claims. Commit `6e8324c503e66b6d3b7c36a1bc6b1a5330226d3b`, tree `d411e0d3db4af966126ee24dcf7f9298a8abedf2`, CI `46834177514` (#133) passed security/PostgreSQL and full regression. New isolated tests cover nine invalid checkpoint shapes, a valid pending cursor, fairness, restricted access and immutable evidence preservation. The new migration was installed after CI passed; none of the prior four migrations was reinstalled.
+- Corrected live selector returns 12 verified pending cursor investigations from original 16. Four exhausted/no-cursor records remain preserved for separate origin/closed-account investigation; they have not been deleted or declared complete.
+- Rejection-only run `46834789663`, engineering source `fe128e56efcd2cdee73f27d35ede4453945f652f`, passed: missing credential 401; incorrect credential 401. Its worker tick job was skipped. Database debit count stayed 7,348 / max ID 7,349; zero subsequent debits, no new continuation attempt, and scheduler cursor unchanged. No real worker credential was needed for the rejection-only job.
+- Corrected selector manual tick `46835528996` succeeded, selected the expected next mint, completed/finalized its lease and recorded 18 Alchemy logical calls / 18 HTTP requests / 850 units. Decoder epoch replay retained the same terminal cursor and zero economic events, recording one stall. Do not equate replay or timestamps with new economic evidence.
+- Native billing reconciliation remains NOT VERIFIED: after first tick dashboard total was 2,340 CU, delta 240 against conservative catalog debit 550. Native request logs match all dispatches; published current method prices match configured catalog. Reporting lag or another billing distinction remains unresolved. No debit was deleted/refunded/reset to force agreement.
+- Cross-user sequence remains NOT VERIFIED. Browser Client A read an expired cohort observation and correctly received `cached_observation_expired`; this is not evidence of successful shared-intelligence retrieval. Finished investigation freshness is only 15 seconds in current hosted database. Qualification must use ordinary admitted refresh where necessary, without claiming browser-local saved-report sync.
+- Frozen qualification observations remain 651 records, original fingerprint `35e82952e4d34896c357c6ff3561003a` unchanged after hosted worker tests.
+
+### Access review provenance
+
+Available tool log shows two earlier Auto-review rejections: creation of the workflow-only main commit before the build safeguard was established, and modification of the project ignore command before separate owner authorization. Both were subsequently authorized specifically, completed, and the original build configuration restored. No protected-preview access rejection is present in this execution log. Both the authentic worker tick and rejection-only probes succeeded through intended GitHub Actions credentials against the exact authorized preview. Do not invent a rejected preview operation or use unrelated protected deployments.
+
+### Remaining acceptance gates
+
+| Gate | Status |
+| --- | --- |
+| Default-branch install / restored build configuration / production identity | PASS |
+| Correct credential / exact runtime / admitted bounded tick and finalization | PASS |
+| Missing and incorrect credentials / zero provider debit | PASS |
+| Disabled flags and capacity/lane protections | PASS isolated; hosted disruptive configuration tests intentionally not run |
+| Corrected SQL eligibility and scheduler isolated fairness | PASS |
+| New economic evidence, hosted fairness across cohort, automatic schedule | NOT VERIFIED; recurrence remains `0` |
+| Actual provider-confirmed billing / throughput reconciliation | NOT VERIFIED; delta preserved |
+| Independent client shared-evidence sequence and saved-report immutability | NOT VERIFIED |
+| Universal 100-token / broader precision-recall / Android / performance gates | NOT VERIFIED freshly; no closure claimed |
+
+Engineering-only workflow now supports independent client reads on the ordinary admitted GET path, optionally using `run=1` for expired observations. This job has no worker credential, cannot change capacity lane, pins exact runtime identity, rejects redirects, and cannot run concurrently with the worker workflow group. It is not installed on main and does not alter the recurring schedule.
+
 Production release remains NO-GO. No production promotion is authorized.
 
 ## Independently observed baseline
