@@ -1,0 +1,61 @@
+{
+  "observedAt": "2026-12-02T12:21:49Z",
+  "status": "MANUAL_QUALIFICATION_PASS_AUTOMATIC_EXECUTION_PENDING",
+  "runtimeCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+  "runtimeTree": "2c16e40156c5afb633cc525931ab4f9f550d79c2",
+  "deploymentId": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
+  "runtimeCI": {
+    "run": 46844462731,
+    "scannerSecurity": "PASS",
+    "scannerRegression": "PASS",
+    "unrelatedMediaProject": "failure status preserved; not scanner qualification"
+  },
+  "trigger": {
+    "mainCommit": "c72bdf81a5a280a3c71b97b7ae4b6df268e04aa7",
+    "mainTree": "7bba09dd7a4a0e14837b11d76aa229b21e7d7e96",
+    "variable": "1",
+    "scheduledEvent": "NOT VERIFIED; only9 manual runs visible at last observation",
+    "disable": "SCANNER_HISTORICAL_TRIGGER_ENABLED=0"
+  },
+  "nativeRequestLog": {
+    "source": "Alchemy DOOM404 Analytics App request log, Last hour",
+    "workerUTC": "12:12:53-12:12:58",
+    "http200": 17,
+    "errors": 0,
+    "methodCounts": {
+      "getTransactionsForAddress": 4,
+      "getTokenLargestAccounts": 1,
+      "getMultipleAccounts": 2,
+      "getSignaturesForAddress": 3,
+      "getTokenAccountsByOwner": 1,
+      "getTransaction": 6
+    },
+    "maxResponseMs": 241,
+    "separateProbe": {
+      "timeUTC": "11:53:11",
+      "method": "getAccountInfo",
+      "status": 200,
+      "ms": 2
+    }
+  },
+  "database": {
+    "maxDebit": 7464,
+    "activeInvestigations": 0,
+    "eligibleRemaining": 10,
+    "schedulerAfterMint": "8xpaCNnuqywZKdCJy1jHNdHSRKxudhSJxcXZzQ65pump",
+    "frozenCreatorRows": 2401,
+    "fingerprint": "2d4b5a4d8726adf66b9821e82c0e662b"
+  },
+  "remaining": [
+    "Actual cron event execution",
+    "Cohort round-robin fairness",
+    "Strict successor two-independent-client evidence sequence",
+    "Saved-report immutable assessment qualification",
+    "Provider-native throughput metering",
+    "Earlier failed/uncertain dispatch accounting preserved",
+    "Universal100-token independent accuracy,Android,full-report performance"
+  ],
+  "productionDeployment": "dpl_G9W8KEBCAGEn8SUonu1pGEYwHkCF",
+  "productionUnchanged": true,
+  "productionRelease": "NO-GO"
+}
