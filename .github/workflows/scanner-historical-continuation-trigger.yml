@@ -32,10 +32,10 @@ jobs:
         run: |
           import json, os, sys, time, urllib.error, urllib.request
           # Deliberately self-contained: no checkout or third-party code sees secrets.
-          target = 'https://doom404-wallet-signal-asddnkve9-doom-404.vercel.app/api/token-investigation'
+          target = 'https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation'
           expected = {
-              'X-Glitch-Commit': '3a8190bcf74d786ea9f3456132017e8cb1051372',
-              'X-Glitch-Deployment': 'dpl_9nQ8cLTAT3wbBLADUBaZfj7NrLUY',
+              'X-Glitch-Commit': '7d416b9398255d23b4a34d76b7e69233cc4f017c',
+              'X-Glitch-Deployment': 'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB',
               'X-Glitch-Project': 'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',
               'X-Glitch-Branch': 'integration/glitch-app-main-20261118',
           }
