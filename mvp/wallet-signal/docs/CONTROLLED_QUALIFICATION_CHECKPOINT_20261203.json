@@ -1,0 +1,92 @@
+{
+  "status": "NO-GO",
+  "sourceCheckpoint": "17b3f926063762f6924d5694192b35c54d7a3623",
+  "exactSourceCI": {
+    "run": 47042856817,
+    "status": "PASS",
+    "regressionPassed": 4317,
+    "regressionFailed": 0,
+    "regressionSkipped": 0,
+    "build": "PASS",
+    "securityPostgres": "PASS",
+    "browserSuites": "PASS_LOCAL_FIXTURES_ONLY"
+  },
+  "known183": {
+    "rawInputRecovered": true,
+    "freshReplay": {
+      "TP": 81,
+      "TN": 102,
+      "FP": 0,
+      "FN": 0
+    },
+    "positiveAmountsAndQuotesMatched": 81,
+    "scope": "KNOWN_REGRESSION_ONLY",
+    "original35TP46FNPreserved": true,
+    "priorManifestMismatchesPreserved": true,
+    "record": "known183-successor-replay-20261203.json"
+  },
+  "freshALT": {
+    "manualRun": 47043833779,
+    "receiptDenominator": 3,
+    "successfulLabelled": 2,
+    "failedRetained": 1,
+    "accountAssociations": 30,
+    "exactMatches": 30,
+    "lookupAssociations": 9,
+    "lookupMatches": 9,
+    "closedLookupDenominator": 0,
+    "status": "INCOMPLETE",
+    "record": "fresh-alt-component-qualification-20261203.json"
+  },
+  "registryReplay": {
+    "exposedPools": 2,
+    "vaultLabels": 4,
+    "vaultMatches": 4,
+    "syntheticNegatives": 16,
+    "syntheticRejected": 16,
+    "blindAccuracy": "NOT VERIFIED"
+  },
+  "missing30": {
+    "directSPL": 15,
+    "Token2022": 10,
+    "custom": 5,
+    "newSelection": 0,
+    "newOriginFrameUtilityTestsPassed": 4,
+    "reason": "Primary-origin selection frames/custom mechanism registry unavailable; no padding or replacement"
+  },
+  "hostedSchedulerQualification": {
+    "status": "BLOCKED",
+    "migrationInstalled": false,
+    "failedAtomicAttemptsPreserved": 2,
+    "correctionPreparedAndTested": true,
+    "exactCorrectiveApprovalPending": true,
+    "identityInactive": true,
+    "controlDisabled": true,
+    "endpointDeploymentAuthorized": false,
+    "cronActivationAuthorized": false
+  },
+  "providerAccounting": {
+    "intentionalReferenceOperations": 5,
+    "billingDebitUnits": 200,
+    "throughputDebitUnits": 200,
+    "nativeBillingReconciliation": "NOT VERIFIED",
+    "unintendedMigrationDebits": 0,
+    "priorUncertaintiesPreserved": true
+  },
+  "originalCohort": {
+    "denominator": 16,
+    "distinctAttempted": 5,
+    "attempts": 8,
+    "eligible": 10,
+    "automaticExecutionVerified": false
+  },
+  "releaseGates": {
+    "latestRecordedPassed": 20,
+    "total": 30,
+    "newlyClosed": 0,
+    "physicalAndroid": "NOT VERIFIED",
+    "finalHostedPerformance": "NOT VERIFIED"
+  },
+  "productionChanged": false,
+  "privateRecordsPublished": false
+}

@@ -1,0 +1,128 @@
+{
+  "kind": "fresh_independent_alt_component_qualification",
+  "recordedAtUtc": "2026-12-03T05:39:34.019297+00:00",
+  "status": "INCOMPLETE",
+  "runId": 47043833779,
+  "event": "workflow_dispatch",
+  "collectorSourceCommit": "17b3f926063762f6924d5694192b35c54d7a3623",
+  "runtimeSourceCommit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+  "artifact": {
+    "id": 15688997861,
+    "zipSha256": "23d949a57681d3b4fa7c7022a6b3ce718e5a3463085ec4966fbe7a9c989dca91",
+    "nativeCaptureSha256": "ce18ae34d014f172db76d81d2d626bbdd7493ab6959766a64772b71df4befaed",
+    "signaturePagesSha256": "641e76cdcdbe22589445e108f0699202b4b47821610d97aa2b6d9573dc3f6ea5",
+    "frozenSelectionSha256": "cc323e82c5668a55a1666c203e3b369e359d6780d3e728bb23924434f55d0be7",
+    "selectionPolicySha256": "74f48ba5d0e0c9ab583f3f3cc38287995bc8adaaf4f13ed10e2232e3bf0cc703"
+  },
+  "selection": {
+    "engineOutputUsed": false,
+    "programSignaturePageCounts": [
+      0,
+      3
+    ],
+    "uniqueSignatures": 3,
+    "preservedOriginalReceipts": 3,
+    "automaticReplacement": false,
+    "filteredFailedReceipts": false
+  },
+  "independentLabels": {
+    "frozenBeforeEngineComparison": true,
+    "frozenAtUtc": "2026-12-03T05:37:47.783809+00:00",
+    "labelSha256": "c347a35cd6327d768e5167d13b2b067c8d7c5caf4ba05c64826ecfdc6471fab9",
+    "captureSha256": "ce18ae34d014f172db76d81d2d626bbdd7493ab6959766a64772b71df4befaed",
+    "receiptDenominator": 3,
+    "labelledReceiptCount": 2,
+    "labellerSha256": "db86535002ce1eff2548d7426548428aee3d4bc9f78dd536344a22a72c3ab4aa",
+    "engineImports": 0
+  },
+  "comparison": {
+    "kind": "offline_independent_account_association_replay",
+    "releaseReady": false,
+    "scope": "past owner/mint associations for observed token-balance owner/mint query pairs",
+    "receiptCount": 3,
+    "labelledReceiptCount": 2,
+    "unassessableReceiptCount": 1,
+    "lookupAssociationDenominator": 9,
+    "closedLookupAssociationDenominator": 0,
+    "eventClassificationPerformed": false,
+    "live100TokenQualification": false,
+    "counts": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0
+    },
+    "precision": 1,
+    "recall": 1,
+    "componentMetrics": {
+      "lookup": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "referenceDenominator": 9,
+        "precision": 1,
+        "recall": 1
+      },
+      "closedLookup": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "referenceDenominator": 0,
+        "precision": null,
+        "recall": null
+      }
+    },
+    "failedReceiptRejection": {
+      "observedOwnerMintPairsProbed": 15,
+      "unexpectedAssociations": 0
+    },
+    "status": "INCOMPLETE"
+  },
+  "comparisonCodeSha256": "086362c7def257a1fa6fa507c5163247a896164cd5839415b4a77de7766d561e",
+  "engineModules": [
+    {
+      "path": "lib/historicalAccountDiscovery.mjs",
+      "sha256": "ab4b0ee1c986284204f1202bab46ea1269364d128933d3ef9926cee2bfd12ea4"
+    },
+    {
+      "path": "lib/solanaTokenBalanceAccountResolver.mjs",
+      "sha256": "4dacdc82bdd109bb392e139adb49d163482f7b3e532ffdac20b69176fc3fe3e6"
+    }
+  ],
+  "originFrameLeadCheck": {
+    "receiptDenominator": 3,
+    "directSPLLeads": 0,
+    "token2022Leads": 0,
+    "customLeads": 0,
+    "primaryMechanismQualified": false,
+    "original70Changed": false,
+    "remainingUnfilled": {
+      "direct_spl": 15,
+      "token_2022": 10,
+      "custom": 5
+    },
+    "extractorSha256": "ce6c50bbbc6054ab82e380b09c25ff84469f7c295bfa12f7295f876dc422f282",
+    "policySha256": "0a6eefee83f3d9060eef14e8513d3983b2925a6593f72d74456536b3b6871089"
+  },
+  "accounting": {
+    "source": "Parent independently reconciled hosted debit ledger",
+    "logicalProviderOperations": 5,
+    "signaturePageOperations": 2,
+    "transactionOperations": 3,
+    "billingUnits": 200,
+    "throughputUnits": 200,
+    "maximumDebitId": 7470,
+    "maximumDebitIdIsConsumption": false
+  },
+  "boundaries": [
+    "Two successful receipts support30historical owner/mint associations,including9ALT associations. This is a small component comparison,not population creator/event accuracy.",
+    "One failed receipt retained as unassessable;15observed owner/mint query pairs produce0associations,as required.",
+    "Closed ALT account association denominator is0;precision/recall for closed accounts remainnull,not100%.",
+    "All hosted worker jobs skipped;manual reference capture is notautomatic recovery evidence.",
+    "No creator attribution,economic event classification,lifetime history,beneficial control,universal100-token completion or production readiness inferred.",
+    "Raw receipt,signature,token/actor identities and private frozen labels remain outside thepublic repository."
+  ],
+  "privateOutputDigests": {
+    "engineComparisonSha256": "a07110ca53aaee768bfa5d1b1c408ddc1090c07030b4f9fb1f66f517b8708767",
+    "originLeadsSha256": "338f346bdfa0ea5c783231c2b852ef0941bf1ebd9a2cc45cf6e30ae22e9a6eaf"
+  }
+}

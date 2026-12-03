@@ -29,11 +29,26 @@ export function replayAltReference(raw, labels) {
   if(!Array.isArray(receipts) || receipts.length !== labels.allReceiptCount || receipts.length !== labels.cases.length)
     throw Error('RECEIPT_DENOMINATOR_MISMATCH');
   let tp=0, fp=0, fn=0, labelled=0, lookupLabels=0, closedLookupLabels=0;
+  const components={lookup:{tp:0,fp:0,fn:0},closedLookup:{tp:0,fp:0,fn:0}};
+  let failedReceiptProbePairs=0,failedReceiptUnexpectedAssociations=0;
   const cases = receipts.map((receipt, index) => {
     const label = labels.cases[index];
     if((receipt?.transaction?.signatures?.[0]??null) !== label.signature || (receipt?.slot??null) !== label.slot)
       throw Error('RECEIPT_LABEL_IDENTITY_MISMATCH');
-    if(label.status !== 'LABELLED') return {index, status:'UNASSESSABLE'};
+    if(label.status !== 'LABELLED') {
+      // A failed canonical receipt must never create historical associations.
+      // Probe all observed owner/mint pairs; retain it outside positive recall.
+      if(receipt?.meta?.err){
+        const queries=new Map();
+        for(const balance of [...(receipt.meta.preTokenBalances||[]),...(receipt.meta.postTokenBalances||[])])
+          if(typeof balance.owner==='string'&&typeof balance.mint==='string')queries.set(balance.owner+':'+balance.mint,{owner:balance.owner,mint:balance.mint});
+        for(const query of queries.values()){
+          failedReceiptProbePairs++;
+          failedReceiptUnexpectedAssociations+=discoverHistoricalTokenAccounts({transaction:receipt,mint:query.mint,creator:query.owner}).length;
+        }
+      }
+      return {index, status:'UNASSESSABLE'};
+    }
     labelled++;
     const expected = new Set(label.associations.map(key)), actual = new Set();
     for(const query of label.queries)
@@ -41,6 +56,12 @@ export function replayAltReference(raw, labels) {
         actual.add(key(result));
     const missing = [...expected].filter(x=>!actual.has(x)), unexpected = [...actual].filter(x=>!expected.has(x));
     tp += [...expected].filter(x=>actual.has(x)).length; fp += unexpected.length; fn += missing.length;
+    for(const [name,eligible]of [['lookup',address=>label.lookupAccounts.includes(address)],['closedLookup',address=>label.lookupAccounts.includes(address)&&label.closedAccounts.includes(address)]]){
+      const truth=new Set([...expected].filter(x=>eligible(x.split(':')[0]))),found=new Set([...actual].filter(x=>eligible(x.split(':')[0])));
+      components[name].tp += [...truth].filter(x=>found.has(x)).length;
+      components[name].fp += [...found].filter(x=>!truth.has(x)).length;
+      components[name].fn += [...truth].filter(x=>!found.has(x)).length;
+    }
     lookupLabels += label.associations.filter(x=>label.lookupAccounts.includes(x.address)).length;
     closedLookupLabels += label.associations.filter(x=>label.lookupAccounts.includes(x.address)&&label.closedAccounts.includes(x.address)).length;
     return {index, signature:label.signature, expected:expected.size, detected:actual.size, missing, unexpected};
@@ -51,7 +72,9 @@ export function replayAltReference(raw, labels) {
     lookupAssociationDenominator:lookupLabels, closedLookupAssociationDenominator:closedLookupLabels,
     eventClassificationPerformed:false, live100TokenQualification:false,
     counts:{tp,fp,fn}, precision:tp+fp?tp/(tp+fp):null, recall:tp+fn?tp/(tp+fn):null,
-    status:!receipts.length?'NO_RECEIPTS':fp||fn?'FAIL':labelled<receipts.length?'INCOMPLETE':'COMPONENT_MATCH',cases};
+    componentMetrics:Object.fromEntries(Object.entries(components).map(([name,c])=>[name,{...c,referenceDenominator:c.tp+c.fn,precision:c.tp+c.fp?c.tp/(c.tp+c.fp):null,recall:c.tp+c.fn?c.tp/(c.tp+c.fn):null}])),
+    failedReceiptRejection:{observedOwnerMintPairsProbed:failedReceiptProbePairs,unexpectedAssociations:failedReceiptUnexpectedAssociations},
+    status:!receipts.length?'NO_RECEIPTS':fp||fn||failedReceiptUnexpectedAssociations?'FAIL':labelled<receipts.length?'INCOMPLETE':'COMPONENT_MATCH',cases};
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
