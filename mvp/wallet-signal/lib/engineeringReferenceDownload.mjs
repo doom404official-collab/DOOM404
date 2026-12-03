@@ -19,7 +19,10 @@ const referenceDiagnostics=new Set([
  'REFERENCE_JSON_INVALID','REFERENCE_RPC_ENVELOPE_INVALID','REFERENCE_RECEIPT_BINDING_FAILURE',
  'REFERENCE_SIGNATURE_PAGE_INVALID','REFERENCE_INDEXED_PAGE_INVALID',
  'REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE','REFERENCE_PROGRAM_METADATA_BINDING_FAILURE',
- 'REFERENCE_TOTAL_BYTE_LIMIT'
+ 'REFERENCE_TOTAL_BYTE_LIMIT',
+ 'REFERENCE_RPC_VERSION_INVALID','REFERENCE_RPC_ID_MISMATCH','REFERENCE_RPC_RESULT_MISSING',
+ 'REFERENCE_RPC_ERROR','REFERENCE_RPC_METHOD_NOT_FOUND','REFERENCE_RPC_INVALID_PARAMS',
+ 'REFERENCE_RPC_INDEX_EXCLUDED','REFERENCE_RPC_NODE_UNHEALTHY','REFERENCE_RPC_INTERNAL_ERROR'
 ]);
 const fail=code=>{throw referenceDiagnostics.has(code)?new ScannerDenied(code):Object.assign(Error(code),{code});};
 export const REFERENCE_DOWNLOAD_LIMITS=Object.freeze({operations:8,responseBytes:2000000,totalRawBytes:4000000,deadlineMs:33000});
@@ -113,7 +116,21 @@ export async function readCompleteReferenceResponse(response,{id,operation,signa
  if(declared!==null&&!response.headers.get('content-encoding')&&BigInt(declared)!==BigInt(size))fail('REFERENCE_CONTENT_LENGTH_MISMATCH');
  const rawRpcUtf8=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));let body;
  try{body=JSON.parse(rawRpcUtf8);}catch{fail('REFERENCE_JSON_INVALID');}
- if(!plain(body)||body.jsonrpc!=='2.0'||body.id!==id||!Object.hasOwn(body,'result')||body.error)fail('REFERENCE_RPC_ENVELOPE_INVALID');
+ if(!plain(body))fail('REFERENCE_RPC_ENVELOPE_INVALID');
+ if(body.jsonrpc!=='2.0')fail('REFERENCE_RPC_VERSION_INVALID');
+ if(body.id!==id)fail('REFERENCE_RPC_ID_MISMATCH');
+ if(body.error){
+  // Only pinned numeric protocol errors select fixed diagnostics. Never copy
+  // provider messages/data, identifiers or URLs into the public response.
+  const code=plain(body.error)?body.error.code:null;
+  const diagnostic=new Map([
+   [-32601,'REFERENCE_RPC_METHOD_NOT_FOUND'],[-32602,'REFERENCE_RPC_INVALID_PARAMS'],
+   [-32010,'REFERENCE_RPC_INDEX_EXCLUDED'],[-32005,'REFERENCE_RPC_NODE_UNHEALTHY'],
+   [-32603,'REFERENCE_RPC_INTERNAL_ERROR']
+  ]).get(code);
+  fail(diagnostic||'REFERENCE_RPC_ERROR');
+ }
+ if(!Object.hasOwn(body,'result'))fail('REFERENCE_RPC_RESULT_MISSING');
  const result=body.result;
  if(operation.method==='getTransaction'&&result!==null&&(result?.transaction?.signatures?.[0]!==operation.params[0]||!Number.isSafeInteger(result.slot)||!Object.hasOwn(result.meta||{},'err')))fail('REFERENCE_RECEIPT_BINDING_FAILURE');
  if(operation.method==='getSignaturesForAddress'&&(!Array.isArray(result)||result.length>operation.params[1].limit||result.some(x=>!signature(x?.signature)||!Number.isSafeInteger(x.slot)||!Object.hasOwn(x,'err'))))fail('REFERENCE_SIGNATURE_PAGE_INVALID');
