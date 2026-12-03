@@ -15,7 +15,13 @@ async function invoke(provider){
  return {response,order,finishes};
 }
 for(const [name,provider,expected] of [
- ['provider RPC error envelope',()=>Response.json({jsonrpc:'2.0',id:1,error:{code:-32000,message:'private-provider-body fixture-secret'}}),'REFERENCE_RPC_ENVELOPE_INVALID'],
+ ['provider RPC error envelope',()=>Response.json({jsonrpc:'2.0',id:1,error:{code:-32000,message:'private-provider-body fixture-secret'}}),'REFERENCE_RPC_ERROR'],
+ ...[[-32601,'METHOD_NOT_FOUND'],[-32602,'INVALID_PARAMS'],[-32010,'INDEX_EXCLUDED'],[-32005,'NODE_UNHEALTHY'],[-32603,'INTERNAL_ERROR']].map(([code,suffix])=>['numeric RPC error '+code,()=>Response.json({jsonrpc:'2.0',id:1,error:{code,message:'private-provider-body fixture-secret',data:{url:'api-key fixture-secret'}}}),'REFERENCE_RPC_'+suffix]),
+ ['string error code is not trusted',()=>Response.json({jsonrpc:'2.0',id:1,error:{code:'-32010',message:'private-provider-body fixture-secret'}}),'REFERENCE_RPC_ERROR'],
+ ['malformed error is not forwarded',()=>Response.json({jsonrpc:'2.0',id:1,error:'private-provider-body fixture-secret'}),'REFERENCE_RPC_ERROR'],
+ ['wrong RPC version',()=>Response.json({jsonrpc:'1.0',id:1,result:null}),'REFERENCE_RPC_VERSION_INVALID'],
+ ['wrong response binding',()=>Response.json({jsonrpc:'2.0',id:'1',result:null}),'REFERENCE_RPC_ID_MISMATCH'],
+ ['missing result',()=>Response.json({jsonrpc:'2.0',id:1}),'REFERENCE_RPC_RESULT_MISSING'],
  ['unbound program metadata',()=>Response.json({jsonrpc:'2.0',id:1,result:{context:{slot:1},value:[{pubkey:mint,account:{owner:mint,data:['','base64'],executable:false,space:82}}]}}),'REFERENCE_PROGRAM_METADATA_BINDING_FAILURE'],
  ['malformed JSON response',()=>new Response('{private-provider-body fixture-secret'),'REFERENCE_JSON_INVALID'],
  ['unknown transport exception',()=>{throw Object.assign(Error('private-provider-body fixture-secret'),{code:'REFERENCE_UNREVIEWED_SECRET'});},'SCANNER_UNAVAILABLE']

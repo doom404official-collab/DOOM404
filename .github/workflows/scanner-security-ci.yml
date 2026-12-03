@@ -1,7 +1,7 @@
 name: Scanner security and regression
 on:
   push:
-    branches: [integration/glitch-app-main-20261118, qualification/autonomous-engine-20261128, engineering/universal-intelligence-20261130, engineering/progressive-intelligence-20261201, engineering/reference-diagnostics-20261203]
+    branches: [integration/glitch-app-main-20261118, qualification/autonomous-engine-20261128, engineering/universal-intelligence-20261130, engineering/progressive-intelligence-20261201, engineering/reference-diagnostics-20261203, engineering/reference-envelope-recovery-20261203]
     paths: ['mvp/wallet-signal/**', '.github/workflows/scanner-security-ci.yml', '.github/workflows/glitch-evidence-validation-manual.yml']
 permissions:
   contents: read
