@@ -29,6 +29,13 @@ def capture(receipts):
 
 
 class Labels(unittest.TestCase):
+    def test_canonical_memo_string_does_not_erase_balance_labels(self):
+        case = receipt()
+        case['transaction']['message']['instructions'].append({'programId': OWNER, 'parsed': 'canonical memo text'})
+        labelled = labels.label_receipt(case)
+        self.assertEqual(len(labelled['associations']), 1)
+        self.assertEqual(labelled['closedAccounts'], [ACCOUNT])
+
     def test_signature_receipts_preserve_null_and_failed_denominators(self):
         failed = receipt()
         failed['meta']['err'] = {'InstructionError': [0, 'Custom']}

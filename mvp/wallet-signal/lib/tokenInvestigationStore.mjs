@@ -9,6 +9,8 @@ import {restoreCreatorArchiveRows} from './creatorArchiveRestore.mjs';
 import {restoreTokenIssuanceArchiveRows} from './tokenFactArchiveRestore.mjs';
 import {scannerContext} from './scannerRequestContext.mjs';
 import {restoreMaterialTargetRows} from './materialTargetArchive.mjs';
+import {CREATOR_HISTORY_DECODER_EPOCH} from './creatorTokenHistoryV1.mjs';
+import {CREATOR_ACCOUNT_ASSOCIATION_EPOCH} from './historicalAccountDiscovery.mjs';
 /** Server-only CAS lease; caches bounded observations without modifying historical checkpoints. */
 export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,now=Date.now}={}){
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(env.SUPABASE_URL||'')||!env.SUPABASE_SERVICE_ROLE_KEY)throw Error('INVESTIGATION_STORE_UNAVAILABLE');
@@ -55,7 +57,12 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    const staleMaterial=dynamicTimes.some(at=>!Number.isFinite(Date.parse(at))||now()-Date.parse(at)>=60000||Date.parse(at)>now()+5000);
    const archiveAt=Date.parse(observation?.observedAt),staleArchive=Number.isSafeInteger(observation?.creatorArchiveRevalidation?.pendingTransactions)&&observation.creatorArchiveRevalidation.pendingTransactions>0&&(!Number.isFinite(archiveAt)||now()-archiveAt>=15000||archiveAt>now()+5000);
    const originAt=Date.parse(observation?.observedAt),staleOrigin=observation?.originReceiptRefresh?.pending===true&&(!Number.isFinite(originAt)||now()-originAt>=60000||originAt>now()+5000);
-   if(observedRevision===revision&&!staleMaterial&&!staleArchive&&!staleOrigin)return false;
+   // Opt-in engineering preview revalidation only. Expire the exact completed
+   // assessment; preserve its checkpoint, receipts, attempts and provider ledger.
+   // The next execution still requires the ordinary claim/admission/budgets.
+   const checkpoint=observation?.creatorHistoryCheckpoint,discovery=checkpoint?.walletDiscovery;
+   const engineeringAssociationRefresh=env.SCANNER_CREATOR_ASSOCIATION_REVALIDATION==='v2'&&env.VERCEL_ENV==='preview'&&env.GLITCH_SCANNER_CAPACITY_CHANNEL==='engineering'&&env.GLITCH_SCANNER_CAPACITY_MODE==='provider'&&env.VERCEL_PROJECT_ID==='prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e'&&env.VERCEL_GIT_COMMIT_REF==='integration/glitch-app-main-20261118'&&checkpoint?.version===1&&checkpoint.mint===mint&&typeof checkpoint.creator==='string'&&checkpoint.creator===observation?.creator?.creator&&(checkpoint.decoderEpoch!==CREATOR_HISTORY_DECODER_EPOCH||discovery?.mint===mint&&discovery.creator===checkpoint.creator&&discovery.associationEpoch!==CREATOR_ACCOUNT_ASSOCIATION_EPOCH);
+   if(observedRevision===revision&&!staleMaterial&&!staleArchive&&!staleOrigin&&!engineeringAssociationRefresh)return false;
    await call('scanner_token_investigations?mint=eq.'+encodeURIComponent(mint)+'&status=eq.complete&updated_at=eq.'+encodeURIComponent(previous.updated_at),{expires_at:new Date(0).toISOString()},'PATCH');return true;
   },
   genericOriginArchiveEnabled:env.SCANNER_GENERIC_ORIGIN_ARCHIVE_ENABLED==='1'&&env.SCANNER_GENERIC_ORIGIN_ARCHIVE_SCHEMA_VERIFIED==='20261130162353',

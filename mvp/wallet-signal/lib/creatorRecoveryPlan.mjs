@@ -1,5 +1,6 @@
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
 import {createHash} from 'node:crypto';
+import {discoverHistoricalTokenAccounts,CREATOR_ACCOUNT_ASSOCIATION_EPOCH} from './historicalAccountDiscovery.mjs';
 const TOKENS=new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
 const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446744073709551615n;
 /** A verified SPL or Token-2022 mint birth establishes zero preissuance supply.
@@ -18,10 +19,10 @@ export function verifiedCreatorOpeningBoundary({mint,origin,events=[]}={}){
  * associations drive the existing token-account pagination on the next pass.
  * No event, sale, role or history-complete flag is manufactured here. */
 export async function discoverCreatorHistoricalAccounts({mint,creator,origin,accounting,recoveryReason=null,checkpoint,read,now=Date.now()}={}){
- const prior=checkpoint?.walletDiscovery,base={version:1,mint,creator,historyComplete:false,economicEventsInferred:false};
+ const prior=checkpoint?.walletDiscovery,base={version:1,mint,creator,associationEpoch:CREATOR_ACCOUNT_ASSOCIATION_EPOCH,historyComplete:false,economicEventsInferred:false};
  const reasonAllowed=['no_recovered_events','missing_opening_or_acquisition_evidence'].includes(recoveryReason);
  if(!reasonAllowed&&(accounting?.unexplainedDifferenceRaw==null||accounting.unexplainedDifferenceRaw==='0'))return {...base,status:'no_observed_balance_discrepancy'};
- const bound=prior?.mint===mint&&prior.creator===creator&&prior.version===1&&!(prior.exhausted===true&&(!Number.isFinite(Date.parse(prior.assessedAt))||now-Date.parse(prior.assessedAt)>=3600000));
+ const bound=prior?.mint===mint&&prior.creator===creator&&prior.version===1&&prior.associationEpoch===CREATOR_ACCOUNT_ASSOCIATION_EPOCH&&!(prior.exhausted===true&&(!Number.isFinite(Date.parse(prior.assessedAt))||now-Date.parse(prior.assessedAt)>=3600000));
  if(bound&&prior.exhausted===true)return {...prior,status:'known_wallet_window_exhausted_archival_completeness_unverified'};
  const cursor=bound&&typeof prior.paginationToken==='string'&&prior.paginationToken.length<=2048?prior.paginationToken:null;
  const options={transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'},...(cursor?{paginationToken:cursor}:{})};
@@ -34,12 +35,8 @@ export async function discoverCreatorHistoricalAccounts({mint,creator,origin,acc
  for(const tx of page.data){
   const keys=tx?.transaction?.message?.accountKeys,signature=tx?.transaction?.signatures?.[0];
   if(tx?.meta?.err!==null||!Array.isArray(keys)||!Number.isSafeInteger(tx.slot)||tx.slot<origin.proof.creationSlot||!Number.isSafeInteger(tx.blockTime)||tx.blockTime<origin.proof.creationTime||tx.blockTime>Math.floor(now/1000)||typeof signature!=='string')continue;
-  for(const name of ['preTokenBalances','postTokenBalances'])for(const b of tx.meta[name]||[]){
-   const key=keys[b.accountIndex],address=typeof key==='string'?key:key?.pubkey;
-   if(b.mint===mint&&b.owner===creator&&TOKENS.has(b.programId)&&uint(b.uiTokenAmount?.amount)&&typeof address==='string'){
-    associations.set(address,{address,mint,owner:creator,slot:tx.slot,signature,source:'finalized_token_balance',decoderVersion:'creator-token-account-association-v1'});
-    transactions.set(signature,tx);
-   }
+  for(const association of discoverHistoricalTokenAccounts({transaction:tx,mint,creator})){
+   associations.set(association.address,association);transactions.set(signature,tx);
   }
  }
  return {...base,recoveryReason:recoveryReason||'observed_balance_difference',observedDifferenceRaw:accounting?.unexplainedDifferenceRaw??null,status:'bounded_wallet_account_discovery',paginationToken:next||null,cursorHashes:[...oldHashes,...(next?[hash(next)]:[])].slice(-16),exhausted:Object.hasOwn(page,'paginationToken')&&next===null,assessedAt:new Date(now).toISOString(),associations:[...associations.values()].slice(0,32),transactions:[...transactions.values()],retrievedReceipts:page.data.length,scope:'Historical account associations and matching finalized receipts only; economic classification and current ownership require separate verification.'};

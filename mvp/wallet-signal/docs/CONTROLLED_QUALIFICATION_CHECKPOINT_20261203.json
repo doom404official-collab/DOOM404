@@ -1,15 +1,10 @@
 {
   "status": "NO-GO",
-  "sourceCheckpoint": "17b3f926063762f6924d5694192b35c54d7a3623",
+  "sourceCheckpoint": "b2045f7f2299c10755410017d6692ec8eeeadb90",
   "exactSourceCI": {
-    "run": 47042856817,
+    "run": 47045057272,
     "status": "PASS",
-    "regressionPassed": 4317,
-    "regressionFailed": 0,
-    "regressionSkipped": 0,
-    "build": "PASS",
-    "securityPostgres": "PASS",
-    "browserSuites": "PASS_LOCAL_FIXTURES_ONLY"
+    "scope": "Parent evidence-only checkpoint; successor remote CI pending"
   },
   "known183": {
     "rawInputRecovered": true,
@@ -88,5 +83,34 @@
     "finalHostedPerformance": "NOT VERIFIED"
   },
   "productionChanged": false,
-  "privateRecordsPublished": false
+  "privateRecordsPublished": false,
+  "closedAccountCorrection": {
+    "record": "closed-account-discovery-correction-20261203.json",
+    "baselinePositiveRecall": {
+      "tp": 0,
+      "fn": 100
+    },
+    "correctedPositiveRecall": {
+      "tp": 100,
+      "fn": 0
+    },
+    "precision": null,
+    "distributionAssociations": {
+      "static": 100,
+      "ALT": 0,
+      "wrappedSOL": 96,
+      "otherMint": 4,
+      "classicSPL": 99,
+      "Token2022": 1
+    },
+    "knownExposedNotBlind": true,
+    "hosted": "NOT VERIFIED",
+    "cacheRevalidation": "DEFAULT_OFF; exact engineering preview/channel/provider mode only; no environment changes"
+  },
+  "latestLocalChecks": {
+    "regressionPassed": 4351,
+    "privateAdapterSubset": 4,
+    "build": "PASS",
+    "PythonPassed": 26
+  }
 }

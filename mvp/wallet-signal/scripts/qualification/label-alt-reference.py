@@ -73,7 +73,9 @@ def label_receipt(receipt):
     for group in meta.get('innerInstructions', []):
         instructions += group.get('instructions', [])
     for instruction in instructions:
-        parsed = instruction.get('parsed') or {}
+        parsed = instruction.get('parsed')
+        if not isinstance(parsed, dict):
+            continue
         account = (parsed.get('info') or {}).get('account')
         if instruction.get('programId') in PROGRAMS and parsed.get('type') == 'closeAccount' and address(account):
             row['closedAccounts'].append(account)

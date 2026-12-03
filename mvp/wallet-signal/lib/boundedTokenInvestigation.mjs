@@ -275,7 +275,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
     const omittedDiscovery=await decodeRecovered(discoveryReceipts);
     // Never advance a wallet page beyond receipts left uninterpreted by this
     // pass. Associations survive so an authorized continuation can resume.
-    const priorDiscovery=checkpoint.walletDiscovery?.mint===mint&&checkpoint.walletDiscovery.creator===creator?checkpoint.walletDiscovery:null;
+    const priorDiscovery=checkpoint.walletDiscovery?.mint===mint&&checkpoint.walletDiscovery.creator===creator&&checkpoint.walletDiscovery.associationEpoch===discoveryCheckpoint.associationEpoch?checkpoint.walletDiscovery:null;
     const walletDiscovery=omittedDiscovery?{...discoveryCheckpoint,paginationToken:priorDiscovery?.paginationToken||null,cursorHashes:priorDiscovery?.cursorHashes||[],exhausted:false,receiptBudgetRemaining:false}:discoveryCheckpoint;
     observation.creatorHistoryCheckpoint={...checkpoint,accountAssociations:[...associations.values()].slice(0,256),walletDiscovery};
     const pendingAccounts=(recovered.associations||[]).some(a=>!(checkpoint.completedTargets||[]).includes(a.address));

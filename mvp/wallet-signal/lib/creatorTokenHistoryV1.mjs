@@ -1,4 +1,4 @@
-import {discoverHistoricalTokenAccounts} from './historicalAccountDiscovery.mjs';
+import {discoverHistoricalTokenAccounts,reusableHistoricalAccountAssociation} from './historicalAccountDiscovery.mjs';
 import {resolveTokenBalanceAccounts} from './solanaTokenBalanceAccountResolver.mjs';
 import {compactInvocationTrace} from './tokenCpiInvocationEvidence.mjs';
 import {verifyBoundedCreatorOrigin} from './boundedCreatorOriginV2.mjs';
@@ -31,7 +31,7 @@ export function deriveHistoricalCreatorAccountCandidate({mint,creator,transactio
 // Cursor progress certifies retrieval under a particular event decoder set.
 // Replaying after a decoder upgrade preserves facts, but must revisit pages
 // whose previously unsupported instructions may now be understood.
-export const CREATOR_HISTORY_DECODER_EPOCH='creator-history-decoders-v29';
+export const CREATOR_HISTORY_DECODER_EPOCH='creator-history-decoders-v30';
 export function prepareCreatorHistoryCheckpoint(observation,mint,creator,now=Date.now()){
  const p=observation?.creatorHistoryCheckpoint;
  if(observation?.mint!==mint||p?.mint!==mint||p.creator!==creator)return null;
@@ -68,7 +68,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
  // Private durable checkpoints preserve historical associations even when the
  // bounded raw-transaction cache rotates. These are past ownership observations,
  // never claims of present ownership or complete archival discovery.
- const retainedAssociations=bound&&Array.isArray(previous.accountAssociations)?previous.accountAssociations.slice(0,256).filter(a=>address(a?.address)&&a.mint===mint&&a.owner===creator&&Number.isSafeInteger(a.slot)&&a.slot>=0&&a.decoderVersion==='creator-token-account-association-v1'&&['finalized_token_balance','finalized_owner_inventory'].includes(a.source)&&typeof a.signature==='string'&&a.signature.length<=128):[];
+ const retainedAssociations=bound&&Array.isArray(previous.accountAssociations)?previous.accountAssociations.slice(0,256).filter(a=>reusableHistoricalAccountAssociation(a,mint,creator)):[];
  const associations=new Map(retainedAssociations.map(a=>[a.address,a]));
  for(const tx of knownTransactions)for(const association of discoverHistoricalTokenAccounts({transaction:tx,mint,creator}))associations.set(association.address,association);
  if(result.currentWallet)for(const a of accounts)associations.set(a.address,{address:a.address,mint,owner:creator,slot:result.currentWallet.slot,signature:'',source:'finalized_owner_inventory',decoderVersion:'creator-token-account-association-v1'});

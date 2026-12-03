@@ -1,0 +1,320 @@
+{
+  "kind": "retained_closed_account_discovery_correction",
+  "recordedAtUtc": "2026-12-03T06:06:32.134391+00:00",
+  "status": "PASS_BOUNDED_OFFLINE_COMPONENT_CORRECTION; HOSTED_NOT_VERIFIED; CLOSED_ALT_NOT_VERIFIED",
+  "sourceIdentity": "Containing commit identifies exact software tree; attached module digests identify tested producers. Hosted runtime unchanged.",
+  "evidenceOrder": "Independent Python init+close positive labels frozen before baseline enginecomparison andbeforeengineeringfix. Originalbalance-onlylabels,zero-recallbaseline andalloriginalcases preserved.",
+  "cohorts": [
+    {
+      "name": "retained183-association-components",
+      "receiptDenominator": 183,
+      "balanceOnlyReference": {
+        "receipts": 183,
+        "tp": 1330,
+        "fp": 0,
+        "fn": 0,
+        "lookupTP": 501,
+        "lookupFP": 0,
+        "lookupFN": 0
+      },
+      "independentClosedLabelFreeze": {
+        "frozenAtUtc": "2026-12-03T05:54:06.635747+00:00",
+        "frozenBeforeEngineComparison": true,
+        "labellerSha256": "b400d9faeb79b0ba29db9878885ec516c18533e87735857924e600e8368f489c",
+        "labelSha256": "d7a5f185a13589f638c894370b03efa0fadc3414254314db8a3c184b58dd49ba",
+        "originalLabelManifestSha256": "46755fc1c63ed3b44df0afac0433a2cf6a781876b39db005dfecddb94a80e67c",
+        "receiptDenominator": 183,
+        "explicitCloses": 81,
+        "initializedClosedLabels": 81,
+        "initializedClosedAltLabels": 0,
+        "unlabelledCloseReasons": {}
+      },
+      "closedPositiveBefore": {
+        "cohort": "retained183-association-components",
+        "receiptDenominator": 183,
+        "positiveInitializedClosedDenominator": 81,
+        "tp": 0,
+        "fn": 81,
+        "positiveCaseRecall": 0,
+        "closedAltDenominator": 0,
+        "closedAltRecall": null,
+        "precision": null,
+        "precisionReason": "Separate positive-only nominal-owner/mint label family; absence of a label is not a verified negative.",
+        "knownExposedNotBlind": true
+      },
+      "closedPositiveAfter": {
+        "cohort": "retained183-association-components",
+        "receiptDenominator": 183,
+        "positiveInitializedClosedDenominator": 81,
+        "tp": 81,
+        "fn": 0,
+        "positiveCaseRecall": 1,
+        "closedAltDenominator": 0,
+        "closedAltRecall": null,
+        "precision": null,
+        "precisionReason": "Separate positive-only nominal-owner/mint label family; absence of a label is not a verified negative.",
+        "knownExposedNotBlind": true
+      },
+      "closedLabelDistribution": {
+        "static": 81,
+        "lookup": 0,
+        "wrappedSOL": 81,
+        "otherMints": 0,
+        "classicSPL": 81,
+        "token2022": 0
+      },
+      "digests": {
+        "FROZEN_LABEL_MANIFEST.json": "46755fc1c63ed3b44df0afac0433a2cf6a781876b39db005dfecddb94a80e67c",
+        "FROZEN_INITIALIZED_CLOSED_LABELS.json": "d7a5f185a13589f638c894370b03efa0fadc3414254314db8a3c184b58dd49ba",
+        "INITIALIZED_CLOSED_ENGINE_BASELINE.json": "ac7e344f9a96dd6ee0810a0615cc7ce57dedd9714274abae81247ce212da3989",
+        "INITIALIZED_CLOSED_ENGINE_CORRECTED_STRICT.json": "28eb144e11eb9902b450cd9c0e7fa4706daa081f47b31cd563c7db73f241d40c",
+        "BALANCE_COMPARISON_AFTER_CLOSED_FIX_PRIVATE.json": "c408a1c292905c89172cd90bbefac9632c63742d12c4841dfc08e1337d582ad5"
+      }
+    },
+    {
+      "name": "complete-reference-association-components",
+      "receiptDenominator": 105,
+      "balanceOnlyReference": {
+        "receipts": 105,
+        "tp": 596,
+        "fp": 0,
+        "fn": 0,
+        "lookupTP": 36,
+        "lookupFP": 0,
+        "lookupFN": 0
+      },
+      "independentClosedLabelFreeze": {
+        "frozenAtUtc": "2026-12-03T05:54:06.679375+00:00",
+        "frozenBeforeEngineComparison": true,
+        "labellerSha256": "b400d9faeb79b0ba29db9878885ec516c18533e87735857924e600e8368f489c",
+        "labelSha256": "df116b4742724c231590b78afa992d126f7bfc30c4d8f7b6973712747a9fda73",
+        "originalLabelManifestSha256": "375d1445210925d4d532703b98fb61b93db414562fd6a4ccbd9ad916a79ae536",
+        "receiptDenominator": 105,
+        "explicitCloses": 82,
+        "initializedClosedLabels": 19,
+        "initializedClosedAltLabels": 0,
+        "unlabelledCloseReasons": {
+          "UNIQUE_INITIALIZATION_AND_CLOSE_UNAVAILABLE": 60,
+          "UNIQUE_MATCHING_SYSTEM_BIRTH_UNAVAILABLE": 3
+        }
+      },
+      "closedPositiveBefore": {
+        "cohort": "complete-reference-association-components",
+        "receiptDenominator": 105,
+        "positiveInitializedClosedDenominator": 19,
+        "tp": 0,
+        "fn": 19,
+        "positiveCaseRecall": 0,
+        "closedAltDenominator": 0,
+        "closedAltRecall": null,
+        "precision": null,
+        "precisionReason": "Separate positive-only nominal-owner/mint label family; absence of a label is not a verified negative.",
+        "knownExposedNotBlind": true
+      },
+      "closedPositiveAfter": {
+        "cohort": "complete-reference-association-components",
+        "receiptDenominator": 105,
+        "positiveInitializedClosedDenominator": 19,
+        "tp": 19,
+        "fn": 0,
+        "positiveCaseRecall": 1,
+        "closedAltDenominator": 0,
+        "closedAltRecall": null,
+        "precision": null,
+        "precisionReason": "Separate positive-only nominal-owner/mint label family; absence of a label is not a verified negative.",
+        "knownExposedNotBlind": true
+      },
+      "closedLabelDistribution": {
+        "static": 19,
+        "lookup": 0,
+        "wrappedSOL": 15,
+        "otherMints": 4,
+        "classicSPL": 18,
+        "token2022": 1
+      },
+      "digests": {
+        "FROZEN_LABEL_MANIFEST.json": "375d1445210925d4d532703b98fb61b93db414562fd6a4ccbd9ad916a79ae536",
+        "FROZEN_INITIALIZED_CLOSED_LABELS.json": "df116b4742724c231590b78afa992d126f7bfc30c4d8f7b6973712747a9fda73",
+        "INITIALIZED_CLOSED_ENGINE_BASELINE.json": "eb31eb060fdd977124ef235b4fa71d8c0d7fee74be80757f9948dc82205fe31e",
+        "INITIALIZED_CLOSED_ENGINE_CORRECTED_STRICT.json": "8b2d13a5401bdb8d668c360880b8a03e0edbe6b5e02ea7bfff2bb3be31454449",
+        "BALANCE_COMPARISON_AFTER_CLOSED_FIX_PRIVATE.json": "49ac33ac898eaf463b6e76100b659e1f044dd05276dba330458af0fbb38fc273"
+      }
+    }
+  ],
+  "uniqueClosedPositiveBindingsAcrossCohorts": 100,
+  "positiveClosedRecallBefore": {
+    "matched": 0,
+    "denominator": 100
+  },
+  "positiveClosedRecallAfter": {
+    "matched": 100,
+    "denominator": 100
+  },
+  "positiveClosedPrecision": null,
+  "positiveClosedPrecisionReason": "Positive-only separate reference family; absenceoflabeldoesnotproveabsenceofassociation. Existingbalance-onlyreferencecomparisons preserveallFP/FNseparately.",
+  "freshReferenceAfter": {
+    "kind": "offline_independent_account_association_replay",
+    "releaseReady": false,
+    "scope": "past owner/mint associations for observed token-balance owner/mint query pairs",
+    "receiptCount": 3,
+    "labelledReceiptCount": 2,
+    "unassessableReceiptCount": 1,
+    "lookupAssociationDenominator": 9,
+    "closedLookupAssociationDenominator": 0,
+    "eventClassificationPerformed": false,
+    "live100TokenQualification": false,
+    "counts": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0
+    },
+    "precision": 1,
+    "recall": 1,
+    "componentMetrics": {
+      "lookup": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "referenceDenominator": 9,
+        "precision": 1,
+        "recall": 1
+      },
+      "closedLookup": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "referenceDenominator": 0,
+        "precision": null,
+        "recall": null
+      }
+    },
+    "failedReceiptRejection": {
+      "observedOwnerMintPairsProbed": 15,
+      "unexpectedAssociations": 0
+    },
+    "status": "INCOMPLETE"
+  },
+  "known183EconomicReplay": {
+    "qualification": "known-regression-not-blind",
+    "scope": "Supplemental known-case receipt/actor labels, separate from frozen20 sample. No lifetime or beneficial ownership claim.",
+    "producerCoverage": "Current routed, LaunchLab, DBC and legacy Pump settlement producer paths; no creator-attribution or retrieval-completeness test.",
+    "counts": {
+      "TP": 81,
+      "TN": 102,
+      "FP": 0,
+      "FN": 0
+    },
+    "precision": 1,
+    "recall": 1,
+    "amountAndQuoteMatchAmongTruePositives": true,
+    "reasonCounts": {
+      "null": 81,
+      "creator_signer_or_instruction_context_missing": 102
+    }
+  },
+  "engineeringChanges": [
+    "Requireexactmessage-bound canonicalSystembirth,canonicalSPLInitializeAccount{,2,3},laterexplicitTokenclose inonesuccessfulfinalizedreceipt.",
+    "Rejectreinitialization,reuse/seededbirth/assign/allocateambiguity,authoritychange,unknownmutations,malformedpubkeys/loadedkeys/indices,wrongprogram/mint/owner,conflictingbalances.",
+    "Sharedwalletdiscoveryuses historicalassociationresolver; persistversionedassociationproofandrestorewithpoint/identitychecks; metadata+initdeduplicates.",
+    "Historyepochv30andassociationepochv2allowboundedreassessmentofobsoleteexhaustedcheckpoints.",
+    "Opt-in exactCAScacheexpiry restrictedtoengineeringintegrationpreviewwith SCANNER_CREATOR_ASSOCIATION_REVALIDATION=v2; defaultoff,nohostedflagchanged."
+  ],
+  "tests": {
+    "focusedNodePassed": 64,
+    "focusedNodeFailed": 0,
+    "standaloneLabelerPythonPassed": 8,
+    "preservedOfflineFailures": [
+      "First105labellingfailedoncanonicalmemo parsedstring; correctedignore-nonobjectcloseinstructionlogicwithregression; firstfailedattemptpreserved.",
+      "Initiallegacycursorcontracttest lacked newassociationEpoch; bound-currentepochfixture corrected, legacyepochreplay covered independently."
+    ]
+  },
+  "limits": [
+    "96of100closedpositivesarewrappedSOLephemeralaccounts;4othermintcases(1Token2022). All100staticmessageaccounts,0closedALTpositivecases. No broadclosedALTrecallclaim.",
+    "Closedaccountassociationneverimpliescurrentownership,beneficialcontrol,creatorattribution,economicdisposition orcompletehistory.",
+    "Original183/105cohortsareknownexposed,notfreshblind;fresh3cohortretains1failedreceipt.",
+    "No score/coveragepolicychanged.Noaccountingresets.Provider/requestbudgets,reserves,admission,leases,andspendingcommitmentsunchanged.",
+    "No hostedproviderrequests,deployments,configurationchanges orcronactivationwereperformed bythiswork.",
+    "Initialfull-reporttiming/performanceofcorrectedsource notmeasuredhere;parentmustqualifyexactprotectedcandidate."
+  ],
+  "moduleDigests": [
+    {
+      "path": "lib/initializedClosedTokenAccountDiscovery.mjs",
+      "sha256": "574493e62d101e54f839b05d3685193dd2007be9c506e521c752c699e46b741b"
+    },
+    {
+      "path": "lib/historicalAccountDiscovery.mjs",
+      "sha256": "ac4eff31fb320baf684a290671d5a677069d205ee157d14030ca471e2d58ebf4"
+    },
+    {
+      "path": "lib/creatorTokenHistoryV1.mjs",
+      "sha256": "276cc76d1e9661ad197bbf9ff2a1b22b1bc519baa86dcabc7c55f562e97e1869"
+    },
+    {
+      "path": "lib/creatorRecoveryPlan.mjs",
+      "sha256": "e80fdc5f4cbb45116870a62d66e75af42abcc5ad8de27b4bdd61a12db61d4d7a"
+    },
+    {
+      "path": "lib/boundedTokenInvestigation.mjs",
+      "sha256": "72c5f63e26ccc7f8ec99f63c9b6d259f852626fcdbb2893fbad9d63ca976eebc"
+    },
+    {
+      "path": "lib/tokenInvestigationStore.mjs",
+      "sha256": "593918916e5401098f46a1537fcb87b420bec51f548632d1aee1df7d333571f3"
+    },
+    {
+      "path": "scripts/qualification/label-alt-reference.py",
+      "sha256": "61837497f699532b2e51e6278360df96a00de17f10c00e5a60008290f473cd67"
+    },
+    {
+      "path": "tests/initialized-closed-account-discovery.test.mjs",
+      "sha256": "2ed7082d1302f9dda81b9f560b6e83749ec4b76ba462bf0194df9b23080ece17"
+    },
+    {
+      "path": "tests/creator-association-cache-revalidation.test.mjs",
+      "sha256": "c1381dd5ba32bfbec20b0b0765d91a5ce8634a2c8089ba0b455f2803cd615325"
+    },
+    {
+      "path": "tests/creator-recovery-plan.test.mjs",
+      "sha256": "189777d8f7d560f2f83b99788a6f36792c3a476cdb2e3230c680b98b7ee063ed"
+    },
+    {
+      "path": "scripts/qualification/test_label_alt_reference.py",
+      "sha256": "699cb3892b6d07e80984fc1125ecb389fde6bb6da9373695f05e46aecd3bab6e"
+    }
+  ],
+  "cacheGuardScopeCorrection": {
+    "recordedAtUtc": "2026-12-03T06:09:40.071514+00:00",
+    "requirements": [
+      "SCANNER_CREATOR_ASSOCIATION_REVALIDATION=v2",
+      "VERCEL_ENV=preview",
+      "GLITCH_SCANNER_CAPACITY_CHANNEL=engineering",
+      "GLITCH_SCANNER_CAPACITY_MODE=provider",
+      "exact authorized project and integration branch",
+      "bound completed mint/creator checkpoint with stale history/association epoch"
+    ],
+    "focusedCacheAndBoundaryChecks": 19,
+    "result": "PASS",
+    "negativeCasesInclude": [
+      "default-off",
+      "production runtime",
+      "missing engineering channel",
+      "production channel",
+      "missing provider mode",
+      "legacy mode",
+      "wrong project",
+      "wrong branch"
+    ],
+    "hostedFlagChanges": false
+  },
+  "distributionUnits": "Distribution entries count association observations, not distinct mints or wallets.",
+  "parentCheckpoint": "b2045f7f2299c10755410017d6692ec8eeeadb90",
+  "parentValidation": {
+    "localFullRegressionPassed": 4351,
+    "localFullRegressionFailed": 0,
+    "includesPrivateAdapterTests": 4,
+    "productionBuild": "PASS",
+    "pythonChecksPassed": 26,
+    "evidencePersistenceOptIn": "SKIPPED_NOT_OPTED_IN",
+    "hosted": "NOT VERIFIED"
+  }
+}
