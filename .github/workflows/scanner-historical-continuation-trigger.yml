@@ -449,10 +449,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Capture one independent native reference page
+      - name: Capture frozen signature pages and receipts
         env:
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
-        run: python3 scripts/qualification/collect-alt-reference.py
+        run: python3 scripts/qualification/collect-alt-signature-reference.py
       - name: Preserve native receipt or failed-capture record
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

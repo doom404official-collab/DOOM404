@@ -1,0 +1,145 @@
+{
+  "kind": "successor_known183_replay_manifest",
+  "createdAtUtc": "2026-12-03T05:23:33.096203+00:00",
+  "sourceCommit": "f963ad7088e4a2d8b1ff9a7f4d5a590694dfa624",
+  "sourceTree": "77b5b75bac761b3d462367641a1f17f71170d142",
+  "engineModuleClosure": [
+    {
+      "path": "mvp/wallet-signal/lib/creatorHistoricalSellPath.mjs",
+      "sha256": "21a830492f59c3979c1e81966f181c259a4bb3dca7c1d189d881f4710b6ef639"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/creatorHistoricalSourceOwnership.mjs",
+      "sha256": "2f48e123a36751a12c96c75974a1bd7cdb4242067425e252d087099430a07994"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/dbcTradeBoundary.mjs",
+      "sha256": "7041fd8182d9b28b3616e0af46aa2b42201f2e267ebe33fce6120af6c8e11b65"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/launchLabTradeBoundary.mjs",
+      "sha256": "c4904ad6e37a8dacfdedee9f726e1c689d0742c2328463c878f4f7a6c0da8653"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/liquidityInstructionBytes.mjs",
+      "sha256": "ac45e979bdadb6ad3905ad6f0a163381cae0ccb12c1bb7c5ae3fa868ac5ed6ba"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/nativeMultiBuyBoundary.mjs",
+      "sha256": "49260b7afb3f961b5ca845fbe3a6bb3e8be2bacbf8f43510089486e610c25241"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/nativeTradeLamports.mjs",
+      "sha256": "4d19e41b53cac88e7ed3d35837a965435694412518ffc686bc283fc253e37fc2"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunBondingCurveDerivation.mjs",
+      "sha256": "2b285e25d9c8585dfaaa82858d7a32786f4a2903645f72ed5129d53229edb56e"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunCreatorSettlement.mjs",
+      "sha256": "6641a08ae8a615129a5f4855f70aa78a76781b53f2b173535f115fcb5ef44f62"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunHistoricalPoolOwnership.mjs",
+      "sha256": "8deb658e54ad46391ae1b6bdbf1810740ecc78dbecc7f2f63553c0448c683776"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunPoolTokenObservation.mjs",
+      "sha256": "8e5e2fb67c1bdab150017055f4baaaae89e93d4dd9381eaa44904eac16b811ca"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellCandidates.mjs",
+      "sha256": "4251a3b5c2e9d63c2245607f3386cce2971de53b55bf63477d07f454f4192dfb"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellInnerInstructionGroups.mjs",
+      "sha256": "c7410542cbbbc610e069cab75c66515e33954355be2678cfc8399f3f0c2fcebf"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellInstruction.mjs",
+      "sha256": "0aded65467069e2d121b27c2b110b493cbdf846f7af684a51fbc022b417fb29e"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellInstructionLink.mjs",
+      "sha256": "dc84e38c5034a365fede5d9b35b3f1310c48e0c7b315f256572fbd84c07f5e0b"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellTokenPath.mjs",
+      "sha256": "cf2332047785cda76b4807c4347b76217f9a88170e6195bfb0cd9b2ceb0e439e"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSellTokenTransfers.mjs",
+      "sha256": "ab9a03b523a102bef65f0a3aa9d48426edd0c83cc24beb2da6838952f25c4bd8"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpFunSettlementEvidenceExtractor.mjs",
+      "sha256": "54142f56445e2afc6ebd8210a6270f3b58189c3076e466a00d7c92d20a73b5c4"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpLegacyTradeLayout.mjs",
+      "sha256": "7c75b20e61be2fc78e22796ea3572cc1017e80546c3ce24323b747558befbfef"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/pumpTradeEvent.mjs",
+      "sha256": "7cd5a72301af2293c0fb2256e8bb65217b46d1681471b2ef08b09ae1ed6a840a"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/routedTokenTrade.mjs",
+      "sha256": "8741663ee657d925ac9fd8c13ebcb52a76d9c369f04e9b42f2d9f77cb139b3b7"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/seededSystemAccountBirth.mjs",
+      "sha256": "8b46815fd8d1d08fd454a376e7af5216decee6d008998023789af09ce1fb4aab"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/solanaTokenBalanceAccountResolver.mjs",
+      "sha256": "4dacdc82bdd109bb392e139adb49d163482f7b3e532ffdac20b69176fc3fe3e6"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/tokenAccountClosureLamports.mjs",
+      "sha256": "83f7c1757fc8bdb61184ca2fe8ee271cac4336dc4c994e9e6c22d62dd7b73354"
+    },
+    {
+      "path": "mvp/wallet-signal/lib/tokenCustodyMovements.mjs",
+      "sha256": "94477dfffa7226788425004d2080fa1f787c7b1aadb8b5f791f25faaf0b8c417"
+    }
+  ],
+  "packageLockSha256": "13a4cdb01e478cdd94702d4191e2695f4883eead5eae6cd747ab96cf210d9d22",
+  "input": {
+    "archiveVersion": "24",
+    "archiveName": "DOOM404_Android_Independent_Receipts_20261130.tar.gz",
+    "archiveSha256": "a6c8a0c8348ab8fcfe9b0fa9f8b8236fb8fb16c7c91bd5b4265612028e33b23f",
+    "pathWithinArchive": "release-readiness/EXTENDED_INDEPENDENT_TRANSACTION_LABELS.json",
+    "sha256": "5ce79020d0b8e3d40598ff776d3ba0d468bae3d79c50af23e7523155f36229ab"
+  },
+  "scope": "Known183 regression only. Not blind live qualification, not creator attribution, beneficial control, retrieval completeness or release gate closure. Original35TP/46FN/102TN/0FP preserved. Earlier mismatched manifests retained unchanged.",
+  "harnessSha256": "62b231e8cc666a86dad511f63d6bea11146c66376f3ba1c8942bc65c882d7b32",
+  "independentRecheck": {
+    "kind": "independent_offline_retained_label_recheck",
+    "caseCount": 183,
+    "uniqueSignatures": 183,
+    "checks": {
+      "positiveAuthenticatedEventAmountQuoteMatches": 81,
+      "negativeCanonicalSignerRejections": 102
+    },
+    "productionDecoderImports": 0,
+    "providerRequests": 0,
+    "knownRegressionNotBlind": true,
+    "receiptWirePageHashesRechecked": false,
+    "limitation": "Embedded receipt objects and authenticated program payloads rechecked; original transport page artifacts not present for complete raw-wire hash replay. Negative labels exclude signed direct actor only, not delegation or beneficial ownership."
+  },
+  "output": {
+    "sha256": "551109f65746f3e88762d3f412f5a941285ef959734dd09cf858948fbef35dd1",
+    "counts": {
+      "TP": 81,
+      "TN": 102,
+      "FP": 0,
+      "FN": 0
+    },
+    "amountAndQuoteMatchAmongTruePositives": true
+  },
+  "resume": "Recover original private Library archive, validate input digest, use retained replay harness with exact engine-module closure. Private paths/invocations retained in successor manifest, no identities published.",
+  "publishedSoftwareCheckpoint": "d6232b25d27e46d9b53e76dc564716447b717a7b",
+  "decoderClosureScope": "Recorded25decoder modules unchanged between f963ad7 base and d6232b2 software-only correction; exact module digests retained."
+}

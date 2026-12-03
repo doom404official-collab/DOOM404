@@ -29,6 +29,26 @@ def capture(receipts):
 
 
 class Labels(unittest.TestCase):
+    def test_signature_receipts_preserve_null_and_failed_denominators(self):
+        failed = receipt()
+        failed['meta']['err'] = {'InstructionError': [0, 'Custom']}
+        items = []
+        for result in [receipt(), None, failed]:
+            wire = json.dumps({'result': result})
+            items.append({'method': 'getTransaction', 'params': ['receipt'],
+                          'rawRpcUtf8': wire, 'sha256': hashlib.sha256(wire.encode()).hexdigest()})
+        result = labels.label_capture(json.dumps({'kind': 'independent_reference_transport', 'items': items}).encode())
+        self.assertEqual(result['allReceiptCount'], 3)
+        self.assertEqual(result['labelledReceiptCount'], 1)
+        self.assertEqual([row['status'] for row in result['cases']], ['LABELLED', 'UNASSESSABLE', 'UNASSESSABLE'])
+
+    def test_signature_request_mismatch_rejected(self):
+        wire = json.dumps({'result': receipt()})
+        item = {'method': 'getTransaction', 'params': ['wrong-signature'],
+                'rawRpcUtf8': wire, 'sha256': hashlib.sha256(wire.encode()).hexdigest()}
+        with self.assertRaisesRegex(ValueError, 'SIGNATURE'):
+            labels.label_capture(json.dumps({'kind': 'independent_reference_transport', 'items': [item]}).encode())
+
     def test_parsed_and_raw_lookup_resolution_agree(self):
         raw, parsed = labels.label_receipt(receipt()), labels.label_receipt(receipt(True))
         self.assertEqual(raw, parsed)

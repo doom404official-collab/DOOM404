@@ -9,15 +9,29 @@ const key = row => [row.address, row.mint, row.owner].join(':');
 export function replayAltReference(raw, labels) {
   if(labels.kind !== 'independent_historical_account_labels' || hash(raw) !== labels.captureSha256)
     throw Error('LABEL_CAPTURE_IDENTITY_MISMATCH');
-  const capture = JSON.parse(raw), item = capture.items?.[0];
-  if(capture.items.length !== 1 || hash(item.rawRpcUtf8) !== item.sha256) throw Error('RAW_DIGEST_MISMATCH');
-  const receipts = JSON.parse(item.rawRpcUtf8).result?.data;
+  const capture = JSON.parse(raw), items = capture.items;
+  if(!Array.isArray(items)||!items.length||items.length>6) throw Error('REFERENCE_SCHEMA_MISMATCH');
+  const methods=new Set(items.map(item=>item.method));
+  if(methods.size!==1||(!methods.has('getTransaction')&&!methods.has('getTransactionsForAddress'))||(methods.has('getTransactionsForAddress')&&items.length!==1))throw Error('REFERENCE_METHOD_MISMATCH');
+  const receipts=[];
+  for(const item of items){
+    if(hash(item.rawRpcUtf8)!==item.sha256)throw Error('RAW_DIGEST_MISMATCH');
+    const native=JSON.parse(item.rawRpcUtf8);
+    if(native.error||!Object.hasOwn(native,'result'))throw Error('NATIVE_RECEIPT_PAGE_UNAVAILABLE');
+    if(item.method==='getTransactionsForAddress'){
+      if(!Array.isArray(native.result?.data))throw Error('NATIVE_RECEIPT_PAGE_UNAVAILABLE');
+      receipts.push(...native.result.data);
+    }else{
+      if(native.result!==null&&native.result?.transaction?.signatures?.[0]!==item.params?.[0])throw Error('REQUEST_RECEIPT_SIGNATURE_MISMATCH');
+      receipts.push(native.result);
+    }
+  }
   if(!Array.isArray(receipts) || receipts.length !== labels.allReceiptCount || receipts.length !== labels.cases.length)
     throw Error('RECEIPT_DENOMINATOR_MISMATCH');
   let tp=0, fp=0, fn=0, labelled=0, lookupLabels=0, closedLookupLabels=0;
   const cases = receipts.map((receipt, index) => {
     const label = labels.cases[index];
-    if(receipt.transaction?.signatures?.[0] !== label.signature || receipt.slot !== label.slot)
+    if((receipt?.transaction?.signatures?.[0]??null) !== label.signature || (receipt?.slot??null) !== label.slot)
       throw Error('RECEIPT_LABEL_IDENTITY_MISMATCH');
     if(label.status !== 'LABELLED') return {index, status:'UNASSESSABLE'};
     labelled++;

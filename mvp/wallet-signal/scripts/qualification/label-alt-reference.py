@@ -26,6 +26,9 @@ def address(value):
 
 
 def label_receipt(receipt):
+    if receipt is None:
+        return {'signature': None, 'slot': None, 'associations': [], 'closedAccounts': [],
+                'lookupAccounts': [], 'queries': [], 'status': 'UNASSESSABLE'}
     meta = receipt.get('meta') or {}
     message = (receipt.get('transaction') or {}).get('message') or {}
     signatures = (receipt.get('transaction') or {}).get('signatures') or []
@@ -81,16 +84,29 @@ def label_receipt(receipt):
 
 def label_capture(raw):
     capture = json.loads(raw)
-    if capture.get('kind') != 'independent_reference_transport' or len(capture.get('items', [])) != 1:
+    items = capture.get('items', [])
+    if capture.get('kind') != 'independent_reference_transport' or not 1 <= len(items) <= 6:
         raise ValueError('REFERENCE_SCHEMA_MISMATCH')
-    item = capture['items'][0]
-    wire = item.get('rawRpcUtf8', '')
-    if item.get('method') != 'getTransactionsForAddress' or hashlib.sha256(wire.encode()).hexdigest() != item.get('sha256'):
-        raise ValueError('RAW_REFERENCE_DIGEST_MISMATCH')
-    native = json.loads(wire)
-    if native.get('error') or not isinstance((native.get('result') or {}).get('data'), list):
-        raise ValueError('NATIVE_RECEIPT_PAGE_UNAVAILABLE')
-    receipts = native['result']['data']
+    methods = {item.get('method') for item in items}
+    if methods not in [{'getTransactionsForAddress'}, {'getTransaction'}] or (methods == {'getTransactionsForAddress'} and len(items) != 1):
+        raise ValueError('REFERENCE_METHOD_MISMATCH')
+    receipts = []
+    for item in items:
+        wire = item.get('rawRpcUtf8', '')
+        if hashlib.sha256(wire.encode()).hexdigest() != item.get('sha256'):
+            raise ValueError('RAW_REFERENCE_DIGEST_MISMATCH')
+        native = json.loads(wire)
+        if native.get('error') or 'result' not in native:
+            raise ValueError('NATIVE_RECEIPT_PAGE_UNAVAILABLE')
+        if item['method'] == 'getTransactionsForAddress':
+            if not isinstance((native.get('result') or {}).get('data'), list):
+                raise ValueError('NATIVE_RECEIPT_PAGE_UNAVAILABLE')
+            receipts += native['result']['data']
+        else:
+            receipt = native['result']
+            if receipt is not None and (receipt.get('transaction') or {}).get('signatures', [None])[0] != item.get('params', [None])[0]:
+                raise ValueError('REQUEST_RECEIPT_SIGNATURE_MISMATCH')
+            receipts.append(receipt)
     cases = [label_receipt(receipt) for receipt in receipts]
     return {'kind': 'independent_historical_account_labels', 'captureSha256': hashlib.sha256(raw).hexdigest(),
             'scope': 'past token-account owner/mint association only', 'allReceiptCount': len(cases),

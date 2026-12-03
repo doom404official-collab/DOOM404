@@ -22,6 +22,15 @@ test('independent Python labels match engine ALT association on synthetic contra
 test('changed raw capture rejected before replay',()=>{
   const {raw,labels}=fixture();assert.throws(()=>replayAltReference(Buffer.concat([raw,Buffer.from(' ')]),labels),/IDENTITY/);
 });
+test('native getTransaction null receipt retained as unassessable',()=>{
+  const wire=JSON.stringify({result:null}),raw=Buffer.from(JSON.stringify({kind:'independent_reference_transport',items:[{method:'getTransaction',params:['missing-signature'],rawRpcUtf8:wire,sha256:hash(wire)}]}));
+  const labels={kind:'independent_historical_account_labels',captureSha256:hash(raw),allReceiptCount:1,cases:[{signature:null,slot:null,status:'UNASSESSABLE'}]};
+  const r=replayAltReference(raw,labels);assert.equal(r.status,'INCOMPLETE');assert.equal(r.receiptCount,1);assert.equal(r.unassessableReceiptCount,1);assert.equal(r.recall,null);
+});
+test('native receipt request identity mismatch rejected',()=>{
+  const wire=JSON.stringify({result:{transaction:{signatures:['other']}}}),raw=Buffer.from(JSON.stringify({kind:'independent_reference_transport',items:[{method:'getTransaction',params:['expected'],rawRpcUtf8:wire,sha256:hash(wire)}]}));
+  assert.throws(()=>replayAltReference(raw,{kind:'independent_historical_account_labels',captureSha256:hash(raw)}),/SIGNATURE/);
+});
 test('frozen label mismatch remains false negative',()=>{
   const {raw,labels}=fixture();labels.cases[0].associations.push({address:'So11111111111111111111111111111111111111112',mint:'So11111111111111111111111111111111111111112',owner:'11111111111111111111111111111111'});
   const r=replayAltReference(raw,labels);assert.equal(r.status,'FAIL');assert.equal(r.counts.fn,1);assert.equal(r.recall,.5);

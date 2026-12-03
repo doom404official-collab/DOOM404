@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "kind": "prespecified_signature_component_sample",
+  "target": "https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation",
+  "runtime": {
+    "X-Glitch-Commit": "7d416b9398255d23b4a34d76b7e69233cc4f017c",
+    "X-Glitch-Deployment": "dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB",
+    "X-Glitch-Project": "prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e",
+    "X-Glitch-Branch": "integration/glitch-app-main-20261118"
+  },
+  "programOrder": [
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  ],
+  "signaturePageLimitPerProgram": 3,
+  "selection": "Every returned entry in program/page order; retain duplicate provenance, fetch each unique signature once. No success, version, ALT or closure filtering; no replacement.",
+  "binding": "Duplicate signature entries must agree on slot and error; each nonnull receipt must match frozen signature, slot and error. Preserve responses and reject disagreements without retry or replacement.",
+  "maxReferenceHttpRequests": 2,
+  "maxProviderOperations": 8,
+  "maxResponseBytes": 4000000,
+  "deadlineSeconds": 95,
+  "retries": 0,
+  "classificationPerformed": false,
+  "scannerEvidenceWrites": false,
+  "denominatorRole": "Component receipt sample, not blind 100-token qualification. Failed/null/missing receipts remain in the frozen selection."
+}
