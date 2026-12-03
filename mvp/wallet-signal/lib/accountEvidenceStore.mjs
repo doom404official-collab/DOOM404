@@ -8,8 +8,10 @@ export function createAccountEvidenceStore({env=process.env,fetchImpl=fetch,now=
  const root=env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/scanner_account_evidence';
  const headers={apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json'};
  async function request(url,options={},signal){
-  const response=await fetchImpl(url,{...options,headers:{...headers,...options.headers},cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(2000)].filter(Boolean))});
-  if(!response.ok)throw Error('ACCOUNT_REGISTRY_UNCONFIRMED');return response;
+  // Service credentials belong only to this exact configured database origin.
+  // Reject redirects before Fetch can repeat a privileged request elsewhere.
+  const response=await fetchImpl(url,{...options,headers:{...headers,...options.headers},cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(2000)].filter(Boolean))});
+  if(!response.ok||response.redirected)throw Error('ACCOUNT_REGISTRY_UNCONFIRMED');return response;
  }
  return {
   async append(mint,records,{signal}={}){
