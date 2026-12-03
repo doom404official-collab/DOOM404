@@ -12,7 +12,16 @@ const keys=(x,allowed)=>plain(x)&&Object.keys(x).every(k=>allowed.includes(k));
 // executable payload merely to independently verify upgrade control.
 const headerSlice=options=>options?.dataSlice===undefined?null:
  keys(options.dataSlice,['offset','length'])&&options.dataSlice.offset===0&&options.dataSlice.length===64&&options.encoding==='base64'?{offset:0,length:64}:false;
-const fail=code=>{throw Object.assign(Error(code),{code});};
+// Only fixed transport-validation codes may leave this engineering boundary.
+// Provider bodies, exception messages and configured URLs remain private.
+const referenceDiagnostics=new Set([
+ 'REFERENCE_BODY_MISSING','REFERENCE_RESPONSE_BYTE_LIMIT','REFERENCE_CONTENT_LENGTH_MISMATCH',
+ 'REFERENCE_JSON_INVALID','REFERENCE_RPC_ENVELOPE_INVALID','REFERENCE_RECEIPT_BINDING_FAILURE',
+ 'REFERENCE_SIGNATURE_PAGE_INVALID','REFERENCE_INDEXED_PAGE_INVALID',
+ 'REFERENCE_ACCOUNT_BATCH_BINDING_FAILURE','REFERENCE_PROGRAM_METADATA_BINDING_FAILURE',
+ 'REFERENCE_TOTAL_BYTE_LIMIT'
+]);
+const fail=code=>{throw referenceDiagnostics.has(code)?new ScannerDenied(code):Object.assign(Error(code),{code});};
 export const REFERENCE_DOWNLOAD_LIMITS=Object.freeze({operations:8,responseBytes:2000000,totalRawBytes:4000000,deadlineMs:33000});
 // Engineering metadata lookup contract only; these layout facts establish no
 // pool safety, creator role or runtime scoring eligibility. Pinned MIT SDK:
