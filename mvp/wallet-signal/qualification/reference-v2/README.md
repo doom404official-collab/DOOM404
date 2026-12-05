@@ -71,3 +71,41 @@ Successor artifacts must use separate lineage and must never rewrite originals.
   exact approval before revisiting that endpoint. No alternate deployment bypass.
 
 No production promotion or scheduler activation is authorized.
+
+## Disabled controlled transport candidate
+
+`server-transport.mjs` extends only the existing engineering reference endpoint;
+normal scanner observations/scoring are unchanged. `reference=form-v2` provides
+fixed same-origin download forms. `reference=download-v2` accepts no operations,
+frame hash, cursor, raw bytes or URL. Page2 additionally requires explicit
+`continuation=1`; no loop/reload advances automatically. Absent deployment flag
+`GLITCH_REFERENCE_V2_ENABLED=1` returns404. Production identities cannot enable it.
+
+The private hosted engineering quota store supplies plan/reserve/complete through
+its existing credential-bound quota transport. Production stores gain no methods.
+The transport requires the already-owned installed provider guard (no native or
+arbitrary provider fetch, and no nested guard/double debit). Its sole debit calls
+an atomic request-matching reservation plus the existing provider debit. Native
+bytes are captured inside that path, hashed independently by PostgreSQL and kept
+as bytea (including invalid UTF8 and bounded incomplete prefixes). Unknown delivery
+or persistence is never automatically retried. Provider capture has a25-second
+bound, leaving time for the existing finite control/finalization RPCs.
+
+`proposed-hosted-reservations.sql` is NOT installed/authorized. It creates a private
+namespace with one exact original Token2022 frame2 and a permanent total2-call/
+40-CU bound, disabled with expiry negative-infinity by default. Enabling SQL,
+changing the deployment flag, registering the provider method and rebinding a
+qualified successor each require their applicable exact owner authorization.
+No activation SQL, scheduler endpoint, credentials or paid allocations are changed.
+
+`server-transport-postgres.mjs` qualifies the actual hosted-shaped store/admission/
+owned-guard chain against renamed disposable PostgreSQL fixtures. It uses immutable
+local responses only. Unit tests cover route/input/CSP boundaries; the proof never
+establishes provider response compatibility, a historical snapshot, mint validity,
+creator identity, scoring coverage or blind accuracy. Original five failures remain
+separate and cannot be retried or rewritten by this successor.
+
+The same-origin header is a browser CSRF boundary, not authentication. Hosted
+activation also requires independently verified existing Vercel preview access
+protection and existing engineering principal binding; neither is created or
+weakened by this change. No share/session bypass token is embedded in either form.

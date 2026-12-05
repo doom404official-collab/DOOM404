@@ -57,7 +57,14 @@ export function createScannerHostedEngineeringQuotaStore(options={}){
  const env=options.env||process.env;
  if(env.GLITCH_SCANNER_CAPACITY_MODE!=='provider'||env.VERCEL!=='1'||env.VERCEL_ENV!=='preview'||env.VERCEL_PROJECT_ID!=='prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e'||env.VERCEL_GIT_COMMIT_REF!=='integration/glitch-app-main-20261118'||! /^[a-f0-9]{40}$/.test(env.VERCEL_GIT_COMMIT_SHA||'')||! /^dpl_[A-Za-z0-9]{10,100}$/.test(env.VERCEL_DEPLOYMENT_ID||''))throw new ScannerDenied('ENGINEERING_IDENTITY_UNAVAILABLE');
  const secret=credential(env.GLITCH_SCANNER_ENGINEERING_CAPACITY_TOKEN),rpc=quotaTransport({...options,env});
- return providerStore(rpc,secret,(a,key)=>rpc('scanner_admit_engineering_v1',{
+ const store=providerStore(rpc,secret,(a,key)=>rpc('scanner_admit_engineering_v1',{
   p_client:a.p_client,p_key:a.p_key,p_route:a.p_route,p_id:a.p_id,p_sha:env.VERCEL_GIT_COMMIT_SHA,p_run:'hosted:'+env.VERCEL_DEPLOYMENT_ID,
   p_project:env.VERCEL_PROJECT_ID,p_branch:env.VERCEL_GIT_COMMIT_REF,p_credential:key}));
+ // Private server methods only. Existing route admission supplies the lease;
+ // SQL independently verifies that lease and the exact bound engineering identity.
+ const identity=()=>({p_credential:credential(secret),p_sha:env.VERCEL_GIT_COMMIT_SHA,p_deployment:env.VERCEL_DEPLOYMENT_ID});
+ store.referenceV2Plan=lease=>rpc('scanner_reference_v2_plan',{...identity(),p_lease:lease});
+ store.referenceV2Reserve=(lease,request)=>rpc('scanner_reference_v2_reserve',{...identity(),p_lease:lease,p_request:request});
+ store.referenceV2Complete=(attempt,record)=>rpc('scanner_reference_v2_complete',{...identity(),p_attempt:attempt,p_raw_base64:record.rawBase64,p_outcome:record.outcome,p_http_status:record.httpStatus,p_response_complete:record.responseComplete,p_diagnostic:record.diagnostic});
+ return store;
 }

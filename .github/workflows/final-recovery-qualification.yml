@@ -1,7 +1,7 @@
 name: Consolidated recovery qualification
 on:
   push:
-    branches: [engineering/final-recovery-candidate-20261205]
+    branches: [engineering/final-recovery-candidate-20261205, engineering/reference-v2-transport-20261205]
     paths:
       - 'mvp/wallet-signal/**'
       - '.github/workflows/**'
@@ -41,6 +41,7 @@ jobs:
           node qualification/reference-v2/postgres.mjs
           node qualification/reference-v2/reservation-postgres.mjs
           node qualification/reference-v2/transport-postgres.mjs
+          node qualification/reference-v2/server-transport-postgres.mjs
       - name: Run relevant existing admission and security regression
         run: node --test tests/scanner-capacity-*.test.mjs tests/scanner-security.test.mjs tests/engineering-reference-*.test.mjs
 
