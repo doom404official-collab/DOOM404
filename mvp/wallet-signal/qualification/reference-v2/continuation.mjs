@@ -1,7 +1,7 @@
 // Private local qualification journal. Never imported by the retail runtime.
 // A crash leaves the lock/reservation intact: recovery requires evidence review,
 // never an automatic retry. One shared local filesystem is the coordination scope.
-import {mkdir,open,readFile,rename,rmdir} from 'node:fs/promises';
+import {mkdir,open,readFile,rename,rmdir,lstat} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {assertPreparedFrame,replayPages,LIMITS} from './offline.mjs';
@@ -11,7 +11,8 @@ async function writeExclusive(path,value){const h=await open(path,'wx',0o600);tr
 async function syncDir(path){const h=await open(path,'r');try{await h.sync();}finally{await h.close();}}
 export async function openContinuation(root,frame){
  assertPreparedFrame(frame);
- const dir=join(resolve(root),frame.frameHash);await mkdir(dir,{recursive:true,mode:0o700});
+ const base=resolve(root);check((await lstat(base)).isDirectory(),'EXISTING_TRUSTED_ROOT_REQUIRED');await syncDir(base);
+ const dir=join(base,frame.frameHash);await mkdir(dir,{recursive:true,mode:0o700});await syncDir(base);
  async function locked(fn){
   const lock=join(dir,'lock');try{await mkdir(lock,{mode:0o700});}catch(e){if(e.code==='EEXIST')throw Error('CONTINUATION_BUSY_OR_UNREVIEWED_CRASH');throw e;}
   try{return await fn();}finally{await rmdir(lock);}
@@ -23,8 +24,15 @@ export async function openContinuation(root,frame){
    const marker=JSON.parse(await readFile(join(dir,'attempt-'+(i+1)+'.json'),'utf8'));
    check(a.ordinal===i+1&&a.frameHash===frame.frameHash&&a.id===hash(frame.frameHash+':'+(i+1))&&JSON.stringify({...a,status:'RESERVED',debitId:undefined})===JSON.stringify(marker),'ATTEMPT_LINEAGE');
   }
+  const outcomes=[];
+  for(const a of s.attempts){
+   if(a.status==='RESERVED'){outcomes.push(null);continue;}
+   const o=JSON.parse(await readFile(join(dir,'outcome-'+a.ordinal+'.json'),'utf8'));
+   check(o.attemptId===a.id&&o.debitId===a.debitId&&['RESPONSE','FAILED','AMBIGUOUS','DENIED'].includes(o.status)&&a.status===(o.status==='RESPONSE'?(a.status==='CAPTURED'?'CAPTURED':'INVALID_RESPONSE'):o.status),'OUTCOME_LINEAGE');
+   check(o.raw===undefined?o.sha256===undefined:typeof o.raw==='string'&&Buffer.byteLength(o.raw)<=LIMITS.bytes&&hash(o.raw)===o.sha256,'OUTCOME_INTEGRITY');outcomes.push(o);
+  }
   const records=[];
-  for(const [i,p] of s.pages.entries()){check(p.file==='page-'+(i+1)+'.json'&&s.attempts[i].status==='CAPTURED','PAGE_LINEAGE');const r=JSON.parse(await readFile(join(dir,p.file),'utf8'));check(hash(JSON.stringify(r))===p.sha256,'CONTINUATION_INTEGRITY');records.push(r);}
+  for(const [i,p] of s.pages.entries()){check(p.file==='page-'+(i+1)+'.json'&&s.attempts[i].status==='CAPTURED','PAGE_LINEAGE');const r=JSON.parse(await readFile(join(dir,p.file),'utf8'));check(hash(JSON.stringify(r))===p.sha256,'CONTINUATION_INTEGRITY');check(outcomes[i]?.raw===r.raw&&outcomes[i]?.sha256===r.sha256,'OUTCOME_PAGE_BINDING');records.push(r);}
   replayPages(frame,records);return s;
  }
  async function save(s){const tmp=join(dir,randomUUID()+'.tmp');await writeExclusive(tmp,s);await rename(tmp,join(dir,'state.json'));await syncDir(dir);}

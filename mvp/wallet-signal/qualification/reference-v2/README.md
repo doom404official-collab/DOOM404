@@ -18,7 +18,9 @@ historical snapshot or qualifies selection.
 
 `continuation.mjs` stores private local artifacts with 0600 files and 0700
 folders, fsync and atomic replacement. An exclusive per-frame filesystem lock
-coordinates clients sharing one trusted local filesystem. Immutable attempt
+coordinates clients sharing one trusted local filesystem. The private root must
+already exist as a real directory (not a symbolic link), with its creation
+durability established by the operator. Immutable attempt
 markers precede any admission attempt; continuation derives its request from
 persisted verified pages, never caller-provided cursor state. Two attempts and
 40 planned CU/TCU are cumulative, including unsuccessful attempts. A denied,
