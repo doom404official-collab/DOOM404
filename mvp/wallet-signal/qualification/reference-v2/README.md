@@ -35,6 +35,16 @@ only; its local synthetic 20/20 registration is not provider verification or a
 hosted registration. CI also runs existing security/PostgreSQL, full build and
 five browser suites. No provider secrets are supplied.
 
+`reservation.sql` and `reservation-postgres.mjs` add a disposable database proof
+of immutable original frame/filter mapping, engineering principal and lease
+checks, atomic reservation plus the existing debit in one transaction, unique
+frame/page/debit constraints, concurrent clients, persisted response hashes,
+cursor continuation, failed/ambiguous no-retry and serialized disable. Their
+functions and tables exist only in the local CI fixture namespace. The generic
+completion fixture accepts caller bytes to test validation; it does not prove
+provider provenance and MUST NOT be exposed or installed as a hosted endpoint.
+A hosted successor must capture bytes inside the admitted server transport.
+
 The original five failed operations and 100 CU accounting remain unchanged.
 Successor artifacts must use separate lineage and must never rewrite originals.
 
