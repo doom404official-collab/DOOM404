@@ -9,7 +9,7 @@ function quotaTransport({env=process.env,fetchImpl,timeoutMs=4000}={}){
  async function rpc(name,args){return traceSpan(name.startsWith('scanner_debit_')?'quota_debit':name.startsWith('scanner_finish_')?'quota_finish':'quota_admit',async()=>{
   if(!secret||!endpoint||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(endpoint))throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');
   try{
-   const response=await native(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(timeoutMs),cache:'no-store'});
+   const response=await native(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(timeoutMs),redirect:'error',cache:'no-store'});
    if(!response.ok){traceEvent('quota_http_unavailable');throw Error('STORE_HTTP');}
    const data=await response.json();
    if(name.startsWith('scanner_finish_')&&typeof data==='boolean')return data;

@@ -7,7 +7,6 @@ import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
 import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
-import {referenceV2DeploymentEnabled,createEngineeringV2ReferenceDownload,engineeringV2ReferenceForm} from '../../../qualification/reference-v2/server-transport.mjs';
 import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringReferenceDownload} from '../../../lib/engineeringReferenceDownload.mjs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -21,14 +20,16 @@ async function executeInvestigation(request,workerMint=null){
   if(!workerMint&&u.searchParams.has('reference')){
    if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
    if(u.searchParams.get('reference')==='form-v2'){
-    if(!referenceV2DeploymentEnabled(process.env))return new Response(null,{status:404});
+    if(process.env.GLITCH_REFERENCE_V2_ENABLED!=='1')return new Response(null,{status:404});
     if([...u.searchParams.keys()].some(k=>!['mint','reference','x-vercel-protection-bypass','x-vercel-set-bypass-cookie','_vercel_share'].includes(k))||u.searchParams.getAll('mint').length!==1||u.searchParams.getAll('reference').length!==1)return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+    const {engineeringV2ReferenceForm}=await import('../../../qualification/reference-v2/server-transport.mjs');
     return engineeringV2ReferenceForm(mint,{env:process.env});
    }
    if(u.searchParams.get('reference')==='download-v2'){
-    if(!referenceV2DeploymentEnabled(process.env))return new Response(null,{status:404});
+    if(process.env.GLITCH_REFERENCE_V2_ENABLED!=='1')return new Response(null,{status:404});
     const allowed=new Set(['mint','reference','continuation','x-vercel-protection-bypass','x-vercel-set-bypass-cookie','_vercel_share']);
     if(request.headers.get('sec-fetch-site')!=='same-origin'||[...u.searchParams.keys()].some(k=>!allowed.has(k))||['mint','reference','continuation'].some(k=>u.searchParams.getAll(k).length>1)||u.searchParams.has('continuation')&&u.searchParams.get('continuation')!=='1')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+    const {createEngineeringV2ReferenceDownload}=await import('../../../qualification/reference-v2/server-transport.mjs');
     return createEngineeringV2ReferenceDownload({env:process.env,guardedFetch:globalThis.fetch,signal:request.signal,continuation:u.searchParams.get('continuation')==='1'});
    }
    if(u.searchParams.get('reference')==='form-v1')return engineeringReferenceForm(mint);
