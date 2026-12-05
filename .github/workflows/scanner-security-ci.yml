@@ -35,6 +35,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Enforce reviewed upstream BigInt fallback before qualification
+        run: node scripts/security/enforce-bigint-pure-js.mjs --apply
       - run: node --test tests/scanner-security.test.mjs tests/scanner-release-gate.test.mjs
       - name: Test isolated PostgreSQL privileges and cross-instance admission
         env:
@@ -69,6 +71,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Enforce reviewed upstream BigInt fallback before qualification
+        run: node scripts/security/enforce-bigint-pure-js.mjs --apply
       - run: npm run build
       - name: Install isolated browser test runtime
         run: |

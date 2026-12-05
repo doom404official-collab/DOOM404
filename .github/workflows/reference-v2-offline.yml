@@ -1,0 +1,117 @@
+name: Offline V2 reference qualification
+on:
+  push:
+    branches: [engineering/reference-v2-offline-20261205]
+    paths:
+      - 'mvp/wallet-signal/qualification/reference-v2/**'
+      - '.github/workflows/reference-v2-offline.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: scanner_security_test
+          POSTGRES_USER: scanner_fixture
+          POSTGRES_PASSWORD: scanner_fixture_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U scanner_fixture -d scanner_security_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test qualification/reference-v2/*.test.mjs
+      - name: Qualify V2 against actual isolated PostgreSQL capacity implementation
+        env:
+          SCANNER_TEST_DATABASE_URL: postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:5432/scanner_security_test
+        run: |
+          node qualification/reference-v2/postgres.mjs
+          node qualification/reference-v2/reservation-postgres.mjs
+          node qualification/reference-v2/transport-postgres.mjs
+      - name: Run relevant existing admission and security regression
+        run: node --test tests/scanner-capacity-*.test.mjs tests/scanner-security.test.mjs tests/engineering-reference-*.test.mjs
+
+  security:
+    name: scanner-security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: scanner_security_test
+          POSTGRES_USER: scanner_fixture
+          POSTGRES_PASSWORD: scanner_fixture_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U scanner_fixture -d scanner_security_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/scanner-security.test.mjs tests/scanner-release-gate.test.mjs
+      - name: Test isolated PostgreSQL privileges and cross-instance admission
+        env:
+          SCANNER_TEST_DATABASE_URL: postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:5432/scanner_security_test
+        run: |
+          node tests/security/scanner-postgres-concurrency.mjs
+          node tests/security/scanner-intelligence-persistence.mjs
+          node tests/security/scanner-capacity-postgres.mjs
+          node tests/security/scanner-account-registry-postgres.mjs
+          node --test tests/progressive-continuation.test.mjs tests/historical-worker-access.test.mjs tests/historical-continuation-scheduler.test.mjs
+          node tests/security/scanner-progressive-postgres.mjs
+  regression:
+    name: scanner-regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Install isolated browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/scanner-browser" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/scanner-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Five tabs, eight viewports, progressive states and saved-report replay
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/scanner-browser/node_modules"
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/scanner-browser-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3100 > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/ri62-64-saved-report-browser.mjs
+          SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/staged-report-browser.mjs
+          SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/token-historical-facts-browser.mjs
+          SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/report-open-commit-browser.mjs
+          SCANNER_TEST_URL=http://127.0.0.1:3100 node tests/initial-report-failure-browser.mjs
