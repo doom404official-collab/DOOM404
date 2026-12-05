@@ -46,7 +46,7 @@
     "@pump-fun/pump-swap-sdk": "2.1.0",
     "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
     "@solana/web3.js": "^1.98.0",
-    "next": "^15.0.0",
+    "next": "^15.5.29",
     "pg": "8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -54,6 +54,12 @@
   "overrides": {
     "next": {
       "postcss": "8.5.23"
+    },
+    "@solana/web3.js": {
+      "jayson": "5.1.0"
+    },
+    "@coral-xyz/anchor": {
+      "toml": "5.0.1"
     }
   }
 }
