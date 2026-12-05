@@ -1,0 +1,41 @@
+{
+  "kind": "disabled-reservation-only-hosted-qualification",
+  "recordedDateIST": "2026-12-06",
+  "applicationFreeze": {
+    "candidate": "70e0923e32504f664eef0fd46557a548cb135c2e",
+    "sourceTree": "52b031c27e0dc010a2a7012575f393d794f87e90",
+    "exactCI": 47547814500,
+    "regressionTests": 4403,
+    "browserSuites": 5,
+    "artifactSHA256": "8c585aaefe3e26fba610a3d93e7e7d42d975c5b29c2e14b1ec6d845aed457637"
+  },
+  "review": {
+    "source": "3ff6796284d4ea89b3bc674ca3cbacdc2b368d59",
+    "sqlSHA256": "45d5bf88d0f91bd4dcff2a6ef0b7e3471799344b923e13436bcf52cf84efee0a",
+    "CI": 47548233403,
+    "offlinePostgresChecks": 112
+  },
+  "hosted": {
+    "migrationVersion": "20261205183626",
+    "exactFunctionHashes": "PASS",
+    "effectivePermissions": "PASS",
+    "providerFreeRollbackOnlyChecks": 12,
+    "control": "disabled/expired",
+    "V2Attempts": 0,
+    "V2Debits": 0,
+    "privateHelperAPIRoleAccess": false,
+    "temporaryAdministrationRemoved": true,
+    "conditionalEngineeringBinding": "APPLIED_EXACT_APPROVED_SUCCESSOR"
+  },
+  "limits": {
+    "liveV2Compatibility": "NOT_VERIFIED_UNAUTHORIZED",
+    "enabledHostedBudgetExecution": "NOT_VERIFIED_UNAUTHORIZED",
+    "authenticatedCurrentRuntimeAcceptance": "BLOCKED_PROTECTED_SESSION_ACCESS",
+    "applicationChanges": 0,
+    "deploymentsRequested": 0,
+    "productionPromotion": false,
+    "schedulerActivation": false
+  },
+  "release": "NO-GO",
+  "evidence": "Sensitive runtime, authorization, ledger and security evidence remains in the private engineering checkpoint."
+}
