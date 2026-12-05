@@ -1,7 +1,7 @@
 name: GLITCH operational email alerts
 on:
   workflow_run:
-    workflows: ["GLITCH evidence validation manual"]
+    workflows: ["GLITCH evidence validation manual", "Scanner reviewed release authorization"]
     types: [completed]
 permissions:
   contents: read
