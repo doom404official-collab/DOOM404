@@ -56,19 +56,19 @@ begin
  insert into v2_security.reference_attempts(frame_hash,page,principal_id,lease_id,request,status,debit_id,billing_cu) values(p_frame,page_no,principal.id,p_lease,req,'RESERVED',debit_id,20) returning id into new_id;
  return jsonb_build_object('status','RESERVED','attemptId',new_id,'request',req,'debitId',debit_id,'billingCU',20,'page',page_no);
 end$$;
--- Exact base58 address byte-length validation, including leading zero bytes.
+-- Exact base58 address byte-length validation, including leading_zeroes zero bytes.
 create function v2_security.reference_pubkey(p text) returns boolean
 language plpgsql immutable set search_path=pg_catalog as $$
-declare alphabet constant text:='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n numeric:=0;leading integer:=0;bytes integer:=0;i integer;digit integer;
+declare alphabet constant text:='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';n numeric:=0;leading_zeroes integer:=0;bytes integer:=0;i integer;digit integer;
 begin
  if p is null or length(p) not between 32 and 44 then return false;end if;
  for i in 1..length(p) loop
   digit:=strpos(alphabet,substr(p,i,1))-1;if digit<0 then return false;end if;
   n:=n*58+digit;
  end loop;
- while leading<length(p) and substr(p,leading+1,1)='1' loop leading:=leading+1;end loop;
+ while leading_zeroes<length(p) and substr(p,leading_zeroes+1,1)='1' loop leading_zeroes:=leading_zeroes+1;end loop;
  while n>0 loop bytes:=bytes+1;n:=trunc(n/256);end loop;
- return leading+bytes=32;
+ return leading_zeroes+bytes=32;
 end$$;
 revoke all on function v2_security.reference_pubkey(text) from public,anon,authenticated,service_role;
 create function public.v2_reference_complete(p_attempt uuid,p_credential text,p_raw text,p_outcome text) returns jsonb

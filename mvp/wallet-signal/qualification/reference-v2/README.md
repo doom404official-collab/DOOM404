@@ -45,6 +45,18 @@ completion fixture accepts caller bytes to test validation; it does not prove
 provider provenance and MUST NOT be exposed or installed as a hosted endpoint.
 A hosted successor must capture bytes inside the admitted server transport.
 
+`transport-postgres.mjs` connects the actual provider guard's sole debit call to
+SQL reservation plus the existing capacity debit in one committed transaction.
+An independent observer checks persistence before immutable local fixture
+transport. Bounded raw capture precedes native parsing, so HTTP200 RPC failure
+bytes are preserved. Success, ambiguous delivery and oversized-stream cancellation
+are exercised with ambient network fetch forbidden. This is an executable offline
+integration proof, not a live adapter or authorized hosted endpoint.
+
+`proposed-method-registration.sql` is reviewable minimum configuration only.
+The capacity proof executes it against renamed disposable tables; it has never
+been applied to hosted infrastructure and is not an activation request.
+
 The original five failed operations and 100 CU accounting remain unchanged.
 Successor artifacts must use separate lineage and must never rewrite originals.
 

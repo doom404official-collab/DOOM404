@@ -36,7 +36,8 @@ try{
  eq((await scalar(b,'select public.v2_admit_v3($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',['2'.repeat(64),'3'.repeat(64),'creator',pid,'preview',sha,'dpl_v2fixture12345',project,branch,prodToken])).status,'ADMITTED');
  eq((await debit(a,eid)).status,'POLICY_UNAVAILABLE','unregistered V2 cannot dispatch');
  eq(await scalar(admin,`select count(*)::int from ${schema}.capacity_debit_log`),0,'unregistered request has no charge');
- await admin.query(`insert into ${schema}.provider_method_weights(window_id,method,billing_base_units,tcu_base_units,verified,verification_source,max_batch_calls) values($1,'getProgramAccountsV2',20,20,true,'synthetic-offline-postgresql-fixture',1)`,[window]);
+ // Execute the exact proposed registration SQL against disposable fixture names only.
+ await admin.query(fs.readFileSync(new URL('./proposed-method-registration.sql',import.meta.url),'utf8').replaceAll('scanner_security','v2_security'));
  await assert.rejects(a.query(`update ${schema}.provider_method_weights set billing_base_units=0`),/permission denied/);checks++;
  eq((await debit(a,eid,[{method:'getProgramAccountsV2',calls:2}])).status,'INVALID','single-call method limit');
  eq(await scalar(admin,`select count(*)::int from ${schema}.capacity_debit_log`),0);
