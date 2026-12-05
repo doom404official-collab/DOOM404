@@ -1,0 +1,61 @@
+{
+  "recordType": "disabled-hosted-v2-preparation",
+  "date": "2026-12-05",
+  "qualifiedCandidate": "c59e13ece017c2c5890f0c7f3374521aa62bcf02",
+  "sourceTree": "6f75d66308ed9f712b18733a2cfe7fdc16aa98d8",
+  "protectedDeployment": "dpl_5n48DrfQeRpUvwFiC6riyYjwv151",
+  "integrationCI": 47519058107,
+  "approvedFiles": [
+    {
+      "file": "proposed-hosted-reservations.sql",
+      "sha256": "4e47e074ebf0c88f9c1c90c388e7d902f07854a688b67474c2d0ad607d580895",
+      "hostedMigration": "20261205140603",
+      "applied": true
+    },
+    {
+      "file": "proposed-method-registration.sql",
+      "sha256": "c15ee3d32d91f099ff1150dd8eb471efff013997101f84ea8c3e9a0cc68b8dd1",
+      "hostedMigration": "20261205140714",
+      "applied": true
+    }
+  ],
+  "postflight": {
+    "storedMigrationBytesMatch": true,
+    "functionBodiesMatched": 5,
+    "actualRoleRejectionChecks": 9,
+    "actualRoleRejectionFailures": 0,
+    "rlsTables": 3,
+    "privateTablesAccessibleToApiRoles": false,
+    "privateHelpersAccessibleToApiRoles": false,
+    "publicRPCExecuteRoles": [
+      "service_role"
+    ],
+    "objectOwner": "postgres",
+    "publicRPCSecurityDefiner": true,
+    "fixedSearchPath": "pg_catalog",
+    "apiRolesCanAssumeOwner": false,
+    "apiRolesCanCreateInPublic": false,
+    "controlEnabled": false,
+    "controlExpiry": "-infinity",
+    "previewActivationFlagAbsent": true,
+    "attempts": 0,
+    "newProviderDebits": 0,
+    "originalFailedOperations": 5,
+    "originalFailedOperationCU": 100,
+    "principalBindingsUnchanged": true,
+    "providerConfigurationUnchanged": true,
+    "productionConfigurationUnchanged": true,
+    "historicalLedgerUnchanged": true,
+    "billingCU": 20,
+    "throughputCU": 20,
+    "maxBatchCalls": 1
+  },
+  "limitations": [
+    "Shared method registry permits pricing through ordinary authenticated debit processing; transport gates enforce isolated dispatch, not the registry row.",
+    "No live original-filter compatibility or response shape is proven.",
+    "Nine hosted checks test unauthorized rejection; no disabled control was temporarily enabled.",
+    "Existing unrelated security warnings and historical accounting differences remain unresolved.",
+    "No Cron activation,principal rebinding,preview flag change or production promotion performed."
+  ],
+  "releaseDecision": "NO-GO"
+}
