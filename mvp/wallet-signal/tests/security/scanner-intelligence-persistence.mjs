@@ -1,3 +1,4 @@
+import {verifyReceiptConflictPersistence} from './scanner-receipt-conflict-persistence.mjs';
 import {postgresJsonbTextBytes} from '../../lib/restoredArchiveProjection.mjs';
 import {verifyMaterialTargetPersistence} from './scanner-material-target-persistence.mjs';
 import {verifyDebitWindowMetadata} from './scanner-debit-window-metadata.mjs';
@@ -18,6 +19,7 @@ try{
  const material={mint,creator,signature:'8'.repeat(88),slot:123,sourceTokenAccount:destination,destinationTokenAccount:recipient,tokenProgram,classification:'verified_external_transfer',saleEstablished:false,recipientCreatorControlEstablished:false,recipientHistory:{version:1,mint,tokenAccount:recipient,originSignature:'8'.repeat(88),decoderVersion:'material-recipient-account-boundary-v1',events:[movement],historyComplete:false}};
  const observation={mint,status:'investigation_completed',observedAt,creator:{creator,events:[e]},tokenIssuanceEvidence:{schemaVersion:1,mint,facts:[issued],historyComplete:false,creatorIdentityInferred:false},materialTransferInvestigations:[material],adaptiveCreator:{paginationRemaining:true}};
  await db.query('set role service_role');
+ console.log(JSON.stringify(await verifyReceiptConflictPersistence(db)));
  assert.equal((await db.query('select public.scanner_claim_investigation_v1($1,$2) as r',[mint,owner])).rows[0].r.status,'claimed');
  assert.equal((await db.query('select public.scanner_finish_investigation_v1($1,$2,$3) as r',[mint,owner,observation])).rows[0].r,true);
  assert.equal((await db.query("select extract(epoch from expires_at-updated_at)::int ttl from public.scanner_token_investigations where mint=$1",[mint])).rows[0].ttl,15);

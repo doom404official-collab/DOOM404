@@ -1,7 +1,7 @@
 name: Consolidated recovery qualification
 on:
   push:
-    branches: [engineering/final-recovery-candidate-20261205, engineering/reference-v2-transport-20261205, engineering/v2-definer-hardening-20261205]
+    branches: [engineering/final-recovery-candidate-20261205, engineering/reference-v2-transport-20261205, engineering/v2-definer-hardening-20261205, engineering/issuance-conflict-envelope-20261205]
     paths:
       - 'mvp/wallet-signal/**'
       - '.github/workflows/**'
