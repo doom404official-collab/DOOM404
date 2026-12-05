@@ -1,0 +1,24 @@
+name: Offline V2 reference qualification
+on:
+  push:
+    branches: [engineering/reference-v2-offline-20261205]
+    paths:
+      - 'mvp/wallet-signal/qualification/reference-v2/**'
+      - '.github/workflows/reference-v2-offline.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test qualification/reference-v2/offline.test.mjs
