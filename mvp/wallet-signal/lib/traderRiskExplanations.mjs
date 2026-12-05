@@ -41,6 +41,7 @@ export const findingExplanations={
  historical_fee_recipient_mismatch:[C,'Unresolved fee-recipient authorization','No direct effect on selling, pool reserves or executable liquidity has been established.',null,true],
  creator_material_external_transfers:[C,'Creator external transfers','Transferred tokens could create future selling pressure. Transfers alone do not establish sales.','observed_market_and_transfer_disposals'],
  creator_verified_disposals:[C,'Verified creator sales','Observed creator selling may contribute to selling pressure; further selling is not established.','observed_market_and_transfer_disposals'],
+ conflicting_creator_origin_evidence:[C,'Creator attribution conflict','Conflicting verified origin evidence prevents a reliable creator exposure or selling assessment; no creator is selected until the conflict is reconciled.',null,true],
  creator_acquisition_unresolved:[C,'Creator acquisition history unresolved','Unestablished acquisition history limits the assessment of current creator token exposure.',null,true],
  historical_jupiter_lock_allocations:[C,'Vesting allocation evidence','Historical flows do not establish current exposure. Current account controls are shown only when verified; beneficial ownership, transferability and permanent locking require separate evidence.',null,true],
  creator_disposition_unresolved:[C,'Creator token disposition unresolved','The scanner cannot establish where a material quantity of acquired tokens went, leaving potential selling exposure unresolved.',null,true]

@@ -19,6 +19,19 @@ async function executeInvestigation(request,workerMint=null){
   // authenticated engineering lease/debit policy. No observation/archive writes.
   if(!workerMint&&u.searchParams.has('reference')){
    if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
+   if(u.searchParams.get('reference')==='form-v2'){
+    if(process.env.GLITCH_REFERENCE_V2_ENABLED!=='1')return new Response(null,{status:404});
+    if([...u.searchParams.keys()].some(k=>!['mint','reference','x-vercel-protection-bypass','x-vercel-set-bypass-cookie','_vercel_share'].includes(k))||u.searchParams.getAll('mint').length!==1||u.searchParams.getAll('reference').length!==1)return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+    const {engineeringV2ReferenceForm}=await import('../../../qualification/reference-v2/server-transport.mjs');
+    return engineeringV2ReferenceForm(mint,{env:process.env});
+   }
+   if(u.searchParams.get('reference')==='download-v2'){
+    if(process.env.GLITCH_REFERENCE_V2_ENABLED!=='1')return new Response(null,{status:404});
+    const allowed=new Set(['mint','reference','continuation','x-vercel-protection-bypass','x-vercel-set-bypass-cookie','_vercel_share']);
+    if(request.headers.get('sec-fetch-site')!=='same-origin'||[...u.searchParams.keys()].some(k=>!allowed.has(k))||['mint','reference','continuation'].some(k=>u.searchParams.getAll(k).length>1)||u.searchParams.has('continuation')&&u.searchParams.get('continuation')!=='1')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
+    const {createEngineeringV2ReferenceDownload}=await import('../../../qualification/reference-v2/server-transport.mjs');
+    return createEngineeringV2ReferenceDownload({env:process.env,guardedFetch:globalThis.fetch,signal:request.signal,continuation:u.searchParams.get('continuation')==='1'});
+   }
    if(u.searchParams.get('reference')==='form-v1')return engineeringReferenceForm(mint);
    if(u.searchParams.get('reference')!=='download-v1'||request.headers.get('sec-fetch-site')!=='same-origin')return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
    let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}

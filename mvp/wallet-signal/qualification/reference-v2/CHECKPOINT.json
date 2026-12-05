@@ -1,0 +1,21 @@
+{
+  "scope": "isolated offline qualification only",
+  "baseline": "d68e02c0affbbb3c59cc4f8a5e3ac3d01ebfcb59",
+  "integrationUnchanged": "51150f0cc10ea2740872e5d3d9558107230e9bba",
+  "priorQualifiedCheckpoint": "e38dc4c49eed48eb4fe6021c83d822bb8493a132",
+  "priorExactSourceCI": 47512130111,
+  "priorCIStatus": "PASS: all three jobs, full4361 regression/build/five browser suites",
+  "preservedFailure": {"commit": "ac98ae0f666751551dea3f51258ef87cc001f258", "run": 47512703226, "cause": "SQL helper used reserved identifier leading", "correction": "leading_zeroes; verified on actual local PostgreSQL17.12"},
+  "localFocusedTests": {"passed": 53, "failed": 0},
+  "localPostgreSQL": {"version": "17.12", "capacityChecks": 28, "reservationChecks": 82, "connectedTransportChecks": 58},
+  "transportCases": ["success", "ambiguous delivery", "oversized streamed response", "HTTP200 JSON-RPC failure"],
+  "providerRequests": 0,
+  "hostedChanges": 0,
+  "proposedMethodRegistration": "prepared and tested in renamed disposable schema only; exact owner authorization and hosted review required",
+  "hostedReferenceDispatchReady": false,
+  "cohortSelectionRecorded": "70/100; remaining15 Direct SPL,10 Token2022,5 custom; no new selection from this proof",
+  "independentBlindAccuracyQualified": false,
+  "schedulerActivationAuthorized": false,
+  "productionPromotionAuthorized": false,
+  "nextExactSourceCI": "must verify after publication; local success is not a CI claim"
+}
