@@ -1,0 +1,35 @@
+name: Isolated legacy invoker hardening
+on:
+  push:
+    branches: [engineering/legacy-invoker-searchpath-20261205]
+    paths: ['mvp/wallet-signal/qualification/security/**', '.github/workflows/legacy-invoker-hardening.yml']
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: doom404_rc15_isolated_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres -d doom404_rc15_isolated_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Qualify exact guarded forward and rollback SQL in disposable PostgreSQL
+        env:
+          SCANNER_TEST_DATABASE_URL: postgresql://postgres:fixture_only@127.0.0.1:5432/doom404_rc15_isolated_test
+        run: node qualification/security/test-invoker-search-path.mjs
