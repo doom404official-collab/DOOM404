@@ -40,7 +40,7 @@ export async function withHistoricalSchedulerSource(env,request,operation,{fetch
  if(!['github','supabase'].includes(source)||source==='supabase'&&(!UUID.test(attempt||'')||!UUID.test(attemptOwner||''))||source==='github'&&(attempt!==null||attemptOwner!==null))return denied();
  const controlFetch=fetchImpl||globalThis[Symbol.for('doom404.scanner.provider-usage.v2')]?.original||fetch;
  const rpc=async(name,args)=>{
-  if(!['scanner_historical_scheduler_enter_v2','scanner_historical_scheduler_finish_v2','scanner_historical_scheduler_enter_github_qualification_v1'].includes(name))throw Error('SOURCE_GATE_UNAVAILABLE');
+  if(!['scanner_historical_scheduler_enter_v2','scanner_historical_scheduler_finish_v2','scanner_historical_scheduler_enter_github_qualification_v1','scanner_historical_scheduler_bind_github_admission_v1'].includes(name))throw Error('SOURCE_GATE_UNAVAILABLE');
   const controller=new AbortController();let timer;
   try{return await Promise.race([(async()=>{
    const response=await controlFetch(ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',headers:{'content-type':'application/json',apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY},body:JSON.stringify(args),redirect:'error',signal:controller.signal,cache:'no-store'});
@@ -52,6 +52,20 @@ export async function withHistoricalSchedulerSource(env,request,operation,{fetch
  };
  if(githubQualification&&source!=='github')return denied();
  const store={enter:({source,id,owner,attempt,attemptOwner})=>githubQualification?rpc('scanner_historical_scheduler_enter_github_qualification_v1',{p_policy:githubQualification.policy.authorizationId,p_policy_sha256:githubQualification.policySha256,p_cohort_sha256:githubQualification.cohortSha256,p_run_id:githubQualification.runId,p_run_attempt:githubQualification.runAttempt,p_runtime_sha:env.VERCEL_GIT_COMMIT_SHA,p_deployment:env.VERCEL_DEPLOYMENT_ID,p_worker_id:id,p_worker_owner:owner}):rpc('scanner_historical_scheduler_enter_v2',{p_source:source,p_worker_id:id,p_worker_owner:owner,p_attempt:attempt,p_attempt_owner:attemptOwner}),finish:({id,owner,certain})=>rpc('scanner_historical_scheduler_finish_v2',{p_worker_id:id,p_worker_owner:owner,p_certain:certain})};
- const result=await runSourceGatedWorker({store,source,attempt,attemptOwner,operation,signal:request.signal});
+ const runOperation=permit=>{
+  if(!githubQualification)return operation();
+  let attemptedLease=null,binding=null;
+  const bindAdmission=admissionLease=>{
+   if(!UUID.test(admissionLease||'')||!UUID.test(permit?.id||'')||!UUID.test(permit?.owner||''))return Promise.resolve(false);
+   if(binding)return attemptedLease===admissionLease?binding:Promise.resolve(false);
+   attemptedLease=admissionLease;
+   // One immutable private permit/policy/run closure; no caller-supplied RPC,
+   // owner or policy parameters. Repeated calls join this outcome, never retry.
+   binding=rpc('scanner_historical_scheduler_bind_github_admission_v1',{p_policy:githubQualification.policy.authorizationId,p_run_id:githubQualification.runId,p_worker_id:permit.id,p_worker_owner:permit.owner,p_admission_lease:admissionLease});
+   return binding;
+  };
+  return operation(Object.freeze({bindAdmission}));
+ };
+ const result=await runSourceGatedWorker({store,source,attempt,attemptOwner,operation:runOperation,signal:request.signal});
  return result.status==='COMPLETE'?result.response:denied();
 }

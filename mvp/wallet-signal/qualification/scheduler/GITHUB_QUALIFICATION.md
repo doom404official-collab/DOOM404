@@ -33,6 +33,16 @@ source selection, worker entry and finalization. Existing per-token CAS claims,
 continuation cooldowns/pass/stall/cycle ceilings and provider admission remain
 authoritative. No failure refunds consumed authorization.
 
+After existing scanner admission succeeds, the qualified path persists its
+policy/run/held-worker to admission-lease UUID link before selecting any token
+or calling a provider. Only the fixed metadata-binding RPC is available to that
+private permit closure. False, missing or uncertain binding stops before work;
+repeated local requests join the same result without retry. The managed schema
+keeps the binding unique and immutable and exposes bounded administrator audit
+metadata, so a failed/lost HTTP receipt does not lose the paid-operation link.
+The UUID is attested by the admitted application context; actual ledger,
+principal, runtime, debit and native-result reconciliation remains required.
+
 The existing authenticated caller carries the exact reviewed policy bytes in a
 canonical base64 header. The runtime accepts at most 4,096 decoded bytes, rejects
 invalid UTF-8/BOM/noncanonical encoding, and verifies the separate raw-byte hash.
@@ -111,6 +121,12 @@ authorize its exact engineering principal binding, seal the policy in runtime,
 database and workflow, and verify current prices/entitlements/reserves and private
 cohort baseline. Each mutation requires its existing applicable authorization;
 this offline package grants none.
+
+This newer qualification profile requires the separately reviewed managed
+installer containing `scanner_historical_scheduler_bind_github_admission_v1`.
+Earlier strict/disabled-only installers remain qualified within their original
+scope; they do not supply this binding RPC. A missing binding function fails
+closed before provider work. No hosted installation is performed here.
 
 The private proposal supplies source-derived method budgets and exact cohort
 inputs; the public template intentionally contains none. Preserved initial full

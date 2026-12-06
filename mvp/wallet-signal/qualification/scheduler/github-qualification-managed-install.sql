@@ -1,5 +1,6 @@
 -- SEPARATE MANAGED INITIAL DISABLED SETUP PROPOSAL. Existing variants remain unchanged.
--- Four owner-only bounded configuration RPCs; no arbitrary SQL, endpoint or provider dispatch.
+-- Four owner-only bounded configuration RPCs and one service-role metadata binder.
+-- No arbitrary SQL, endpoint or provider dispatch.
 -- SEPARATE UNAPPLIED OFFLINE PROPOSAL. No automatic fallback from the strict
 -- superuser installer. Requires a legitimately authorized NONSUPERUSER CREATEROLE
 -- session that owns this database and can grant CREATE on public. No hosted
@@ -38,7 +39,8 @@ begin
  if to_regprocedure('public.scanner_github_qualification_provision_v1(text,text)') is not null
   or to_regprocedure('public.scanner_github_qualification_enable_v1(uuid,text,bigint)') is not null
   or to_regprocedure('public.scanner_github_qualification_disable_v1()') is not null
-  or to_regprocedure('public.scanner_github_qualification_status_v1()') is not null then raise exception 'GITHUB_MANAGED_INSTALL_COLLISION';end if;
+  or to_regprocedure('public.scanner_github_qualification_status_v1()') is not null
+  or to_regprocedure('public.scanner_historical_scheduler_bind_github_admission_v1(uuid,text,uuid,uuid,uuid)') is not null then raise exception 'GITHUB_MANAGED_INSTALL_COLLISION';end if;
  perform set_config('doom404.github_managed_actor',jsonb_build_object('actorOid',actor.oid,'actorName',actor.rolname,'databaseOid',d.oid,'databaseName',d.datname,'databaseOwnerOid',d.datdba)::pg_catalog.text,true);
 end $non_superuser_preconditions$;
 create role doom404_scheduler_gate_installer_tmp nologin noinherit nosuperuser createrole nocreatedb noreplication nobypassrls;
@@ -263,6 +265,8 @@ create table scanner_scheduler_private.github_invocations(
  run_id text not null check(run_id ~ '^[1-9][0-9]{0,19}$'),
  worker_id uuid not null unique references scanner_scheduler_private.worker_permits(id),
  started_at timestamptz not null default clock_timestamp(),
+ admission_lease uuid unique,admission_bound_at timestamptz,
+ check((admission_lease is null)=(admission_bound_at is null)),
  primary key(policy,run_id)
 );
 alter table scanner_scheduler_private.github_qualification_policies enable row level security;
@@ -381,6 +385,45 @@ begin
  return new;
 end $$;
 create trigger github_policy_identity_immutable before update or delete on scanner_scheduler_private.github_qualification_policies for each row execute function scanner_scheduler_private.guard_policy_identity();
+
+-- Durable metadata binding only: the UUID is supplied by the separately
+-- confirmed admission response. This namespace neither reads that ledger nor
+-- grants provider admission, and never retries a failed/uncertain admission.
+create function scanner_scheduler_private.guard_github_invocation() returns trigger language plpgsql security invoker set search_path='' as $$
+begin
+ if tg_op='DELETE' then raise exception 'GITHUB_MANAGED_HISTORY_IMMUTABLE';end if;
+ if row(new.policy,new.run_id,new.worker_id,new.started_at) is distinct from row(old.policy,old.run_id,old.worker_id,old.started_at)
+  or old.admission_lease is not null and row(new.admission_lease,new.admission_bound_at) is distinct from row(old.admission_lease,old.admission_bound_at)
+  or (new.admission_lease is null) is distinct from (new.admission_bound_at is null)
+  then raise exception 'GITHUB_MANAGED_INVOCATION_IMMUTABLE';end if;
+ return new;
+end $$;
+create trigger github_invocation_admission_immutable before update or delete on scanner_scheduler_private.github_invocations for each row execute function scanner_scheduler_private.guard_github_invocation();
+alter table scanner_scheduler_private.github_invocations enable always trigger github_invocation_admission_immutable;
+
+create function public.scanner_historical_scheduler_bind_github_admission_v1(
+ p_policy uuid,p_run_id text,p_worker_id uuid,p_worker_owner uuid,p_admission_lease uuid
+) returns boolean language plpgsql volatile security definer set search_path='' as $$
+declare i scanner_scheduler_private.github_invocations; w scanner_scheduler_private.worker_permits;
+begin
+ if p_policy is null or p_run_id is null or p_run_id !~ '^[1-9][0-9]{0,19}$' or p_worker_id is null or p_worker_owner is null or p_admission_lease is null then return false;end if;
+ -- Serialize with entry, finish and disable; disabling stops new entries but
+ -- does not revoke an already-held bounded worker permit.
+ perform 1 from scanner_scheduler_private.control where singleton for update;
+ if not found then return false;end if;
+ select * into i from scanner_scheduler_private.github_invocations where policy=p_policy and run_id=p_run_id and worker_id=p_worker_id for update;
+ if not found then return false;end if;
+ select * into w from scanner_scheduler_private.worker_permits where id=p_worker_id and owner=p_worker_owner for update;
+ if not found or w.source<>'github' or w.outcome<>'ADMITTED' or w.completed_at is not null or w.lease_until<=clock_timestamp() then return false;end if;
+ if i.admission_lease is not null then return i.admission_lease=p_admission_lease;end if;
+ begin
+  update scanner_scheduler_private.github_invocations set admission_lease=p_admission_lease,admission_bound_at=clock_timestamp() where policy=p_policy and run_id=p_run_id and worker_id=p_worker_id and admission_lease is null;
+  return found;
+ exception when unique_violation then return false;
+ end;
+end $$;
+revoke all on function public.scanner_historical_scheduler_bind_github_admission_v1(uuid,text,uuid,uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.scanner_historical_scheduler_bind_github_admission_v1(uuid,text,uuid,uuid,uuid) to service_role;
 
 -- This independent GitHub-only setup never creates relay attempts. Any such
 -- record is outside this proposal's qualified path and blocks provision/enable,
@@ -504,7 +547,12 @@ begin
   'uncertainAttempts',(select count(*) from scanner_scheduler_private.attempts where dispatched or outcome like '%UNCERTAIN%' or outcome like '%UNRECONCILED%' or completed_at is null and lease_until<=clock_timestamp()),
   'policyCount',(select count(*) from scanner_scheduler_private.github_qualification_policies),
   'policies',coalesce((select jsonb_agg(x.item order by x.provisioned_at desc,x.policy) from (select l.provisioned_at,l.policy,jsonb_build_object('id',p.id,'policySha256',p.policy_sha256,'cohortSha256',p.cohort_sha256,'notBefore',p.not_before,'expiresAt',p.expires_at,'maxTicks',p.max_ticks,'ticksUsed',p.ticks_used,'enabled',p.enabled,'provisionedAt',l.provisioned_at,'activatedAt',l.activated_at,'disabledAt',l.disabled_at) item from scanner_scheduler_private.github_qualification_policies p join scanner_scheduler_private.github_policy_lifecycle l on l.policy=p.id order by l.provisioned_at desc,l.policy limit 20) x),'[]'::pg_catalog.jsonb),
-  'policiesTruncated',(select count(*)>20 from scanner_scheduler_private.github_qualification_policies)) into result
+  'policiesTruncated',(select count(*)>20 from scanner_scheduler_private.github_qualification_policies),
+  'invocationCount',(select count(*) from scanner_scheduler_private.github_invocations),
+  'boundAdmissionCount',(select count(*) from scanner_scheduler_private.github_invocations where admission_lease is not null),
+  'unboundAdmissionCount',(select count(*) from scanner_scheduler_private.github_invocations where admission_lease is null),
+  'invocations',coalesce((select jsonb_agg(x.item order by x.started_at desc,x.policy,x.run_id) from (select i.started_at,i.policy,i.run_id,jsonb_build_object('policyId',i.policy,'runId',i.run_id,'workerId',i.worker_id,'admissionLease',i.admission_lease,'boundAt',i.admission_bound_at,'startedAt',i.started_at,'workerOutcome',w.outcome,'workerCompletedAt',w.completed_at,'workerLeaseUntil',w.lease_until) item from scanner_scheduler_private.github_invocations i join scanner_scheduler_private.worker_permits w on w.id=i.worker_id order by i.started_at desc,i.policy,i.run_id limit 20) x),'[]'::pg_catalog.jsonb),
+  'invocationsTruncated',(select count(*)>20 from scanner_scheduler_private.github_invocations)) into result
  from scanner_scheduler_private.control c where c.singleton;
  return result;
 end $$;
@@ -555,7 +603,7 @@ begin
   if (select proowner from pg_catalog.pg_proc where oid=f::pg_catalog.regprocedure)<>owner_id
    or has_function_privilege('anon',f,'EXECUTE') or has_function_privilege('authenticated',f,'EXECUTE') or has_function_privilege('service_role',f,'EXECUTE') then raise exception 'GITHUB_DISABLED_INSTALL_PRIVATE_FUNCTION_INVALID';end if;
  end loop;
- foreach f in array array['public.scanner_historical_scheduler_enter_v2(text,uuid,uuid,uuid,uuid)','public.scanner_historical_scheduler_finish_v2(uuid,uuid,boolean)','public.scanner_historical_scheduler_enter_github_qualification_v1(uuid,text,text,integer,text,text,uuid,uuid,text)'] loop
+ foreach f in array array['public.scanner_historical_scheduler_enter_v2(text,uuid,uuid,uuid,uuid)','public.scanner_historical_scheduler_finish_v2(uuid,uuid,boolean)','public.scanner_historical_scheduler_enter_github_qualification_v1(uuid,text,text,integer,text,text,uuid,uuid,text)','public.scanner_historical_scheduler_bind_github_admission_v1(uuid,text,uuid,uuid,uuid)'] loop
   if not exists(select 1 from pg_catalog.pg_proc p where p.oid=f::pg_catalog.regprocedure and p.proowner=owner_id and p.prosecdef and p.proconfig @> array['search_path=""'])
    or has_function_privilege('anon',f,'EXECUTE') or has_function_privilege('authenticated',f,'EXECUTE') or not has_function_privilege('service_role',f,'EXECUTE') then raise exception 'GITHUB_DISABLED_INSTALL_RPC_INVALID';end if;
  end loop;
@@ -609,10 +657,18 @@ begin
   if exists(select 1 from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) x where x.grantee not in (owner_id,a.oid)) then raise exception 'GITHUB_MANAGED_RPC_ACL_INVALID';end if;
   foreach r in array array['anon','authenticated','service_role'] loop if has_function_privilege(r,p.oid,'EXECUTE') then raise exception 'GITHUB_MANAGED_RPC_ACL_INVALID';end if;end loop;
  end loop;
- if (select count(*) from pg_catalog.pg_trigger t join pg_catalog.pg_class c on c.oid=t.tgrelid join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='scanner_scheduler_private' and not t.tgisinternal)<>3 then raise exception 'GITHUB_MANAGED_IMMUTABILITY_TRIGGER_INVALID';end if;
- for spec in select * from (values ('owner_administration','github_owner_administration_immutable','reject_owner_binding_change'),('github_policy_lifecycle','github_policy_lifecycle_immutable','guard_policy_lifecycle'),('github_qualification_policies','github_policy_identity_immutable','guard_policy_identity')) x(table_name,trigger_name,function_name) loop
+ if (select count(*) from pg_catalog.pg_trigger t join pg_catalog.pg_class c on c.oid=t.tgrelid join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='scanner_scheduler_private' and not t.tgisinternal)<>4 then raise exception 'GITHUB_MANAGED_IMMUTABILITY_TRIGGER_INVALID';end if;
+ for spec in select * from (values ('owner_administration','github_owner_administration_immutable','reject_owner_binding_change'),('github_policy_lifecycle','github_policy_lifecycle_immutable','guard_policy_lifecycle'),('github_qualification_policies','github_policy_identity_immutable','guard_policy_identity'),('github_invocations','github_invocation_admission_immutable','guard_github_invocation')) x(table_name,trigger_name,function_name) loop
   if not exists(select 1 from pg_catalog.pg_trigger t join pg_catalog.pg_class c on c.oid=t.tgrelid join pg_catalog.pg_namespace n on n.oid=c.relnamespace join pg_catalog.pg_proc fn on fn.oid=t.tgfoid join pg_catalog.pg_namespace f on f.oid=fn.pronamespace where n.nspname='scanner_scheduler_private' and c.relname=spec.table_name and t.tgname=spec.trigger_name and not t.tgisinternal and t.tgtype=27 and t.tgenabled='A' and t.tgqual is null and t.tgnargs=0 and f.nspname='scanner_scheduler_private' and fn.proname=spec.function_name and fn.proowner=owner_id and not fn.prosecdef) then raise exception 'GITHUB_MANAGED_IMMUTABILITY_TRIGGER_INVALID';end if;
  end loop;
+ select oid,proowner,prosecdef,proconfig,proacl into strict p from pg_catalog.pg_proc where oid='public.scanner_historical_scheduler_bind_github_admission_v1(uuid,text,uuid,uuid,uuid)'::pg_catalog.regprocedure;
+ if p.proowner<>owner_id or not p.prosecdef or not p.proconfig @> array['search_path=""']
+  or not has_function_privilege('service_role',p.oid,'EXECUTE')
+  or has_function_privilege(a.oid,p.oid,'EXECUTE')
+  or exists(select 1 from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) x where x.grantee not in (owner_id,(select oid from pg_catalog.pg_roles where rolname='service_role')))
+  then raise exception 'GITHUB_MANAGED_ADMISSION_RPC_ACL_INVALID';end if;
+ if not exists(select 1 from pg_catalog.pg_constraint k join pg_catalog.pg_class t on t.oid=k.conrelid join pg_catalog.pg_namespace n on n.oid=t.relnamespace join pg_catalog.pg_attribute attr on attr.attrelid=t.oid and attr.attname='admission_lease' where n.nspname='scanner_scheduler_private' and t.relname='github_invocations' and k.contype='u' and k.conkey=array[attr.attnum] and k.convalidated)
+  then raise exception 'GITHUB_MANAGED_ADMISSION_UNIQUENESS_INVALID';end if;
  if (public.scanner_github_qualification_status_v1()->>'enabled')::boolean or (public.scanner_github_qualification_status_v1()->>'policyCount')::pg_catalog.int4<>0 then raise exception 'GITHUB_MANAGED_DISABLED_INSTALL_REQUIRED';end if;
 end $managed_final_assertions$;
 

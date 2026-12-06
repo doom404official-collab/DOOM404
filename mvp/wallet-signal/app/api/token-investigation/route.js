@@ -84,9 +84,13 @@ export async function POST(request){
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
  let githubQualification;try{githubQualification=githubHistoricalQualification(env,request);}catch{return Response.json({status:'github_qualification_not_authorized'},{status:503});}
- return withHistoricalSchedulerSource(env,request,()=>withScannerAdmission(request,async admitted=>{
+ return withHistoricalSchedulerSource(env,request,({bindAdmission}={})=>withScannerAdmission(request,async admitted=>{
+  const admissionLeaseId=scannerContext.getStore()?.lease;
+  // Persist policy/run/permit -> paid-admission identity before selecting work.
+  // A missing, false or uncertain binding cannot enter candidate/provider work.
+  if(githubQualification&&(typeof bindAdmission!=='function'||await bindAdmission(admissionLeaseId)!==true))throw Error('GITHUB_ADMISSION_BINDING_UNAVAILABLE');
   const store=createTokenInvestigationStore();
-  const qualificationLabels=githubQualification?{qualificationId:githubQualification.policy.authorizationId,policySha256:githubQualification.policySha256,runId:githubQualification.runId,admissionLeaseId:scannerContext.getStore()?.lease}:{};
+  const qualificationLabels=githubQualification?{qualificationId:githubQualification.policy.authorizationId,policySha256:githubQualification.policySha256,runId:githubQualification.runId,admissionLeaseId}:{};
   const candidate=await store.nextProgressiveCandidate({signal:admitted.signal,mints:githubQualification?.policy.mints??null});
   if(!candidate)return Response.json({status:'idle',...qualificationLabels});
   const mint=candidate.mint;
