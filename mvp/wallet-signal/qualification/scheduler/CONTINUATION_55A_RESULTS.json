@@ -19,5 +19,39 @@
     "providerRequests": 0,
     "hosted": false,
     "automaticRecoveryQualified": false
+  },
+  "durableSourceGateIntegratedSQL": {
+    "status": "PASS",
+    "checks": 48,
+    "postgres": "17.12",
+    "concurrentEntrants": 12,
+    "concurrentSwitches": 12,
+    "providerRequests": 0,
+    "hosted": false,
+    "automaticRecoveryQualified": false
+  },
+  "sharedProgressiveSourceIntegration": {
+    "status": "PASS",
+    "checks": 19,
+    "postgres": "17.12",
+    "simultaneousSources": [
+      "separate_user",
+      "worker",
+      "scheduler"
+    ],
+    "qualifiedInvestigationClaimsInRace": 1,
+    "simulatedInvestigations": 2,
+    "realProviderRequests": 0,
+    "hosted": false,
+    "genuineAutomaticTrigger": false,
+    "economicEvidenceAccumulationQualified": false,
+    "scope": "Isolated durable snapshot/cursor reuse and source exclusion only; all token identities and observations are synthetic fixtures."
+  },
+  "integratedBuild": {
+    "tests": 4433,
+    "passed": 4433,
+    "failed": 0,
+    "buildCompleted": true,
+    "hosted": false
   }
 }

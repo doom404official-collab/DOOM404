@@ -1,4 +1,4 @@
-import {historicalSchedulerSourceAllowed} from '../../../lib/historicalSchedulerSourceGate.mjs';
+import {withHistoricalSchedulerSource} from '../../../lib/historicalSchedulerSourceGate.mjs';
 import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
 import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
@@ -76,13 +76,12 @@ export async function POST(request){
  const env=process.env;
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
- if(!await historicalSchedulerSourceAllowed(env,request))return Response.json({status:'scheduler_source_not_authorized'},{status:503});
- return withScannerAdmission(request,async admitted=>{
+ return withHistoricalSchedulerSource(env,request,()=>withScannerAdmission(request,async admitted=>{
   const store=createTokenInvestigationStore();
   const candidate=await store.nextProgressiveCandidate({signal:admitted.signal});
   if(!candidate)return Response.json({status:'idle'});
   const mint=candidate.mint;
   const response=await executeInvestigation(admitted,mint);
   return Response.json({status:'batch_returned',batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
- },'token-investigation');
+ },'token-investigation'));
 }

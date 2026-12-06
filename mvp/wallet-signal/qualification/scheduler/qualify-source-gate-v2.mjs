@@ -21,5 +21,38 @@ try{
  await c.query("update scanner_scheduler_private.worker_permits set completed_at=clock_timestamp(),outcome='MANUAL_FIXTURE_RECONCILED' where completed_at is null");
  const switches=await Promise.all(Array.from({length:12},connect));const switched=await Promise.all(switches.map(p=>p.query("select scanner_scheduler_private.select_source('github',4) as ok")));await Promise.all(switches.map(p=>p.end()));check(switched.filter(r=>r.rows[0].ok).length===1);check((await query('select enabled from scanner_scheduler_private.control'))[0].enabled===false);
  await c.query('create role '+name+'_untrusted');await c.query('set role '+name+'_untrusted');try{await enter('github');assert.fail('untrusted allowed');}catch(e){check(e.code==='42501');}await c.query('reset role');
+ // Expired worker uncertainty cannot be released or used for source renewal.
+ await c.query('update scanner_scheduler_private.control set enabled=true');const expiredId=randomUUID(),expiredOwner=randomUUID();check(await enter('github',expiredId,expiredOwner)===true);
+ await c.query("update scanner_scheduler_private.worker_permits set lease_until=clock_timestamp()-interval '1 second' where id=$1",[expiredId]);check(await enter('github')===false);check((await query('select enabled from scanner_scheduler_private.control'))[0].enabled===false);check(await finish(expiredId,expiredOwner,true)===false);check(await select('supabase',5,new Date())===false);
+ // Explicit fixture-only adjudication to let unrelated negative tests proceed;
+ // production has no automatic reconciliation or permit-deletion function.
+ await c.query("update scanner_scheduler_private.worker_permits set completed_at=clock_timestamp(),outcome='MANUAL_FIXTURE_RECONCILED' where id=$1",[expiredId]);
+ // Effective hosted-style ACLs: inherited privilege must abort the entire RPC proposal.
+ for(const role of ['anon','authenticated','service_role'])await c.query(`do $$begin if not exists(select 1 from pg_roles where rolname='${role}') then create role ${role};end if;end$$;`);
+ await c.query('grant service_role to anon');
+ try{await c.query(fs.readFileSync(new URL('source-gate-v2-rpc.sql',import.meta.url),'utf8'));assert.fail('inherited anonymous privilege accepted');}catch(e){check(e.message==='SOURCE_GATE_ACL_INVALID');await c.query('rollback');}
+ check((await query("select to_regprocedure('public.scanner_historical_scheduler_enter_v2(text,uuid,uuid,uuid,uuid)') as f"))[0].f===null);
+ await c.query('revoke service_role from anon');
+ await c.query('grant usage on schema scanner_scheduler_private to anon');
+ try{await c.query(fs.readFileSync(new URL('source-gate-v2-rpc.sql',import.meta.url),'utf8'));assert.fail('anonymous private schema usage accepted');}catch(e){check(e.message==='SOURCE_GATE_SCHEMA_ACL_INVALID');await c.query('rollback');}
+ check((await query("select to_regprocedure('public.scanner_historical_scheduler_enter_v2(text,uuid,uuid,uuid,uuid)') as f"))[0].f===null);await c.query('revoke usage on schema scanner_scheduler_private from anon');
+ await c.query('alter default privileges grant execute on functions to anon,authenticated');
+ await c.query(fs.readFileSync(new URL('source-gate-v2-rpc.sql',import.meta.url),'utf8'));
+ check((await query("select has_function_privilege('anon','public.scanner_historical_scheduler_enter_v2(text,uuid,uuid,uuid,uuid)','EXECUTE') as ok"))[0].ok===false);
+ check((await query("select has_function_privilege('authenticated','public.scanner_historical_scheduler_finish_v2(uuid,uuid,boolean)','EXECUTE') as ok"))[0].ok===false);
+ await c.query('update scanner_scheduler_private.control set enabled=true');
+ const rid=randomUUID(),rowner=randomUUID();await c.query('set role service_role');
+ check((await query("select public.scanner_historical_scheduler_enter_v2('github',$1,$2) as ok",[rid,rowner]))[0].ok===true);
+ try{await query('select * from scanner_scheduler_private.worker_permits');assert.fail('service role direct private ledger access');}catch(e){check(e.code==='42501');}
+ check((await query('select public.scanner_historical_scheduler_finish_v2($1,$2,true) as ok',[rid,rowner]))[0].ok===true);await c.query('reset role');
+ // A real transaction holds the common row lock across admission. A source change
+ // waits for commit, then still refuses the durable in-flight worker permit.
+ const entrant=await connect(),switcher=await connect();const raceId=randomUUID(),raceOwner=randomUUID();
+ try{
+  await entrant.query('begin');check((await entrant.query("select scanner_scheduler_private.enter_worker('github',$1,$2) as ok",[raceId,raceOwner])).rows[0].ok===true);
+  let switchFinished=false;const switching=switcher.query("update scanner_scheduler_private.control set enabled=false;select scanner_scheduler_private.select_source('supabase',5,clock_timestamp()) as ok").then(r=>{switchFinished=true;return r;});
+  const observer=await connect();try{let blocked=false;for(let n=0;n<30;n++){const q=await observer.query("select count(*)::int n from pg_stat_activity where datname=current_database() and wait_event_type='Lock'");if(q.rows[0].n>0){blocked=true;break;}await new Promise(r=>setTimeout(r,10));}check(blocked);check(switchFinished===false);}finally{await observer.end();}
+  await entrant.query('commit');const switched=await switching;check(switched[1].rows[0].ok===false);check(await finish(raceId,raceOwner,true)===true);
+ }finally{await entrant.query('rollback');await entrant.end();await switcher.end();}
  console.log(JSON.stringify({status:'PASS',checks,postgres:(await query('show server_version'))[0].server_version,concurrentEntrants:12,concurrentSwitches:12,providerRequests:0,hosted:false,automaticRecoveryQualified:false}));
 }finally{await c.end();await root.query(`drop database ${name}`);await root.query(`drop role if exists ${name}_untrusted`);await root.end();}

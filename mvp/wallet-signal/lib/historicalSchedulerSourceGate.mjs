@@ -1,3 +1,4 @@
+import {runSourceGatedWorker} from './historicalSchedulerWorkerPermit.mjs';
 const ORIGIN='https://acwmtobcbpkjfqiatyke.supabase.co';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Optional common worker gate. Default preserves the existing GitHub-only
@@ -21,4 +22,30 @@ export async function historicalSchedulerSourceAllowed(env,request,{fetchImpl=fe
    return text.trim()==='true';
   })(),new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(false);},2000);})]);
  }catch{return false;}finally{clearTimeout(timer);controller.abort();}
+}
+
+/** Existing worker authentication MUST have passed before this wrapper.
+ * Flag absent/0 preserves legacy GitHub behavior. Flag1 requires durable v2 RPCs;
+ * a missing migration fails closed and cannot fall back to the read-only gate. */
+export async function withHistoricalSchedulerSource(env,request,operation,{fetchImpl=fetch}={}){
+ const denied=()=>Response.json({status:'scheduler_source_not_authorized'},{status:503});
+ const flag=env.SCANNER_HISTORICAL_SCHEDULER_CONTROL_ENABLED;
+ if(flag===undefined||flag==='0')return await historicalSchedulerSourceAllowed(env,request)?operation():denied();
+ if(flag!=='1'||![ORIGIN,ORIGIN+'/'].includes(env.SUPABASE_URL)||!env.SUPABASE_SERVICE_ROLE_KEY)return denied();
+ const source=request.headers.get('x-glitch-scheduler-source')||'github';
+ const attempt=request.headers.get('x-glitch-scheduler-attempt'),attemptOwner=request.headers.get('x-glitch-scheduler-owner');
+ if(!['github','supabase'].includes(source)||source==='supabase'&&(!UUID.test(attempt||'')||!UUID.test(attemptOwner||''))||source==='github'&&(attempt!==null||attemptOwner!==null))return denied();
+ const rpc=async(name,args)=>{
+  const controller=new AbortController();let timer;
+  try{return await Promise.race([(async()=>{
+   const response=await fetchImpl(ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',headers:{'content-type':'application/json',apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY},body:JSON.stringify(args),redirect:'error',signal:controller.signal,cache:'no-store'});
+   if(response.status!==200||response.redirected||!response.headers.get('content-type')?.includes('application/json'))throw Error('SOURCE_GATE_UNAVAILABLE');
+   const reader=response.body?.getReader();if(!reader)throw Error('SOURCE_GATE_UNAVAILABLE');let text='',size=0;
+   try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>32){await reader.cancel();throw Error('SOURCE_GATE_UNAVAILABLE');}text+=new TextDecoder().decode(value);}}finally{reader.releaseLock();}
+   if(!['true','false'].includes(text.trim()))throw Error('SOURCE_GATE_UNAVAILABLE');return text.trim()==='true';
+  })(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('SOURCE_GATE_UNAVAILABLE'));},2000);})]);}finally{clearTimeout(timer);controller.abort();}
+ };
+ const store={enter:({source,id,owner,attempt,attemptOwner})=>rpc('scanner_historical_scheduler_enter_v2',{p_source:source,p_worker_id:id,p_worker_owner:owner,p_attempt:attempt,p_attempt_owner:attemptOwner}),finish:({id,owner,certain})=>rpc('scanner_historical_scheduler_finish_v2',{p_worker_id:id,p_worker_owner:owner,p_certain:certain})};
+ const result=await runSourceGatedWorker({store,source,attempt,attemptOwner,operation,signal:request.signal});
+ return result.status==='COMPLETE'?result.response:denied();
 }
