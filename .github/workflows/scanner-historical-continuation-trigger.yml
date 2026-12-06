@@ -115,6 +115,20 @@ jobs:
                       stop('INFRASTRUCTURE_INVALID_JSON')
                   if not isinstance(payload, dict):
                       stop('INFRASTRUCTURE_INVALID_SCHEMA')
+                  if method == 'POST' and response.code == 503:
+                      # Preserve only fixed diagnostic codes and bounded numeric usage.
+                      # Never print response bodies, headers, credentials or arbitrary errors.
+                      allowed = {'SERVER_AUTH_REQUIRED', 'QUOTA_STORE_UNAVAILABLE', 'TRUSTED_EDGE_UNAVAILABLE',
+                                 'ENGINEERING_IDENTITY_UNAVAILABLE', 'REQUEST_DEADLINE', 'SCANNER_UNAVAILABLE',
+                                 'CAPACITY_CONFIGURATION_UNAVAILABLE', 'CAPACITY_CREDENTIAL_UNAVAILABLE',
+                                 'CAPACITY_FINALIZATION_UNAVAILABLE', 'UNADMITTED_PROVIDER_OPERATION'}
+                      error = payload.get('error')
+                      diagnostic = {'httpStatus': 503, 'workerCode': error if isinstance(error, str) and error in allowed else 'UNCLASSIFIED_503'}
+                      for name in ('Rpc-Requests', 'Rpc-Calls', 'Market-Requests', 'Quote-Requests', 'Provider-Http-Requests'):
+                          value = response.headers.get('X-Glitch-' + name)
+                          if isinstance(value, str) and 1 <= len(value) <= 8 and value.isascii() and value.isdecimal():
+                              diagnostic[name] = int(value)
+                      print(json.dumps(diagnostic, sort_keys=True))
                   return response.code, payload
           # Missing mint is rejected before admission/provider dispatch; check runtime
           # identity before transmitting the historical worker credential.
@@ -321,6 +335,20 @@ jobs:
                           stop('INFRASTRUCTURE_INVALID_JSON')
                       if not isinstance(payload, dict):
                           stop('INFRASTRUCTURE_INVALID_SCHEMA')
+                      if method == 'POST' and response.code == 503:
+                          # Preserve only fixed diagnostic codes and bounded numeric usage.
+                          # Never print response bodies, headers, credentials or arbitrary errors.
+                          allowed = {'SERVER_AUTH_REQUIRED', 'QUOTA_STORE_UNAVAILABLE', 'TRUSTED_EDGE_UNAVAILABLE',
+                                     'ENGINEERING_IDENTITY_UNAVAILABLE', 'REQUEST_DEADLINE', 'SCANNER_UNAVAILABLE',
+                                     'CAPACITY_CONFIGURATION_UNAVAILABLE', 'CAPACITY_CREDENTIAL_UNAVAILABLE',
+                                     'CAPACITY_FINALIZATION_UNAVAILABLE', 'UNADMITTED_PROVIDER_OPERATION'}
+                          error = payload.get('error')
+                          diagnostic = {'httpStatus': 503, 'workerCode': error if isinstance(error, str) and error in allowed else 'UNCLASSIFIED_503'}
+                          for name in ('Rpc-Requests', 'Rpc-Calls', 'Market-Requests', 'Quote-Requests', 'Provider-Http-Requests'):
+                              value = response.headers.get('X-Glitch-' + name)
+                              if isinstance(value, str) and 1 <= len(value) <= 8 and value.isascii() and value.isdecimal():
+                                  diagnostic[name] = int(value)
+                          print(json.dumps(diagnostic, sort_keys=True))
                       return response.code, payload
               # Missing mint is rejected before admission/provider dispatch; check runtime
               # identity before transmitting the historical worker credential.
