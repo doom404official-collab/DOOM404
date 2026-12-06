@@ -12,10 +12,17 @@ function numericText(value){
  return match[1]+(point<=0?'0.'+'0'.repeat(-point)+digits:point>=digits.length?digits+'0'.repeat(point-digits.length):digits.slice(0,point)+'.'+digits.slice(point));
 }
 export function postgresJsonbTextBytes(value){
- // Normalize undefined/toJSON/array holes exactly as the sent JSON body.
- const normalized=JSON.parse(JSON.stringify(value));
- const render=v=>v===null?'null':typeof v==='number'?numericText(v):Array.isArray(v)?'['+v.map(render).join(', ')+']':typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>JSON.stringify(k)+': '+render(x)).join(', ')+'}':JSON.stringify(v);
- return Buffer.byteLength(render(normalized));
+ // Stringify once to preserve the sent body's undefined/toJSON/array-hole
+ // semantics. Count jsonb's added separator spaces and expanded exponents
+ // without parsing and allocating a second full observation string. String
+ // tokens consume their escapes and punctuation before either is inspected.
+ const sent=JSON.stringify(value);if(sent===undefined)return JSON.parse(sent);
+ let size=Buffer.byteLength(sent);
+ for(const match of sent.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([,:])/g)){
+  if(match[1])size+=numericText(Number(match[1])).length-match[1].length;
+  else if(match[2])size++;
+ }
+ return size;
 }
 const bytes=postgresJsonbTextBytes;
 const identity=e=>e.signature+':'+e.instructionIndex+':'+String(e.innerInstructionIndex??'outer');

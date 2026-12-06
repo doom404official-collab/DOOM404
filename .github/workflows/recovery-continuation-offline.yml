@@ -1,0 +1,78 @@
+name: Recovery continuation offline qualification
+on:
+  push:
+    branches: [engineering/recovery-offline-20261206]
+    paths: ['mvp/wallet-signal/**', '.github/workflows/recovery-continuation-offline.yml', '.github/workflows/scanner-historical-continuation-trigger.yml']
+permissions:
+  contents: read
+jobs:
+  changed-paths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: scanner_fixture
+          POSTGRES_PASSWORD: scanner_fixture_only
+        ports: ['55449:5432']
+        options: --health-cmd "pg_isready -U scanner_fixture -d postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/security/enforce-bigint-pure-js.mjs --apply
+      - name: Detect relevant source changes
+        id: scope
+        shell: bash
+        run: |
+          if git diff --quiet HEAD^ HEAD -- qualification/scheduler/*.sql qualification/scheduler/qualify-*.mjs; then
+            echo 'sql_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'sql_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet HEAD^ HEAD -- lib/scannerProviderGuard.mjs lib/scannerTrace.mjs lib/indexedRpcTrace.mjs lib/investigationRpcTransport.mjs lib/boundedTokenInvestigation.mjs tests/scanner-*.test.mjs tests/investigation-*.test.mjs; then
+            echo 'io_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'io_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Qualify changed GitHub policy and existing admitted worker integration
+        run: >-
+          node --test tests/github-*.test.mjs
+          tests/scheduler-worker-route-integration.test.mjs
+          tests/historical-scheduler-source-gate.test.mjs
+          tests/scheduler-worker-source-permit.test.mjs
+      - name: Qualify guard, transport and archive changes only when relevant
+        if: steps.scope.outputs.io_changed == 'true'
+        run: >-
+          node --test tests/investigation-archive-overlap.test.mjs
+          tests/investigation-rpc-transport.test.mjs
+          tests/scanner-capacity-*.test.mjs tests/scanner-security.test.mjs
+          tests/scanner-trace.test.mjs
+      - name: Qualify new bounded policy and atomic disabled installation only
+        if: steps.scope.outputs.sql_changed == 'true'
+        run: |
+          node qualification/scheduler/qualify-github-qualification.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55449/postgres
+          node qualification/scheduler/qualify-github-disabled-install.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55449/postgres
+          node qualification/scheduler/qualify-github-disabled-install-nonsuperuser.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55449/postgres
+      - name: Prepare local evidence validation dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/accuracy-env"
+          "$RUNNER_TEMP/accuracy-env/bin/python" -m pip install --disable-pip-version-check jsonschema==4.26.0
+      - name: Qualify independent accuracy sealing and denominators
+        run: '"$RUNNER_TEMP/accuracy-env/bin/python" -m unittest discover -s scripts/qualification/accuracy -p "test_accuracy*.py" -v'
+      - name: Compile the exact changed source without provider credentials
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          ./node_modules/.bin/next build
+          node scripts/security/enforce-bigint-pure-js.mjs --verify-build

@@ -73,6 +73,8 @@ function creatorClosingWindow({mint,creator,events,origin,currentWallet,transact
  * reads = at most 17 logical requests, within the existing 18-request limit. */
 export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMintOriginReceipts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,onMintOriginReceipts=null,signal=null}={}){
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
+ let creatorRead=null,materialRead=null;
+ try{
  const fullReceipts=createFullReceiptRegistry();
 
  const partialCache=new WeakSet(),partialReplaced=new Set();
@@ -111,6 +113,14 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  }
  const r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:archivedVerified.length?archivedVerified:[retainedOrigin]}):await traceSpan('creator_origin',()=>creatorOriginPage(mint,()=>recoverCreatorOriginCandidates({mint,read,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint})));if(!Array.isArray(r?.data)||r.data.length>12)throw Error('INVALID_ORIGIN_PAGE');observation.originDiscoveryCheckpoint=r.originDiscoveryCheckpoint||null;observation.originRetrieval=r.originRetrieval||{terminalReason:'retained_protocol_origin_receipt'};if(r.originRetrieval?.terminalReason==='origin_retrieval_unavailable'&&!r.originRetrieval.attempts.some(a=>a.status==='returned')){originFailure=r.originRetrieval.attempts.some(a=>a.status==='indexed_method_unsupported')?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}const txs=[...r.data];for(const tx of archivedOriginReceipts)if(txs.length<12&&!txs.some(t=>t.transaction?.signatures?.[0]===tx.transaction?.signatures?.[0]))txs.push(tx);for(const tx of txs)registerReceipt(tx);originTransactions=txs;originCandidateCount=txs.length;for(const tx of txs){if(fullReceipts.has(tx?.transaction?.signatures?.[0]))continue;originDiagnostics.push(diagnoseBoundedCreatorOrigin(tx,mint));const proof=verifyBoundedCreatorOrigin(tx,mint);if(proof){if(origin&&origin.proof.creator!==proof.creator)throw Error('CONFLICTING_CREATOR_EVIDENCE');origin={proof,tx};}}}
  catch(e){origin=null;originFailure=e.message==='CONFLICTING_CREATOR_EVIDENCE'?'conflicting_evidence':e.message==='INVALID_ORIGIN_PAGE'?'invalid_provider_response':e.code===-32601?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}
+ // A transaction-local creator role is now verified. These existing read-only
+ // archive queries do not depend on issuance restoration; start them during
+ // that wait, but keep validation/merge order below unchanged. Abort before
+ // dispatch prevents queued reads; already-started callbacks share the admitted
+ // route's abort signal and timeout. Every exit drains their captured outcomes.
+ const creator=origin?.proof.creator;
+ creatorRead=creator&&typeof loadCreatorEvents==='function'?preload(()=>{signal?.throwIfAborted();return loadCreatorEvents(mint,creator);}):null;
+ materialRead=creator&&typeof loadMaterialTargets==='function'?preload(()=>{signal?.throwIfAborted();return loadMaterialTargets(mint,creator);}):null;
  const issuanceGroups=[],issuanceDiagnostics=[];
  for(const tx of originTransactions){const signature=tx?.transaction?.signatures?.[0];
   if(!Number.isSafeInteger(tx?.blockTime)||tx.blockTime>Math.floor(now()/1000))continue;
@@ -126,9 +136,6 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  const issuance=retainTokenIssuanceFacts({mint,previous:previousIssuance,recovered:issuanceGroups});
  observation.tokenIssuanceEvidence=issuance.evidence;observation.tokenIssuanceDiagnostics=[...issuanceDiagnostics,...issuance.diagnostics].slice(0,256);
  const archivedCreatorEventKeys=new Set();let validatedCreatorArchiveEvents=[];
- const creator=origin?.proof.creator;
- const creatorRead=creator&&typeof loadCreatorEvents==='function'?preload(()=>loadCreatorEvents(mint,creator)):null;
- const materialRead=creator&&typeof loadMaterialTargets==='function'?preload(()=>loadMaterialTargets(mint,creator)):null;
  let events=creator&&previousObservation?.mint===mint&&previousObservation?.creator?.creator===creator?retainCreatorObservationEvents(previousObservation.creator.events||[]).filter(e=>!partialReplaced.has(e.signature)):[];partialReplaced.clear();const transactions=new Map(),signatures=new Map(),creatorSignatures=new Set();const retainTransaction=transactions.set.bind(transactions);transactions.set=(signature,tx)=>{if(registerReceipt(tx))retainTransaction(signature,partialCache.has(tx)?fullReceipts.fullFor(signature)||tx:tx);else transactions.delete(signature);return transactions;};
  if(creator&&typeof loadCreatorEvents==='function'){
   try{const archived=await consume(creatorRead);if(!Array.isArray(archived)||archived.length>512||archived.some(e=>e?.mint!==mint||e?.creator!==creator))throw Error('CREATOR_ARCHIVE_INTEGRITY_FAILURE');validatedCreatorArchiveEvents=archived;events.push(...archived);for(const event of archived)archivedCreatorEventKeys.add(creatorArchiveSemanticKey(event));const quarantined=archived.filter(e=>e.archiveQuarantined===true).length;observation.creatorArchiveRestoration={status:quarantined?'runtime_archive_partially_restored':'runtime_archive_restored',restoredEventCount:archived.length-quarantined,quarantinedEventCount:quarantined,historyComplete:false};}
@@ -398,4 +405,9 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
   if(kept.length)bounded.creatorHistoryCheckpoint.obsoleteProofSupersessions=kept;else delete bounded.creatorHistoryCheckpoint.obsoleteProofSupersessions;
  }
  return bounded;
+ }finally{
+  // preload captures rejection immediately. Draining does not merge failed or
+  // canceled evidence and does not leave the new early reads behind a return.
+  await Promise.all([creatorRead,materialRead].filter(Boolean));
+ }
 }

@@ -7,3 +7,8 @@ test('aborted request before operation retains conservative permit state',async(
 test('cancellation during operation prevents confident release',async()=>{const f=fixture(),c=new AbortController();f.operation=async()=>{c.abort();return new Response('{}',{status:200});};assert.equal((await runSourceGatedWorker({...f,source:'github',signal:c.signal})).status,'COMPLETION_UNCERTAIN');});
 test('uncertain entry never retries or enters existing admitted path',async()=>{const f=fixture();f.store.enter=async()=>{throw Error('fixture');};assert.equal((await runSourceGatedWorker({...f,source:'github'})).status,'ENTRY_UNCERTAIN');assert.equal(f.operations,0);});
 test('uncertain finalization never dispatches a replacement',async()=>{const f=fixture();f.store.finish=async()=>{throw Error('fixture');};assert.equal((await runSourceGatedWorker({...f,source:'github'})).status,'FINALIZATION_UNCERTAIN');assert.equal(f.operations,1);});
+
+test('operation receives only the frozen private identity of its held permit',async()=>{
+ const f=fixture();f.operation=async permit=>{assert.ok(Object.isFrozen(permit));assert.deepEqual(Object.keys(permit).sort(),['id','owner']);assert.equal(permit.id,f.entered[0].id);assert.equal(permit.owner,f.entered[0].owner);return Response.json({status:'idle'});};
+ const result=await runSourceGatedWorker({...f,source:'github'});assert.equal(result.status,'COMPLETE');assert.equal(result.id,undefined);assert.equal(result.owner,undefined);
+});

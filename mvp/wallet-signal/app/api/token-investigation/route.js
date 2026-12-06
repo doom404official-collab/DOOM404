@@ -1,6 +1,8 @@
 import {withHistoricalSchedulerSource} from '../../../lib/historicalSchedulerSourceGate.mjs';
+import {githubHistoricalQualification,assertGithubQualificationOperation} from '../../../lib/githubHistoricalQualification.mjs';
+import {scannerContext} from '../../../lib/scannerRequestContext.mjs';
 import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
-import {recordContinuation} from '../../../lib/progressiveContinuation.mjs';
+import {recordContinuation,continuationDecision} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
@@ -8,13 +10,14 @@ import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
 import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
+import {readInvestigationRpc} from '../../../lib/investigationRpcTransport.mjs';
 import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringReferenceDownload} from '../../../lib/engineeringReferenceDownload.mjs';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export async function GET(request){
  return withScannerAdmission(request,async request=>executeInvestigation(request),'token-investigation');
 }
-async function executeInvestigation(request,workerMint=null){
+async function executeInvestigation(request,workerMint=null,githubQualification=null){
   const u=new URL(request.url),mint=workerMint??u.searchParams.get('mint');
   // A file transport for offline independent review, within this route's existing
   // authenticated engineering lease/debit policy. No observation/archive writes.
@@ -42,6 +45,9 @@ async function executeInvestigation(request,workerMint=null){
   const store=createTokenInvestigationStore();
   if(!workerMint&&u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
+  // A selected qualification row may have changed before this second read.
+  // Stop before expiry/claim/provider work; never turn exhaustion into a refresh.
+  if(githubQualification&&!continuationDecision(previous).eligible)throw Error('QUALIFICATION_ELIGIBILITY_CHANGED');
   await store.expirePriorRevision(mint,previous);
   await store.expireForContinuation(mint,previous);
   const claim=await store.claim(mint);
@@ -49,7 +55,8 @@ async function executeInvestigation(request,workerMint=null){
   if(claim.status!=='claimed')return Response.json({mint,status:claim.status},{status:202});
   const endpoint=process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL;
   const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),34000);let requests=0;
+  const investigationDeadline=githubQualification?Math.min(34000,Math.max(0,Date.parse(githubQualification.policy.expiresUTC)-Date.now())):34000;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),investigationDeadline);let requests=0;
   try{
    let originReceipts=[],originReceiptSources={};
    const archiveResume=store.genericOriginArchiveEnabled?store.restoreMintOriginEvidence(mint,{schemaVersion:1,mint,facts:[],cpiIssuanceFacts:[],diagnostics:[]},{signal:controller.signal,cursor:previous?.observation?.genericOriginArchiveCheckpoint?.cursor}).catch(()=>null):Promise.resolve(null);
@@ -58,8 +65,8 @@ async function executeInvestigation(request,workerMint=null){
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.
     if(++requests>18)throw Error('BOUNDED_REQUEST_LIMIT');
-    const r=await fetch(provider==='secondary'&&secondary?secondary:endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:requests,method,params}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(3500)])});
-    if(!r.ok)throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');const reader=r.body.getReader(),chunks=[];let size=0;try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(x.value);}}finally{reader.releaseLock();}const payload=JSON.parse(Buffer.concat(chunks).toString());if(payload.error){const e=Error('RPC_METHOD_ERROR');e.code=payload.error.code;throw e;}return payload.result;
+    if(githubQualification)assertGithubQualificationOperation(githubQualification,method,params,provider==='secondary'&&secondary?'helius':new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc');
+    return readInvestigationRpc({endpoint:provider==='secondary'&&secondary?secondary:endpoint,method,params,id:requests,signal:controller.signal,provider});
    }});
    const resumed=await archiveResume;if(resumed?.checkpoint&&postgresJsonbTextBytes({...observation,genericOriginArchiveCheckpoint:resumed.checkpoint})<=262144)observation.genericOriginArchiveCheckpoint=resumed.checkpoint;
    if(process.env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED==='1'){
@@ -76,12 +83,18 @@ export async function POST(request){
  const env=process.env;
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
- return withHistoricalSchedulerSource(env,request,()=>withScannerAdmission(request,async admitted=>{
+ let githubQualification;try{githubQualification=githubHistoricalQualification(env,request);}catch{return Response.json({status:'github_qualification_not_authorized'},{status:503});}
+ return withHistoricalSchedulerSource(env,request,({bindAdmission}={})=>withScannerAdmission(request,async admitted=>{
+  const admissionLeaseId=scannerContext.getStore()?.lease;
+  // Persist policy/run/permit -> paid-admission identity before selecting work.
+  // A missing, false or uncertain binding cannot enter candidate/provider work.
+  if(githubQualification&&(typeof bindAdmission!=='function'||await bindAdmission(admissionLeaseId)!==true))throw Error('GITHUB_ADMISSION_BINDING_UNAVAILABLE');
   const store=createTokenInvestigationStore();
-  const candidate=await store.nextProgressiveCandidate({signal:admitted.signal});
-  if(!candidate)return Response.json({status:'idle'});
+  const qualificationLabels=githubQualification?{qualificationId:githubQualification.policy.authorizationId,policySha256:githubQualification.policySha256,runId:githubQualification.runId,admissionLeaseId}:{};
+  const candidate=await store.nextProgressiveCandidate({signal:admitted.signal,mints:githubQualification?.policy.mints??null});
+  if(!candidate)return Response.json({status:'idle',...qualificationLabels});
   const mint=candidate.mint;
-  const response=await executeInvestigation(admitted,mint);
-  return Response.json({status:'batch_returned',batchHttpStatus:response.status},{status:response.status,headers:{'Cache-Control':'no-store'}});
- },'token-investigation'));
+  const response=await executeInvestigation(admitted,mint,githubQualification);
+  return Response.json({status:'batch_returned',batchHttpStatus:response.status,...qualificationLabels,...(githubQualification?{mint}: {})},{status:response.status,headers:{'Cache-Control':'no-store'}});
+ },'token-investigation'),{githubQualification});
 }

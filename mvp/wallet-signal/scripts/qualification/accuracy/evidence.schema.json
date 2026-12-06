@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doom404:independent-accuracy-evidence-v1",
+  "title": "DOOM404 independently sealed accuracy evidence",
+  "description": "Templates with null fields are preparation placeholders and are never qualification records. Validate schemas plus the stricter offline semantic preflight. Sampling strata are separate from primary mechanism and token program.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/truthLabel"
+    },
+    {
+      "$ref": "#/$defs/capture"
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "signature",
+        "instructionIndex",
+        "innerInstructionIndex",
+        "kind",
+        "from",
+        "to",
+        "amountRaw",
+        "tokenProgram",
+        "mint",
+        "slot",
+        "receiptSHA256"
+      ],
+      "properties": {
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructionIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "innerInstructionIndex": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amountRaw": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "tokenProgram": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "mint": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receiptSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "role": {
+      "type": "object",
+      "required": [
+        "role",
+        "address",
+        "programId",
+        "claimScope",
+        "signature",
+        "instructionIndex",
+        "innerInstructionIndex"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "programId": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "claimScope": {
+          "enum": [
+            "origin_protocol_role",
+            "receipt_local_initializer",
+            "receipt_local_mint_authority",
+            "economic_creator",
+            "beneficial_control"
+          ]
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructionIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "innerInstructionIndex": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "origin": {
+      "type": "object",
+      "required": [
+        "status",
+        "primaryMechanism",
+        "tokenProgramStatus",
+        "tokenProgram",
+        "roles"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "UNASSESSED",
+            "UNKNOWN",
+            "DISPUTED"
+          ]
+        },
+        "primaryMechanism": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "creationProgram": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokenProgramStatus": {
+          "enum": [
+            "VERIFIED",
+            "UNASSESSED",
+            "UNKNOWN",
+            "DISPUTED"
+          ]
+        },
+        "tokenProgram": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creatorRoleTruthComplete": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/role"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "eventScope": {
+      "type": "object",
+      "required": [
+        "scopeSHA256",
+        "completeness",
+        "definitionArtifact",
+        "fromSlot",
+        "throughSlot",
+        "accountSetSHA256",
+        "supportedEventKinds",
+        "historyLifetimeComplete"
+      ],
+      "properties": {
+        "scopeSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "completeness": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNKNOWN",
+            "DISPUTED"
+          ]
+        },
+        "definitionArtifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "fromSlot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "throughSlot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accountSetSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "supportedEventKinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "historyLifetimeComplete": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "truthLabel": {
+      "type": "object",
+      "required": [
+        "recordType",
+        "caseId",
+        "adjudicatedCategory",
+        "independentlyAdjudicated",
+        "truthFirstDisclosedAt",
+        "evidenceArtifacts",
+        "origin",
+        "eventScope",
+        "events",
+        "mint",
+        "semanticAdjudicationArtifact"
+      ],
+      "properties": {
+        "recordType": {
+          "const": "TRUTH_LABEL"
+        },
+        "caseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adjudicatedCategory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "independentlyAdjudicated": {
+          "const": true
+        },
+        "truthFirstDisclosedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidenceArtifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "minItems": 1
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "eventScope": {
+          "$ref": "#/$defs/eventScope"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mint": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "semanticAdjudicationArtifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "finiteScopeWitnessArtifact": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "eventScope": {
+                "properties": {
+                  "completeness": {
+                    "const": "COMPLETE"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "finiteScopeWitnessArtifact"
+            ]
+          }
+        }
+      ]
+    },
+    "capture": {
+      "type": "object",
+      "required": [
+        "recordType",
+        "caseId",
+        "status"
+      ],
+      "properties": {
+        "recordType": {
+          "const": "AUTONOMOUS_CAPTURE"
+        },
+        "caseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "FAILED",
+            "AMBIGUOUS",
+            "UNATTEMPTED"
+          ]
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "outputSealedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "runtimeCandidate": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "runtimeDeployment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportArtifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "sealedPredictionsArtifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "predictionsSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "executionControlsAuditArtifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "autonomous": {
+          "type": "boolean"
+        },
+        "manualAnalyticalIntervention": {
+          "type": "boolean"
+        },
+        "tokenSpecificHardcoding": {
+          "type": "boolean"
+        },
+        "firstFullReportElapsedMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "firstEvidenceElapsedMs": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "pipelineElapsedMs": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "predictions": {
+          "type": "object",
+          "required": [
+            "origin",
+            "eventScope",
+            "events"
+          ],
+          "properties": {
+            "origin": {
+              "$ref": "#/$defs/origin"
+            },
+            "eventScope": {
+              "type": "object",
+              "required": [
+                "scopeSHA256"
+              ],
+              "properties": {
+                "scopeSHA256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/event"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "mint": {
+          "type": "string",
+          "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+        },
+        "protocolFreezeSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "casesFreezeSHA256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "independentSealWitnessArtifact": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "COMPLETED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "capturedAt",
+              "outputSealedAt",
+              "runtimeCandidate",
+              "runtimeDeployment",
+              "reportArtifact",
+              "sealedPredictionsArtifact",
+              "predictionsSHA256",
+              "executionControlsAuditArtifact",
+              "autonomous",
+              "manualAnalyticalIntervention",
+              "tokenSpecificHardcoding",
+              "firstFullReportElapsedMs",
+              "predictions",
+              "mint",
+              "protocolFreezeSHA256",
+              "casesFreezeSHA256",
+              "independentSealWitnessArtifact"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

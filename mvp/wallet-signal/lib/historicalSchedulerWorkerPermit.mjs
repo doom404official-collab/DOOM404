@@ -11,7 +11,7 @@ export async function runSourceGatedWorker({store,source,attempt=null,attemptOwn
  try{admitted=await bounded(()=>store.enter({source,id,owner,attempt,attemptOwner}));}catch{return {status:'ENTRY_UNCERTAIN',dispatched:false,halt:true};}
  if(admitted!==true)return {status:'NOT_ADMITTED',dispatched:false};
  let response,dispatched=false,certain=false;
- try{if(!signal?.aborted){dispatched=true;response=await operation();certain=!signal?.aborted&&[200,202].includes(response?.status);}}catch{certain=false;}
+ try{if(!signal?.aborted){dispatched=true;response=await operation(Object.freeze({id,owner}));certain=!signal?.aborted&&[200,202].includes(response?.status);}}catch{certain=false;}
  let completed;try{completed=await bounded(()=>store.finish({id,owner,certain}));}catch{return {status:'FINALIZATION_UNCERTAIN',dispatched,halt:true};}
  if(!certain||completed!==true)return {status:'COMPLETION_UNCERTAIN',dispatched,halt:true};
  return {status:'COMPLETE',dispatched,response};
