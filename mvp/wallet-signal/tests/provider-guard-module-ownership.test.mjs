@@ -83,3 +83,35 @@ for(const order of ['usage_before_guard','usage_after_guard'])test('framework wr
  ${order==='usage_before_guard'?`const usage=await import(${JSON.stringify(new URL('../lib/providerUsage.mjs',import.meta.url).href)});a.installScannerProviderGuard();`:`a.installScannerProviderGuard();const usage=await import(${JSON.stringify(new URL('../lib/providerUsage.mjs',import.meta.url).href)});`}
  const telemetry=globalThis.fetch;globalThis.fetch=(...args)=>telemetry(...args);const {createReliableConnection}=await import(${JSON.stringify(connectionUrl)});await scannerContext.run(c,async()=>{const response=await usage.withProviderUsage(async()=>{const result=await createReliableConnection({primary:endpoint,fallbacks:'',retries:0})._rpcRequest('getBalance',[]);assert.equal(result.result,42);return Response.json({ok:true});},new Request('https://scanner.example/api/token-current'));assert.equal(response.headers.get('X-Glitch-Rpc-Requests'),'1');assert.equal(response.headers.get('X-Glitch-Rpc-Calls'),'1');});assert.equal(debits,1);assert.equal(transports,1);
 `));
+
+test('actual Next fetch patch retains metered dispatch and V2 uses only the immutable scoped factory',()=>isolated(`
+ let debits=0,transports=0,plans=0;
+ globalThis.fetch=async(_url,init)=>{transports++;const q=JSON.parse(init.body);return Response.json({jsonrpc:'2.0',id:q.id,result:q.method==='getProgramAccountsV2'?{context:{slot:123},value:{accounts:[],paginationKey:null}}:null});};
+ c.store.debit=async()=>{debits++;return {status:'ADMITTED'};};a.installScannerProviderGuard();
+ const {createRequire}=await import('node:module');
+ const {AsyncLocalStorage}=await import('node:async_hooks');
+ const require=createRequire(${JSON.stringify(new URL('../package.json',import.meta.url).href)});
+ require('next/dist/server/lib/patch-fetch.js').patchFetch({workAsyncStorage:new AsyncLocalStorage(),workUnitAsyncStorage:new AsyncLocalStorage()});
+ const env={...c.providerPolicyEnv,GLITCH_SCANNER_CAPACITY_MODE:'provider',VERCEL:'1',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',VERCEL_GIT_COMMIT_REF:'integration/glitch-app-main-20261118',GLITCH_SCANNER_CAPACITY_CHANNEL:'engineering',GLITCH_REFERENCE_V2_ENABLED:'1'};
+ c.providerPolicyEnv=env;c.store.referenceV2Plan=async()=>{plans++;return {status:'V2_DISABLED'};};c.store.referenceV2Reserve=()=>{throw Error('NO_RESERVATION');};c.store.referenceV2Complete=()=>{throw Error('NO_COMPLETION');};
+ const {createV2ReferenceTransport}=await import(${JSON.stringify(new URL('../qualification/reference-v2/server-transport.mjs',import.meta.url).href)});
+ await scannerContext.run(c,async()=>{
+  assert.equal(b.hasActiveProviderCapacityGuard(globalThis.fetch),false);
+  await assert.rejects(createV2ReferenceTransport({env,guardedFetch:globalThis.fetch})(),/ENGINEERING_REFERENCE_V2_UNADMITTED/);
+  assert.equal(plans,0);
+  const scoped=a.createScannerScopedFetch({signal:c.controller.signal});assert.equal(b.hasActiveProviderCapacityGuard(scoped),true);
+  await assert.rejects(createV2ReferenceTransport({env,guardedFetch:scoped})(),/V2_DISABLED/);
+  assert.equal(plans,1);assert.equal(debits,0);assert.equal(transports,0);
+  const {createHash}=await import('node:crypto');const digest=x=>createHash('sha256').update(x).digest('hex');
+  const request={jsonrpc:'2.0',id:1,method:'getProgramAccountsV2',params:['TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',{encoding:'base64',commitment:'finalized',withContext:true,dataSlice:{offset:0,length:0},filters:[{dataSize:202},{memcmp:{offset:45,bytes:'2'}},{memcmp:{offset:0,bytes:'VtB5Wyk'}},{memcmp:{offset:165,bytes:'2'}}],limit:32}]};
+  const frameHash='dc04e6d74b6e4c78a1cfea269cb65b62a1b128239c63e3bccceb4790fa02506f';let reservations=0,completions=0;
+  c.store.referenceV2Plan=async()=>({status:'PLANNED',frameHash,page:1,request,priorPages:[]});
+  c.store.referenceV2Reserve=async(lease,actual)=>{assert.equal(lease,c.lease);assert.deepEqual(actual,request);reservations++;return {status:'RESERVED',request,page:1,billingCU:20,attemptId:'offline-attempt',debitId:1};};
+  c.store.referenceV2Complete=async(attempt,record)=>{assert.equal(attempt,'offline-attempt');assert.equal(record.outcome,'accepted');assert.equal(record.responseComplete,true);completions++;return {status:'ACCEPTED',rawSha256:digest(Buffer.from(record.rawBase64,'base64')),debitId:1};};
+  const accepted=await createV2ReferenceTransport({env,guardedFetch:scoped})();
+  assert.equal(accepted.status,'ACCEPTED');assert.equal(accepted.durableCompletion,'CONFIRMED');assert.equal(accepted.sha256,digest(Buffer.from(accepted.rawBase64,'base64')));assert.deepEqual(accepted.observationSlots,[123]);
+  assert.equal(reservations,1);assert.equal(completions,1);assert.equal(debits,0);assert.equal(transports,1);
+  await globalThis.fetch(endpoint,{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getAccountInfo',params:['So11111111111111111111111111111111111111112']})});
+ });
+ assert.equal(debits,1);assert.equal(transports,2);
+`));
