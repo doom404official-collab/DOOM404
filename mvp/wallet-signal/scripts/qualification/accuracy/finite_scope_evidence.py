@@ -70,7 +70,34 @@ def verify(label, case, load, *, inventory_out=None):
         if type(lower) is not int or type(upper) is not int or not 0 <= lower <= upper:
             raise ValueError('FINITE_SLOT_RANGE_INVALID')
         boundary_item, boundary, boundary_time, boundary_inventory = _capture(witness.get('finalizedBoundaryCapture', {}), load)
-        if (boundary_item.get('method') != 'getEpochInfo'
+        context_boundary_inventory = None
+        if boundary_item.get('method') == 'getAccountInfo':
+            # Opt-in prospective epoch only: this is a finalized bank ceiling,
+            # never an atomic account snapshot or a historical balance proof.
+            policy = witness.get('contextSlotBoundaryPolicy', {})
+            epoch = case.get('evaluationEpochId')
+            if (not isinstance(epoch, str) or not epoch
+                    or policy.get('kind') != 'MINT_CONTEXT_SLOT_PROSPECTIVE_V1'
+                    or policy.get('evaluationEpochId') != epoch
+                    or policy.get('caseId') != case['caseId'] or policy.get('mint') != case['mint']
+                    or policy.get('scopeSHA256') != scope['scopeSHA256']):
+                raise ValueError('PROSPECTIVE_CONTEXT_BOUNDARY_POLICY_UNBOUND')
+            if (boundary_item.get('params') != [case['mint'], {'encoding': 'jsonParsed', 'commitment': 'finalized'}]
+                    or not isinstance(boundary, dict) or not isinstance(boundary.get('context'), dict)
+                    or type(boundary['context'].get('slot')) is not int or boundary['context']['slot'] != upper
+                    or 'value' not in boundary or boundary['value'] is not None and not isinstance(boundary['value'], dict)):
+                raise ValueError('FINALIZED_MINT_CONTEXT_BOUNDARY_INVALID')
+            selection_item, selection, selection_time, selection_inventory = _capture(witness.get('accountSelectionCapture', {}), load)
+            if (selection_item.get('method') != 'getTokenLargestAccounts'
+                    or selection_item.get('params') != [case['mint'], {'commitment': 'finalized'}]
+                    or not isinstance(selection, dict) or not isinstance(selection.get('context'), dict)
+                    or type(selection['context'].get('slot')) is not int or selection['context']['slot'] < 0
+                    or not isinstance(selection.get('value'), list)):
+                raise ValueError('CONTEXT_BOUNDARY_ACCOUNT_SELECTION_INVALID')
+            if selection_time[1] > boundary_time[0] or selection['context']['slot'] > upper:
+                raise ValueError('CONTEXT_BOUNDARY_PRECEDES_ACCOUNT_SELECTION')
+            context_boundary_inventory = {'policy': policy, 'accountSelection': selection_inventory}
+        elif (boundary_item.get('method') != 'getEpochInfo'
                 or boundary_item.get('params', [{}])[0].get('commitment') != 'finalized'
                 or not isinstance(boundary, dict) or type(boundary.get('absoluteSlot')) is not int or boundary['absoluteSlot'] < upper):
             raise ValueError('FINALIZED_UPPER_BOUND_NOT_ESTABLISHED')
@@ -190,6 +217,8 @@ def verify(label, case, load, *, inventory_out=None):
                      'histories': sorted(history_inventory, key=lambda value: value['account']),
                      'receipts': sorted(receipt_inventory, key=lambda value: value['signature']),
                      'requiredSuccessfulSignatures': sorted(needed.items())}
+        if context_boundary_inventory is not None:
+            inventory['prospectiveMintContextBoundary'] = context_boundary_inventory
         inventory_digest = _canonical(inventory)
         if inventory_out is not None:
             inventory_out.update(inventory=inventory, sha256=inventory_digest)
