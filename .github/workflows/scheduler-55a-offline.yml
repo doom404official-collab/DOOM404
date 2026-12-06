@@ -1,0 +1,35 @@
+name: Scheduler 55a isolated qualification
+on:
+  push:
+    branches: [engineering/scheduler-55a-offline-20261206]
+    paths: ['mvp/wallet-signal/qualification/scheduler/**', 'mvp/wallet-signal/tests/scheduler-*.test.mjs', '.github/workflows/scheduler-55a-offline.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: scanner_fixture
+          POSTGRES_PASSWORD: scanner_fixture_only
+        ports: ['55439:5432']
+        options: --health-cmd "pg_isready -U scanner_fixture -d postgres" --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: mvp/wallet-signal
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/security/enforce-bigint-pure-js.mjs --apply
+      - run: node --test tests/scheduler-relay.test.mjs tests/scheduler-vault.test.mjs tests/hosted-scheduler-qualification-handler.test.mjs tests/historical-scheduler-source-gate.test.mjs tests/scheduler-worker-source-permit.test.mjs
+      - run: node qualification/scheduler/qualify-postgres.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55439/postgres
+      - run: node qualification/scheduler/qualify-source-gate-v2.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55439/postgres

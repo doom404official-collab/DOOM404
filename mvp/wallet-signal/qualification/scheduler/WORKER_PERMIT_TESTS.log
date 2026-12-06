@@ -1,0 +1,19 @@
+✔ source permit wraps the existing admitted operation exactly once (4.20831ms)
+✔ entry refusal performs zero provider-path operations (0.392609ms)
+✔ non-success 401 cannot release the durable permit (0.513936ms)
+✔ non-success 403 cannot release the durable permit (0.529289ms)
+✔ non-success 429 cannot release the durable permit (0.469387ms)
+✔ non-success 500 cannot release the durable permit (0.460162ms)
+✔ non-success 503 cannot release the durable permit (0.34294ms)
+✔ aborted request before operation retains conservative permit state (0.575047ms)
+✔ cancellation during operation prevents confident release (0.699702ms)
+✔ uncertain entry never retries or enters existing admitted path (0.500394ms)
+✔ uncertain finalization never dispatches a replacement (1.20937ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.642712

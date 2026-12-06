@@ -1,6 +1,6 @@
 // Isolated candidate only: not imported by production or any deployed route.
-export const TARGET='https://doom404-wallet-signal-2rvq4a5qv-doom-404.vercel.app/api/token-investigation';
-export const IDENTITY=Object.freeze({'x-glitch-commit':'7d416b9398255d23b4a34d76b7e69233cc4f017c','x-glitch-deployment':'dpl_12KsTKn1fngZ2VtbrSgo19pCrVrB','x-glitch-project':'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e','x-glitch-branch':'integration/glitch-app-main-20261118'});
+export const TARGET='https://doom404-wallet-signal-nhobtvzw8-doom-404.vercel.app/api/token-investigation';
+export const IDENTITY=Object.freeze({'x-glitch-commit':'55a126112afdc46453839f96e52381505f2d1840','x-glitch-deployment':'dpl_4nmAAqr4e73kcZLGXFACVhbFPKpL','x-glitch-project':'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e','x-glitch-branch':'integration/glitch-app-main-20261118'});
 const LIMIT=262144;
 const fault=code=>Object.assign(new Error(code),{code});
 async function bounded(operation,ms){let timer;try{return await Promise.race([operation(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(fault('LEDGER_TIMEOUT')),ms);})]);}finally{clearTimeout(timer);}}

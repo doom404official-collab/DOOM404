@@ -1,0 +1,23 @@
+{
+  "alignedTicketSQL": {
+    "status": "PASS",
+    "checks": 74,
+    "concurrentClaimants": 12,
+    "postgres": "17.12",
+    "hosted": false,
+    "schedulerExtensionsInstalled": false,
+    "isolatedPgcryptoInstalled": true,
+    "realProviderCalls": 0,
+    "simulatedTargetRequests": 2
+  },
+  "durableSourceGateSQL": {
+    "status": "PASS",
+    "checks": 29,
+    "postgres": "17.12",
+    "concurrentEntrants": 12,
+    "concurrentSwitches": 12,
+    "providerRequests": 0,
+    "hosted": false,
+    "automaticRecoveryQualified": false
+  }
+}
