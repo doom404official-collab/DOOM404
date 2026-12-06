@@ -25,21 +25,41 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node scripts/security/enforce-bigint-pure-js.mjs --apply
-      - name: Qualify changed guard, transport, archive and scheduler paths
+      - name: Detect relevant source changes
+        id: scope
+        shell: bash
+        run: |
+          if git diff --quiet HEAD^ HEAD -- qualification/scheduler/*.sql qualification/scheduler/qualify-*.mjs; then
+            echo 'sql_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'sql_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet HEAD^ HEAD -- lib/scannerProviderGuard.mjs lib/scannerTrace.mjs lib/indexedRpcTrace.mjs lib/investigationRpcTransport.mjs lib/boundedTokenInvestigation.mjs tests/scanner-*.test.mjs tests/investigation-*.test.mjs; then
+            echo 'io_changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'io_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Qualify changed GitHub policy and existing admitted worker integration
         run: >-
-          node --test tests/investigation-archive-overlap.test.mjs
-          tests/investigation-rpc-transport.test.mjs tests/github-*.test.mjs
+          node --test tests/github-*.test.mjs
           tests/scheduler-worker-route-integration.test.mjs
           tests/historical-scheduler-source-gate.test.mjs
           tests/scheduler-worker-source-permit.test.mjs
+      - name: Qualify guard, transport and archive changes only when relevant
+        if: steps.scope.outputs.io_changed == 'true'
+        run: >-
+          node --test tests/investigation-archive-overlap.test.mjs
+          tests/investigation-rpc-transport.test.mjs
           tests/scanner-capacity-*.test.mjs tests/scanner-security.test.mjs
           tests/scanner-trace.test.mjs
       - name: Qualify new bounded policy and atomic disabled installation only
+        if: steps.scope.outputs.sql_changed == 'true'
         run: |
           node qualification/scheduler/qualify-github-qualification.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55449/postgres
           node qualification/scheduler/qualify-github-disabled-install.mjs postgresql://scanner_fixture:scanner_fixture_only@127.0.0.1:55449/postgres

@@ -22,7 +22,7 @@ INDEXED_DIAGNOSTIC_PROFILE = {
     'lib/indexedRpcTrace.mjs': 'bd22eccbe1067f1b45ddee26c8aaf6f50e0175116244fe72a8ef76660685b63a',
     'lib/scannerTrace.mjs': 'e161fc154774238d2cb2e820004a01f66856af224ead97700b725ec5741772c2',
     'lib/boundedTokenInvestigation.mjs': 'd1d7c1dc4ac8f20a6825485aebc17290f0659193f4579c4a11eafb54ea0a0495',
-    'lib/githubHistoricalQualification.mjs': '2042a03e1960f703624aba96af3ad5ac65154bab2012488c9aeb98d651116bb0'
+    'lib/githubHistoricalQualification.mjs': 'b1c66cd7ab9f30e2b704868a58a8fb0f53e4bbbf3e414f28fb1e08eed6c206ed'
 }
 
 

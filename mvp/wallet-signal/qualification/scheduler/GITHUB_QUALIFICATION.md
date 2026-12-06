@@ -33,6 +33,21 @@ source selection, worker entry and finalization. Existing per-token CAS claims,
 continuation cooldowns/pass/stall/cycle ceilings and provider admission remain
 authoritative. No failure refunds consumed authorization.
 
+The existing authenticated caller carries the exact reviewed policy bytes in a
+canonical base64 header. The runtime accepts at most 4,096 decoded bytes, rejects
+invalid UTF-8/BOM/noncanonical encoding, and verifies the separate raw-byte hash.
+Its actual deployment identity must match that policy; the immutable database
+policy/hash remains execution authority. An unapproved caller policy is denied
+before admission or provider work. No raw policy is required in Vercel runtime
+environment variables: that would make the policy's own deployment ID depend on
+an environment snapshot created before the ID was known. Existing flags and
+credentials remain unchanged. The raw policy belongs in the separately reviewed
+GitHub configuration secret `SCANNER_GITHUB_QUALIFICATION_POLICY`, so runner
+environment logs do not publish the private cohort. The client validates the
+returned mint internally but emits only allowlisted non-cohort receipt fields.
+This source provisions no configuration secret. [Vercel environment updates apply to new
+deployments](https://vercel.com/docs/environment-variables/managing-environment-variables).
+
 GitHub run headers are audit labels authenticated by the existing worker token;
 they are not GitHub OIDC attestation. The client additionally verifies repository,
 default-branch workflow reference, event and run attempt. Database bounds remain

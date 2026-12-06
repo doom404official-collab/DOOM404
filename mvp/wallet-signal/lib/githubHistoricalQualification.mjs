@@ -13,9 +13,17 @@ export function githubHistoricalQualification(env,request,{now=Date.now}={}){
  const flag=env.SCANNER_GITHUB_QUALIFICATION_ENABLED;
  if(flag===undefined||flag==='0')return null;
  if(flag!=='1'||env.SCANNER_HISTORICAL_SCHEDULER_CONTROL_ENABLED!=='1')return deny();
- const raw=env.SCANNER_GITHUB_QUALIFICATION_POLICY;
- if(typeof raw!=='string'||Buffer.byteLength(raw)>4096)return deny();
- let policy;try{policy=JSON.parse(raw);}catch{return deny();}
+ // A deployment cannot snapshot a policy containing its own not-yet-known ID.
+ // The authenticated caller supplies exact reviewed bytes after runtime creation;
+ // the immutable database policy/hash remains the execution authority.
+ const encoded=request.headers.get('x-glitch-github-policy-base64');
+ if(typeof encoded!=='string'||!encoded.length||encoded.length>5464)return deny();
+ let raw,policy;try{
+  const bytes=Buffer.from(encoded,'base64');
+  if(!bytes.length||bytes.length>4096||bytes.toString('base64')!==encoded)return deny();
+  raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+  policy=JSON.parse(raw);
+ }catch{return deny();}
  if(!policy||Array.isArray(policy)||Object.keys(policy).sort().join('|')!==KEYS.join('|'))return deny();
  const hash=sha(raw),runId=request.headers.get('x-glitch-github-run-id'),runAttempt=request.headers.get('x-glitch-github-run-attempt');
  if(policy.schemaVersion!==1||!UUID.test(policy.authorizationId||'')||!/^[a-f0-9]{40}$/.test(policy.candidateSha||'')||!/^dpl_[A-Za-z0-9]{1,80}$/.test(policy.deploymentId||''))return deny();

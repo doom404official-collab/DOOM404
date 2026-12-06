@@ -4,6 +4,7 @@ No retry, relay, provider credential, Supabase endpoint or Cron dependency.
 The proposed workflow supplies a separately reviewed exact policy/hash and the
 existing worker/preview credentials. Header labels are not GitHub OIDC proof.
 """
+import base64
 import hashlib
 import json
 import os
@@ -104,7 +105,8 @@ def run(env, opener=None, now=time.time):
     receipt['postAttempted'] = True
     status, body = request('POST', {'Content-Type': 'application/json', 'x-vercel-protection-bypass': preview,
                                   'x-glitch-historical-worker-token': worker, 'x-glitch-scheduler-source': 'github',
-                                  'x-glitch-github-policy-sha256': digest, 'x-glitch-github-run-id': env['GITHUB_RUN_ID'],
+                                  'x-glitch-github-policy-sha256': digest, 'x-glitch-github-policy-base64': base64.b64encode(raw.encode('utf-8')).decode('ascii'),
+                                  'x-glitch-github-run-id': env['GITHUB_RUN_ID'],
                                   'x-glitch-github-run-attempt': '1'}, b'{}')
     receipt['httpStatus'] = status
     if not isinstance(body.get('admissionLeaseId'), str) or not re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', body['admissionLeaseId']):
@@ -113,7 +115,7 @@ def run(env, opener=None, now=time.time):
     if status == 200 and body.get('status') == 'idle' and body.get('qualificationId') == p['authorizationId'] and body.get('policySha256') == digest and body.get('runId') == env['GITHUB_RUN_ID']:
         receipt['outcome'] = 'IDLE_NOT_RECOVERY'
     elif status in (200, 202) and body.get('status') == 'batch_returned' and body.get('batchHttpStatus') == status and body.get('qualificationId') == p['authorizationId'] and body.get('policySha256') == digest and body.get('runId') == env['GITHUB_RUN_ID'] and body.get('mint') in p['mints']:
-        receipt.update(outcome='BATCH_RETURNED_UNRECONCILED', mint=body['mint'])
+        receipt.update(outcome='BATCH_RETURNED_UNRECONCILED')
     else:
         raise QualificationStop('WORKER_REFUSED_OR_UNEXPECTED_NO_RETRY')
     return receipt
