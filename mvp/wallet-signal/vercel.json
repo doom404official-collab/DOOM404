@@ -8,7 +8,8 @@
       "qualification/autonomous-engine-20261128": false,
       "integration/glitch-app-main-20261118": false,
       "engineering/scheduler-55a-offline-20261206": false,
-      "engineering/recovery-offline-20261206": false
+      "engineering/recovery-offline-20261206": false,
+      "engineering/scheduler-admin-offline-20261206": false
     }
   }
 }
