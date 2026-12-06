@@ -14,6 +14,12 @@ export async function traceSpan(name,operation){
  finally{const elapsed=performance.now()-start,key=safe(name),row=ctx.spans[key]||(ctx.spans[key]={count:0,totalMs:0,maxMs:0});row.count++;row.totalMs+=elapsed;row.maxMs=Math.max(row.maxMs,elapsed);}
 }
 export function traceEvent(name){const ctx=storage.getStore();if(ctx){const key=safe(name);ctx.events[key]=(ctx.events[key]||0)+1;}}
+/** Observation-only duration recording for a guard installed by another route
+ * bundle. No request parameters or operation callback cross this boundary. */
+export function recordTraceDuration(name,elapsed){
+ const ctx=storage.getStore();if(!ctx||!Number.isFinite(elapsed)||elapsed<0)return;
+ const key=safe(name),row=ctx.spans[key]||(ctx.spans[key]={count:0,totalMs:0,maxMs:0});row.count++;row.totalMs+=elapsed;row.maxMs=Math.max(row.maxMs,elapsed);
+}
 export async function withScannerTrace(route,operation,{log=console.info}={}){
  const ctx={version:1,traceId:randomUUID(),route:safe(route.replaceAll('-','_')),processRequestIndex:++processRequestIndex,spans:{},events:{}};
  const start=performance.now();

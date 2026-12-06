@@ -80,8 +80,15 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
    const durable=reverifyGenericMintArchive({mint,rows,now:now()}),evidence=mergeGenericMintArchiveEvidence(cached,durable,cacheProvenance);
    return {evidence,quarantinedSignatures:durable.quarantinedSignatures,receipts:privateMintArchiveReceipts({mint,rows,now:now()}),status:more?'bounded_archive_view':'reverified_archive_view',checkpoint:more?{cursor:after,status:'bounded_archive_continuation',historyComplete:false}:null};
   },
-  async nextProgressiveCandidate({signal}={}){
+  async nextProgressiveCandidate({signal,mints=null}={}){
    if(env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED!=='1'||env.SCANNER_HISTORICAL_WORKER_ENABLED!=='1')return null;
+   if(mints!==null){
+    if(!Array.isArray(mints)||mints.length<1||mints.length>2||new Set(mints).size!==mints.length||mints.some(m=>!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)))throw Error('INVALID_QUALIFICATION_COHORT');
+    const rows=await call('scanner_token_investigations?mint=in.('+mints.join(',')+')&select=mint,status,observation,updated_at,expires_at,lease_until&order=updated_at,mint&limit=2',undefined,undefined,{signal,maxBytes:530432});
+    if(!Array.isArray(rows)||rows.length>mints.length||new Set(rows.map(r=>r?.mint)).size!==rows.length||rows.some(r=>!mints.includes(r?.mint)))throw Error('INVALID_QUALIFICATION_COHORT_RESPONSE');
+    const row=rows.find(row=>continuationDecision(row,now()).eligible);
+    return row?{mint:row.mint}:null;
+   }
    const row=await call('rpc/scanner_next_progressive_candidate_v1',{},undefined,{signal,maxBytes:1024});
    if(row?.status==='idle')return null;
    if(row?.status!=='candidate'||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(row.mint||''))throw Error('INVALID_SCHEDULER_RESPONSE');
