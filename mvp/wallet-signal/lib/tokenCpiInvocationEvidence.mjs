@@ -13,3 +13,26 @@ export function verifiedCpiInvocationCoordinates(tx,flat){
  return stack.length===0&&next===expected.length?verified:new Set();
  }catch{return new Set();}
 }
+
+/** A successful transaction establishes outer instruction success. Inner
+ * instructions can have failed with an error caught by their caller; expose
+ * them for protocol attribution only after the full invocation trace agrees.
+ * Invalid/missing inner coordinates never create an attributable CPI. */
+export function receiptInstructionsWithSuccessfulCpi(tx){
+ try{
+  if(tx?.meta?.err!==null)return [];
+  const message=tx.transaction?.message,outer=message?.instructions||[],groups=tx.meta.innerInstructions||[];
+  if(!Array.isArray(outer)||outer.length>128||!Array.isArray(groups))return [];
+  const keys=(message.accountKeys||[]).map(key=>typeof key==='string'?key:key?.pubkey);
+  const resolve=ix=>({...ix,programId:ix.programId??keys[ix.programIdIndex]});
+  const normalized=outer.map(resolve),byParent=new Map();
+  for(const group of groups){
+   if(!Number.isSafeInteger(group.index)||group.index<0||group.index>=outer.length||byParent.has(group.index)||!Array.isArray(group.instructions)||group.instructions.length>1024)return normalized;
+   byParent.set(group.index,group.instructions);
+  }
+  const flat=normalized.flatMap((ix,instructionIndex)=>[{ix,instructionIndex,innerInstructionIndex:null},...(byParent.get(instructionIndex)||[]).map((inner,innerInstructionIndex)=>({ix:resolve(inner),instructionIndex,innerInstructionIndex}))]);
+  if(flat.length>1024)return normalized;
+  const verified=verifiedCpiInvocationCoordinates(tx,flat);
+  return flat.filter(p=>p.innerInstructionIndex===null||verified.has(p.instructionIndex+':'+p.innerInstructionIndex)).map(p=>p.ix);
+ }catch{return [];}
+}

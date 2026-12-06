@@ -3,6 +3,7 @@
  * A versioned, audited program decoder must be supplied by the caller.
  * No program ID, account position, or discriminator is guessed.
  */
+import { receiptInstructionsWithSuccessfulCpi } from './tokenCpiInvocationEvidence.mjs';
 export function verifyLaunchpadCreation({ mint, signature, transaction, decoders = {} } = {}) {
   if (!mint || !signature || !transaction || transaction.meta?.err != null) {
     return { status: "UNRESOLVED", reason: "INVALID_OR_FAILED_TRANSACTION", decodedRoles: [] };
@@ -10,10 +11,8 @@ export function verifyLaunchpadCreation({ mint, signature, transaction, decoders
   const keys = (transaction.transaction?.message?.accountKeys || []).map((key) =>
     typeof key === "string" ? key : key?.pubkey
   );
-  const outer = transaction.transaction?.message?.instructions || [];
-  const inner = (transaction.meta?.innerInstructions || []).flatMap((entry) => entry.instructions || []);
   const verified = [];
-  for (const instruction of [...outer, ...inner]) {
+  for (const instruction of receiptInstructionsWithSuccessfulCpi(transaction)) {
     const programId = instruction?.programId || (Number.isInteger(instruction?.programIdIndex) ? keys[instruction.programIdIndex] : null);
     const decoder = Object.hasOwn(decoders, programId) ? decoders[programId] : null;
     if (typeof decoder !== "function") continue;
