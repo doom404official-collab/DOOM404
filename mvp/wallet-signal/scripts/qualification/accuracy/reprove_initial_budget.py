@@ -16,13 +16,15 @@ REVIEWED_CURRENT_SHA256 = {
 
 
 INDEXED_DIAGNOSTIC_PROFILE = {
-    'app/api/token-investigation/route.js': 'ac4121746fec96cc1fdb830ddfa5b17929598275b9036debd9a9bd85b92b828b',
+    'app/api/token-investigation/route.js': '43729a1800b66f5023d12a5c2b89295169206e35d516d3ad4ff8ea9cdbaf7bb4',
     'lib/scannerProviderGuard.mjs': 'ce793625b4d8e01def1e91bd455b6a4c3f33ac9bcdcab964dc1325b68769c651',
     'lib/investigationRpcTransport.mjs': '1bba12d62f9bba4691a4cadf530e33d75cc8d3f7fcb9cdeacf9c9290456ffffd',
     'lib/indexedRpcTrace.mjs': 'bd22eccbe1067f1b45ddee26c8aaf6f50e0175116244fe72a8ef76660685b63a',
     'lib/scannerTrace.mjs': 'e161fc154774238d2cb2e820004a01f66856af224ead97700b725ec5741772c2',
     'lib/boundedTokenInvestigation.mjs': 'd1d7c1dc4ac8f20a6825485aebc17290f0659193f4579c4a11eafb54ea0a0495',
-    'lib/githubHistoricalQualification.mjs': 'b1c66cd7ab9f30e2b704868a58a8fb0f53e4bbbf3e414f28fb1e08eed6c206ed'
+    'lib/githubHistoricalQualification.mjs': 'b1c66cd7ab9f30e2b704868a58a8fb0f53e4bbbf3e414f28fb1e08eed6c206ed',
+    'lib/historicalSchedulerSourceGate.mjs': 'aa7cbd38995a8cbf657ad116c2d021ebed7b801e4b8cf8f1a5cc0cf6a9f5abe2',
+    'lib/historicalSchedulerWorkerPermit.mjs': '53c25ffdc68756dcff99223be6fdba8513180075463e9324b727225fc50f14bc'
 }
 
 
@@ -48,7 +50,7 @@ def reprove(prior, source, baseline_source=None):
                 row['review'] = 'ONLY_REVIEWED_LOCAL_CACHE_PROOF_PRESERVATION_CHANGED_NO_RPC_GRAPH_CHANGE'
         elif entry['path'] in ('app/api/token-investigation/route.js', 'lib/scannerProviderGuard.mjs') and indexed_profile:
             row['review'] = 'EXACT_REVIEWED_INDEXED_DIAGNOSTIC_PROFILE_ONE_TO_ONE_TRANSPORT_AND_UNCHANGED_ADMISSION_LIMITS'
-            row['scopeNote'] = 'GET still permits18 provider calls; one helper fetch per call, no helper retry;3500ms/2000000byte bounds retained. Qualified GitHub POST only narrows the existing graph and remains excluded.'
+            row['scopeNote'] = 'GET still permits18 provider calls; one helper fetch per call, no helper retry;3500ms/2000000byte bounds retained. Qualified GitHub POST narrows the existing graph and binds one fixed database metadata record; it remains excluded from the initial GET profile.'
         elif entry['path'] == 'app/api/token-investigation/route.js' and baseline_source:
             old = (baseline_source / entry['path']).read_bytes()
             marker = b'export async function POST(request)'
@@ -75,7 +77,7 @@ def reprove(prior, source, baseline_source=None):
             'sourceEvidence': rows, 'unreviewedChanges': blockers,
             'allGuardedCallsConservativeMaximum': prior['allGuardedCallsConservativeMaximum'],
             'reviewedIndexedDiagnosticProfile': indexed_profile,
-            'transportMapping': {'workerProviderCallMaximum':18,'networkFetchesPerRpcInvocation':1,'helperRetries':0,'requestTimeoutMs':3500,'responseByteMaximum':2000000} if indexed_profile else None,
+            'transportMapping': {'workerProviderCallMaximum':18,'networkFetchesPerRpcInvocation':1,'helperRetries':0,'requestTimeoutMs':3500,'responseByteMaximum':2000000,'qualifiedPostMetadataBindRPCs':1,'additionalInitialGetProviderCalls':0} if indexed_profile else None,
             'limits': ['Initial graph only: built-in conditional initial quote attempts already included.',
                        'Additional quotes, continuation/history work, warm scans and independent truth retrieval are separate scopes.',
                        'Method weights, source/runtime binding, entitlement, expiry, unused engineering allocation and reserves need separate fresh verification.',
