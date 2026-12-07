@@ -8,8 +8,8 @@ import subprocess
 import sys
 import tempfile
 
-BRANCH = 'refs/heads/engineering/provider-binding-attestation-20261207'
-APP_DIGEST = '02008546d9e23ffa6e4f81c8e9129ee289618f205f4ff73c406ae62a8ef380d9'
+BRANCH = 'refs/heads/engineering/successor-smoke-correction-20261207'
+APP_DIGEST = '2f1757303f3f6ad851dc61c3ebb58a6bd779d97b6f243fe7ab082b581f7bd7a8'
 APP_FILE_COUNT = 1578
 
 def clean_environment():
@@ -99,8 +99,8 @@ def run_offline(repo, out):
     blocked.write_text('')
     env = clean_environment()
     env.update({'NODE_ENV': 'production', 'NODE_OPTIONS': '--import=' + str(guard), 'D1_OFFLINE_EGRESS_LOG': str(blocked)})
-    # New verifier-only security checks; synthetic credentials and injected metadata stores.
-    command(['node', '--test', 'tests/provider-binding-attestation.test.mjs'], app, env)
+    # Only the four corrected smoke-test modules; no historical broad-suite or attestor rerun.
+    command(['node', '--test', 'tests/engineering-reference-download.test.mjs', 'tests/reliable-current-provider-failure.test.mjs', 'tests/scheduler-worker-route-integration.test.mjs', 'tests/intelligence-closure-v1.test.mjs'], app, env)
     # No npm run build: it would execute the historical broad test/package hooks.
     command(['node', 'scripts/security/enforce-bigint-pure-js.mjs', '--apply'], app, env)
     command(['node', 'node_modules/next/dist/bin/next', 'build'], app, env)
@@ -110,7 +110,7 @@ def run_offline(repo, out):
         raise RuntimeError('BLOCKED_NETWORK_ATTEMPTS_PRESENT')
     verify_configs(repo)
     return {'status': 'PASS', 'guardedAppDigest': APP_DIGEST, 'blockedNetworkAttempts': 0,
-            'moduleImports': 9, 'focusedAttestationTestFile': 'tests/provider-binding-attestation.test.mjs', 'compiledExistingRouteLoaded': True, 'providerRequests': 0,
+            'moduleImports': 9, 'focusedCorrectionTestFiles': ['tests/engineering-reference-download.test.mjs', 'tests/reliable-current-provider-failure.test.mjs', 'tests/scheduler-worker-route-integration.test.mjs', 'tests/intelligence-closure-v1.test.mjs'], 'compiledExistingRouteLoaded': True, 'providerRequests': 0,
             'hostedWrites': 0, 'liveHandlerInvocations': 0, 'focusedTestsUseInjectedFakes': True, 'runtimeDeployed': False}
 
 def main():
@@ -126,7 +126,7 @@ def main():
         summary = os.environ.get('GITHUB_STEP_SUMMARY')
         if summary:
             with open(summary, 'a') as handle:
-                handle.write('## Provider binding offline\n\n```json\n' + json.dumps(result, indent=2) + '\n```\n')
+                handle.write('## Successor smoke correction offline\n\n```json\n' + json.dumps(result, indent=2) + '\n```\n')
 
 if __name__ == '__main__':
     main()

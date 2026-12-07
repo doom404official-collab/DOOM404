@@ -20,7 +20,38 @@ for(const program of [TOKEN,T22])test('exact direct receipt supports '+program,(
 for(const [label,change] of [['fee shortfall',tx=>tx.meta.postTokenBalances[1].uiTokenAmount.amount='9'],['swap CPI',tx=>tx.transaction.message.instructions.push({programId:PUMP_PROGRAM_ID})],['missing signer',tx=>tx.transaction.message.accountKeys[2].signer=false],['wrong owner',tx=>tx.meta.postTokenBalances[1].owner='other']])test('direct movement rejects '+label,()=>{const tx=movement();change(tx);assert.equal(verifyCreatorDirectMovement({mint,creator:wallet,signature:'sig',transaction:tx}),null);});
 test('direct mint receipt is neither a purchase nor a launch allocation; duplicate instruction is counted once',()=>{const tx=movement(),destination=Keypair.generate().publicKey.toBase58(),authority=Keypair.generate().publicKey.toBase58();tx.transaction.message.accountKeys[1].pubkey=destination;tx.transaction.message.accountKeys[2].pubkey=authority;tx.transaction.message.instructions[0].parsed={type:'mintTo',info:{account:destination,mint,mintAuthority:authority,amount:'7'}};tx.meta.preTokenBalances.shift();tx.meta.postTokenBalances.shift();const e=verifyCreatorDirectMovement({mint,creator:wallet,signature:'sig',transaction:tx});assert.equal(e.type,'DIRECT_MINT_RECEIPT');const r=summarizeCreatorAcquisitionLedger({mint,creator:wallet,events:[e,e]});assert.equal(r.directMintReceivedRaw,'7');assert.equal(r.totalAcquiredRaw,'7');assert.equal(r.purchasedRaw,'0');assert.equal(r.launchRaw,'0');assert.equal(r.acceptedCount,1);assert.equal(r.historyComplete,false);});
 const launch=JSON.parse(fs.readFileSync(new URL('./fixtures/creator-launch-447328096.json',import.meta.url))).transaction;
-test('supported nested Pump creation is inspected with transaction-local birth and signer checks',()=>{const tx=structuredClone(launch),ix=tx.transaction.message.instructions.find(i=>i.programId===PUMP_PROGRAM_ID);tx.transaction.message.instructions=tx.transaction.message.instructions.filter(i=>i!==ix);tx.transaction.message.instructions.push({programId:'wrapper',accounts:[]});tx.meta.innerInstructions.push({index:tx.transaction.message.instructions.length-1,instructions:[ix]});assert.ok(verifyBoundedCreatorOrigin(tx,mint));});
+// Synthetic receipt transformation only: preserve every original outer index,
+// remap the creation subtree's stack heights and runtime invocation frames.
+// This is not an independent capture or a deployed-wrapper behaviour claim.
+function nestedPumpCreationReceipt(){
+ const tx=structuredClone(launch),message=tx.transaction.message;
+ const parent=message.instructions.findIndex(i=>i.programId===PUMP_PROGRAM_ID),creation=message.instructions[parent];
+ const group=tx.meta.innerInstructions.find(g=>g.index===parent),wrapper='metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s';
+ assert.ok(parent>=0&&group);
+ message.instructions[parent]={programId:wrapper,accounts:creation.accounts,data:'1',stackHeight:1};
+ creation.stackHeight=2;
+ group.instructions=[creation,...group.instructions.map(ix=>({...ix,stackHeight:ix.stackHeight+1}))];
+ if(!message.accountKeys.some(k=>k.pubkey===wrapper)){
+  message.accountKeys.push({pubkey:wrapper,signer:false,writable:false,source:'transaction'});
+  tx.meta.preBalances.push(1);tx.meta.postBalances.push(1);
+ }
+ const logs=tx.meta.logMessages,start=logs.indexOf(`Program ${PUMP_PROGRAM_ID} invoke [1]`);
+ assert.ok(start>=0);let end=start,depth=0;
+ for(;end<logs.length;end++){
+  if(/^Program \S+ invoke \[[1-5]\]$/.test(logs[end]))depth++;
+  else if(/^Program \S+ success$/.test(logs[end]))depth--;
+  if(depth===0)break;
+ }
+ assert.ok(end<logs.length&&depth===0);
+ const nested=logs.slice(start,end+1).map(line=>line.replace(/ invoke \[([1-5])\]$/,(_,n)=>` invoke [${Number(n)+1}]`));
+ tx.meta.logMessages=[...logs.slice(0,start),`Program ${wrapper} invoke [1]`,...nested,`Program ${wrapper} success`,...logs.slice(end+1)];
+ return tx;
+}
+test('supported nested Pump creation is inspected with transaction-local birth and signer checks',()=>{
+ const original=verifyBoundedCreatorOrigin(launch,mint),proof=verifyBoundedCreatorOrigin(nestedPumpCreationReceipt(),mint);
+ assert.ok(proof);assert.equal(proof.creator,original.creator);assert.equal(proof.creationUser,original.creationUser);assert.equal(proof.creationSignature,original.creationSignature);assert.equal(proof.role,'protocol_assigned_creator');
+});
+test('malformed synthetic nested Pump coordinates remain rejected',()=>{const tx=structuredClone(launch),ix=tx.transaction.message.instructions.find(i=>i.programId===PUMP_PROGRAM_ID);tx.transaction.message.instructions=tx.transaction.message.instructions.filter(i=>i!==ix);tx.transaction.message.instructions.push({programId:'wrapper',accounts:[]});tx.meta.innerInstructions.push({index:tx.transaction.message.instructions.length-1,instructions:[ix]});assert.equal(verifyBoundedCreatorOrigin(tx,mint),null);});
 test('conflicting supported creator proofs clear attribution and cannot leave first proof accepted',async()=>{const altered=structuredClone(launch),old=verifyBoundedCreatorOrigin(launch,mint).creator;const ix=altered.transaction.message.instructions.find(i=>i.programId===PUMP_PROGRAM_ID);const {decodeBase58Bytes,encodeBase58Bytes}=await import('../lib/pumpFunCreation.mjs');const bytes=Buffer.from(decodeBase58Bytes(ix.data));const oldBytes=new PublicKey(old).toBuffer(),offset=bytes.indexOf(oldBytes);assert.ok(offset>=0);new PublicKey(wallet).toBuffer().copy(bytes,offset);ix.data=encodeBase58Bytes(bytes);assert.ok(verifyBoundedCreatorOrigin(altered,mint));const r=await investigateToken({mint,rpc:async method=>method==='getTransactionsForAddress'?{data:[launch,altered]}:{value:[]}});assert.equal(r.creator.status,'attribution_conflict');assert.equal(r.creator.creator,undefined);assert.equal(r.creatorInvestigation.terminalReason,'conflicting_evidence');assert.ok(r.execution.requests<=18);});
 test('positive holdings with no recovered acquisitions target the current token account within 18 reads',async()=>{
  const tx=structuredClone(launch),creator=verifyBoundedCreatorOrigin(tx,mint).creator;

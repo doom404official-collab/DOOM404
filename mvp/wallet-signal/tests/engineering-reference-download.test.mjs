@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import fs from 'node:fs';
 import {PublicKey} from '@solana/web3.js';
+import vm from 'node:vm';
+import {createRequire} from 'node:module';
 import {normalizeReferenceOperations,engineeringReferenceEnabled,readCompleteReferenceResponse,createEngineeringReferenceDownload,engineeringReferenceForm} from '../lib/engineeringReferenceDownload.mjs';
 const mint='1'.repeat(32),sig='A'.repeat(88),env={VERCEL:'1',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_AbsbiTw8Kc8axGpZ3FFpH9VvDS4e',VERCEL_GIT_COMMIT_REF:'integration/glitch-app-main-20261118',GLITCH_SCANNER_CAPACITY_MODE:'provider',GLITCH_SCANNER_CAPACITY_CHANNEL:'engineering',VERCEL_GIT_COMMIT_SHA:'a'.repeat(40),VERCEL_DEPLOYMENT_ID:'dpl_fixture123456789',ALCHEMY_RPC_URL:'https://solana-mainnet.g.alchemy.com/v2/fixture-secret',HELIUS_RPC_URL:'https://mainnet.helius-rpc.com/?api-key=fixture-secret'};
 const op={method:'getTransaction',params:[sig],provider:'alchemy'};
@@ -36,7 +38,52 @@ test('caller cancellation cannot produce a late completed receipt or a second pr
 test('download artifact is a complete bounded file with source identity and no configuration credentials',async()=>{let calls=0;const response=await createEngineeringReferenceDownload({mint,env,operations:[op,op],fetchImpl:async(url,init)=>{calls++;return new Response(receipt(JSON.parse(init.body).id));}});assert.equal(calls,2);assert.match(response.headers.get('content-disposition'),/^attachment;/);assert.equal(response.headers.get('content-type'),'application/octet-stream');const bytes=await response.text();assert.equal(createHash('sha256').update(bytes).digest('hex'),response.headers.get('x-glitch-reference-sha256'));assert.equal(Number(response.headers.get('content-length')),Buffer.byteLength(bytes));assert.doesNotMatch(bytes,/fixture-secret|api-key|solana-mainnet\.g\.alchemy/);const a=JSON.parse(bytes);assert.equal(a.sourceSha,env.VERCEL_GIT_COMMIT_SHA);assert.equal(a.items.length,2);assert.ok(a.items.every(x=>x.rawBytes>8000));});
 test('null provider results are explicit unavailable references and never manufactured transactions',async()=>{const r=await readCompleteReferenceResponse(Response.json({jsonrpc:'2.0',id:1,result:null}),{id:1,operation:op});assert.equal(r.available,false);assert.equal(JSON.parse(r.rawRpcUtf8).result,null);});
 test('form is local-origin only and does not embed scripts, credentials or supplied observations',async()=>{const r=engineeringReferenceForm(mint);assert.match(r.headers.get('content-security-policy'),/form-action 'self'/);const html=await r.text();assert.match(html,/Download bounded reference artifact/);assert.doesNotMatch(html,/<script|fixture-secret/);assert.throws(()=>engineeringReferenceForm('<script>'))});
-test('engineering export stays inside the existing admitted route and cannot run on production or cross-origin form submission',()=>{const s=fs.readFileSync(new URL('../app/api/token-investigation/route.js',import.meta.url),'utf8');assert.ok(s.indexOf('return withScannerAdmission')<s.indexOf('createEngineeringReferenceDownload({'));assert.match(s,/engineeringReferenceEnabled\(process.env\)/);assert.match(s,/sec-fetch-site.*same-origin/);assert.match(s,/\},'token-investigation'\)/);});
+test('engineering export stays inside the existing admitted route and cannot run on production or cross-origin form submission',async()=>{
+ const source=fs.readFileSync(new URL('../app/api/token-investigation/route.js',import.meta.url),'utf8');
+ const {transformSync}=createRequire(import.meta.url)('next/dist/build/swc');
+ const {code}=transformSync(source,{filename:'token-investigation.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}});
+ const unusedImports=new Set(['providerBindingAttestation','providerEndpointSelection','historicalSchedulerSourceGate','githubHistoricalQualification','scannerRequestContext','historicalWorkerAccess','progressiveContinuation','restoredArchiveProjection','intelligenceVault','dashboardEvidenceBridge','scannerProviderGuard','tokenInvestigationStore','boundedTokenInvestigation','investigationRpcTransport']);
+ function fixture(runtimeEnv=env,{admissionAllowed=true}={}){
+  const events=[];let admitted=false;
+  const modules={
+   scannerAdmission:{withScannerAdmission:async(request,handler,route)=>{
+    events.push('admission');assert.equal(route,'token-investigation');
+    if(!admissionAllowed)return Response.json({error:'unauthorized'},{status:401});
+    admitted=true;try{return await handler(request);}finally{admitted=false;}
+   }},
+   engineeringReferenceDownload:{
+    engineeringReferenceEnabled,
+    engineeringReferenceForm:()=>assert.fail('unexpected reference form'),
+    createEngineeringReferenceDownload:args=>{
+     assert.equal(admitted,true,'download must execute inside the admitted callback');
+     assert.equal(args.mint,mint);assert.deepEqual(JSON.parse(JSON.stringify(args.operations)),[op]);
+     events.push('download');return Response.json({download:true});
+    }
+   }
+  };
+  const context={exports:{},require:specifier=>{
+   const name=specifier.match(/\/([^/]+)\.mjs$/)?.[1];
+   if(Object.hasOwn(modules,name))return modules[name];
+   assert.ok(unusedImports.has(name),'unreviewed route dependency: '+specifier);
+   return {};
+  },process:{env:runtimeEnv},URL,Response,AbortController,setTimeout,clearTimeout,fetch:()=>assert.fail('network forbidden')};
+  vm.runInNewContext(code,context);return {GET:context.exports.GET,events};
+ }
+ const url='https://preview.invalid/api/token-investigation?mint='+mint+'&reference=download-v1&operations='+encodeURIComponent(JSON.stringify([op]));
+ for(const [runtimeEnv,site,admissionAllowed,status,expectedEvents] of [
+  [env,'same-origin',true,200,['admission','download']],
+  [{...env,VERCEL_ENV:'production'},'same-origin',true,404,['admission']],
+  [env,'cross-site',true,400,['admission']],
+  [env,'same-origin',false,401,['admission']]
+ ]){
+  const f=fixture(runtimeEnv,{admissionAllowed});
+  const result=await f.GET(new Request(url,{headers:{'sec-fetch-site':site}}));
+  assert.equal(result.status,status);assert.deepEqual(f.events,expectedEvents);
+ }
+ const f=fixture();
+ assert.equal((await f.GET(new Request(url+'&providerBinding=attest-v1',{headers:{'sec-fetch-site':'same-origin'}}))).status,404);
+ assert.deepEqual(f.events,[],'reserved provider-binding GET cannot become an engineering download');
+});
 test('atomic account references normalize one to100 unique canonical keys without mutating caller metadata',()=>{
  const targets=Array.from({length:100},(_,n)=>new PublicKey(Uint8Array.from({length:32},(_,i)=>i===31?n:0)).toBase58());
  const input={method:'getMultipleAccounts',params:[targets]},r=normalizeReferenceOperations([input])[0];
