@@ -47,7 +47,20 @@ function authorized(request,route,env){
 }
 async function inputKey(request,route,env){
  const url=new URL(request.url);
- if(request.method==='GET'){const required=['wallet','glitch','transactions','history'].includes(route)?['address']:route==='current-liquidity'?['mint','pool']:['mint'];if(required.some(k=>!url.searchParams.get(k)))throw new ScannerDenied('INVALID_ADDRESS',400);}
+ let scanDownload=false;
+ if(request.method==='GET'&&route==='token-investigation'&&url.searchParams.get('reference')==='download-layout-v1'){
+  const [{engineeringLayoutEnabled},{layoutDownloadSelection}]=await Promise.all([import('../qualification/reference-layout/server-transport.mjs'),import('../qualification/reference-layout/download-selector.mjs')]);
+  if(!engineeringLayoutEnabled(env))throw new ScannerDenied('ENGINEERING_LAYOUT_DISABLED',404);
+  try{layoutDownloadSelection(request);}catch{throw new ScannerDenied('INVALID_REFERENCE_REQUEST',400);}
+  scanDownload=true;
+ }
+ if(request.method==='GET'&&route==='token-investigation'&&url.searchParams.get('reference')==='download-scan-v1'){
+  const [{engineeringScanEnabled},{scanDownloadSelection}]=await Promise.all([import('../qualification/reference-scan/server-transport.mjs'),import('../qualification/reference-scan/download-selector.mjs')]);
+  if(!engineeringScanEnabled(env))throw new ScannerDenied('ENGINEERING_SCAN_DISABLED',404);
+  try{scanDownloadSelection(request);}catch{throw new ScannerDenied('INVALID_REFERENCE_REQUEST',400);}
+  scanDownload=true;
+ }
+ if(request.method==='GET'&&!scanDownload){const required=['wallet','glitch','transactions','history'].includes(route)?['address']:route==='current-liquidity'?['mint','pool']:['mint'];if(required.some(k=>!url.searchParams.get(k)))throw new ScannerDenied('INVALID_ADDRESS',400);}
  for(const name of ['mint','address','wallet','pool','poolAddress']){
   const value=url.searchParams.get(name);if(value!==null){try{if(new PublicKey(value).toBase58()!==value)throw Error();}catch{throw new ScannerDenied('INVALID_ADDRESS',400);}}
  }
@@ -69,9 +82,12 @@ async function cacheBody(response){
  try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.byteLength;if(size>262144){reader.cancel().catch(()=>{});return null;}parts.push(r.value);}const data=JSON.parse(Buffer.concat(parts).toString());if(data?.error||['unavailable','current_wallet_unavailable','capacity_limited'].includes(data?.status))return null;return data;}catch{return null;}finally{reader.releaseLock();}
 }
 export function makeScannerAdmission({env=process.env,store,identify=trustedScannerClient,reportUsage=withProviderUsage}={}){
- return async function run(request,handler,route){return withScannerTrace(route,async()=>{
+ return async function run(request,handler,route,{providerDeadlineAt}={}){return withScannerTrace(route,async()=>{
   let admission,ctx,timer,db,finishAttempted=false;
   try{
+   // A validated server-side policy may only shorten the admitted request.
+   // Check again after the asynchronous admission before entering the handler.
+   if(providerDeadlineAt!==undefined&&(!Number.isSafeInteger(providerDeadlineAt)||providerDeadlineAt<=Date.now()))throw new ScannerDenied('REQUEST_DEADLINE');
    db=store||createScannerQuotaStore({env});
    if(!authorized(request,route,env))return identityHeaders(zeroUsage(json({error:'Unauthorized'},401)),env);
    let inputTimer;const key=await Promise.race([inputKey(request,route,env),new Promise((_,reject)=>{inputTimer=setTimeout(()=>reject(new ScannerDenied('INPUT_DEADLINE',400)),2000)})]).finally(()=>clearTimeout(inputTimer));const client=identify(request,env),id=randomUUID();
@@ -79,8 +95,11 @@ export function makeScannerAdmission({env=process.env,store,identify=trustedScan
    if(admission.status==='CACHED'){traceEvent('admission_cache_hit');const response=zeroUsage(json(admission.body,admission.httpStatus));response.headers.set('X-Glitch-Admission-Cache','HIT');return identityHeaders(response,env);}
    if(admission.status!=='ADMITTED'){traceEvent(({RATE_LIMIT:'admission_rate_limit',DUPLICATE:'admission_duplicate',CONCURRENT_LIMIT:'admission_concurrent_limit',SERVER_AUTH_REQUIRED:'admission_server_auth_required'})[admission.status]||'admission_denied');throw new ScannerDenied(admission.status||'QUOTA_STORE_UNAVAILABLE',['RATE_LIMIT','DUPLICATE','CONCURRENT_LIMIT'].includes(admission.status)?429:admission.status==='RELEASE_NOT_AUTHORIZED'?403:503,admission.retryAfter||5);}
    if(admission.lease!==id||!Number.isInteger(admission.deadlineMs)||admission.deadlineMs<1||admission.deadlineMs>60000)throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');
+   const admittedAt=Date.now(),requestDeadlineAt=Math.min(admittedAt+admission.deadlineMs,providerDeadlineAt??Infinity);
+   if(requestDeadlineAt<=admittedAt)throw new ScannerDenied('REQUEST_DEADLINE');
    ctx={store:db,lease:id,controller:new AbortController(),closed:false,denial:null,providerPolicyEnv:env};
-   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{const error=new ScannerDenied('REQUEST_DEADLINE');ctx.denial=error;ctx.closed=true;ctx.controller.abort(error);reject(error);},admission.deadlineMs);});
+   Object.defineProperty(ctx,'requestDeadlineAt',{value:requestDeadlineAt,enumerable:true,writable:false,configurable:false});
+   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{const error=new ScannerDenied('REQUEST_DEADLINE');ctx.denial=error;ctx.closed=true;ctx.controller.abort(error);reject(error);},requestDeadlineAt-admittedAt);});
    const task=traceSpan('handler',()=>scannerContext.run(ctx,()=>wrappedUsage.has(route)?handler(request):reportUsage(handler,request)));
    const response=await Promise.race([task,deadline]);
    if(ctx.denial)throw ctx.denial;

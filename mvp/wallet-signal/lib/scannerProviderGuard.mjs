@@ -3,6 +3,8 @@ import {traceSpan} from './scannerTrace.mjs';
 import {traceIndexedRpcPhase} from './indexedRpcTrace.mjs';
 import {scannerContext,ScannerDenied,isScannerDenied} from './scannerRequestContext.mjs';
 import {classifyCapacityRequest,inspectCapacityRequest} from './scannerCapacityRequest.mjs';
+import {assertScanCapacityDispatch} from './engineeringScanContract.mjs';
+import {assertLayoutCapacityDispatch} from './engineeringLayoutContract.mjs';
 const installedWrappers=new WeakSet();
 const scopedDelegates=new WeakMap();
 const ownershipKey=Symbol.for('doom404.scanner.provider-guard.ownership.v1');
@@ -48,11 +50,13 @@ export async function guardedProviderFetch(original,input,init){
  const ctx=scannerContext.getStore();
  if(!ctx)throw new ScannerDenied('UNADMITTED_PROVIDER_OPERATION');
  const signal=AbortSignal.any([ctx.controller.signal,init?.signal,input?.signal].filter(Boolean));
- const check=()=>{if(ctx.closed||ctx.controller.signal.aborted)throw ctx.denial||new ScannerDenied('REQUEST_DEADLINE');signal.throwIfAborted();};
+ // Timers may be due while their callbacks are still queued. Wall-clock expiry
+ // is authoritative after every awaited gate and at the native dispatch edge.
+ const check=()=>{if(ctx.closed||ctx.controller.signal.aborted||ctx.requestDeadlineAt!==undefined&&(!Number.isSafeInteger(ctx.requestDeadlineAt)||Date.now()>=ctx.requestDeadlineAt))throw ctx.denial||new ScannerDenied('REQUEST_DEADLINE');signal.throwIfAborted();};
  check();
  let charge;
  try{
-  charge=await traceIndexedRpcPhase(init,'policy',()=>inspectCapacityRequest(input,init,{env:ctx.providerPolicyEnv||process.env,strict:ctx.store.capacityMode==='provider',signal}));
+  charge=await traceIndexedRpcPhase(init,'policy',()=>inspectCapacityRequest(input,init,{env:ctx.providerPolicyEnv||process.env,strict:ctx.store.capacityMode==='provider',signal,scanContext:ctx}));
   check();
   if(charge){
    let result;
@@ -70,7 +74,12 @@ export async function guardedProviderFetch(original,input,init){
   }
   check();
   if(charge){const usage=ctx.attempts||(ctx.attempts={rpcHttp:0,rpcCalls:0,market:0,quotes:0,other:0});if(charge.transportKind==='quote')usage.quotes++;else if(charge.kind==='rpc'){usage.rpcHttp++;usage.rpcCalls+=charge.calls;}else if(charge.kind==='market')usage.market++;else if(new URL(typeof input==='string'||input instanceof URL?input:input.url).pathname.endsWith('/swap/v2/order'))usage.quotes++;else usage.other++;}
-  return await traceIndexedRpcPhase(init,'transport_headers',()=>original(input,{...init,signal}));
+  return await traceIndexedRpcPhase(init,'transport_headers',()=>{
+   if(charge?.transportKind==='engineering_scan')assertScanCapacityDispatch(ctx,input,init,ctx.providerPolicyEnv||process.env);
+   if(charge?.transportKind==='engineering_layout')assertLayoutCapacityDispatch(ctx,input,init,ctx.providerPolicyEnv||process.env);
+   check();
+   return original(input,{...init,signal});
+  });
  }catch(error){
   if(isScannerDenied(error)){ctx.denial=error;ctx.controller.abort(error);}
   throw error;

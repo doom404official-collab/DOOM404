@@ -23,6 +23,16 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   // authenticated engineering lease/debit policy. No observation/archive writes.
   if(!workerMint&&u.searchParams.has('reference')){
    if(!engineeringReferenceEnabled(process.env))return new Response(null,{status:404});
+   if(u.searchParams.get('reference')==='download-layout-v1'){
+    if(process.env.GLITCH_REFERENCE_LAYOUT_ENABLED!=='1')return new Response(null,{status:404});
+    const {createEngineeringLayoutDownload}=await import('../../../qualification/reference-layout/download.mjs');
+    return createEngineeringLayoutDownload({request,env:process.env,guardedFetch:createScannerScopedFetch({signal:request.signal}),signal:request.signal});
+   }
+   if(u.searchParams.get('reference')==='download-scan-v1'){
+    if(process.env.GLITCH_REFERENCE_SCAN_ENABLED!=='1')return new Response(null,{status:404});
+    const {createEngineeringScanDownload}=await import('../../../qualification/reference-scan/download.mjs');
+    return createEngineeringScanDownload({request,env:process.env,guardedFetch:createScannerScopedFetch({signal:request.signal}),signal:request.signal});
+   }
    if(u.searchParams.get('reference')==='form-v2'){
     if(process.env.GLITCH_REFERENCE_V2_ENABLED!=='1')return new Response(null,{status:404});
     if([...u.searchParams.keys()].some(k=>!['mint','reference','x-vercel-protection-bypass','x-vercel-set-bypass-cookie','_vercel_share'].includes(k))||u.searchParams.getAll('mint').length!==1||u.searchParams.getAll('reference').length!==1)return Response.json({error:'INVALID_REFERENCE_REQUEST'},{status:400});
@@ -96,5 +106,5 @@ export async function POST(request){
   const mint=candidate.mint;
   const response=await executeInvestigation(admitted,mint,githubQualification);
   return Response.json({status:'batch_returned',batchHttpStatus:response.status,...qualificationLabels,...(githubQualification?{mint}: {})},{status:response.status,headers:{'Cache-Control':'no-store'}});
- },'token-investigation'),{githubQualification});
+ },'token-investigation',{providerDeadlineAt:githubQualification?Date.parse(githubQualification.policy.expiresUTC):undefined}),{githubQualification});
 }

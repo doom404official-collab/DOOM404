@@ -1,4 +1,6 @@
 import {ScannerDenied} from './scannerRequestContext.mjs';
+import {classifyScopedScan} from './engineeringScanContract.mjs';
+import {classifyScopedLayout} from './engineeringLayoutContract.mjs';
 
 const endpointNames={alchemy:['ALCHEMY_RPC_URL','ALCHEMY_SOLANA_ARCHIVE_RPC_URL'],helius:['HELIUS_RPC_URL'],configured_rpc:['SOLANA_RPC_URL','RPC_URL']};
 const maxBytes=2000000;
@@ -60,9 +62,11 @@ function operations(body){
 }
 /** Classifies the actual transport body. Never accepts a caller-supplied price,
  * lane or account label. Active capacity mode binds RPCs to configured URLs. */
-export function classifyCapacityRequest(input,init,{env=process.env,strict=false}={}){
+export function classifyCapacityRequest(input,init,{env=process.env,strict=false,scanContext}={}){
  const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);
  if(url.protocol!=='https:')throw new ScannerDenied('PROVIDER_HTTPS_REQUIRED');
+ const scan=classifyScopedScan(input,init,{env,scanContext});if(scan)return scan;
+ const layout=classifyScopedLayout(input,init,{env,scanContext});if(layout)return layout;
  if(url.hostname.endsWith('.supabase.co')){
   if(!strict)return null;
   let vault;try{vault=new URL(env.SUPABASE_URL);}catch{}

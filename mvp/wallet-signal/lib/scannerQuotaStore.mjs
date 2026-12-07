@@ -66,5 +66,17 @@ export function createScannerHostedEngineeringQuotaStore(options={}){
  store.referenceV2Plan=lease=>rpc('scanner_reference_v2_plan',{...identity(),p_lease:lease});
  store.referenceV2Reserve=(lease,request)=>rpc('scanner_reference_v2_reserve',{...identity(),p_lease:lease,p_request:request});
  store.referenceV2Complete=(attempt,record)=>rpc('scanner_reference_v2_complete',{...identity(),p_attempt:attempt,p_raw_base64:record.rawBase64,p_outcome:record.outcome,p_http_status:record.httpStatus,p_response_complete:record.responseComplete,p_diagnostic:record.diagnostic});
+ // Separate Scan-only proposal. No old V2 frame, generic debit or credential
+ // fallback. The disabled flag and absent dedicated SQL fail before providers.
+ if(env.GLITCH_REFERENCE_SCAN_ENABLED==='1'){
+  store.scanPlan=(lease,request)=>rpc('scanner_scan_reference_plan_v1',{...identity(),p_lease:lease,p_stratum:request.stratum,p_continuation:request.continuation});
+  store.scanReserveAndDebit=(lease,operation)=>rpc('scanner_scan_reference_reserve_v1',{...identity(),p_lease:lease,p_policy:operation.policyId,p_stratum:operation.stratum,p_page:operation.page,p_body_raw:operation.rawBody});
+  store.scanComplete=(attempt,owner,record)=>rpc('scanner_scan_reference_complete_v1',{...identity(),p_attempt:attempt,p_owner:owner,p_body_hash:record.bodyHash,p_outcome:record.outcome,p_raw_base64:record.rawBase64,p_http_status:record.httpStatus,p_response_complete:record.responseComplete,p_diagnostic:record.diagnostic});
+ }
+ if(env.GLITCH_REFERENCE_LAYOUT_ENABLED==='1'){
+  store.layoutPlan=lease=>rpc('scanner_layout_reference_plan_v1',{...identity(),p_lease:lease});
+  store.layoutReserveAndDebit=(lease,operation)=>rpc('scanner_layout_reference_reserve_v1',{...identity(),p_lease:lease,p_policy:operation.policyId,p_body_raw:operation.rawBody});
+  store.layoutComplete=(attempt,owner,record)=>rpc('scanner_layout_reference_complete_v1',{...identity(),p_attempt:attempt,p_owner:owner,p_body_hash:record.bodyHash,p_outcome:record.outcome,p_raw_base64:record.rawBase64,p_http_status:record.httpStatus,p_response_complete:record.responseComplete,p_diagnostic:record.diagnostic});
+ }
  return store;
 }
