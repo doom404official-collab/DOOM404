@@ -1,3 +1,5 @@
+import {providerBindingEnabled,providerBindingOperation,providerBindingResponse} from '../../../lib/providerBindingAttestation.mjs';
+import {investigationProviderEndpoints} from '../../../lib/providerEndpointSelection.mjs';
 import {withHistoricalSchedulerSource} from '../../../lib/historicalSchedulerSourceGate.mjs';
 import {githubHistoricalQualification,assertGithubQualificationOperation} from '../../../lib/githubHistoricalQualification.mjs';
 import {scannerContext} from '../../../lib/scannerRequestContext.mjs';
@@ -15,6 +17,7 @@ import {engineeringReferenceEnabled,engineeringReferenceForm,createEngineeringRe
 export const dynamic='force-dynamic';
 export const maxDuration=60;
 export async function GET(request){
+ if(new URL(request.url).searchParams.has('providerBinding'))return new Response(null,{status:404});
  return withScannerAdmission(request,async request=>executeInvestigation(request),'token-investigation');
 }
 async function executeInvestigation(request,workerMint=null,githubQualification=null){
@@ -63,8 +66,7 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   const claim=await store.claim(mint);
   if(claim.status==='cached')return Response.json({...await responseFor(claim.observation),cached:true});
   if(claim.status!=='claimed')return Response.json({mint,status:claim.status},{status:202});
-  const endpoint=process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL||process.env.HELIUS_RPC_URL;
-  const secondary=process.env.HELIUS_RPC_URL&&process.env.HELIUS_RPC_URL!==endpoint?process.env.HELIUS_RPC_URL:null;
+  const {primary:endpoint,secondary}=investigationProviderEndpoints(process.env);
   const investigationDeadline=githubQualification?Math.min(34000,Math.max(0,Date.parse(githubQualification.policy.expiresUTC)-Date.now())):34000;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),investigationDeadline);let requests=0;
   try{
@@ -91,6 +93,13 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
  // Separate authenticated method; same admitted execution and provider guard.
 export async function POST(request){
  const env=process.env;
+ if(new URL(request.url).searchParams.has('providerBinding')){
+  if(!providerBindingEnabled(env))return new Response(null,{status:404});
+  if(!providerBindingOperation(request))return Response.json({error:'BINDING_REQUEST_INVALID'},{status:400,headers:{'Cache-Control':'no-store'}});
+  const access=historicalWorkerAccess(env,request);
+  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access,headers:{'Cache-Control':'no-store'}});
+  return withScannerAdmission(request,async admitted=>providerBindingResponse(admitted,{env}),'token-investigation');
+ }
  const access=historicalWorkerAccess(env,request);
  if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access});
  let githubQualification;try{githubQualification=githubHistoricalQualification(env,request);}catch{return Response.json({status:'github_qualification_not_authorized'},{status:503});}

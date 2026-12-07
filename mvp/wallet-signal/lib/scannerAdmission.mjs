@@ -1,3 +1,4 @@
+import {providerBindingOperation} from './providerBindingAttestation.mjs';
 import {historicalWorkerAccess} from './historicalWorkerAccess.mjs';
 import {traceSpan,traceEvent,withScannerTrace} from './scannerTrace.mjs';
 import {createHash,createHmac,randomUUID,timingSafeEqual} from 'node:crypto';
@@ -92,12 +93,13 @@ export function makeScannerAdmission({env=process.env,store,identify=trustedScan
    if(!authorized(request,route,env))return identityHeaders(zeroUsage(json({error:'Unauthorized'},401)),env);
    let inputTimer;const key=await Promise.race([inputKey(request,route,env),new Promise((_,reject)=>{inputTimer=setTimeout(()=>reject(new ScannerDenied('INPUT_DEADLINE',400)),2000)})]).finally(()=>clearTimeout(inputTimer));const client=identify(request,env),id=randomUUID();
    admission=await traceSpan('admission',()=>db.admit({p_client:client,p_key:key,p_route:route,p_id:id,p_environment:scannerEnvironment(request,env),p_sha:env.VERCEL_GIT_COMMIT_SHA,p_deployment:env.VERCEL_DEPLOYMENT_ID}));
+   if(admission.status==='CACHED'&&providerBindingOperation(request))throw new ScannerDenied('BINDING_FRESH_ADMISSION_REQUIRED');
    if(admission.status==='CACHED'){traceEvent('admission_cache_hit');const response=zeroUsage(json(admission.body,admission.httpStatus));response.headers.set('X-Glitch-Admission-Cache','HIT');return identityHeaders(response,env);}
    if(admission.status!=='ADMITTED'){traceEvent(({RATE_LIMIT:'admission_rate_limit',DUPLICATE:'admission_duplicate',CONCURRENT_LIMIT:'admission_concurrent_limit',SERVER_AUTH_REQUIRED:'admission_server_auth_required'})[admission.status]||'admission_denied');throw new ScannerDenied(admission.status||'QUOTA_STORE_UNAVAILABLE',['RATE_LIMIT','DUPLICATE','CONCURRENT_LIMIT'].includes(admission.status)?429:admission.status==='RELEASE_NOT_AUTHORIZED'?403:503,admission.retryAfter||5);}
    if(admission.lease!==id||!Number.isInteger(admission.deadlineMs)||admission.deadlineMs<1||admission.deadlineMs>60000)throw new ScannerDenied('QUOTA_STORE_UNAVAILABLE');
    const admittedAt=Date.now(),requestDeadlineAt=Math.min(admittedAt+admission.deadlineMs,providerDeadlineAt??Infinity);
    if(requestDeadlineAt<=admittedAt)throw new ScannerDenied('REQUEST_DEADLINE');
-   ctx={store:db,lease:id,controller:new AbortController(),closed:false,denial:null,providerPolicyEnv:env};
+   ctx={store:db,lease:id,capacityLane:admission.capacityLane,controller:new AbortController(),closed:false,denial:null,providerPolicyEnv:env};
    Object.defineProperty(ctx,'requestDeadlineAt',{value:requestDeadlineAt,enumerable:true,writable:false,configurable:false});
    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{const error=new ScannerDenied('REQUEST_DEADLINE');ctx.denial=error;ctx.closed=true;ctx.controller.abort(error);reject(error);},requestDeadlineAt-admittedAt);});
    const task=traceSpan('handler',()=>scannerContext.run(ctx,()=>wrappedUsage.has(route)?handler(request):reportUsage(handler,request)));
