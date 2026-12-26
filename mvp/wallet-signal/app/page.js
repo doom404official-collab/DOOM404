@@ -1,4 +1,5 @@
 "use client";
+import {activeSession,newRecoveryCode,unlockReports,lockReports,guardTabs,openReportTab,joinReportTab} from '../lib/reportSession.mjs';
 import {PublicKey} from '@solana/web3.js';
 import {reportAwaitingView,saveReport, saveFailedReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
 import {initialReportFailure,initialReportFailureMessage} from '../lib/initialReportFailure.mjs';
@@ -342,7 +343,7 @@ function HistoryExplorer({ address }) {
   );
 }
 
-function CreatorLookup() {
+function CreatorLookup({ensurePrivate}) {
   const [mint, setMint] = useState("");
   const [result, setResult] = useState(null);
   const [creatorEvidence, setCreatorEvidence] = useState(null);
@@ -517,7 +518,10 @@ function CreatorLookup() {
       catch{setError("Enter a valid Solana token mint address.");return;}
     }
     if(historyOnly&&(busy||historyBatches>=MAX_HISTORY_BATCHES||historyBatches>0&&!historyCursor))return;
-    scanLock.current=true;clearReportView();
+    scanLock.current=true;
+    try{await ensurePrivate();activeSession()}
+    catch{scanLock.current=false;setError('Private storage unavailable. Unlock or reload to continue.');return}
+    clearReportView();
     cancelInspection();
     const controller=new AbortController();inspection.current=controller;
     const address=mint.trim(),current=()=>inspection.current===controller;
@@ -527,7 +531,7 @@ function CreatorLookup() {
     const cancelled=new Promise((_,reject)=>{cancel=()=>reject(Object.assign(Error('Inspection cancelled'),{name:'AbortError'}));controller.signal.addEventListener('abort',cancel,{once:true});});
     let lastBound=null,storageFault=false,lastSnapshot=null,activeReportId=null,persistQueue=Promise.resolve(),queuedRevision=0;
     const submittedAt=historyOnly?null:performance.now(),pendingReportId=historyOnly?null:crypto.randomUUID();
-    if(pendingReportId){try{window.open('/?report='+encodeURIComponent(pendingReportId)+'&pendingMint='+encodeURIComponent(address),'_blank','noopener,noreferrer');}catch{}}
+    if(pendingReportId){try{openReportTab(pendingReportId,address);}catch{}}
     // Bound both headers and body, including a non-cooperative late response.
     async function read(path,{signal:stageSignal}={}){
       if(controller.signal.aborted)throw Object.assign(Error('Inspection cancelled'),{name:'AbortError'});
@@ -629,7 +633,7 @@ function CreatorLookup() {
       <div ref={statusSlot} className="scanner-status-slot">
       {(busy||savingReport)&&<div className="scanner-progress" role="status" aria-live="polite"><strong>ANALYSING TOKEN...</strong><div className="scanner-track"><i /></div><span data-first-evidence={!!result}>{savingReport?"Saving intelligence report.":scanStatus}</span></div>}
       {scanStatus&&!savingReport&&<button type="button" className="scanner-cancel" onClick={()=>inspection.current?.abort('SCAN_CANCELLED')}>Cancel inspection</button>}
-      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} target={failedReportSaved||inlineReport?'_self':'_blank'} rel="noopener noreferrer">{failedReportSaved?'VIEW INSPECTION STATUS':'VIEW INTELLIGENCE REPORT'}</a>}
+      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} onClick={event=>{event.preventDefault();const id=new URL(reportUrl,location.href).searchParams.get('report');if(!openReportTab(id))setInlineReport(id)}} rel="noopener noreferrer">{failedReportSaved?'VIEW INSPECTION STATUS':'VIEW INTELLIGENCE REPORT'}</a>}
       {error && <p className="scanner-error" role="alert">{error}</p>}
       </div>
     </form></div>
@@ -672,11 +676,11 @@ function CompletedReport({id,pendingMint=null}) {
       }catch{if(active)setError('Unable to read this saved report.');}
       finally{reading=false;if(active&&rerun){rerun=false;queueMicrotask(read);}}
     };
-    const unsubscribe=subscribeReportCommits(id,message=>{if(!active||boundMint&&message.mint!==boundMint||Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(message.evidenceRevision)&&message.evidenceRevision<=seenRevision)return;void read();});
+    const unsubscribe=subscribeReportCommits(id,message=>{if(!active||Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(message.evidenceRevision)&&message.evidenceRevision<=seenRevision)return;void read();});
     void read();return()=>{active=false;clearTimeout(timer);unsubscribe();};},[id,pendingMint]);
   return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<section role="alert"><p>{error}</p><a href="/">Return to scanner</a></section>:report?.reportFailure?<section role="alert" data-inspection-outcome={report.reportFailure.outcome}><h1>Token inspection {report.reportFailure.outcome}</h1><p>{initialReportFailureMessage(report.reportFailure)}</p><p>Requested mint: <code>{report.reportFailure.requestedMint}</code></p><a href="/">Return to scanner</a></section>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
 }
-export default function Home() {
+function ReportHome({ensurePrivate}) {
   const [reportId,setReportId]=useState(undefined),[pendingMint,setPendingMint]=useState(null);
   useEffect(()=>{const query=new URLSearchParams(window.location.search);setPendingMint(query.get('pendingMint'));setReportId(query.get('report'));},[]);
   if(reportId===undefined)return null;
@@ -685,6 +689,66 @@ export default function Home() {
     <header className="scanner-brand"><strong><i aria-hidden="true">//</i> DOOM404</strong><span>— INTELLIGENCE SYSTEM —</span></header>
     <div className="scanner-heading"><h1><span>GLITCH</span> Scanner</h1><p>On-chain risk intelligence for Solana tokens.</p></div>
     <div className="scanner-scene"><picture><source media="(max-width: 640px)" srcSet="/scanner-scene-750.webp"/><img src="/scanner-scene-1254.webp" alt="DOOM404 red-hood mascot scanning a holographic Solana symbol, surrounded by trading and security panels" width="1254" height="371" fetchPriority="high"/></picture><div className="scanner-hologram" aria-hidden="true"><i className="hologram-ring"/><i className="hologram-energy"/></div></div>
-    <CreatorLookup />
+    <CreatorLookup ensurePrivate={ensurePrivate} />
   </main>;
+}
+
+export default function Home(){
+  const [ready,setReady]=useState(false),[code,setCode]=useState(''),[error,setError]=useState('');
+  const [mode,setMode]=useState('loading'),[temporary,setTemporary]=useState(false);
+  const busy=useRef(false);
+  useEffect(()=>{
+    function seal(){document.documentElement.style.visibility='hidden';location.replace('/?locked=1')}
+    const stop=guardTabs(seal);
+    const query=new URL(location.href).searchParams;
+    setMode(query.has('report')?'report':query.has('locked')?'locked':'scan');
+    const leave=joinReportTab(query.get('report'),()=>setReady(true));
+    return ()=>{stop();leave()};
+  },[]);
+  async function start(value,ephemeral=false){
+    if(busy.current)throw Error('SESSION_BUSY');
+    busy.current=true;
+    try{
+      if(!navigator.locks||!window.indexedDB||!crypto.subtle)throw Error('PRIVATE_STORAGE_REQUIRED');
+      await unlockReports(value.trim());
+      setCode('');setError('');setTemporary(ephemeral);setReady(true);
+    }finally{busy.current=false}
+  }
+  function recover(value){
+    void start(value).catch(()=>setError('Unable to unlock. Check the recovery code and browser storage.'));
+  }
+  async function ensurePrivate(){
+    if(ready){activeSession();return}
+    if(code)throw Error('RECOVERY_PENDING');
+    await start(newRecoveryCode(),true);
+  }
+  function logout(){
+    document.documentElement.style.visibility='hidden';
+    try{lockReports()}finally{location.replace('/?locked=1')}
+  }
+  if(mode==='loading')return null;
+  const control={minHeight:44,maxWidth:'100%',borderRadius:10,border:'1px solid #9b2636',color:'#fff',background:'#200c10',padding:'8px 14px'};
+  const tools={margin:'12px auto',width:'min(94%,620px)',textAlign:'center',fontSize:14,lineHeight:1.5,color:'#eee',overflowWrap:'anywhere'};
+  return <>
+    {(ready||mode==='scan')&&<ReportHome ensurePrivate={ensurePrivate}/>}
+    <section style={tools} aria-label="Private reports">
+      {ready?<>{temporary&&<p>Temporary private session. Keep this tab open to retain access.</p>}
+        <button style={control} type="button" onClick={logout}>Lock reports and switch session</button></>:
+      <>{mode==='scan'&&<p>Scans are private to this session. To reopen later, set up recovery before scanning.</p>}
+      <details open={mode!=='scan'} onToggle={event=>{if(!event.currentTarget.open)setCode('')}}>
+        <summary style={{...control,cursor:'pointer',boxSizing:'border-box'}}>Private reports and recovery</summary>
+        {code?<section><p>Save this code privately with your report link. Anyone with the code and this browser profile can read these reports. It cannot be reset.</p>
+          <output style={{overflowWrap:'anywhere',userSelect:'all'}}>{code}</output>
+          <p><button style={control} type="button" onClick={()=>recover(code)}>I saved my code. Continue</button></p>
+          <button style={control} type="button" onClick={()=>setCode('')}>Cancel</button></section>:
+        <>{mode!=='report'&&<p><button style={control} type="button" onClick={()=>setCode(newRecoveryCode())}>Set up optional recovery</button></p>}
+        <form autoComplete="off" onSubmit={event=>{event.preventDefault();const input=event.currentTarget.elements.recovery;const value=input.value;input.value='';recover(value)}}>
+          <label>Recovery code <input style={{...control,boxSizing:'border-box',fontSize:16}} type="password" name="recovery" autoComplete="off" required maxLength={64}/></label>
+          <button style={control} type="submit">Unlock reports</button>
+        </form></>}
+        {error&&<p role="alert">{error}</p>}
+      </details>
+      {mode!=='scan'&&<p><a href="/" style={{color:'#ff868d'}}>Start a new private scan</a></p>}</>}
+    </section>
+  </>;
 }
