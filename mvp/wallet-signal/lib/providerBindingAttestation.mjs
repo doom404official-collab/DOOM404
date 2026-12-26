@@ -1,3 +1,4 @@
+import {runtimeHeader} from './bigintRuntimeWitness.mjs';
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {configuredScanEndpoint} from './engineeringScanContract.mjs';
 import {classifyCapacityRequest} from './scannerCapacityRequest.mjs';
@@ -87,7 +88,13 @@ export async function providerBindingResponse(request,{env=process.env,context=s
  const now=clock();
  if(context.closed||context.requestDeadlineAt<=now)deny('BINDING_ADMISSION_REQUIRED',503);
  const receipt=createBindingReceipt(env,body,{now});
- return Response.json(receipt,{headers:{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Vary':'*'}});
+ const response=Response.json(receipt,{headers:{'Cache-Control':'private, no-store, max-age=0','Pragma':'no-cache','Vary':'*'}});
+ const header=runtimeHeader(request,env,receipt);
+ const completed=clock();
+ assertBindingFreshness(body,completed);
+ if(context.closed||context.denial||context.requestDeadlineAt<=completed)deny('BINDING_ADMISSION_REQUIRED',503);
+ if(header)response.headers.set('X-Glitch-BigInt',header);
+ return response;
 }
 
 /** Owner-side verifier. Its independently supplied exact context/slot manifest

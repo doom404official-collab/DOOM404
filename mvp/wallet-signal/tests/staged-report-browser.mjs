@@ -1,3 +1,4 @@
+import {enterVault,fixtureRow} from './fixtures/private-vault.mjs';
 import {spawn} from 'node:child_process';import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {replay} from './fixtures/ui-assessment-replay.mjs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -20,7 +21,7 @@ await context.route('**/api/**',async route=>{const url=new URL(route.request().
 });
 const out=process.env.UI_ARTIFACT_DIR||'/tmp/doom-staged-report';fs.mkdirSync(out,{recursive:true});
 try{
- await page.goto(root);await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);
+ await page.goto(root);await enterVault(page);await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);
  await page.evaluate(()=>{const observer=new MutationObserver(()=>{if(document.querySelector('.scanner-progress')&&!window.__scanningAckAt)window.__scanningAckAt=Date.now();if(document.querySelector('[data-first-evidence=true]')&&!window.__firstVerifiedAt)window.__firstVerifiedAt=Date.now();});observer.observe(document.documentElement,{subtree:true,attributes:true,childList:true});});
  const popup=page.waitForEvent('popup');const start=Date.now();await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();
  const report=await popup;await report.getByRole('button',{name:'Creator Intelligence',exact:true}).waitFor();const initialReportMs=Date.now()-start;const firstVerifiedAt=await page.evaluate(()=>window.__firstVerifiedAt||null);const firstEvidenceMs=firstVerifiedAt?firstVerifiedAt-start:initialReportMs;const acknowledgementMs=(await page.evaluate(()=>window.__scanningAckAt))-start;assert.ok(acknowledgementMs>=0&&acknowledgementMs<=1000);
@@ -29,7 +30,7 @@ try{
  await report.locator('[data-investigation-stage=bounded_complete]').waitFor({timeout:10000});const boundedMs=Date.now()-start;
  await report.locator('[data-render-timing-scope=live_scan_report_render]').waitFor();const renderTiming=await report.locator('[data-total-end-to-end-ms]').evaluate(e=>({totalEndToEndMs:Number(e.dataset.totalEndToEndMs),initialReportRenderedMs:Number(e.dataset.initialReportRenderedMs)}));assert.ok(renderTiming.totalEndToEndMs>=renderTiming.initialReportRenderedMs);assert.ok(renderTiming.totalEndToEndMs>=2200);
  await report.getByRole('button',{name:'Creator Intelligence',exact:true}).click();assert.match(await report.locator('.hud-metrics').last().innerText(),/19/);
- const id=new URL(report.url()).searchParams.get('report');assert.ok(id);const before=calls.length;await report.reload();await report.getByRole('button',{name:'Overview',exact:true}).waitFor();await sleep(250);assert.equal(calls.length,before,'saved report reload makes no provider or worker calls');assert.equal(new URL(report.url()).searchParams.get('report'),id);assert.equal(await report.locator('[data-total-end-to-end-ms]').count(),0,'reopened terminal report is excluded from live performance samples');
+ const id=new URL(report.url()).searchParams.get('report');assert.ok(id);const before=calls.length;await report.reload();await enterVault(report);await report.getByRole('button',{name:'Overview',exact:true}).waitFor();await sleep(250);assert.equal(calls.length,before,'saved report reload makes no provider or worker calls');assert.equal(new URL(report.url()).searchParams.get('report'),id);assert.equal(await report.locator('[data-total-end-to-end-ms]').count(),0,'reopened terminal report is excluded from live performance samples');
  await report.getByRole('button',{name:'Overview',exact:true}).click();await report.locator('.simple-critical-status').first().waitFor();
  assert.equal(await report.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await report.screenshot({path:out+'/complete-390.png',fullPage:true});assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,1);assert.equal(calls.filter(x=>x.extended).length,1);assert.equal(errors.length,0);
@@ -40,7 +41,7 @@ try{
  workerDelay=inline?2200:50;
  workerCompleted=false;let releaseDocuments;const documentsReady=new Promise(resolve=>{releaseDocuments=resolve;});
  const reportPattern='**/?report=*',holdReport=async route=>{await documentsReady;await route.continue();};await context.route(reportPattern,holdReport);
- await page.goto(root);await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);
+ await page.goto(root);await enterVault(page);await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);
  const firstTerminalPopup=page.waitForEvent('popup');await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();
  const reportLink=page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true});await reportLink.waitFor();const sameReportUrl=root+await reportLink.getAttribute('href');
  const concurrent=await context.newPage(),concurrentNavigation=concurrent.goto(sameReportUrl);if(inline){
@@ -52,16 +53,13 @@ try{
   await page.getByRole('button',{name:'Cancel inspection',exact:true}).waitFor({state:'hidden'});
   await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill('');
   await reportLink.waitFor({state:'hidden'});
-  const saved=await page.evaluate(id=>new Promise(resolve=>{
-   const req=indexedDB.open('glitch-completed-reports',1);
-   req.onsuccess=()=>{const db=req.result,r=db.transaction('reports').objectStore('reports').get(id);
-    r.onsuccess=()=>resolve({claim:r.result.firstRender,stage:r.result.props.investigationProgress.stage});db.close();};
-  }),new URL(sameReportUrl).searchParams.get('report'));
+  const row=await fixtureRow(page,new URL(sameReportUrl).searchParams.get('report'));
+  const saved={claim:row.firstRender,stage:row.props.investigationProgress.stage};
   assert.equal(saved.stage,'bounded_complete');
   assert.equal(saved.claim.claimedAt,null,'no earlier viewer claimed the terminal record');
  }
  assert.equal(workerCompleted,true);releaseDocuments();
- const terminalReport=await firstTerminalPopup;await concurrentNavigation;
+ const terminalReport=await firstTerminalPopup;await concurrentNavigation;await enterVault(concurrent);
  for(const viewer of [terminalReport,concurrent])await viewer.locator('[data-render-timing-scope]').waitFor();
  const scopes=await Promise.all([terminalReport,concurrent].map(viewer=>viewer.locator('[data-render-timing-scope]').getAttribute('data-render-timing-scope')));
  if(inline){
@@ -73,10 +71,10 @@ try{
  }
  for(const viewer of [terminalReport,concurrent])assert.equal(await viewer.locator('[data-investigation-stage=bounded_complete]').count(),1);
  await context.unroute(reportPattern,holdReport);
- for(const viewer of [terminalReport,concurrent]){await viewer.reload();await viewer.locator('[data-render-timing-scope=report_render_only]').waitFor();assert.equal(await viewer.locator('[data-total-end-to-end-ms]').count(),0);}
+ for(const viewer of [terminalReport,concurrent]){await viewer.reload();await enterVault(viewer);await viewer.locator('[data-render-timing-scope=report_render_only]').waitFor();assert.equal(await viewer.locator('[data-total-end-to-end-ms]').count(),0);}
  assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,inline?2:3);
  }
  const normalCalls=calls.length;await context.route(/\/api\/token-current\?/,route=>route.fulfill({status:429,headers:{'content-type':'application/json','Retry-After':'120'},body:JSON.stringify({error:'RATE_LIMIT'})}));
- await page.reload();await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();await page.getByText('Scanner request limit reached. Try again in approximately 2 minute(s). No token assessment was completed.',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true}).count(),0);assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,3,'rate limiting must not start a fourth investigation');
+ await page.reload();await enterVault(page);await page.getByRole('textbox',{name:'Solana token mint address',exact:true}).fill(r.result.mint);await page.getByRole('button',{name:'INSPECT TOKEN',exact:true}).click();await page.getByText('Scanner request limit reached. Try again in approximately 2 minute(s). No token assessment was completed.',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'VIEW INTELLIGENCE REPORT',exact:true}).count(),0);assert.equal(calls.filter(x=>x.path==='/api/token-investigation').length,3,'rate limiting must not start a fourth investigation');
  fs.writeFileSync(out+'/acceptance.json',JSON.stringify({scope:'Local actual Next.js UI with deterministic mocked API transport; not live intelligence or hosted timing.',acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,renderTiming,calls:calls.slice(0,normalCalls),errors,quotaFailureCommunication:'PASS',savedReportReload:'PASS',inlineFallbackSingleClaim:'PASS',terminalFirstOpenAndConcurrentClaims:'PASS',progressiveEventCount:19},null,2));console.log(JSON.stringify({acknowledgementMs,firstEvidenceMs,initialReportMs,boundedMs,calls:normalCalls,quotaFailureCommunication:'PASS',errors}));
 }finally{await browser.close();server?.kill('SIGTERM');}
