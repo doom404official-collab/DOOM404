@@ -51,3 +51,52 @@ export function creatorOriginLimitation(diagnostics=[]){
  if(diagnostics.every(d=>['original_mint_birth_not_in_transaction','mint_not_in_transaction_keys'].includes(d.reason)))return 'original_launch_transaction_not_in_returned_window';
  return 'original_launch_transaction_proof_incomplete';
 }
+
+// An initialization authority can be a program or an issuer service.
+// This observation is never eligible for creator-history or scoring attribution.
+export function observeInitializationAuthority(tx,mint){
+ try{
+  if(tx.meta.err!==null||!Number.isSafeInteger(tx.slot)||!tx.transaction.signatures[0])return null;
+  const msg=tx.transaction.message,keys=msg.accountKeys;
+  const actions=[];
+  for(const [i,parent]of msg.instructions.entries()){
+   for(const [j,ix]of [parent,...(tx.meta.innerInstructions.find(g=>g.index===i)?.instructions||[])].entries()){
+    const info=ix.parsed?.info;
+    if(!['initializeMint2','initializeMint'].includes(ix.parsed?.type)||!['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(ix.programId)||info?.mint!==mint)continue;
+    if(!keys.some(k=>k.pubkey===mint)||typeof info.mintAuthority!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(info.mintAuthority))return null;
+    actions.push({mint,authority:info.mintAuthority,authoritySigned:keys.some(k=>k.pubkey===info.mintAuthority&&k.signer===true),signature:tx.transaction.signatures[0],slot:tx.slot,outer:i,inner:j-1,topLevelProgram:parent.programId,creator:null,creatorScoreEligible:false});
+   }
+  }
+  return actions.length===1?actions[0]:null;
+ }catch{return null}
+}
+
+
+// Keep the initial signer distinct from any owner of subsequent issuance rights.
+export function traceMintAuthorityAtCreation(tx,mint){
+ try{
+  const init=observeInitializationAuthority(tx,mint);
+  if(!init)return null;
+  const msg=tx.transaction.message,groups=new Map(),proved=receiptInstructionsWithSuccessfulCpi(tx);
+  for(const g of tx.meta.innerInstructions){
+   if(!Number.isSafeInteger(g.index)||g.index<0||g.index>=msg.instructions.length||groups.has(g.index)||!Array.isArray(g.instructions))return null;
+   groups.set(g.index,g.instructions);
+  }
+  let program=null,authority=init.authority,changedInReceipt=0;
+  for(const [i,outer]of msg.instructions.entries()){
+   for(const [j,ix]of [outer,...(groups.get(i)||[])].entries()){
+    if(i===init.outer&&j===init.inner+1){program=ix.programId;continue;}
+    if(!program||ix.programId!==program)continue;
+    const type=ix.parsed?.type,f=ix.parsed?.info;
+    if(!type&&(!Array.isArray(ix.accounts)||ix.accounts.includes(mint)))return null;
+    if(type==='closeAccount'&&f?.account===mint)return null;
+    if(type!=='setAuthority'||(f?.mint!==mint&&f?.account!==mint))continue;
+    if(f.authorityType!=='mintTokens')continue;
+    if(!proved.some(p=>p.parsed===ix.parsed)||f.mint!==mint||!authority||f.authority!==authority||
+       !(f.newAuthority===null||typeof f.newAuthority==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(f.newAuthority)))return null;
+    authority=f.newAuthority;changedInReceipt++;
+   }
+  }
+  return program?{mint,atBirth:init.authority,afterReceipt:authority,changedInReceipt,signature:init.signature,slot:init.slot,creator:null,creatorScoreEligible:false}:null;
+ }catch{return null}
+}

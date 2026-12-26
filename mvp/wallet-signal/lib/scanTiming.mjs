@@ -14,6 +14,9 @@ export function scanRequestTiming({path,startedAt,headersAt,finishedAt,response}
 /** Admission failures describe scanner capacity, never token sellability. */
 export function scannerFailureMessage({code,retryAfterSeconds,primaryAccepted=false,cancelled=false}={}){
  const evidence=primaryAccepted?'Available observations are retained; the assessment remains incomplete.':'No token assessment was completed.';
+ if(code==='MINT_PROVIDER_THROTTLED')return 'The mint provider rate limit was reached. No token assessment was completed.';
+ if(code==='MINT_PROVIDER_TIMEOUT')return 'The mint provider timed out. No token assessment was completed.';
+ if(code==='MINT_PROVIDER_UNAVAILABLE')return 'The mint provider is temporarily unavailable. No token assessment was completed.';
  if(code==='CAPACITY_RATE_LIMIT')return 'Scanner provider capacity is busy. Try again shortly. '+evidence;
  if(['CAPACITY_EXHAUSTED','ENGINEERING_CAPACITY_EXHAUSTED','CAPACITY_POLICY_UNAVAILABLE','POLICY_UNAVAILABLE','CAPACITY_CREDENTIAL_UNAVAILABLE','CAPACITY_NOT_ACTIVE','SERVER_AUTH_REQUIRED','SERVER_CREDENTIAL_REQUIRED','CAPACITY_FINALIZATION_UNAVAILABLE'].includes(code))return 'Scanner capacity is temporarily unavailable. '+evidence;
  if(code==='RATE_LIMIT'){const s=Number(retryAfterSeconds),wait=Number.isFinite(s)&&s>0&&s<=86400?' Try again in approximately '+Math.max(1,Math.ceil(s/60))+' minute(s).':' Try again after the request window resets.';return 'Scanner request limit reached.'+wait+' '+evidence;}

@@ -1,3 +1,4 @@
+import {originDispatch} from './inventoryDispatch.mjs';
 import {createFullReceiptRegistry} from './fullReceiptVariants.mjs';
 import {inspectLegacyDbcTrade} from './dbcLegacyTradeBoundary.mjs';
 import {verifiedCreatorOpeningBoundary,discoverCreatorHistoricalAccounts} from './creatorRecoveryPlan.mjs';
@@ -9,12 +10,12 @@ import {inspectDirectDbcTrade} from './dbcTradeBoundary.mjs';
 import {refreshJupiterLockAllocations} from './jupiterLockAllocationControls.mjs';
 import {verifyJupiterLockCreatorMovements,projectJupiterLockHistoricalAllocations,JUPITER_LOCK_PROGRAM} from './jupiterLockCreatorMovement.mjs';
 import {inspectTokenIssuanceFacts,retainTokenIssuanceFacts} from './tokenIssuanceFacts.mjs';
-import {genericMintOriginEvidence,inspectGenericMintOrigin,genericMintReceiptForCache,isGenericMintLogRestoration} from './genericMintOriginFacts.mjs';
+import {identifyMintCreation,genericMintOriginEvidence,inspectGenericMintOrigin,genericMintReceiptForCache,isGenericMintLogRestoration} from './genericMintOriginFacts.mjs';
 import {verifyCreatorSignedBurn} from './creatorSignedBurnBoundary.mjs';
 import {inspectLaunchLabTrade} from './launchLabTradeBoundary.mjs';
 import {verifyStreamflowFundingBoundary} from './streamflowFundingBoundary.mjs';
 import {discoverStreamflowAllocation} from './streamflowAllocationDiscovery.mjs';
-import {recoverCreatorOriginCandidates} from './autonomousOriginFallback.mjs';
+import {recoverCreatorOriginCandidates,completeSharedMintIndex} from './autonomousOriginFallback.mjs';
 import {retainCreatorEventProvenance} from './creatorEventProvenance.mjs';
 import {materialTransferRecipient,investigateMaterialRecipient,investigateMaterialRecipientHistory,retainedMaterialRecipients,retainedMaterialRecipientHistory} from './materialTransferRecipient.mjs';
 import {inspectRoutedTokenTrades} from './routedTokenTrade.mjs';
@@ -71,9 +72,9 @@ function creatorClosingWindow({mint,creator,events,origin,currentWallet,transact
  * 1 origin read + 2 snapshot reads + 1 classifications + 3 holder histories +
  * 1 current creator inventory + 1 token-specific indexed page + 8 transaction
  * reads = at most 17 logical requests, within the existing 18-request limit. */
-export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMintOriginReceipts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,onMintOriginReceipts=null,signal=null}={}){
+export async function investigateToken({mint,rpc,foreground=false,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMintOriginReceipts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,onMintOriginReceipts=null,signal=null}={}){
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
- let creatorRead=null,materialRead=null;
+ let creatorRead=null,materialRead=null,holderRead=null,firstHistory=null,releasePages=null;
  try{
  const fullReceipts=createFullReceiptRegistry();
 
@@ -91,6 +92,50 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  const issuanceRead=typeof loadIssuanceFacts==='function'?preload(()=>loadIssuanceFacts(mint)):null;
  const indexedRead=typeof loadIndexedCandidates==='function'?preload(()=>loadIndexedCandidates(mint)):null;
 
+ let holders=[],supply=null,snapshotSlot=null,mintDecimals=null,materialCandidate=null,holderHistories=0,largestSampleTokenAccount=null;
+ const materialProofs=[],allocationDiscoveries=[],preciseOutflows=new Map();let holderPhase='largest_accounts';
+ // This mandatory snapshot is independent of origin and archive results.
+ // Each next read still requires the preceding validated response. Do not
+ // start the three-wallet fanout until both chains have settled.
+ const sampleHolders=async()=>{
+  const largest=await read('getTokenLargestAccounts',[mint,{commitment:'finalized'}]);
+  const addresses=(largest?.value||[]).slice(0,20).map(x=>x.address);largestSampleTokenAccount=addresses[0]||null;
+  if(!addresses.length)throw Error('NO_HOLDER_ACCOUNTS');
+  holderPhase='mint_holder_snapshot';
+  const sample=await read('getMultipleAccounts',[[mint,...addresses],{encoding:'jsonParsed',commitment:'finalized',minContextSlot:largest.context.slot}]);
+  const m=sample?.value?.[0],mi=m?.data?.parsed?.info;
+  if(m?.executable!==false||!TOKEN.has(m.owner)||m.data.parsed.type!=='mint'||mi?.isInitialized!==true||!uint(mi.supply)||BigInt(mi.supply)===0n||!Number.isSafeInteger(sample.context?.slot))throw Error('INVALID_MINT_SNAPSHOT');
+  supply=mi.supply;mintDecimals=Number.isInteger(mi.decimals)&&mi.decimals>=0&&mi.decimals<=255?mi.decimals:null;snapshotSlot=sample.context.slot;const grouped=new Map();
+  for(const a of sample.value.slice(1)){const i=a?.data?.parsed?.info;if(a?.executable!==false||!TOKEN.has(a.owner)||a.data.parsed.type!=='account'||i?.mint!==mint||!uint(i.tokenAmount?.amount)||!PublicKey.isOnCurve(new PublicKey(i.owner).toBytes())||i.owner==='1nc1nerator11111111111111111111111111111111')continue;grouped.set(i.owner,(grouped.get(i.owner)||0n)+BigInt(i.tokenAmount.amount));}
+  materialCandidate=selectMaterialSelfAuthority({mint,supplyRaw:supply,accounts:sample.value.slice(1).map((account,i)=>({pubkey:addresses[i],account}))});
+  const owners=[...grouped.keys()];
+  holderPhase='owner_classification';
+  if(owners.length){const classes=await read('getMultipleAccounts',[owners,{encoding:'base64',commitment:'finalized',minContextSlot:snapshotSlot}]);if(!Number.isSafeInteger(classes.context?.slot)||classes.context.slot<snapshotSlot||classes.value?.length!==owners.length)throw Error('CLASSIFICATION_UNAVAILABLE');owners.forEach((w,i)=>{const a=classes.value[i];if(a!==null&&(a?.owner!=='11111111111111111111111111111111'||a.executable!==false))grouped.delete(w);});}
+  holders=[...grouped].map(([wallet,amount])=>({wallet,amountRaw:amount.toString()})).sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);
+  if(holders.reduce((n,h)=>n+BigInt(h.amountRaw),0n)>BigInt(supply))throw Error('INVALID_SAMPLE_SUM');
+ };
+ const discover=fn=>{
+  if(!foreground||previousObservation!=null||requests!==0)return fn();
+  // First mint-index transport has already entered the native fetch after
+  // debit. At most 9 origin requests (4 index + 2 leads + 3 signature path)
+  // plus 3 snapshot calls. Shared 18-call and durable budget checks remain.
+  let active=true;
+  return originDispatch.run(()=>{
+   if(active&&!holderRead&&requests===1&&!signal?.aborted)holderRead=preload(sampleHolders);
+  },fn).finally(()=>{active=false;});
+ };
+ // This hint belongs to the actual caller, never the cached/coalesced page.
+ // Only the same method and provider pair on an interactive fresh mint qualify.
+ let unavailableAt=null;
+ const originRead=async(method,params,provider)=>{
+  try{return await read(method,params,provider);}
+  catch(error){
+   if(foreground&&previousObservation==null&&providerName==='alchemy'&&alternateProviderName==='helius'&&
+      method==='getTransactionsForAddress'&&provider==='primary'&&params[0]===mint&&
+      !params[1]?.paginationToken&&error?.indexedServiceUnavailable===true)unavailableAt=performance.now();
+   throw error;
+  }
+ };
  const archivedOriginReceipts=[];
  if(typeof loadMintOriginReceipts==='function')try{
   const loaded=await loadMintOriginReceipts();signal?.throwIfAborted();const rows=Array.isArray(loaded)?loaded:loaded?.receipts;for(const sig of (loaded?.quarantinedSignatures||[]).slice(0,12))fullReceipts.quarantine(sig);if(!Array.isArray(rows)||rows.length>12||Buffer.byteLength(JSON.stringify(rows))>2097152)throw Error('INVALID_ORIGIN_ARCHIVE');
@@ -111,7 +156,12 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
    }catch{signal?.throwIfAborted();}
   }
  }
- const r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:archivedVerified.length?archivedVerified:[retainedOrigin]}):await traceSpan('creator_origin',()=>creatorOriginPage(mint,()=>recoverCreatorOriginCandidates({mint,read,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint})));if(!Array.isArray(r?.data)||r.data.length>12)throw Error('INVALID_ORIGIN_PAGE');observation.originDiscoveryCheckpoint=r.originDiscoveryCheckpoint||null;observation.originRetrieval=r.originRetrieval||{terminalReason:'retained_protocol_origin_receipt'};if(r.originRetrieval?.terminalReason==='origin_retrieval_unavailable'&&!r.originRetrieval.attempts.some(a=>a.status==='returned')){originFailure=r.originRetrieval.attempts.some(a=>a.status==='indexed_method_unsupported')?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}const txs=[...r.data];for(const tx of archivedOriginReceipts)if(txs.length<12&&!txs.some(t=>t.transaction?.signatures?.[0]===tx.transaction?.signatures?.[0]))txs.push(tx);for(const tx of txs)registerReceipt(tx);originTransactions=txs;originCandidateCount=txs.length;for(const tx of txs){if(fullReceipts.has(tx?.transaction?.signatures?.[0]))continue;originDiagnostics.push(diagnoseBoundedCreatorOrigin(tx,mint));const proof=verifyBoundedCreatorOrigin(tx,mint);if(proof){if(origin&&origin.proof.creator!==proof.creator)throw Error('CONFLICTING_CREATOR_EVIDENCE');origin={proof,tx};}}}
+ let joined=true;
+ let r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:archivedVerified.length?archivedVerified:[retainedOrigin]}):await traceSpan('creator_origin',()=>discover(()=>creatorOriginPage(mint,()=>{joined=false;return recoverCreatorOriginCandidates({mint,read:originRead,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint});})));
+ if(joined&&!retainedOrigin&&foreground&&previousObservation==null&&alternateProviderName){
+  r=await completeSharedMintIndex(r,mint,originRead);
+ }
+ if(!Array.isArray(r?.data)||r.data.length>12)throw Error('INVALID_ORIGIN_PAGE');observation.originDiscoveryCheckpoint=r.originDiscoveryCheckpoint||null;observation.originRetrieval=r.originRetrieval||{terminalReason:'retained_protocol_origin_receipt'};if(r.originRetrieval?.terminalReason==='origin_retrieval_unavailable'&&!r.originRetrieval.attempts.some(a=>a.status==='returned')){originFailure=r.originRetrieval.attempts.some(a=>a.status==='indexed_method_unsupported')?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}const txs=[...r.data];for(const tx of archivedOriginReceipts)if(txs.length<12&&!txs.some(t=>t.transaction?.signatures?.[0]===tx.transaction?.signatures?.[0]))txs.push(tx);for(const tx of txs)registerReceipt(tx);originTransactions=txs;originCandidateCount=txs.length;for(const tx of txs){if(fullReceipts.has(tx?.transaction?.signatures?.[0]))continue;originDiagnostics.push(diagnoseBoundedCreatorOrigin(tx,mint));const proof=verifyBoundedCreatorOrigin(tx,mint);if(proof){if(origin&&origin.proof.creator!==proof.creator)throw Error('CONFLICTING_CREATOR_EVIDENCE');origin={proof,tx};}}}
  catch(e){origin=null;originFailure=e.message==='CONFLICTING_CREATOR_EVIDENCE'?'conflicting_evidence':e.message==='INVALID_ORIGIN_PAGE'?'invalid_provider_response':e.code===-32601?'indexed_method_unsupported':'provider_temporarily_unavailable';failures.push({producer:'creator_origin',reason:originFailure});}
  // A transaction-local creator role is now verified. These existing read-only
  // archive queries do not depend on issuance restoration; start them during
@@ -137,6 +187,26 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  observation.tokenIssuanceEvidence=issuance.evidence;observation.tokenIssuanceDiagnostics=[...issuanceDiagnostics,...issuance.diagnostics].slice(0,256);
  const archivedCreatorEventKeys=new Set();let validatedCreatorArchiveEvents=[];
  let events=creator&&previousObservation?.mint===mint&&previousObservation?.creator?.creator===creator?retainCreatorObservationEvents(previousObservation.creator.events||[]).filter(e=>!partialReplaced.has(e.signature)):[];partialReplaced.clear();const transactions=new Map(),signatures=new Map(),creatorSignatures=new Set();const retainTransaction=transactions.set.bind(transactions);transactions.set=(signature,tx)=>{if(registerReceipt(tx))retainTransaction(signature,partialCache.has(tx)?fullReceipts.fullFor(signature)||tx:tx);else transactions.delete(signature);return transactions;};
+ // After the fixed holder branch drains, an empty sample has no wallet
+ // fanout or material genesis requests. The first creator page is mandatory
+ // irrespective of archive revalidation. Gate page 2+ on the original plan.
+ if(origin)transactions.set(origin.proof.creationSignature,origin.tx);
+ const historyArgs={mint,creator,origin,read,now,alternateProvider:!!alternateProviderName};
+ const attempts=observation.originRetrieval?.attempts;
+ const secondaryProved=unavailableAt!==null&&attempts?.length===2&&attempts[0].provider==='primary'&&
+  attempts[1].provider==='secondary'&&attempts[1].status==='returned'&&
+  observation.originRetrieval.terminalReason==='protocol_origin_receipt_recovered';
+ if(creator&&foreground&&previousObservation==null&&holderRead){
+  const settled=await holderRead;
+  if((!settled.error||settled.error.message==='NO_HOLDER_ACCOUNTS')&&!holders.length&&!materialCandidate&&!signal?.aborted){
+   const pagesAllowed=new Promise(resolve=>{releasePages=resolve;});
+   firstHistory=preload(()=>traceSpan('creator_history',()=>collectCreatorTokenHistory({
+    ...historyArgs,knownTransactions:[...transactions.values()],maxPages:3,allowMore:()=>pagesAllowed,
+    // At most one existing transport timeout after the explicit failure.
+    preferAlternate:()=>secondaryProved&&performance.now()-unavailableAt<3500
+   })));
+  }
+ }
  if(creator&&typeof loadCreatorEvents==='function'){
   try{const archived=await consume(creatorRead);if(!Array.isArray(archived)||archived.length>512||archived.some(e=>e?.mint!==mint||e?.creator!==creator))throw Error('CREATOR_ARCHIVE_INTEGRITY_FAILURE');validatedCreatorArchiveEvents=archived;events.push(...archived);for(const event of archived)archivedCreatorEventKeys.add(creatorArchiveSemanticKey(event));const quarantined=archived.filter(e=>e.archiveQuarantined===true).length;observation.creatorArchiveRestoration={status:quarantined?'runtime_archive_partially_restored':'runtime_archive_restored',restoredEventCount:archived.length-quarantined,quarantinedEventCount:quarantined,historyComplete:false};}
   catch{signal?.throwIfAborted();failures.push({producer:'creator_archive',reason:'archive_restore_unavailable_or_invalid'});observation.creatorArchiveRestoration={status:'archive_restore_unavailable_or_invalid',historyComplete:false};}
@@ -152,26 +222,11 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  }
  const retainedCreatorEventCount=events.length;
  const archivePlan=planCreatorArchiveRevalidation({mint,creator,validatedArchiveEvents:validatedCreatorArchiveEvents,previousObservation,previous:previousObservation?.creatorArchiveRevalidationCheckpoint,preferredSignatures:[...archivedMaterial.facts,...(previousObservation?.materialTransferInvestigations||[])].filter(target=>target.mint===mint&&target.creator===creator).map(target=>target.signature)});
+ releasePages?.(archivePlan.pendingSignatures.length===0);
  const archiveTargets=new Set(archivePlan.selectedSignatures),archiveAttempts=[];
- if(origin){transactions.set(origin.proof.creationSignature,origin.tx);const launch=reconcileCreatorLaunchTransaction({mint,creator,signature:origin.proof.creationSignature,transaction:origin.tx});if(launch.event)events.push(launch.event);}
- let holders=[],supply=null,snapshotSlot=null,mintDecimals=null,materialCandidate=null,holderHistories=0,largestSampleTokenAccount=null;
- const materialProofs=[],allocationDiscoveries=[],preciseOutflows=new Map();let holderPhase='largest_accounts';
+ if(origin){const launch=reconcileCreatorLaunchTransaction({mint,creator,signature:origin.proof.creationSignature,transaction:origin.tx});if(launch.event)events.push(launch.event);}
  try{
-  const largest=await read('getTokenLargestAccounts',[mint,{commitment:'finalized'}]);
-  const addresses=(largest?.value||[]).slice(0,20).map(x=>x.address);largestSampleTokenAccount=addresses[0]||null;
-  if(!addresses.length)throw Error('NO_HOLDER_ACCOUNTS');
-  holderPhase='mint_holder_snapshot';
-  const sample=await read('getMultipleAccounts',[[mint,...addresses],{encoding:'jsonParsed',commitment:'finalized',minContextSlot:largest.context.slot}]);
-  const m=sample?.value?.[0],mi=m?.data?.parsed?.info;
-  if(m?.executable!==false||!TOKEN.has(m.owner)||m.data.parsed.type!=='mint'||mi?.isInitialized!==true||!uint(mi.supply)||BigInt(mi.supply)===0n||!Number.isSafeInteger(sample.context?.slot))throw Error('INVALID_MINT_SNAPSHOT');
-  supply=mi.supply;mintDecimals=Number.isInteger(mi.decimals)&&mi.decimals>=0&&mi.decimals<=255?mi.decimals:null;snapshotSlot=sample.context.slot;const grouped=new Map();
-  for(const a of sample.value.slice(1)){const i=a?.data?.parsed?.info;if(a?.executable!==false||!TOKEN.has(a.owner)||a.data.parsed.type!=='account'||i?.mint!==mint||!uint(i.tokenAmount?.amount)||!PublicKey.isOnCurve(new PublicKey(i.owner).toBytes())||i.owner==='1nc1nerator11111111111111111111111111111111')continue;grouped.set(i.owner,(grouped.get(i.owner)||0n)+BigInt(i.tokenAmount.amount));}
-  materialCandidate=selectMaterialSelfAuthority({mint,supplyRaw:supply,accounts:sample.value.slice(1).map((account,i)=>({pubkey:addresses[i],account}))});
-  const owners=[...grouped.keys()];
-  holderPhase='owner_classification';
-  if(owners.length){const classes=await read('getMultipleAccounts',[owners,{encoding:'base64',commitment:'finalized',minContextSlot:snapshotSlot}]);if(!Number.isSafeInteger(classes.context?.slot)||classes.context.slot<snapshotSlot||classes.value?.length!==owners.length)throw Error('CLASSIFICATION_UNAVAILABLE');owners.forEach((w,i)=>{const a=classes.value[i];if(a!==null&&(a?.owner!=='11111111111111111111111111111111'||a.executable!==false))grouped.delete(w);});}
-  holders=[...grouped].map(([wallet,amount])=>({wallet,amountRaw:amount.toString()})).sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:0);
-  if(holders.reduce((n,h)=>n+BigInt(h.amountRaw),0n)>BigInt(supply))throw Error('INVALID_SAMPLE_SUM');
+  if(holderRead)await consume(holderRead);else await sampleHolders();
   const historyHolders=holders.slice(0,materialCandidate?2:3);holderHistories=historyHolders.length;
   // These already-selected wallet windows are independent. Await every charged
   // read before deterministic merging, including failures; no transport escapes
@@ -193,7 +248,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  observation.adaptiveCreator={status:'not_triggered',additionalRequests:0};
  if(creator){
   for(const tx of reusableCreatorTransactions(previousObservation,mint,creator)){transactions.set(tx.transaction.signatures[0],tx);traceEvent('creator_transaction_cache_hit');}
-  const history=await traceSpan('creator_history',()=>collectCreatorTokenHistory({mint,creator,origin,read,previous:prepareCreatorHistoryCheckpoint(previousObservation,mint,creator,now()),knownTransactions:[...transactions.values()],now,maxPages:archivePlan.pendingSignatures.length?1:3,alternateProvider:!!alternateProviderName}));
+  const history=firstHistory?await consume(firstHistory):await traceSpan('creator_history',()=>collectCreatorTokenHistory({...historyArgs,previous:prepareCreatorHistoryCheckpoint(previousObservation,mint,creator,now()),knownTransactions:[...transactions.values()],maxPages:archivePlan.pendingSignatures.length?1:3}));
   observation.creatorHistoryRetrievalPages=history.retrievalPages;
   observation.adaptiveCreator={...history,transactions:undefined,retrievalPages:undefined};observation.creatorHistoryCheckpoint=history.checkpoint;if(history.checkpoint&&previousObservation?.creatorHistoryCheckpoint?.mint===mint&&previousObservation.creatorHistoryCheckpoint.creator===creator&&previousObservation.creatorHistoryCheckpoint.walletDiscovery)observation.creatorHistoryCheckpoint={...history.checkpoint,walletDiscovery:previousObservation.creatorHistoryCheckpoint.walletDiscovery};
   for(const tx of history.transactions){const sig=tx.transaction.signatures[0];transactions.set(sig,tx);creatorSignatures.add(sig);}
@@ -380,9 +435,9 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  // Share the existing four-receipt/96KB envelope; never allocate another cache.
  observation.transactionCache=observation.transactionCache.map(cached=>{const receipt=originTransactions.find(tx=>tx.transaction?.signatures?.[0]===cached.transaction?.signatures?.[0]);if(!receipt)return cached;const candidate=genericMintReceiptForCache(receipt,mint);return Buffer.byteLength(JSON.stringify(candidate))<=24000?candidate:cached;});
  const genericReceipts=[...(previousObservation?.mint===mint&&Array.isArray(previousObservation.transactionCache)?previousObservation.transactionCache:[]),...originTransactions].filter(tx=>!fullReceipts.has(tx?.transaction?.signatures?.[0])&&(!partialCache.has(tx)||!fullReceipts.fullFor(tx?.transaction?.signatures?.[0])));
- const genericSemantic=new Map(),genericConflicts=new Set();for(const tx of genericReceipts){const r=inspectGenericMintOrigin({mint,transaction:tx}),sig=tx?.transaction?.signatures?.[0],value=JSON.stringify([r.facts,r.cpiIssuanceFacts].map(xs=>xs.map(({receiptSha256,...row})=>row)));if(genericSemantic.has(sig)&&genericSemantic.get(sig)!==value)genericConflicts.add(sig);else genericSemantic.set(sig,value);}
+ const genericSemantic=new Map(),genericConflicts=new Set();for(const tx of genericReceipts){const r=inspectGenericMintOrigin({mint,transaction:tx}),sig=tx?.transaction?.signatures?.[0],value=JSON.stringify({facts:[r.facts,r.cpiIssuanceFacts].map(xs=>xs.map(({receiptSha256,...row})=>row)),birth:identifyMintCreation(mint,[tx])});if(genericSemantic.has(sig)&&genericSemantic.get(sig)!==value)genericConflicts.add(sig);else genericSemantic.set(sig,value);}
  observation.transactionCache=observation.transactionCache.filter(tx=>!genericConflicts.has(tx.transaction?.signatures?.[0]));
- for(const receipt of genericReceipts){if(observation.transactionCache.length>=4)break;if(!Number.isSafeInteger(receipt?.blockTime)||receipt.blockTime>Math.floor(now()/1000))continue;if(genericConflicts.has(receipt?.transaction?.signatures?.[0]))continue;const r=inspectGenericMintOrigin({mint,transaction:receipt});if(!r.facts.length&&!r.cpiIssuanceFacts.length)continue;const tx=genericMintReceiptForCache(receipt,mint),signature=tx.transaction?.signatures?.[0];if(observation.transactionCache.some(t=>t.transaction?.signatures?.[0]===signature))continue;const size=Buffer.byteLength(JSON.stringify(tx));if(size<=24000&&observation.transactionCache.reduce((n,t)=>n+Buffer.byteLength(JSON.stringify(t)),0)+size<=96000)observation.transactionCache.push(tx);}
+ for(const receipt of genericReceipts){if(observation.transactionCache.length>=4)break;if(!Number.isSafeInteger(receipt?.blockTime)||receipt.blockTime>Math.floor(now()/1000))continue;if(genericConflicts.has(receipt?.transaction?.signatures?.[0]))continue;const r=inspectGenericMintOrigin({mint,transaction:receipt});if(!r.facts.length&&!r.cpiIssuanceFacts.length&&!identifyMintCreation(mint,[receipt]).initialization)continue;const tx=genericMintReceiptForCache(receipt,mint),signature=tx.transaction?.signatures?.[0];if(observation.transactionCache.some(t=>t.transaction?.signatures?.[0]===signature))continue;const size=Buffer.byteLength(JSON.stringify(tx));if(size<=24000&&observation.transactionCache.reduce((n,t)=>n+Buffer.byteLength(JSON.stringify(t)),0)+size<=96000)observation.transactionCache.push(tx);}
  observation.tokenOriginEvidence=genericMintOriginEvidence(mint,observation.transactionCache);
  observation.tokenOriginRecoveryDiagnostics=[...genericConflicts].map(signature=>({signature,reason:'conflicting_receipts_quarantined'}));
  observation.transactionCacheProvenance=Object.fromEntries(observation.transactionCache.flatMap(tx=>{const sig=tx.transaction?.signatures?.[0],originalReceiptHash=fullReceipts.hashFor(sig);return originalReceiptHash?[[sig,{originalReceiptHash,cacheHash:createHash('sha256').update(JSON.stringify(tx)).digest('hex')}]]:[];}));
@@ -408,6 +463,7 @@ export async function investigateToken({mint,rpc,now=Date.now,maxTransactions=8,
  }finally{
   // preload captures rejection immediately. Draining does not merge failed or
   // canceled evidence and does not leave the new early reads behind a return.
-  await Promise.all([creatorRead,materialRead].filter(Boolean));
+  releasePages?.(false);
+  await Promise.all([creatorRead,materialRead,holderRead,firstHistory].filter(Boolean));
  }
 }

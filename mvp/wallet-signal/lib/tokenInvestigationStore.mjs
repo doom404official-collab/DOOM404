@@ -1,7 +1,7 @@
 import {continuationDecision} from './progressiveContinuation.mjs';
 import {postgresJsonbTextBytes,INVESTIGATION_OBSERVATION_BYTES} from './restoredArchiveProjection.mjs';
 import {buildGenericMintArchive,reverifyGenericMintArchive,mergeGenericMintArchiveEvidence,privateMintArchiveReceipts} from './genericMintArchive.mjs';
-import {genericMintOriginEvidence} from './genericMintOriginFacts.mjs';
+import {genericMintOriginEvidence,projectMintCreation} from './genericMintOriginFacts.mjs';
 import {restoreMaterialRecipientArchiveRows} from './materialRecipientArchiveRestore.mjs';
 import {produceCreatorOriginRoleFact} from './creatorOriginRoleProducer.server.mjs';
 import {randomUUID} from 'node:crypto';
@@ -116,7 +116,7 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
   }
  };
 }
-export function publicTokenObservation(observation,now=Date.now()){if(!observation||typeof observation!=='object')return observation;const fact=produceCreatorOriginRoleFact(observation,{now});const {creatorOriginRoleFact:retainedRoleFact,genericOriginArchiveCheckpoint,genericOriginArchiveStatus,transactionCacheProvenance,transactionCache,originDiscoveryCheckpoint,creatorHistoryCheckpoint,creatorArchiveRevalidationCheckpoint,creatorHistoryRetrievalPages,jupiterLockControlInputs,...visible}=observation;if(fact)visible.creatorOriginRoleFact=fact;visible.tokenOriginEvidence=genericMintOriginEvidence(observation.mint,transactionCache||[]);if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
+export function publicTokenObservation(observation,now=Date.now()){if(!observation||typeof observation!=='object')return observation;const fact=produceCreatorOriginRoleFact(observation,{now});const {creatorOriginRoleFact:retainedRoleFact,genericOriginArchiveCheckpoint,genericOriginArchiveStatus,transactionCacheProvenance,transactionCache,originDiscoveryCheckpoint,creatorHistoryCheckpoint,creatorArchiveRevalidationCheckpoint,creatorHistoryRetrievalPages,jupiterLockControlInputs,...visible}=observation;if(fact)visible.creatorOriginRoleFact=fact;visible.tokenOriginEvidence=genericMintOriginEvidence(observation.mint,transactionCache||[]);visible.mintCreation=projectMintCreation(observation,null,now);if(visible.adaptiveCreator){const {checkpoint,...publicHistory}=visible.adaptiveCreator;visible.adaptiveCreator=publicHistory;}if(Array.isArray(visible.materialTransferInvestigations))visible.materialTransferInvestigations=visible.materialTransferInvestigations.map(r=>{if(!r.recipientHistory)return r;const {checkpoint,diagnostics,...history}=r.recipientHistory;return {...r,recipientHistory:history};});return visible;}
 export function publicInvestigation(row,now=Date.now()){
  if(!row)return {status:'evidence_unavailable',reason:'bounded_investigation_not_started'};
  if(row.status==='running')return Date.parse(row.lease_until)>now?{status:'assessment_in_progress'}:{status:'evidence_unavailable',reason:'bounded_execution_interrupted'};

@@ -15,6 +15,7 @@ async function handle(request){
  try{key=new PublicKey(mint);if(key.toBase58()!==mint)throw Error();}catch{return NextResponse.json({mint,error:'INVALID_MINT'},{status:400});}
  try{
   const c=createReliableConnection({timeoutMs:3000,retries:0,maxResponseBytes:2000000}),r=await c.getParsedAccountInfo(key,'confirmed'),a=r.value,owner=a?.owner?.toBase58();
+  if(a===null)return NextResponse.json({mint,error:'CURRENT_MINT_UNAVAILABLE',reason:'no_current_account',contextSlot:r.context.slot},{status:422,headers:{'Cache-Control':'no-store'}});
   if(!a||a.executable!==false||!['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(owner))return NextResponse.json({mint,error:'NOT_A_SUPPORTED_TOKEN_MINT'},{status:422});
   const token2022=owner.startsWith('Tokenz'),decoded=Buffer.isBuffer(a.data)?(token2022?decodeToken2022BinaryMint(a,mint,{allowUnknownExtensions:true}):null):a;
   const i=decoded?.data?.parsed?.type==='mint'?decoded.data.parsed.info:Buffer.isBuffer(a.data)&&(token2022||a.data.length===82)?mintBaseObservation(a):null;
@@ -27,7 +28,13 @@ async function handle(request){
   const transferFee=feePresent?{status:'observed',configAuthorityReported:authority!==undefined,configAuthority:authority??null,olderFee,newerFee,
    effectiveFee:olderFee&&newerFee&&olderFee.basisPoints===newerFee.basisPoints?{basisPoints:olderFee.basisPoints,percentage:olderFee.percentage,resolution:'identical_stored_percentage_schedules',maximumFeeStatus:'not_resolved_for_transaction'}:null}:{status:'not_observed'};
   return NextResponse.json({...base,currentExtensions:token2022&&configuration?{mint,verified:true,observedAt,configuration,extensionCount:i.extensions.length,extensions:i.extensions.map(x=>({type:x.extension||x.type,label:x.extension||x.type,observed:true})),transferFee}:null},{headers:{'Cache-Control':'no-store'}});
- }catch{return NextResponse.json({mint,error:'CURRENT_MINT_UNAVAILABLE'},{status:503});}
+ }catch(failure){
+  const cause=failure?.cause;
+  const error=cause?.rpcStatus===429?'MINT_PROVIDER_THROTTLED':
+   cause?.rpcStatus>=500?'MINT_PROVIDER_UNAVAILABLE':
+   cause?.name==='AbortError'||cause?.name==='TimeoutError'?'MINT_PROVIDER_TIMEOUT':'CURRENT_MINT_UNAVAILABLE';
+  return NextResponse.json({mint,error},{status:503,headers:{'Cache-Control':'no-store'}});
+ }
 }
 export async function GET(request){
  return withScannerAdmission(request,async (request)=>{return withProviderUsage(handle,request);

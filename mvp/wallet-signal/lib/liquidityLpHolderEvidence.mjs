@@ -14,13 +14,15 @@ export function summarizeLpHolders(rows, mintSupply, complete = false) {
  const retained=entries.filter(x=>!conflicts.has(x.tokenAccount));
  const observed = retained.reduce((sum,x) => sum + BigInt(x.amount),0n);
  const supply = BigInt(mintSupply);
- const inventoryComplete = complete === true && invalidRows === 0 && duplicateAccounts === 0 && missingAccountIdentities === 0 && conflicts.size===0 && observed<=supply;
+ const enumerationComplete = complete === true && invalidRows === 0 && duplicateAccounts === 0 && missingAccountIdentities === 0 && conflicts.size===0 && observed<=supply;
+ const inventoryComplete=enumerationComplete && observed===supply;
  return {
   holderAccounts:retained.map(x=>({...(x.tokenAccount ? {tokenAccount:x.tokenAccount} : {}),owner:x.owner,rawAmount:x.amount})),
   observedRawAmount:conflicts.size?null:observed.toString(),
   conflictingAccounts:conflicts.size,
   observedExceedsSupply:observed>supply,
   mintRawSupply:supply.toString(),
+  enumerationComplete,
   inventoryComplete,
   supplyReconciled:inventoryComplete && observed===supply,
   invalidRows, duplicateAccounts, missingAccountIdentities,

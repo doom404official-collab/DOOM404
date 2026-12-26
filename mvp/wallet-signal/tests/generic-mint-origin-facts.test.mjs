@@ -58,3 +58,183 @@ for(const [name,mutate] of [
  ['caught failed signer mint CPI',tx=>tx.meta.logMessages[6]=tx.meta.logMessages[6].replace(' success',' failed: caught')],
 ])test(`all inner origin facts require successful complete invocation: ${name}`,()=>{const f=fixture({cpi:true});mutate(f.transaction);const r=inspectGenericMintOrigin(f);assert.equal(f.transaction.meta.err,null);assert.equal(r.facts.length,0);assert.equal(r.cpiIssuanceFacts.length,0);});
 for(const mode of ['valid','caught_failure','missing','forged','unmatched'])test(`multisig CPI requires complete successful invocation: ${mode}`,()=>{const f=fixture({cpi:true}),tx=f.transaction,inner=tx.meta.innerInstructions[0].instructions,program=inner[2].programId;inner[2]={programId:program,stackHeight:2,parsed:{type:'mintToChecked',info:{mint:f.mint,account:f.destination,multisigMintAuthority:f.authority,signers:[f.authority],tokenAmount:{amount:'123456789012345',decimals:6}}}};if(mode==='caught_failure')tx.meta.logMessages[6]=`Program ${program} failed: caught`;if(mode==='missing')delete tx.meta.logMessages;if(mode==='forged')tx.meta.logMessages=tx.meta.logMessages.map(s=>'Program log: '+s);if(mode==='unmatched')tx.meta.logMessages.splice(5,2);const r=inspectGenericMintOrigin(f);assert.equal(tx.meta.err,null);assert.equal(r.cpiIssuanceFacts.length,mode==='valid'?1:0);if(mode==='valid')assert.equal(r.cpiIssuanceFacts[0].authorityAuthorization,'cpi_with_transaction_multisig_signers');else assert.equal(r.facts.length,0);});
+
+import bs58 from 'bs58';
+import {identifyMintCreation,projectMintCreation} from '../lib/genericMintOriginFacts.mjs';
+
+function creationFixture(opts={}){
+ const {mint,transaction:tx}=fixture(opts);
+ const m=tx.transaction.message;
+ const keys=m.accountKeys?.map(k=>k.pubkey)??[...m.staticAccountKeys,...tx.meta.loadedAddresses.writable];
+ tx.meta.preBalances=keys.map(()=>0);
+ tx.meta.postBalances=keys.map(k=>k===mint?1:0);
+ const count=m.header?.numRequiredSignatures??m.accountKeys.filter(k=>k.signer).length;
+ tx.transaction.signatures=Array.from({length:count},(_,i)=>bs58.encode(Buffer.alloc(64,i+2)));
+ if(!opts.cpi)tx.meta.logMessages=m.instructions.flatMap(ix=>{
+  const id=ix.programId??keys[ix.programIdIndex];
+  return ['Program '+id+' invoke [1]','Program '+id+' success'];
+ });
+ return {mint,tx};
+}
+for(const program of [TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID])for(const compiled of [true,false]){
+ test('transaction-local top-level origin '+program+' compiled='+compiled,()=>{
+  const {mint,tx}=creationFixture({program,compiled,mint2:compiled});
+  const observation={mint,transactionCache:[tx],mintCreation:{mechanism:'forged'}};
+  const result=publicTokenObservation(observation).mintCreation;
+  assert.equal(result.mechanism,program===TOKEN_PROGRAM_ID?'direct_spl':'token_2022');
+  assert.equal(result.creatorEvidence,null);
+  assert.equal(result.firstEverBirthVerified,false);
+  assert.equal(result.issuance[0].amountRaw,'123456789012345');
+  assert.deepEqual(projectMintCreation({mint},{receipts:[{transaction:tx}]}),result);
+  assert.equal(projectMintCreation(observation,{quarantinedSignatures:['variant']}).mechanism,'unknown');
+  const variant=structuredClone(tx);variant.slot++;
+  assert.equal(projectMintCreation(observation,{receipts:[{transaction:variant}]}).mechanism,'unknown');
+ });
+}
+test('nested Token-2022 is not a direct or custom proof, with either Compute Budget log format',()=>{
+ const {mint,tx}=creationFixture({cpi:true,program:TOKEN_2022_PROGRAM_ID});
+ const m=tx.transaction.message,programId='ComputeBudget111111111111111111111111111111';
+ m.accountKeys.push({pubkey:programId,signer:false,writable:false});
+ m.instructions.unshift({programId,accounts:[],data:Buffer.from([2,1,0,0,0])});
+ tx.meta.innerInstructions[0].index=1;
+ for(const explicit of [false,true]){
+  if(explicit)tx.meta.logMessages.unshift('Program '+programId+' invoke [1]','Program '+programId+' success');
+  const r=identifyMintCreation(mint,[tx]);
+  assert.equal(r.mechanism,'unknown');
+  assert.equal(r.programFamily,'token_2022');
+  assert.equal(r.parent.programId,m.instructions[1].programId);
+  assert.deepEqual(r.initialization,{outer:1,inner:1});
+  assert.equal(r.creatorEvidence,null);
+ }
+ const broken=structuredClone(tx);broken.meta.logMessages.pop();
+ assert.equal(identifyMintCreation(mint,[broken]).reason,'incomplete_invocation_trace');
+});
+test('a nested wrapper is distinct from the immediate executing program',()=>{
+ const {mint,tx}=creationFixture({cpi:true}),m=tx.transaction.message;
+ const child=m.instructions[0],wrapper=fresh().toBase58();
+ m.accountKeys.push({pubkey:wrapper,signer:false});
+ m.instructions=[{programId:wrapper,accounts:[mint,child.programId],data:Buffer.from([1])}];
+ const group=tx.meta.innerInstructions[0];
+ group.instructions.forEach(ix=>ix.stackHeight=3);
+ group.instructions.unshift({...child,stackHeight:2});
+ tx.meta.logMessages=['Program '+wrapper+' invoke [1]',...tx.meta.logMessages.map(s=>s.replace('[2]','[3]').replace('[1]','[2]')),'Program '+wrapper+' success'];
+ const r=identifyMintCreation(mint,[tx]);
+ assert.deepEqual(r.parent,{outer:0,inner:0,programId:child.programId});
+ assert.equal(r.mechanism,'unknown');
+ group.instructions[2].stackHeight=2;
+ assert.equal(identifyMintCreation(mint,[tx]).reason,'incomplete_invocation_trace');
+});
+for(const [name,mutate] of [
+ ['failure',tx=>tx.meta.err='error'],
+ ['caught error',tx=>tx.meta.logMessages.push('Program 11111111111111111111111111111111 failed: caught')],
+ ['truncation',tx=>tx.meta.logMessages.push('Log truncated')],
+ ['wrong owner',tx=>tx.transaction.message.instructions[0].data[20]^=1],
+ ['existing balance',tx=>tx.meta.preBalances.fill(1)],
+ ['missing signer',tx=>tx.transaction.message.accountKeys[1].signer=false],
+ ['missing birth',tx=>{tx.transaction.message.instructions.shift();tx.meta.logMessages.splice(0,2);}],
+ ['issuance alone',tx=>{tx.transaction.message.instructions.splice(0,2);tx.meta.logMessages.splice(0,4);}]
+])test('abstain on '+name,()=>{
+ const {mint,tx}=creationFixture();mutate(tx);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+});
+
+test('Token-2022 metadata pointer requires an exact initialization and adequate allocated space',()=>{
+ const {mint,tx}=creationFixture({program:TOKEN_2022_PROGRAM_ID});
+ const list=tx.transaction.message.instructions;
+ list[0].data.writeBigUInt64LE(234n,12);
+ const programId=TOKEN_2022_PROGRAM_ID.toBase58();
+ const pointer={programId,accounts:[mint],data:Buffer.concat([Buffer.from([39,0]),Buffer.alloc(32),new PublicKey(mint).toBuffer()])};
+ list.splice(1,0,pointer);
+ tx.meta.logMessages.splice(2,0,'Program '+programId+' invoke [1]','Program '+programId+' success');
+ const r=identifyMintCreation(mint,[tx]);
+ assert.equal(r.mechanism,'token_2022');
+ assert.deepEqual(r.observedExtensionInstructions,[{outer:1,inner:null,type:'initializeMetadataPointer'}]);
+ assert.equal(r.extensionLayoutVerified,false);
+ list[0].data.writeBigUInt64LE(233n,12);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+ list[0].data.writeBigUInt64LE(234n,12);
+ pointer.data[1]=1;
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+});
+
+test('Classic None authority allows zero padding only. Signed instruction bytes remain unchanged.',()=>{
+ const {mint,tx}=creationFixture();
+ const init=tx.transaction.message.instructions[1];
+ init.data=Buffer.concat([init.data,Buffer.alloc(32)]);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'direct_spl');
+ assert.equal(init.data.length,67);
+ init.data[66]=1;
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+});
+test('creation may include authority revocation, never a substituted mint or unknown instruction',()=>{
+ const {mint,tx}=creationFixture();
+ const programId=TOKEN_PROGRAM_ID.toBase58();
+ const [authority]=tx.transaction.message.instructions[0].accounts;
+ const revoke={programId,accounts:[mint,authority],data:Buffer.from([6,0,0])};
+ tx.transaction.message.instructions.push(revoke);
+ tx.meta.logMessages.push('Program '+programId+' invoke [1]','Program '+programId+' success');
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'direct_spl');
+ revoke.accounts[0]=authority;
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+ revoke.accounts[0]=mint;
+ revoke.data=Buffer.from([6,0,0,0,1]);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+});
+test('fee configuration requires the exact Token-2022 layout and valid basis points',()=>{
+ const {mint,tx}=creationFixture({program:TOKEN_2022_PROGRAM_ID});
+ const programId=TOKEN_2022_PROGRAM_ID.toBase58();
+ const list=tx.transaction.message.instructions;
+ list[0].data.writeBigUInt64LE(278n,12);
+ const data=Buffer.alloc(14);
+ data[0]=26;data.writeUInt16LE(400,4);
+ list.splice(1,0,{programId,accounts:[mint],data});
+ tx.meta.logMessages.splice(2,0,'Program '+programId+' invoke [1]','Program '+programId+' success');
+ const r=identifyMintCreation(mint,[tx]);
+ assert.equal(r.mechanism,'token_2022');
+ assert.equal(r.observedExtensionInstructions[0].type,'initializeTransferFeeConfig');
+ assert.equal(r.extensionLayoutVerified,false);
+ list[0].data.writeBigUInt64LE(277n,12);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+ list[0].data.writeBigUInt64LE(278n,12);
+ data.writeUInt16LE(10001,4);
+ assert.equal(identifyMintCreation(mint,[tx]).mechanism,'unknown');
+});
+
+test('Metaplex fungible CreateV1 binds the mint, PDA, signing roles and deployment',()=>{
+ const {mint,tx}=creationFixture({cpi:true});
+ const m=tx.transaction.message,parent=m.instructions[0],old=parent.programId;
+ const id='metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s';
+ const sysvar='Sysvar1nstructions1111111111111111111111111';
+ const program=new PublicKey(id);
+ const [metadata]=PublicKey.findProgramAddressSync([
+  Buffer.from('metadata'),program.toBuffer(),new PublicKey(mint).toBuffer()
+ ],program);
+ const payer=m.accountKeys[0].pubkey,authority=m.accountKeys[2].pubkey;
+ for(const pubkey of [id,sysvar,metadata.toBase58()]){
+  m.accountKeys.push({pubkey,signer:false,writable:pubkey===metadata.toBase58()});
+  tx.meta.preBalances.push(0);
+  tx.meta.postBalances.push(0);
+ }
+ tx.slot=400000000;
+ parent.programId=id;
+ parent.accounts=[metadata.toBase58(),id,mint,authority,payer,authority,SystemProgram.programId.toBase58(),sysvar,TOKEN_PROGRAM_ID.toBase58()];
+ parent.data=Buffer.from([42,0,...Array(12).fill(0),0,0,0,0,1,2,0,0,0,0,1,6,0]);
+ tx.meta.logMessages=tx.meta.logMessages.map(s=>s.replace(old,id));
+ const accepted=identifyMintCreation(mint,[tx]);
+ assert.equal(accepted.mechanism,'metaplex_create_v1');
+ assert.equal(accepted.programEvidence.metadata,metadata.toBase58());
+ assert.equal(accepted.creatorEvidence,null);
+ assert.equal(accepted.programEvidence.deploymentReference.sourceBuildVerified,false);
+ for(const mutate of [
+  t=>{t.slot=accepted.programEvidence.deploymentReference.upgradeSlot;},
+  t=>{t.transaction.message.instructions[0].accounts[0]=payer;},
+  t=>{t.transaction.message.instructions[0].accounts[3]=payer;},
+  t=>{t.transaction.message.instructions[0].data[19]=4;},
+  t=>{t.transaction.message.instructions[0].data[25]=9;},
+  t=>{t.meta.logMessages=null;}
+ ]){
+  const candidate=structuredClone(tx);
+  mutate(candidate);
+  assert.equal(identifyMintCreation(mint,[candidate]).mechanism,'unknown');
+ }
+});

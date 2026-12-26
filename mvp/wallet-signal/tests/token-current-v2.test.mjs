@@ -13,6 +13,14 @@ test('mint, executable state and program validation fail closed before scoring',
  for(const value of [null,{...a,executable:true},{...a,owner:new PublicKey(f.mint)}])assert.equal((await handler(value).call(f.mint)).status,422);
 });
 
-test('actual parsed-RPC route retains delegate/pause controls alongside native accountState and unsupported scaling',async()=>{
- const f=JSON.parse(fs.readFileSync(new URL('./fixtures/default-account-state-native-rpc.json',import.meta.url))),a={...f.value,owner:new PublicKey(f.value.owner)},r=await handler(a).call(f.mint);assert.equal(r.status,undefined);const c=r.body.currentExtensions.configuration;assert.ok(c);assert.ok(c.permissions.delegate);assert.equal(c.permissions.defaultFrozen,false);assert.ok(c.permissions.pause.authority);assert.ok(c.unknownExtensions.includes('scaledUiAmountConfig'));const score=assessSecurityV2({tokenProgram:r.body.tokenProgram,authoritiesParsed:true,mintAuthority:r.body.mintAuthority,freezeAuthority:r.body.freezeAuthority,extensions:r.body.currentExtensions});assert.equal(score.riskScore,100);assert.ok(score.flags.some(f=>f.id==='permanent_delegate'));
+test('actual parsed-RPC route retains delegate/pause controls alongside native accountState and validated display scaling',async()=>{
+ const f=JSON.parse(fs.readFileSync(new URL('./fixtures/default-account-state-native-rpc.json',import.meta.url))),a={...f.value,owner:new PublicKey(f.value.owner)},r=await handler(a).call(f.mint);assert.equal(r.status,undefined);const c=r.body.currentExtensions.configuration;assert.ok(c);assert.ok(c.permissions.delegate);assert.equal(c.permissions.defaultFrozen,false);assert.ok(c.permissions.pause.authority);assert.deepEqual(c.permissions.scaledUiAmount,{authority:f.value.data.parsed.info.extensions.find(x=>x.extension==='scaledUiAmountConfig').state.authority,multiplier:1,newMultiplier:1,newMultiplierEffectiveTimestamp:'0'});
+ assert.ok(!c.unknownExtensions.includes('scaledUiAmountConfig'));
+ const malformed=structuredClone(f.value);
+ malformed.data.parsed.info.extensions.find(x=>x.extension==='scaledUiAmountConfig').state.multiplier='invalid';
+ const partial=await handler({...malformed,owner:new PublicKey(malformed.owner)}).call(f.mint);
+ const config=partial.body.currentExtensions.configuration;
+ assert.ok(config.unknownExtensions.includes('scaledUiAmountConfig'));
+ assert.ok(config.permissions.delegate&&config.permissions.pause.authority);
+ const score=assessSecurityV2({tokenProgram:r.body.tokenProgram,authoritiesParsed:true,mintAuthority:r.body.mintAuthority,freezeAuthority:r.body.freezeAuthority,extensions:r.body.currentExtensions});assert.equal(score.riskScore,100);assert.ok(score.flags.some(f=>f.id==='permanent_delegate'));
 });

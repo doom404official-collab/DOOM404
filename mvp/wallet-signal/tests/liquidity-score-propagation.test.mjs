@@ -28,7 +28,11 @@ test('fresh same-mint estimates remain observed-only; invalid, stale and failed 
  for(const patch of [{mint:'other'},{observedAt:new Date(now-3600001).toISOString()},{observedAt:new Date(now+1).toISOString()},{status:'unavailable'},{reportedLiquidityUsd:'100'},{reportedLiquidityUsd:Infinity},{reportedLiquidityUsd:-1}])assert.equal(adapt({...source,...patch}).reportedLiquidity.amount,null);
 });
 test('enumerated LP inventory below supply never means reconciled supply, custody or scoring evidence',()=>{
- const inventory=summarizeLpHolders([{tokenAccount:'account',owner:'owner',amount:'49'}],'50',true);assert.equal(inventory.inventoryComplete,true);assert.equal(inventory.supplyReconciled,false);
- const rights=assessPumpAmmWithdrawalRights({lpMintEvidence:{mintAccountVerified:true},lpHolderEvidence:inventory});assert.equal(rights.lpHolderInventoryComplete,true);assert.equal(rights.verifiedWithdrawableLpAmount,null);assert.equal(rights.lpCustodyVerified,false);assert.equal(rights.lpSecurityPoints,null);assert.equal(rights.withdrawalRightsVerified,false);
+ const inventory=summarizeLpHolders([{tokenAccount:'account',owner:'owner',amount:'49'}],'50',true);assert.equal(inventory.enumerationComplete,true);assert.equal(inventory.inventoryComplete,false);assert.equal(inventory.supplyReconciled,false);
+ const rights=assessPumpAmmWithdrawalRights({lpMintEvidence:{mintAccountVerified:true},lpHolderEvidence:inventory});assert.equal(rights.lpHolderInventoryComplete,false);
+ const exact=summarizeLpHolders([{tokenAccount:'account',owner:'owner',amount:'50'}],'50',true);
+ assert.equal(exact.inventoryComplete,true);
+ assert.equal(assessPumpAmmWithdrawalRights({lpHolderEvidence:exact}).lpHolderInventoryComplete,true);
+ assert.equal(rights.verifiedWithdrawableLpAmount,null);assert.equal(rights.lpCustodyVerified,false);assert.equal(rights.lpSecurityPoints,null);assert.equal(rights.withdrawalRightsVerified,false);
  assert.equal(assessCreatorAndLiquidityV11({liquidity:{...inventory,...rights,...full}}).liquidity.score,null);
 });

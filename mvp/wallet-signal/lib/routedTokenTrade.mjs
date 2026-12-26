@@ -1,3 +1,4 @@
+import {observeProgramTrade} from './programTradeObservation.mjs';
 import {reconcileTokenCustodyMovements} from './tokenCustodyMovements.mjs';
 import {verifiedSeededSystemBirth} from './seededSystemAccountBirth.mjs';
 import {verifyNativeMultiBuyback,verifyNativeBuyerLamports} from './nativeMultiBuyBoundary.mjs';
@@ -62,7 +63,11 @@ export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx,t
   // InvalidBondingCurveV2(6074) and BREAKING_FEE_RECIPIENT document the
   // remaining CurveV2 role. Accept exactly that canonical PDA, no arbitrary tail.
   const curveV2Suffix=isCurve&&['buyV2','buyExactQuoteInV2'].includes(p.spec.name)&&p.ix.accounts.length===p.spec.accountCount+1&&p.ix.accounts.at(-1)===PublicKey.findProgramAddressSync([Buffer.from('bonding-curve-v2'),new PublicKey(mint).toBuffer()],new PublicKey(CURVE))[0].toBase58();
-  if(p.ix.accounts.length!==p.spec.accountCount&&!curveV2Suffix||a.length!==17||a[2]!==(isCurve?PUMP_GLOBAL_PDA:GLOBAL_CONFIG_PDA).toBase58()||a[13]!==(isCurve?PUMP_FEE_CONFIG_PDA:PUMP_AMM_FEE_CONFIG_PDA).toBase58()||a[15]!==(isCurve?PUMP_EVENT_AUTHORITY_PDA:PUMP_AMM_EVENT_AUTHORITY_PDA).toBase58()||a[16]!==p.spec.program||a[11]!=='11111111111111111111111111111111'||a[12]!==(isCurve?PublicKey.findProgramAddressSync([Buffer.from('user_volume_accumulator'),new PublicKey(creator).toBuffer()],new PublicKey(CURVE))[0]:userVolumeAccumulatorPda(new PublicKey(creator))).toBase58()||isCurve&&a[0]!==bondingCurvePda(new PublicKey(mint)).toBase58()||!TOKENS.has(a[9])||!TOKENS.has(a[10])||a[3]===a[4])return {...result,reason:'protocol_layout_or_pda_mismatch'};
+  // An optional curve-v2 trailing account on native sell_v2 must be the
+  // canonical PDA. Additional roles, duplicate accounts and other quotes fail closed.
+  const nativeSaleV2=isCurve&&p.spec.name==='sellV2'&&a[4]==='So11111111111111111111111111111111111111112'&&a[10]==='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+  const saleSuffix=nativeSaleV2&&p.ix.accounts.length===27&&p.ix.accounts[26]===PublicKey.findProgramAddressSync([Buffer.from('bonding-curve-v2'),new PublicKey(mint).toBuffer()],new PublicKey(CURVE))[0].toBase58()&&!p.ix.accounts.slice(0,26).includes(p.ix.accounts[26]);
+  if(p.ix.accounts.length!==p.spec.accountCount&&!curveV2Suffix&&!saleSuffix||a.length!==17||a[2]!==(isCurve?PUMP_GLOBAL_PDA:GLOBAL_CONFIG_PDA).toBase58()||a[13]!==(isCurve?PUMP_FEE_CONFIG_PDA:PUMP_AMM_FEE_CONFIG_PDA).toBase58()||a[15]!==(isCurve?PUMP_EVENT_AUTHORITY_PDA:PUMP_AMM_EVENT_AUTHORITY_PDA).toBase58()||a[16]!==p.spec.program||a[11]!=='11111111111111111111111111111111'||a[12]!==(isCurve?PublicKey.findProgramAddressSync([Buffer.from('user_volume_accumulator'),new PublicKey(creator).toBuffer()],new PublicKey(CURVE))[0]:userVolumeAccumulatorPda(new PublicKey(creator))).toBase58()||isCurve&&a[0]!==bondingCurvePda(new PublicKey(mint)).toBase58()||!TOKENS.has(a[9])||!TOKENS.has(a[10])||a[3]===a[4])return {...result,reason:'protocol_layout_or_pda_mismatch'};
   if(curveV2Suffix&&!verifyNativeBuyerLamports({tx,flat,keys,user:creator}))return {...result,reason:'native_buyer_lamport_boundary_unverified'};
   const nativeQuote=isCurve&&a[4]==='So11111111111111111111111111111111111111112'&&a[10]==='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   if(nativeQuote&&!isSale&&flat.some(t=>verifiedSeededSystemBirth(t.ix)&&t.ix.parsed.info.newAccount===a[5])&&!verifyNativeBuyerLamports({tx,flat,keys,user:creator}))return {...result,reason:'native_buyer_lamport_boundary_unverified'};
@@ -79,7 +84,12 @@ export function inspectRoutedTokenTrade({mint,creator,signature,transaction:tx,t
   const nativeSettlement=nativeFlows.filter(i=>i.source===(isSale?a[0]:creator)&&i.destination===(isSale?creator:a[0]));
   if(base.length!==1)return {...result,reason:'settlement_transfers_missing_or_ambiguous'};
   const typedSaleEvent=nativeQuote&&isSale&&['sellV1','sellV2','sellV3'].includes(p.spec.name)?readPumpTradeEvent({instructions:group.slice(start,end),program:CURVE,eventAuthority:a[15],depth,mint,user:creator,amountRaw:base[0].ix.parsed.info.tokenAmount?.amount,isSale,timestamp:tx.blockTime}):null;
-  const cashbackRecipient=typedSaleEvent&&typedSaleEvent.cashbackRaw!=='0'&&p.spec.legacy&&p.ix.accounts[14]===a[12]&&p.ix.accounts.filter(address=>address===a[12]).length===1?a[12]:undefined;
+  if(saleSuffix&&(!typedSaleEvent||typedSaleEvent.instructionName!=='sell'||typedSaleEvent.cashbackRaw==='0'))return {...result,reason:'unsupported_native_sale_suffix'};
+  // IDL sell_v2 has a named user volume accumulator at 19. Bind the
+  // actual signed trader's unique PDA, then require the exact separate
+  // lamport credit and net payout in verifyDirectNativeSale.
+  const cashbackIndex=p.spec.legacy?14:nativeSaleV2&&typedSaleEvent?.instructionName==='sell'?19:null;
+  const cashbackRecipient=typedSaleEvent&&typedSaleEvent.cashbackRaw!=='0'&&cashbackIndex!==null&&p.ix.accounts[cashbackIndex]===a[12]&&p.ix.accounts.filter(address=>address===a[12]).length===1?a[12]:undefined;
   if(typedSaleEvent?.cashbackRaw&&typedSaleEvent.cashbackRaw!=='0'&&!cashbackRecipient)return {...result,reason:'native_cashback_role_unverified'};
   const directNative=nativeQuote&&nativeSettlement.length===0&&typedSaleEvent?verifyDirectNativeSale({tx,flat,keys,creator,event:typedSaleEvent,identity:owners,cashbackRecipient,targetMint:mint,tokenProgram:a[9],custody}):null;
   if(typedSaleEvent?.cashbackRaw&&typedSaleEvent.cashbackRaw!=='0'&&!directNative)return {...result,reason:'native_cashback_credit_or_actor_settlement_unverified'};
@@ -159,5 +169,6 @@ export function inspectRoutedTokenTrades(input={}){
  const checks=locations.map(targetInstruction=>inspectRoutedTokenTrade({...input,targetInstruction})),events=checks.flatMap(r=>r.event?[r.event]:[]);
  const ids=events.map(e=>e.signature+':'+e.instructionIndex+':'+e.innerInstructionIndex);
  if(new Set(ids).size!==ids.length)return {events:[],status:'unsupported_or_unresolved_route',reason:'overlapping_economic_proofs'};
- return {events,status:events.length?'verified_target_trades':'unsupported_or_unresolved_route',reason:events.length?null:checks[0]?.reason||'supported_target_trade_not_found',checks:checks.map(r=>({status:r.status,reason:r.reason}))};
+ const observations=events.length?[]:observeProgramTrade({...input,actor:input.creator});
+ return {events,...(observations.length?{programObservations:observations}:{}),status:events.length?'verified_target_trades':'unsupported_or_unresolved_route',reason:events.length?null:checks[0]?.reason||'supported_target_trade_not_found',checks:checks.map(r=>({status:r.status,reason:r.reason}))};
 }

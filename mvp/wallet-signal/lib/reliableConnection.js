@@ -86,7 +86,7 @@ export function createReliableConnection({
               return response;
             }
           } else if (response.status === 429 || response.status >= 500) {
-            lastError = new Error("Solana RPC HTTP " + response.status);
+            lastError = Object.assign(new Error("Solana RPC HTTP " + response.status),{rpcStatus:response.status});
             retryWait = backoff(response, attempt);
           } else {
             return response; // permanent HTTP error: preserve for web3.js

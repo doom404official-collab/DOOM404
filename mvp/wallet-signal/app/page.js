@@ -1,6 +1,7 @@
 "use client";
-import {saveReport, saveFailedReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
-import {initialReportFailureMessage} from '../lib/initialReportFailure.mjs';
+import {PublicKey} from '@solana/web3.js';
+import {reportAwaitingView,saveReport, saveFailedReport, loadReport, updateReport, claimReportFirstRender, subscribeReportCommits} from "../lib/completedReport.mjs";
+import {initialReportFailure,initialReportFailureMessage} from '../lib/initialReportFailure.mjs';
 import {runStagedTokenScan} from '../lib/stagedTokenScan.mjs';
 import {scanRequestTiming,scannerFailureMessage,reportRenderTiming} from '../lib/scanTiming.mjs';
 import {withConcentrationContext,hasAlignedConcentrationContext} from "../lib/concentrationContext.mjs";
@@ -348,6 +349,33 @@ function CreatorLookup() {
   const [creatorEvidenceDiagnostic, setCreatorEvidenceDiagnostic] = useState("not_requested");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const addressField=useRef(null),statusSlot=useRef(null);
+  useEffect(()=>{
+    const viewport=window.visualViewport;
+    let frame;
+    const revealInput=()=>{
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{
+        const field=addressField.current;
+        if(!field||field!==document.activeElement)return;
+        const rect=field.getBoundingClientRect(),top=viewport?.offsetTop??0;
+        const height=viewport?.height??window.innerHeight;
+        if(rect.top<top||rect.bottom>top+height){
+          window.scrollBy({top:rect.top-top-(height-rect.height)/2,behavior:'instant'});
+        }
+      });
+    };
+    viewport?.addEventListener('resize',revealInput);
+    window.addEventListener('resize',revealInput);
+    return()=>{
+      viewport?.removeEventListener('resize',revealInput);
+      window.removeEventListener('resize',revealInput);
+      cancelAnimationFrame(frame);
+    };
+  },[]);
+  useEffect(()=>{
+    if(busy||error)statusSlot.current?.scrollIntoView({block:'nearest'});
+  },[busy,error]);
   const inspection = useRef(null);
   function cancelInspection() { inspection.current?.abort('SCAN_CANCELLED'); inspection.current=null; }
   useEffect(()=>()=>cancelInspection(),[]);
@@ -409,6 +437,48 @@ function CreatorLookup() {
   const [investigationState,setInvestigationState]=useState(null);
   const [scanStatus,setScanStatus]=useState('');
   const [reportUrl,setReportUrl]=useState('');
+  const [inlineReport,setInlineReport]=useState(null);
+  // Only expose the opaque ID of a committed inline report. A refresh
+  // reopens it in this browser without submitting another investigation.
+  const inlineLocation=useRef(null);
+  function clearReportView(){
+    const previous=inlineLocation.current;
+    if(previous){
+      try{
+        const url=new URL(window.location.href);
+        if(url.searchParams.get('report')===previous){
+          url.searchParams.delete('report');
+          window.history.replaceState(null,'',url);
+        }
+      }catch{/* A restricted WebView may disable history changes. */}
+      inlineLocation.current=null;
+    }
+    setInlineReport(null);setReportUrl('');setFailedReportSaved(false);
+  }
+  function changeAddress(value){
+    if(value.trim()!==mint.trim()){
+      cancelInspection();clearReportView();setBusy(false);setScanStatus('');
+      setResult(null);liquidityReader.current.reset(value.trim());
+    }
+    setMint(value);setError('');
+  }
+  useEffect(()=>{
+    setInlineReport(null);
+    if(!reportUrl)return;
+    const id=new URL(reportUrl,window.location.href).searchParams.get('report');
+    let active=true;
+    const timer=setTimeout(async()=>{
+      try{
+        if(!await reportAwaitingView(id)||!active)return;
+        setInlineReport(id);
+        const url=new URL(window.location.href);
+        url.searchParams.set('report',id);
+        window.history.replaceState(null,'',url);
+        inlineLocation.current=id;
+      }catch{/* The saved link remains usable if history changes are blocked. */}
+    },750);
+    return()=>{active=false;clearTimeout(timer);};
+  },[reportUrl]);
   const [failedReportSaved,setFailedReportSaved]=useState(false);
   const [savingReport,setSavingReport]=useState(false);
   const scanLock=useRef(false);
@@ -441,10 +511,13 @@ function CreatorLookup() {
   }
   async function inspect(event, cursor = null, historyOnly = false) {
     event.preventDefault();
-    if(scanLock.current||savingReport)return;
-    if(!historyOnly&&!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint.trim())){setError("Enter a valid Solana token mint address.");return;}
+    if(scanLock.current||savingReport||inspection.current&&inspectionMint.current===mint.trim())return;
+    if(!historyOnly){
+      try{if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint.trim())||new PublicKey(mint.trim()).toBase58()!==mint.trim())throw Error();}
+      catch{setError("Enter a valid Solana token mint address.");return;}
+    }
     if(historyOnly&&(busy||historyBatches>=MAX_HISTORY_BATCHES||historyBatches>0&&!historyCursor))return;
-    scanLock.current=true;setReportUrl('');setFailedReportSaved(false);
+    scanLock.current=true;clearReportView();
     cancelInspection();
     const controller=new AbortController();inspection.current=controller;
     const address=mint.trim(),current=()=>inspection.current===controller;
@@ -452,7 +525,7 @@ function CreatorLookup() {
     if(historyOnly&&!primaryAccepted){inspection.current=null;return;}
     let cancel;
     const cancelled=new Promise((_,reject)=>{cancel=()=>reject(Object.assign(Error('Inspection cancelled'),{name:'AbortError'}));controller.signal.addEventListener('abort',cancel,{once:true});});
-    let lastSnapshot=null,activeReportId=null,persistQueue=Promise.resolve();
+    let lastBound=null,storageFault=false,lastSnapshot=null,activeReportId=null,persistQueue=Promise.resolve(),queuedRevision=0;
     const submittedAt=historyOnly?null:performance.now(),pendingReportId=historyOnly?null:crypto.randomUUID();
     if(pendingReportId){try{window.open('/?report='+encodeURIComponent(pendingReportId)+'&pendingMint='+encodeURIComponent(address),'_blank','noopener,noreferrer');}catch{}}
     // Bound both headers and body, including a non-cooperative late response.
@@ -483,35 +556,66 @@ function CreatorLookup() {
         setResult(previous=>previous?.mint===address?{...previous,...history}:previous);
         setHistoryCursor(data.mintOrigin?.coverage?.nextCursor || null);return;
       }
-      const buildProps=snapshot=>({...snapshot,concentration:snapshot.concentration?withConcentrationContext(snapshot.concentration):null,
+      const buildProps=snapshot=>lastBound=({...snapshot,concentration:snapshot.concentration?withConcentrationContext(snapshot.concentration):null,
         liquidityRefreshing:false,liquidityError:snapshot.liquidity?'':'Current market discovery unavailable or still in progress.',
         frozenHolderObservation,holderSnapshotCompatible:false,providerUsage:{...providerUsageRef.current},
         inspectionTiming:{...snapshot.inspectionTiming,submittedAtUnixMs:scanSubmittedAt.current,acknowledgementMs:acknowledgementMs.current,requests:[...requestTimings.current]},
         investigationProgress:{...snapshot.investigationProgress,expiresAt:new Date(Date.now()+70000).toISOString()}});
       const apply=snapshot=>{
         if(!current())return;const firstMint=snapshot.result&&!lastSnapshot?.result;lastSnapshot=snapshot;
-        if(firstMint)setScanStatus(snapshot.result.mintAuthority?'Active mint authority observed; other checks continue.':snapshot.result.freezeAuthority?'Active freeze authority observed; other checks continue.':'Mint and freeze authorities revoked; other checks continue.');
+        if(firstMint)setScanStatus(snapshot.result.authorityDetailsStatus!=='available'?'Authority evidence incomplete. Other checks continue.':snapshot.result.mintAuthority?'Active mint authority observed; other checks continue.':snapshot.result.freezeAuthority?'Active freeze authority observed; other checks continue.':'Mint and freeze authorities revoked; other checks continue.');
         if(snapshot.result){primaryAccepted=true;setResult(snapshot.result);}
         setExtensions(snapshot.extensions);if(snapshot.concentration){const accountData=snapshot.concentration;setConcentration(withConcentrationContext(accountData));}
         setCreatorEvidence(snapshot.creatorEvidence);setLiquidity(snapshot.liquidity);liquiditySnapshot.current=snapshot.liquidity;
         setCurrentLiquidity(snapshot.currentLiquidity);setCurrentCreator(snapshot.currentCreator);setWorkerEvidence(snapshot.workerEvidence);
         setHolderConnections(snapshot.historicalHolders);setVerifiedHolderAssessment(snapshot.verifiedHolderEnvelope);setHolderEvidenceState(snapshot.holderEvidenceState);
         setInvestigationState(snapshot.investigationState||snapshot.investigationProgress);setInspectionTiming(snapshot.inspectionTiming);
-        if(activeReportId){const props=buildProps(snapshot);persistQueue=persistQueue.catch(()=>{}).then(()=>current()?updateReport(activeReportId,props):null);}
+        if(activeReportId){
+          // Only a superseded, not-yet-started snapshot for this same
+          // inspection may yield. Initial creation and the final update
+          // are awaited. Keep in-flight commits and IDB identity checks.
+          const props=buildProps(snapshot),revision=++queuedRevision;
+          persistQueue=persistQueue.catch(()=>{}).then(()=>current()&&revision===queuedRevision?updateReport(activeReportId,props):null);
+          void persistQueue.catch(()=>{}); // observe immediately, still await the final commit
+        }
       };
       await runStagedTokenScan({mint:address,read,signal:controller.signal,onUpdate:apply,onInitial:async snapshot=>{
         if(!current())return;apply(snapshot);setSavingReport(true);
-        const id=await saveReport(buildProps(snapshot),{id:pendingReportId});if(!current())return;
+        let id;
+        try{id=await saveReport(buildProps(snapshot),{id:pendingReportId});}
+        catch(e){storageFault=true;throw e;}
+        if(!current())return;
         activeReportId=id;const url='/?report='+encodeURIComponent(id);setReportUrl(url);setBusy(false);scanLock.current=false;setSavingReport(false);setScanStatus('Bounded intelligence investigation continues.');
       }});
-      await persistQueue;
+      try{await persistQueue;}catch(e){storageFault=true;throw e;}
       if(current())setScanStatus('');
 
-    } catch (failure) {
+    } catch (caught) {
+      const failure=caught||Error('Inspection stopped');
       // This report ID belongs to this attempt even after the user changes the
       // parent input or starts another token. A failure is not a mint result.
       if(pendingReportId&&!primaryAccepted&&!activeReportId){try{await saveFailedReport({requestedMint:address,failure:{name:failure.name,code:failure.code||(typeof controller.signal.reason==='string'?controller.signal.reason:null),status:failure.status,retryAfterSeconds:failure.retryAfterSeconds}},{id:pendingReportId});if(current()){setReportUrl('/?report='+encodeURIComponent(pendingReportId));setFailedReportSaved(true);}}catch{/* Local storage unavailable; pending views retain their bounded timeout. */}}
-      if(current()){if(activeReportId&&lastSnapshot){await persistQueue.catch(()=>{});try{await updateReport(activeReportId,{...lastSnapshot,providerUsage:{...providerUsageRef.current},inspectionTiming:{...lastSnapshot.inspectionTiming,requests:[...requestTimings.current]},investigationProgress:{...lastSnapshot.investigationProgress,stage:'bounded_stopped',reason:failure.name==='AbortError'?'time_limit':'evidence_unavailable'}});}catch{}}if(!primaryAccepted)setResult(null);if(primaryAccepted)setScanStatus('');setError(scannerFailureMessage({code:failure.code,retryAfterSeconds:failure.retryAfterSeconds,primaryAccepted,cancelled:failure.name==="AbortError"}));} }
+      if(activeReportId&&lastSnapshot){
+        const reason=storageFault?'report_storage_unavailable':controller.signal.reason==='SCAN_CANCELLED'?'cancelled':failure.name==='AbortError'?'time_limit':'evidence_unavailable';
+        // Never use another mint's live refs. Deliver a strictly newer stop
+        // marker even when a provisional snapshot has already rendered.
+        const previous=lastBound||lastSnapshot;
+        const stop={...previous,evidenceRevision:previous.evidenceRevision+1,investigationProgress:{
+          ...previous.investigationProgress,stage:'bounded_stopped',state:'interrupted',provisional:false,decisionReady:false,reason}};
+        await persistQueue.catch(()=>{});
+        try{await updateReport(activeReportId,stop);}catch{storageFault=true;}
+      }
+      if(current()){
+        if(!primaryAccepted)setResult(null);
+        setScanStatus('');
+        setError(storageFault?'Browser storage unavailable. The final report could not be saved.'
+          :controller.signal.reason==='SCAN_CANCELLED'
+            ?(primaryAccepted?'Inspection cancelled. Available evidence retained.':'Token inspection was cancelled. No token assessment was completed.')
+          :!primaryAccepted&&pendingReportId
+          ?initialReportFailureMessage(initialReportFailure(address,{code:failure.code,status:failure.status,name:failure.name,retryAfterSeconds:failure.retryAfterSeconds}))
+          :scannerFailureMessage({code:failure.code,retryAfterSeconds:failure.retryAfterSeconds,primaryAccepted,cancelled:failure.name==="AbortError"}));
+      }
+    }
     finally { clearTimeout(timer);controller.signal.removeEventListener('abort',cancel);controller.abort();if(current()){inspection.current=null;scanLock.current=false;setBusy(false);if(!historyOnly&&inspectionStartedAt.current!==null)setInspectionTiming(p=>({...p,boundedReportMs:Math.round(performance.now()-inspectionStartedAt.current)}));setSavingReport(false);} }
   }
   return <section aria-label="GLITCH Scanner Token Analysis" className="doom-token-inspect" style={{ ...cardStyle, border: "none", boxShadow: "none" }}>
@@ -519,15 +623,17 @@ function CreatorLookup() {
     <h2 className="doom-token-intro">Inspect a Solana token</h2>
     <form onSubmit={inspect} className="scanner-form">
       <div className="scanner-input"><svg aria-hidden="true" viewBox="0 0 40 36" width="40" height="36"><defs><linearGradient id="solana" x2="1" y2="1"><stop stopColor="#00ffbd"/><stop offset=".5" stopColor="#37baff"/><stop offset="1" stopColor="#df2dff"/></linearGradient></defs><path fill="url(#solana)" d="M8 2h30l-8 8H0zm-8 13h30l8 8H8zm8 13h30l-8 8H0z"/></svg>
-      <input aria-label="Solana token mint address" value={mint} onChange={e => {cancelInspection();setBusy(false);setError("");setResult(null);liquidityReader.current.reset(e.target.value.trim());setMint(e.target.value);}} placeholder="Paste token mint address" disabled={busy||savingReport} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" required />
-      <button type="button" className="scanner-paste" disabled={busy||savingReport} aria-label="Paste token mint address" onClick={async()=>{try{const text=await navigator.clipboard.readText();cancelInspection();setBusy(false);setResult(null);liquidityReader.current.reset(text.trim());setMint(text.trim());setError("");}catch{setError("Clipboard unavailable. Touch and hold the address field to paste.");}}}>Paste</button></div>
+      <input ref={addressField} aria-label="Solana token mint address" value={mint} onChange={e=>changeAddress(e.target.value)} placeholder="Paste token mint address" disabled={busy||savingReport} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" required />
+      <button type="button" className="scanner-paste" disabled={busy||savingReport} aria-label="Paste token mint address" onClick={async()=>{try{const previous=inspection.current,text=await navigator.clipboard.readText();if(previous===inspection.current&&!scanLock.current)changeAddress(text.trim());}catch{setError("Clipboard unavailable. Touch and hold the address field to paste.");}}}>Paste</button></div>
       <button className="scanner-submit" type="submit" disabled={busy||savingReport}>{busy ? "INSPECTING..." : "INSPECT TOKEN"}</button>
-      <div className="scanner-status-slot">
+      <div ref={statusSlot} className="scanner-status-slot">
       {(busy||savingReport)&&<div className="scanner-progress" role="status" aria-live="polite"><strong>ANALYSING TOKEN...</strong><div className="scanner-track"><i /></div><span data-first-evidence={!!result}>{savingReport?"Saving intelligence report.":scanStatus}</span></div>}
-      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} target="_blank" rel="noopener noreferrer">{failedReportSaved?'VIEW INSPECTION STATUS':'VIEW INTELLIGENCE REPORT'}</a>}
+      {scanStatus&&!savingReport&&<button type="button" className="scanner-cancel" onClick={()=>inspection.current?.abort('SCAN_CANCELLED')}>Cancel inspection</button>}
+      {reportUrl&&!savingReport&&<a className="scanner-report-link" href={reportUrl} target={failedReportSaved||inlineReport?'_self':'_blank'} rel="noopener noreferrer">{failedReportSaved?'VIEW INSPECTION STATUS':'VIEW INTELLIGENCE REPORT'}</a>}
       {error && <p className="scanner-error" role="alert">{error}</p>}
       </div>
     </form></div>
+    {inlineReport&&reportUrl==='/?report='+inlineReport&&<CompletedReport key={inlineReport} id={inlineReport}/>}
 
 
   </section>;
@@ -568,7 +674,7 @@ function CompletedReport({id,pendingMint=null}) {
     };
     const unsubscribe=subscribeReportCommits(id,message=>{if(!active||boundMint&&message.mint!==boundMint||Number.isSafeInteger(seenRevision)&&Number.isSafeInteger(message.evidenceRevision)&&message.evidenceRevision<=seenRevision)return;void read();});
     void read();return()=>{active=false;clearTimeout(timer);unsubscribe();};},[id,pendingMint]);
-  return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<p role="alert">{error}</p>:report?.reportFailure?<section role="alert" data-inspection-outcome={report.reportFailure.outcome}><h1>Token inspection {report.reportFailure.outcome}</h1><p>{initialReportFailureMessage(report.reportFailure)}</p><p>Requested mint: <code>{report.reportFailure.requestedMint}</code></p><a href="/">Return to scanner</a></section>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
+  return <main className="scanner-home" data-acknowledgement-ms={report?.inspectionTiming?.acknowledgementMs} data-render-timing-scope={renderTiming?.scope} data-final-report-rendered-ms={renderTiming?.finalReportRenderedMs} data-total-end-to-end-ms={renderTiming?.totalEndToEndMs} data-initial-report-rendered-ms={renderTiming?.initialReportRenderedMs}>{error?<section role="alert"><p>{error}</p><a href="/">Return to scanner</a></section>:report?.reportFailure?<section role="alert" data-inspection-outcome={report.reportFailure.outcome}><h1>Token inspection {report.reportFailure.outcome}</h1><p>{initialReportFailureMessage(report.reportFailure)}</p><p>Requested mint: <code>{report.reportFailure.requestedMint}</code></p><a href="/">Return to scanner</a></section>:report?<GlitchV11Dashboard key={id} {...report} />:<p role="status">Loading saved intelligence report…</p>}</main>;
 }
 export default function Home() {
   const [reportId,setReportId]=useState(undefined),[pendingMint,setPendingMint]=useState(null);

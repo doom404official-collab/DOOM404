@@ -44,3 +44,28 @@
 @media(min-width:641px){.scanner-landing .scanner-scene img{object-fit:contain}.scanner-landing .scanner-scene{max-height:32dvh}}
 @media(max-height:599px){.scanner-landing{height:auto;min-height:100dvh}.scanner-landing .scanner-scene{flex:none;height:120px}}
 @media(prefers-reduced-motion:reduce){.scanner-landing .scanner-hologram,.scanner-landing .hologram-ring,.scanner-landing .hologram-energy,.scanner-landing .scanner-track i{animation:none}}
+
+/* Keep form controls and saved outcomes inside the usable mobile viewport. */
+.scanner-landing .scanner-console .scanner-input input { box-sizing:border-box; height:44px }
+.scanner-cancel { align-self:center; min-height:44px; padding:8px 16px; border:1px solid #af404b; border-radius:8px; background:#17070a; color:#fff; font-size:15px }
+.scanner-home>section[role=alert],.scanner-home>p[role=status] { margin:0 auto; padding:16px; max-width:44rem; line-height:1.45; overflow-wrap:anywhere }
+.scanner-home>section[role=alert] a { display:inline-flex; align-items:center; min-height:44px; color:#ffabb3 }
+.scanner-home>section[role=alert] code { display:block; margin-top:4px; font-size:15px; overflow-wrap:anywhere }
+.scanner-home:not(.scanner-landing) { background-color:#030304 }
+@media(max-width:1024px), (pointer:coarse) {
+  .scanner-home {
+    padding-left:env(safe-area-inset-left,0px);
+    padding-right:env(safe-area-inset-right,0px);
+    padding-top:max(12px,env(safe-area-inset-top,0px));
+    padding-bottom:max(28px,env(safe-area-inset-bottom,0px));
+  }
+  .scanner-home.scanner-landing {
+    padding-top:max(10px,env(safe-area-inset-top,0px));
+    padding-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  }
+  .scanner-landing .doom-token-inspect>.scanner-home { padding-inline:0 }
+  .scanner-landing .doom-token-intro { white-space:normal }
+  .scanner-landing .scanner-error,.scanner-landing .scanner-progress span { font-size:14px; line-height:1.35; overflow-wrap:anywhere }
+  .scanner-landing .scanner-input input::placeholder { color:#b5b5ba; font-size:13px }
+  .scanner-landing .scanner-form .scanner-input { scroll-margin-block:16px }
+}

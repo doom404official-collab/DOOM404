@@ -11,7 +11,9 @@ export function decodeToken2022BinaryMint(account,mint,{allowUnknownExtensions=f
   if(!sdkBuffer&&(!Array.isArray(data)||data.length!==2||data[1]!=='base64'||typeof data[0]!=='string'||data[0].length>16384))return null;
   const b=sdkBuffer?Buffer.from(data):Buffer.from(data[0],'base64');
   if(b.length>12288||(!sdkBuffer&&b.toString('base64')!==data[0])||b.length<82||b.length===355||account.space!==undefined&&account.space!==b.length)return null;
-  const optional=(offset)=>{const flag=b.readUInt32LE(offset);if(flag>1)throw Error();const bytes=b.subarray(offset+4,offset+36);if(!flag&&bytes.some(x=>x!==0))throw Error();return flag?new PublicKey(bytes).toBase58():null;};
+  // SPL Pack writes only the four-byte COption tag on revocation.
+  // Residual body bytes are not an active key. Reject every tag except 0 and 1.
+  const optional=(offset)=>{const flag=b.readUInt32LE(offset);if(flag>1)throw Error();const bytes=b.subarray(offset+4,offset+36);return flag?new PublicKey(bytes).toBase58():null;};
   const info={mintAuthority:optional(0),supply:b.readBigUInt64LE(36).toString(),decimals:b[44],isInitialized:b[45]===1,freezeAuthority:optional(46),extensions:[]};
   if(b[45]!==1)return null;
   if(b.length>82){
@@ -47,6 +49,15 @@ export function decodeToken2022BinaryMint(account,mint,{allowUnknownExtensions=f
     }else if(type===14){
      if(length!==64)return null;
      info.extensions.push({extension:'transferHook',state:{authority:address(v.subarray(0,32)),programId:address(v.subarray(32,64))}});
+    }else if(type===25){
+     // SPL Token-2022 ScaledUiAmountConfig changes presentation only.
+     if(length!==56)return null;
+     const multiplier=v.readDoubleLE(32),newMultiplier=v.readDoubleLE(48);
+     if(![multiplier,newMultiplier].every(x=>Number.isFinite(x)&&x>=2**-1022))return null;
+     info.extensions.push({extension:'scaledUiAmountConfig',state:{
+      authority:address(v.subarray(0,32)),multiplier,newMultiplier,
+      newMultiplierEffectiveTimestamp:v.readBigInt64LE(40).toString()
+     }});
     }else if(type===26){
      if(length!==33||v[32]>1)return null;
      info.extensions.push({extension:'pausableConfig',state:{authority:address(v.subarray(0,32)),paused:v[32]===1}});

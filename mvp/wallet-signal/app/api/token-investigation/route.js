@@ -10,6 +10,7 @@ import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {createScannerScopedFetch} from '../../../lib/scannerProviderGuard.mjs';
+import {projectMintCreation} from '../../../lib/genericMintOriginFacts.mjs';
 import {createTokenInvestigationStore,publicInvestigation,publicTokenObservation} from '../../../lib/tokenInvestigationStore.mjs';
 import {investigateToken} from '../../../lib/boundedTokenInvestigation.mjs';
 import {readInvestigationRpc} from '../../../lib/investigationRpcTransport.mjs';
@@ -54,7 +55,19 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
    let operations;try{operations=JSON.parse(u.searchParams.get('operations')||'');}catch{return Response.json({error:'INVALID_REFERENCE_OPERATIONS'},{status:400});}
    return createEngineeringReferenceDownload({operations,mint,signal:request.signal});
   }
-  const responseFor=async observation=>{const visible=publicTokenObservation(observation);if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}if(u.searchParams.get('dashboard')==='1'){try{const evidence=await readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible});return {...visible,dashboardEvidence:evidence};}catch{/* Existing final read remains the explicit fallback. */}}return visible;};
+  const responseFor=async observation=>{
+   const visible=publicTokenObservation(observation);
+   // Both reads follow the commit or verified cache hit. The dashboard
+   // obtains its investigation object by reference. Project only after the
+   // archive has finished, including when the read failed.
+   const restoring=(async()=>{if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.mintCreation=projectMintCreation(observation,restored);visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}})();
+   if(u.searchParams.get('dashboard')==='1'){
+    const dashboard=readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible,afterRestore:restoring});
+    const [,evidence]=await Promise.all([restoring,dashboard.catch(()=>null)]);
+    if(evidence)return {...visible,dashboardEvidence:evidence};
+   }else await restoring;
+   return visible;
+  };
   const store=createTokenInvestigationStore();
   if(!workerMint&&u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
@@ -72,7 +85,7 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   try{
    let originReceipts=[],originReceiptSources={};
    const archiveResume=store.genericOriginArchiveEnabled?store.restoreMintOriginEvidence(mint,{schemaVersion:1,mint,facts:[],cpiIssuanceFacts:[],diagnostics:[]},{signal:controller.signal,cursor:previous?.observation?.genericOriginArchiveCheckpoint?.cursor}).catch(()=>null):Promise.resolve(null);
-   const observation=await investigateToken({mint,signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
+   const observation=await investigateToken({mint,foreground:!workerMint&&!githubQualification&&request.method==='GET'&&u.searchParams.get('dashboard')==='1',signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
     controller.signal.throwIfAborted();
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.

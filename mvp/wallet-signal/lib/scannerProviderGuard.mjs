@@ -1,3 +1,4 @@
+import {inventoryDispatch,originDispatch} from './inventoryDispatch.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 import {traceSpan} from './scannerTrace.mjs';
 import {traceIndexedRpcPhase} from './indexedRpcTrace.mjs';
@@ -78,7 +79,10 @@ export async function guardedProviderFetch(original,input,init){
    if(charge?.transportKind==='engineering_scan')assertScanCapacityDispatch(ctx,input,init,ctx.providerPolicyEnv||process.env);
    if(charge?.transportKind==='engineering_layout')assertLayoutCapacityDispatch(ctx,input,init,ctx.providerPolicyEnv||process.env);
    check();
-   return original(input,{...init,signal});
+   const response=original(input,{...init,signal});
+   if(charge?.calls===1&&charge.methods?.[0]?.method==='getTokenAccountsByOwner')inventoryDispatch.getStore()?.(true);
+   if(charge?.calls===1&&charge.methods?.[0]?.method==='getTransactionsForAddress')originDispatch.getStore()?.();
+   return response;
   });
  }catch(error){
   if(isScannerDenied(error)){ctx.denial=error;ctx.controller.abort(error);}

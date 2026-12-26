@@ -15,7 +15,11 @@ export async function readInvestigationRpc({endpoint,method,params,id,signal,pro
  try{
   const init={method:'POST',headers:{'content-type':'application/json'},body,signal:requestSignal};
   const response=await span('headers',()=>fetchImpl(endpoint,indexed?attachIndexedRpcTrace(init,role):init));
-  if(!response.ok){event(response.status===401?'http_401':response.status===403?'http_403':response.status===429?'http_429':response.status>=500&&response.status<=599?'http_5xx':'http_other');throw Error('PROVIDER_TEMPORARILY_UNAVAILABLE');}
+  if(!response.ok){event(response.status===401?'http_401':response.status===403?'http_403':response.status===429?'http_429':response.status>=500&&response.status<=599?'http_5xx':'http_other');const failure=Error('PROVIDER_TEMPORARILY_UNAVAILABLE');
+   // Only an explicit indexed 503 is a temporary routing hint. Never
+   // forward provider text, URLs, response bodies or user-supplied RPC codes.
+   if(indexed&&response.status===503&&!requestSignal.aborted)failure.indexedServiceUnavailable=true;
+   throw failure;}
   phase='body';
   const payload=await span('body',async()=>{
    const reader=response.body.getReader(),chunks=[];let size=0;

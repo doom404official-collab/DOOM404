@@ -7,7 +7,11 @@ const uint=x=>typeof x==='string'&&/^(0|[1-9][0-9]*)$/.test(x)&&BigInt(x)<=18446
 export function verifiedTargetTokenAccountRentRefund({tx,flat,keys,entry,targetMint,tokenProgram,actor,identity,custody}={}){
  try{
   const ix=entry.ix,p=ix.parsed?.info,a=p?.account,index=keys.indexOf(a),position=flat.indexOf(entry);
-  if(!PROGRAMS.has(tokenProgram)||ix.programId!==tokenProgram||ix.parsed?.type!=='closeAccount'||p.owner!==actor||p.destination!==actor||!targetMint||targetMint===WSOL||index<0||keys.lastIndexOf(a)!==index||position<0||!tx.transaction.message.accountKeys.some(k=>k.pubkey===actor&&k.signer===true))return null;
+  // A duplicate of the direct signing owner in the extra signer position
+  // is parsed as multisigOwner. Never admit distinct or additional signers.
+  const singleOwner=p?.owner===actor&&!Object.hasOwn(p,'multisigOwner')&&!Object.hasOwn(p,'signers');
+  const repeatedOwner=p&& !Object.hasOwn(p,'owner')&&p.multisigOwner===actor&&Array.isArray(p.signers)&&p.signers.length===1&&p.signers[0]===actor;
+  if(!PROGRAMS.has(tokenProgram)||ix.programId!==tokenProgram||ix.parsed?.type!=='closeAccount'||!(singleOwner||repeatedOwner)||p.destination!==actor||!targetMint||targetMint===WSOL||index<0||keys.lastIndexOf(a)!==index||position<0||!tx.transaction.message.accountKeys.some(k=>k.pubkey===actor&&k.signer===true))return null;
   const id=identity(a),pre=tx.meta.preTokenBalances.filter(b=>b.accountIndex===index),post=tx.meta.postTokenBalances.filter(b=>b.accountIndex===index);
   if(id?.owner!==actor||id.mint!==targetMint||id.programId!==tokenProgram||pre.length!==1||post.length||pre[0].owner!==actor||pre[0].mint!==targetMint||pre[0].programId!==tokenProgram||!uint(pre[0].uiTokenAmount?.amount)||!Number.isSafeInteger(tx.meta.preBalances[index])||tx.meta.preBalances[index]<0||tx.meta.postBalances[index]!==0||custody?.verified!==true||custody.mint!==targetMint||custody.actor!==actor)return null;
   const touches=i=>{const z=i.parsed?.info;return (i.accounts||[]).includes(a)||z&&['account','source','destination','newAccount'].some(k=>z[k]===a);};

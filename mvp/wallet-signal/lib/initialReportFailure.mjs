@@ -3,7 +3,7 @@ const mint=x=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
 const rejected=new Set(['INVALID_MINT','NOT_A_SUPPORTED_TOKEN_MINT','MINT_CONFIGURATION_UNSUPPORTED','TOKEN_EVIDENCE_IDENTITY_MISMATCH']);
 const denied=new Set(['RATE_LIMIT','CONCURRENT_LIMIT','DUPLICATE','RELEASE_NOT_AUTHORIZED','SERVER_AUTH_REQUIRED','SERVER_CREDENTIAL_REQUIRED']);
 const cancelled=new Set(['SCAN_CANCELLED','SCAN_DEADLINE','SCAN_COMPLETION_DEADLINE']);
-const codes=new Set([...rejected,...denied,...cancelled,'CURRENT_MINT_UNAVAILABLE','QUOTA_STORE_UNAVAILABLE','PROVIDER_TEMPORARILY_UNAVAILABLE','CAPACITY_RATE_LIMIT','CAPACITY_EXHAUSTED','ENGINEERING_CAPACITY_EXHAUSTED','CAPACITY_POLICY_UNAVAILABLE','POLICY_UNAVAILABLE','CAPACITY_CREDENTIAL_UNAVAILABLE','CAPACITY_NOT_ACTIVE','CAPACITY_FINALIZATION_UNAVAILABLE','PROVIDER_BUDGET','REQUEST_BUDGET']);
+const codes=new Set([...rejected,...denied,...cancelled,'MINT_PROVIDER_THROTTLED','MINT_PROVIDER_TIMEOUT','MINT_PROVIDER_UNAVAILABLE','CURRENT_MINT_UNAVAILABLE','QUOTA_STORE_UNAVAILABLE','PROVIDER_TEMPORARILY_UNAVAILABLE','CAPACITY_RATE_LIMIT','CAPACITY_EXHAUSTED','ENGINEERING_CAPACITY_EXHAUSTED','CAPACITY_POLICY_UNAVAILABLE','POLICY_UNAVAILABLE','CAPACITY_CREDENTIAL_UNAVAILABLE','CAPACITY_NOT_ACTIVE','CAPACITY_FINALIZATION_UNAVAILABLE','PROVIDER_BUDGET','REQUEST_BUDGET']);
 /** A requested address and a terminal attempt outcome, never an assessment.
  * Raw error text, endpoint details and numerical scores are not persisted. */
 export function initialReportFailure(requestedMint,failure={}){
@@ -20,6 +20,7 @@ export function projectInitialReportFailure(value,requestedMint=value?.requested
 }
 export function initialReportFailureMessage(value){
  const f=projectInitialReportFailure(value);if(!f)return 'This inspection status is unavailable.';
+ if(f.code==='CURRENT_MINT_UNAVAILABLE'&&f.status===422)return 'No current mint account was observed. Historical mint status and security controls remain unverified.';
  if(f.code==='NOT_A_SUPPORTED_TOKEN_MINT')return 'This address was not observed as a supported token mint. No token assessment was completed.';
  if(f.code==='INVALID_MINT')return 'The requested address is not a valid token mint. No token assessment was completed.';
  if(f.code==='MINT_CONFIGURATION_UNSUPPORTED')return 'The mint configuration could not be assessed. Evidence remains Unknown.';

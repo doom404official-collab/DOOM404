@@ -24,30 +24,46 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  let published=false,initialResolve,closed=false,revision=0,mintFailure=null;
  const initialReady=new Promise(resolve=>{initialResolve=resolve;});
  // Consumers render these statuses separately from evidence coverage/risk.
- const progress=()=>{
+ const evaluate=()=>{let assessment=null;try{if(snapshot.result)assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});}catch{}return assessment;};
+ const progress=assessment=>{
   const interrupted=closed&&(Object.values(stages).includes('unavailable')||snapshot.investigationState?.status==='assessment_in_progress'||snapshot.investigationState?.status==='evidence_unavailable');
   const p={stage:interrupted?'bounded_stopped':closed?'bounded_complete':published?'deep_in_progress':'initial_in_progress',pending:Object.keys(stages).filter(k=>stages[k]==='running'),unavailable:Object.keys(stages).filter(k=>stages[k]==='unavailable'),completed:Object.keys(stages).filter(k=>stages[k]==='completed'),failures:Object.entries(stageReasons).map(([stage,detail])=>({stage,...detail})),historyComplete:false};
-  let assessment=null;try{if(snapshot.result)assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});}catch{}
   const presentation=scanPresentationState({progress:p,assessed:assessment?assessmentDisplay(assessment,'overall').assessed:false,complete:assessment?.complete===true,hasEvidence:(assessment?.coveragePct||0)>0});
   return {...p,state:presentation.state,provisional:presentation.provisional};
  };
- const readiness=()=>{
-  if(!snapshot.result)return {initial:false,decision:false};
+ const readiness=assessment=>{
+  if(!assessment)return {initial:false,decision:false};
   let critical=false,depth=false,holders=false;
-  try{const assessment=practicalAssessmentV2({...snapshot,reportedLiquidity:snapshot.liquidity});critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
+  try{critical=findingCounts(traderFindings(assessment,'overall')).critical>0;holders=assessment.scores.holder_intelligence.coveragePct>0&&Number.isFinite(assessment.scores.holder_intelligence.metrics.top20Pct);depth=assessment.scores.liquidity_quality_safety.components.some(c=>c.id==='exit_cost_and_depth'&&c.complete===true)&&assessment.scores.token_security.coveragePct===100;}catch{}
   return {initial:critical||holders,decision:critical||holders&&depth};
  };
  const harmonize=()=>{const registry=sharedAccountEvidence({mint,currentLiquidity:snapshot.currentLiquidity,currentCreator:snapshot.currentCreator,result:snapshot.result,extensions:snapshot.extensions,accountFacts:snapshot.concentration?.accountEvidence||[],creatorRoleObservations:[snapshot.investigationState,snapshot.workerEvidence?.version==='1.1'&&snapshot.workerEvidence.mint===mint?snapshot.workerEvidence.investigation:null]});snapshot.sharedEvidenceRegistry=registry;if(snapshot.concentration?.sampledWalletObservation)snapshot.concentration={...snapshot.concentration,sampledWalletObservation:reconcileHolderAccountFacts(snapshot.concentration.sampledWalletObservation,registry)};};
  const publish=()=>{
   if(signal?.aborted||closed)return;
-  harmonize();const ready=readiness();
+  harmonize();const assessment=evaluate(),ready=readiness(assessment);
   if(ready.decision&&timing.decisionReadyMs==null)timing.decisionReadyMs=Math.round(now()-started);
-  onUpdate({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:ready.decision}});
+  onUpdate({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(assessment),decisionReady:ready.decision}});
   if(ready.initial)initialResolve();
  };
  async function task(name,operation,apply){
   check();const start=now();stages[name]='running';publish();
-  try{const value=await operation();check();apply?.(value);stages[name]='completed';return value;}
+  try{const value=await operation();check();apply?.(value);
+   if(['reference_sales','recovered_pool_identity','recovered_holder_pool_identity'].includes(name)&&value?.status==='provider_temporarily_unavailable'){
+    // applyLiquidity has retained any independent LP control evidence.
+    stages[name]='unavailable';stageReasons[name]={reason:'liquidity_provider_unavailable',status:null};
+    return value;
+   }
+   if(name==='bounded_history'){
+    const pages=value?.originRetrieval?.attempts?.filter(a=>a.strategy==='ascending_mint_index')||[];
+    const recovered=value?.mintCreation?.signature&&value.mintCreation.mechanism!=='unknown';
+    const failedHistory=value?.execution?.failures?.some(f=>f.producer==='creator_history'&&['targeted_history_unavailable','token_account_discovery_unavailable'].includes(f.reason));
+    const archiveFailure=value?.genericOriginArchiveStatus?.status==='archive_read_unavailable';
+    if(failedHistory||archiveFailure||!recovered&&pages.length&&!pages.some(a=>a.status==='returned')&&pages.some(a=>a.status!=='indexed_method_unsupported')){
+     stages[name]='unavailable';stageReasons[name]={reason:failedHistory?'creator_history_unavailable':archiveFailure?'archive_read_unavailable':'indexed_history_unavailable',status:null};
+     return value;
+    }
+   }
+   stages[name]='completed';return value;}
   catch(e){if(name==='mint_security')mintFailure=e;stages[name]='unavailable';stageReasons[name]={reason:/^[A-Za-z0-9_ -]{1,100}$/.test(e.code||'')?e.code:e.name==='AbortError'?'bounded_deadline_or_cancelled':'source_unavailable',status:Number.isSafeInteger(e.status)?e.status:null};if(e.name==='AbortError')throw e;return null;}
   finally{timing.stages.push({name,startedMs:Math.round(start-started),durationMs:Math.round(now()-start),status:stages[name]});publish();}
  }
@@ -71,7 +87,13 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const dashboardTask=task('retained_evidence',()=>get('/api/scoring-evidence'),value=>{snapshot.workerEvidence=value;});
  const currentCreatorTask=task('current_creator',()=>get('/api/current-creator'),value=>{snapshot.currentCreator=value?.mint===mint?value:null;timing.creatorMs=Math.round(now()-started);});
  const marketTask=task('market_pool_discovery',()=>get('/api/token-liquidity'),value=>{snapshot.liquidity=value;});
- const applyLiquidity=value=>{snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);};
+ const applyLiquidity=value=>{
+  const controls=Array.isArray(value?.controlObservations)?value.controlObservations.filter(o=>o?.mint===mint&&o.controlOnly===true).slice(0,2):[];
+  snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;
+  if(controls.length){
+   snapshot.currentLiquidity={...(snapshot.currentLiquidity||{version:1,mint,observedAt:controls[0].observedAt}),controlObservations:controls};
+  }
+  if(!value?.observation){const reason=[value?.reason,value?.status].find(x=>typeof x==='string'&&/^[A-Za-z0-9_ -]{1,100}$/.test(x));stageReasons.reference_sales={reason:reason||'no_supported_pool_calculation',status:null};}timing.liquidityMs=Math.round(now()-started);};
  const originPool=proof=>{const c=proof?.creationPoolCandidate;return proof?.verified===true&&proof.mint===mint&&c?.mint===mint&&c.network==='solana-mainnet'&&['raydium_launchlab','meteora_dbc'].includes(c.protocol)&&c.source==='verified_transaction_local_creation_roles'&&c.creationSignature===proof.creationSignature&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.pool||'')?c.pool:null;};
  let originPoolRequested=false;
  const requestedPools=new Set();
@@ -119,8 +141,8 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
   // initial publication and report storage never wait for this task.
   launchDeep();
   await Promise.race([initialReady,allInitial,pause(Math.max(0,initialBudgetMs-(now()-started)))]);check();
-  published=true;timing.initialReportMs=Math.round(now()-started);
-  await Promise.race([onInitial({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),decisionReady:readiness().decision}}),deadline]);
+  const initialAssessment=evaluate();published=true;timing.initialReportMs=Math.round(now()-started);
+  await Promise.race([onInitial({...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(initialAssessment),decisionReady:readiness(initialAssessment).decision}}),deadline]);
   publish();
   // Retained holder views are read-only and independent of the deep worker.
   const holderViews=Promise.allSettled([
@@ -147,7 +169,8 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
    if(selected.length)await task('recovered_holder_pool_identity',()=>requestPoolEvidence(selected),applyLiquidity);
   }
   check();harmonize();timing.boundedReportMs=Math.round(now()-started);closed=true;
-  const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...progress(),...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:readiness().decision}};
+  const finalAssessment=evaluate(),finalProgress=progress(finalAssessment);
+  const final={...snapshot,evidenceRevision:++revision,inspectionTiming:{...timing,stages:[...timing.stages]},investigationProgress:{...finalProgress,...(snapshot.investigationState?.status==='assessment_in_progress'?{stage:'bounded_stopped',reason:'worker_lease_still_running'}:{}),decisionReady:finalProgress.stage==='bounded_complete'&&readiness(finalAssessment).decision}};
   onUpdate(final);return final;
  }catch(e){throw e;}
  finally{closed=true;clearTimeout(deadlineTimer);for(const timer of timers)clearTimeout(timer);budgetController.abort();}

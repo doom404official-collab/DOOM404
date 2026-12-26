@@ -467,7 +467,9 @@ body .g11.ti-report {
 .scanner-home:has(>.ti-report) {
   border:0;
   background:#080909;
-  padding:0 0 20px}
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+    max(20px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.scanner-home>.g11.ti-report { scroll-margin-top:env(safe-area-inset-top,0px) }
 .simple-risks [role=alert] strong {
   color:#ff737a}
 .simple-risks [role=alert] {
@@ -535,3 +537,22 @@ body .g11.ti-report {
 
 /* RI-81: full-width alerts below compact scorecards. */
 .simple-score-warnings{width:100%;display:grid;gap:8px;margin-top:10px}.simple-score-warnings:empty{display:none}.simple-score-warnings p{margin:0}.ti-assessment{align-items:start}
+
+/* Inline reports share the scanner's narrower content box. */
+.scanner-home>.g11.ti-report { max-width:min(100%,1100px)!important }
+@media(max-width:1024px), (pointer:coarse) {
+  .ti-report a[href^="https://solscan.io/"] {
+    display:inline-block; box-sizing:border-box; min-height:44px; max-width:100%;
+    padding-block:12px; line-height:1.45; overflow-wrap:anywhere; vertical-align:middle
+  }
+  .ti-report summary { min-height:44px; box-sizing:border-box; line-height:1.45 }
+  .ti-report .simple-token-info>summary { min-height:44px }
+  .ti-report .simple-coverage small,.ti-report .simple-risk small,
+  .ti-report .simple-token-info,.ti-report .simple-attribute-score small { font-size:13px }
+}
+@media(max-width:374px) {
+  .ti-report .g11-attribute-tabs {
+    grid-template-columns:1.17fr 1fr .94fr 1fr .94fr!important
+  }
+  .ti-report .g11-attribute-tabs .g11-action { padding-inline:0!important; letter-spacing:0 }
+}

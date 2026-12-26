@@ -8,7 +8,7 @@ import {identifyCurrentPool} from '../../../lib/currentPoolIdentity.mjs';
 import {inspectDbcConfigHeader} from '../../../lib/dbcPoolIdentity.mjs';
 import {withScannerAdmission} from '../../../lib/scannerAdmission.mjs';
 import {collectAlchemyQuotesV2} from '../../../lib/alchemyExecutableQuotesV2.mjs';
-import {RAYDIUM_CPMM_PROGRAM,decodeCpmmPool,projectRaydiumCpmmV2} from '../../../lib/raydiumCpmmAssessmentV2.mjs';
+import {RAYDIUM_CPMM_PROGRAM,decodeCpmmPool,assessCpmmCandidate} from '../../../lib/raydiumCpmmAssessmentV2.mjs';
 import {NextResponse} from 'next/server';
 import {PublicKey} from '@solana/web3.js';
 import {PUMP_AMM_SDK,PUMP_AMM_PROGRAM_ID,GLOBAL_CONFIG_PDA,PUMP_AMM_FEE_CONFIG_PDA} from '@pump-fun/pump-swap-sdk';
@@ -25,6 +25,7 @@ async function handle(request){
  if(active.size>=20&&!active.has(id))return NextResponse.json({mint,status:'capacity_limited'},{status:429});
  if(saved&&Date.now()-saved.at<60000){traceEvent('liquidity_cache_hit');return NextResponse.json({...saved.data,cached:true},{headers:{'Cache-Control':'no-store'}});}
  const collect=async()=>{
+  const controlObservations=[];
   const controller=new AbortController();let timer;let batchProvider="configured_rpc";const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('DEADLINE'));},9000);});
   try{
    const connection=createReliableConnection({timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:createScannerScopedFetch({signal:controller.signal,beforeRequest:url=>{const host=new URL(url).hostname;batchProvider=host.includes('alchemy')?'alchemy':host.includes('helius')?'helius':'configured_rpc';}})});
@@ -43,7 +44,8 @@ async function handle(request){
      const addresses=[poolAddress,cp.vaultA.toBase58(),cp.vaultB.toBase58(),cp.mintA.toBase58(),cp.mintB.toBase58(),cp.mintLp.toBase58(),cp.configId.toBase58()];
      const batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});
      const raw={schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}};
-     rememberIdentity(raw);let reason;const observation=await traceSpan('reference_sale_and_control_calculation',()=>projectRaydiumCpmmV2(raw,mint,{onReject:r=>{reason=r;}}));return observation?{mint,status:'verified_protocol_calculation',observation}:{mint,status:'unsupported_or_incompatible_configuration',reason:reason||'pool_account_binding_or_vault_controls_unverified'};
+     rememberIdentity(raw);
+     return traceSpan('reference_sale_and_control_calculation',()=>assessCpmmCandidate(raw,mint,controlObservations));
     }
     const known=identifyCurrentPool(first,mint,poolAddress);
     if(known.protocol==='meteora_dbc'&&known.poolHeaderLayoutVerified===true){
@@ -78,7 +80,13 @@ async function handle(request){
    const observation=await collectAlchemyQuotesV2({mint,onDiagnostic:d=>quoteDiagnostics.push(d),rpcUrl:process.env.ALCHEMY_RPC_URL||process.env.ALCHEMY_SOLANA_ARCHIVE_RPC_URL||process.env.SOLANA_RPC_URL,signal:controller.signal});
    return observation?{mint,status:'verified_executable_routes',observation:{...observation,poolIdentities:attempts},poolAttempts:attempts,poolIdentityObservations,quoteDiagnostics}:{mint,...summarizeQuoteDiagnostics(quoteDiagnostics),...(attempts.some(a=>a.calculationStatus==='protocol_calculation_unavailable')?{status:'provider_temporarily_unavailable'}:{}),poolAttempts:attempts,poolIdentityObservations,quoteDiagnostics,missing:['Pool-specific reserves or withdrawal controls unavailable for returned configurations. Quote evidence: '+summarizeQuoteDiagnostics(quoteDiagnostics).reason+'. A missing quote is not proof that all routes are unsellable.']};
    })();
-   const data=await Promise.race([work,deadline]);const accountFacts=[...new Map([...(data.observation?.accountEvidence||[]),...(data.poolIdentityObservations||[]).flatMap(p=>p.accountEvidence)].map(r=>[r.tokenAccount+':'+r.slot+':'+r.evidenceHash,r])).values()];if(accountFacts.length){try{data.accountRegistryPersistence=await traceSpan('account_registry_append',()=>createAccountEvidenceStore().append(mint,accountFacts,{signal:controller.signal}));}catch{traceEvent('account_registry_append_unconfirmed');data.accountRegistryPersistence={status:'unconfirmed',riskOrCoverageInferred:false};}}if(data.observation)cache.set(id,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return data;
+   // A failed price lookup cannot erase a completed, independent LP observation.
+   const data=await Promise.race([work,deadline]).catch(error=>{
+    if(!controlObservations.length)throw error;
+    return {mint,status:'provider_temporarily_unavailable',reason:'quote_unavailable',missing:['Quote unavailable. LP observations have no pricing or redemption authority credit.']};
+   });
+   if(controlObservations.length)data.controlObservations=controlObservations.slice(0,2);
+   const accountFacts=[...new Map([...(data.observation?.accountEvidence||[]),...(data.poolIdentityObservations||[]).flatMap(p=>p.accountEvidence)].map(r=>[r.tokenAccount+':'+r.slot+':'+r.evidenceHash,r])).values()];if(accountFacts.length){try{data.accountRegistryPersistence=await traceSpan('account_registry_append',()=>createAccountEvidenceStore().append(mint,accountFacts,{signal:controller.signal}));}catch{traceEvent('account_registry_append_unconfirmed');data.accountRegistryPersistence={status:'unconfirmed',riskOrCoverageInferred:false};}}if(data.observation)cache.set(id,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return data;
   }finally{clearTimeout(timer);controller.abort();}
  };
  try{

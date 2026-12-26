@@ -20,7 +20,7 @@ test('binary framing, owner, mint, unsafe encodings and unsupported layouts fail
  for(const owner of [null,{},f.mint,' '+f.account.owner])assert.equal(decode({...f.account,owner},f.mint),null);
  for(const mint of ['bad','So11111111111111111111111111111111111111112'])assert.equal(decode(f.account,mint),null);
  for(const patch of [{executable:true},{space:391},{data:[f.account.data[0]+' ','base64']},{data:[f.account.data[0],'base64+zstd']}])assert.equal(decode({...f.account,...patch},f.mint),null);
- const mutations=[b=>b.subarray(0,389),b=>Buffer.concat([b,Buffer.from([0])]),b=>{b[165]=2;return b},b=>{b[82]=1;return b},b=>{b[166]=255;return b},b=>{b[234]=18;return b},b=>{b[168]=255;return b},b=>{b[0]=2;return b},b=>{b[45]=0;return b},b=>{b[4]=1;return b}];
+ const mutations=[b=>b.subarray(0,389),b=>Buffer.concat([b,Buffer.from([0])]),b=>{b[165]=2;return b},b=>{b[82]=1;return b},b=>{b[166]=255;return b},b=>{b[234]=18;return b},b=>{b[168]=255;return b},b=>{b[0]=2;return b},b=>{b[45]=0;return b},b=>{b[47]=1;return b}];
  for(const mutate of mutations)assert.equal(decode(wrap(mutate(Buffer.from(raw))),f.mint),null);
 });
 test('synthetic transfer fee layout preserves exact u64 and schedule validation',()=>{
@@ -41,4 +41,19 @@ test('finalized provenance survives bracket and dashboard without score promotio
  assert.equal(view.scores.token_security.score,null);assert.equal(view.effectiveFee.basisPoints,50);
  // Both supported commitments keep exact labels; omitted arg preserves legacy API contract.
  assert.equal(consistentEpochContext(f.before,f.after,f.context.slot).commitment,'confirmed');
+});
+
+import {mintBaseObservation} from '../lib/mintBaseObservation.mjs';
+test('SPL Pack revocation clears the option tag and can retain the prior authority body',()=>{
+ for(const [offset,name] of [[0,'mintAuthority'],[46,'freezeAuthority']]){
+  const b=Buffer.from(raw); b.fill(1,offset+4,offset+36);
+  for(const tag of [0,1,2,256,0xffffffff]){
+   b.writeUInt32LE(tag,offset);
+   for(const result of [mintBaseObservation({data:b.subarray(0,82)}),decode(wrap(b),f.mint)?.data?.parsed?.info]){
+    if(tag===0)assert.equal(result[name],null);
+    else if(tag===1)assert.equal(result[name],'4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi');
+    else assert.equal(result??null,null);
+   }
+  }
+ }
 });

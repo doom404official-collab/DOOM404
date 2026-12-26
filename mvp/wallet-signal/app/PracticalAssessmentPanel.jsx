@@ -1,4 +1,5 @@
 "use client";
+import {tokenInsights} from '../lib/tokenIntelligencePresentation.mjs';
 import {RiskGauge,CoverageGauge,RiskOverview,IntelligenceIcon} from "./TokenIntelligenceHUD";
 import EvidenceHUD,{CriterionContributions,Address} from "./EvidenceHUD";
 import {formatMetric,formatTokenQuantity,assessmentDisplay,holderSampleLabel} from "../lib/evidenceHudPresentation.mjs";
@@ -10,30 +11,60 @@ const names={token_security:'Token Security',holder_intelligence:'Holder Intelli
 const criterionNames={supply_dilution:'Minting risk',holder_asset_seizure:'Freeze and seizure risk',transfer_and_fee_friction:'Transfer restrictions and fees',eligible_distribution_risk:'Holder concentration',material_relationship_exposure:'Connected wallet exposure',exit_cost_and_depth:'Trading liquidity and exit cost',current_lp_withdrawal_exposure:'Liquidity withdrawal risk',reserve_valuation_buffer:'Liquidity backing',attributed_wallet_exposure:'Identified creator holdings',observed_market_and_transfer_disposals:'Creator sales and transfers'};
 const fmt=formatMetric;
 function LocalObservation({value}){return value&&Number.isFinite(Date.parse(value))?<p>Local observation: <time dateTime={value} suppressHydrationWarning>{new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}</time></p>:null}
-export default function PracticalAssessmentPanel({creatorAttribution,assessment,selected,providerUsage,inspectionTiming,investigationProgress,onSelect,decimals,result,extensions,historicalObservedAt,marketObservedAt,children}){
+function evidenceStatus(progress,result,investigation,sample,selected){
+ if(!progress||!['bounded_complete','bounded_stopped'].includes(progress.stage))return '';
+ const notes=[],overall=selected==='overall';
+ const origin=investigation?.mint===result?.mint?investigation?.mintCreation:null;
+ const names=new Map([['pump_fun','Pump.fun'],['raydium_launchlab','Raydium LaunchLab'],['meteora_dbc','Meteora DBC'],['direct_spl','Direct SPL'],['token_2022','Direct Token-2022'],['metaplex_create_v1','Metaplex Create V1']]);
+ if(progress.reason==='cancelled')notes.push('Inspection cancelled.');
+ if(progress.reason==='report_storage_unavailable')notes.push('Final save failed. Treat this report as incomplete.');
+ if(progress.failures?.some(f=>f.reason==='creator_history_unavailable'))notes.push('Creator history unavailable. Activity remains unverified.');
+ else if(progress.failures?.some(f=>f.reason==='archive_read_unavailable'))notes.push('Archive read failed. Historical coverage may be incomplete.');
+ else if(progress.failures?.some(f=>f.reason==='indexed_history_unavailable'))notes.push('Indexed history unavailable. Origin remains unverified.');
+ else if(progress.failures?.some(f=>f.stage==='bounded_history'))notes.push('Historical investigation unavailable.');
+ else if(!origin?.signature&&investigation?.originRetrieval?.attempts?.some(a=>a.status==='indexed_method_unsupported'))notes.push('Indexed history unsupported by the queried provider.');
+ if(overall||selected==='token_security'){
+  notes.push(result?.tokenProgram==='spl-token'?'SPL Token.':result?.tokenProgram==='spl-token-2022'?'Token-2022.':'Program unverified.');
+  if(result?.authorityDetailsStatus!=='available')notes.push('Mint or freeze authority evidence incomplete.');
+ }
+ if(overall||selected==='creator_intelligence'||selected==='token_security'){
+  notes.push(origin?.signature&&names.has(origin.mechanism)?'Creation via '+names.get(origin.mechanism)+'.':'Creation mechanism unverified.');
+ }
+ if(overall||selected==='liquidity_quality_safety'){
+  if(progress.unavailable?.includes('market_pool_discovery'))notes.push('Market pool discovery unavailable.');
+  if(progress.unavailable?.some(k=>['reference_sales','recovered_pool_identity','recovered_holder_pool_identity'].includes(k)))notes.push('Liquidity lookup interrupted.');
+  else if(progress.failures?.some(f=>f.stage==='reference_sales'&&f.reason==='unsupported_quote_configuration'))notes.push('No supported exit quote.');
+ }
+ if((overall||selected==='holder_intelligence')&&progress.unavailable?.some(k=>['holder_classification','extended_holder_sample'].includes(k)))notes.push('Holder lookup interrupted.');
+ if((overall||selected==='holder_intelligence')&&sample?.rankingComplete===false)notes.push('Holder ranking is a limited sample.');
+ return notes.join(' ');
+}
+export default function PracticalAssessmentPanel({investigation,sample,creatorAttribution,assessment,selected,providerUsage,inspectionTiming,investigationProgress,onSelect,decimals,result,extensions,historicalObservedAt,marketObservedAt,children}){
  const display=assessmentDisplay(assessment,selected);
  const a=assessment.scores[selected];
  const liq=assessment.scores.liquidity_quality_safety.metrics,holders=assessment.scores.holder_intelligence.metrics,creator=assessment.scores.creator_intelligence.metrics;
  const allFindings=traderFindings(assessment,selected),findings=allFindings.filter(f=>!f.supportingOnly),counts=findingCounts(allFindings);
  const criticalAttributes=[...new Set(traderFindings(assessment,'overall').filter(f=>!f.unresolved&&f.severity==='critical').map(f=>f.attribute))];
  const hasCritical=counts.critical>0;
- const scanState=scanPresentationState({progress:investigationProgress,assessed:display.assessed,complete:assessment.complete,hasEvidence:assessment.coveragePct>0});
+ const scanState=scanPresentationState({progress:investigationProgress,assessed:assessmentDisplay(assessment,'overall').assessed,complete:assessment.complete,hasEvidence:assessment.coveragePct>0});
+ const insights=!a&&!scanState.active?tokenInsights(assessment):[];
  const exits=compactExitQuotes(liq.quotes);
  const nearScore=findings.filter(f=>f.materialAllocation||!f.unresolved&&f.severity==='high'&&f.category==='High risk').slice(0,2);
  const firstExitId=findings.find(f=>f.criterion==='exit_cost_and_depth')?.id;
  return <div data-testid="practical-assessment-v2">
-  {investigationProgress&&<p className="g11-foot" role="status" aria-live="polite" data-investigation-stage={investigationProgress.stage} data-scan-state={scanState.state}>{scanState.status}</p>}
+  {investigationProgress&&<p className="g11-foot" role="status" aria-live="polite" data-investigation-stage={investigationProgress.stage} data-scan-state={scanState.state}>{scanState.status} {evidenceStatus(investigationProgress,result,investigation,sample,selected)}</p>}
   <article className="g11-panel g11-verdict" data-critical-risk={hasCritical?'true':undefined} aria-label={a?names[selected]+' assessment':'Overall assessment'}>
    <div className="ti-assessment"><div className="simple-risk-summary"><RiskGauge scanState={scanState} display={display} title={a?'ATTRIBUTE RISK SCORE':'OVERALL RISK SCORE'} partial={a?a.coveragePct<100:!assessment.complete} critical={hasCritical} unresolved={counts.unresolved>0}/></div><CoverageGauge value={a?a.coveragePct:assessment.coveragePct}/></div><div className="simple-score-warnings">{hasCritical&&<p className="simple-critical-status" role="alert"><span aria-hidden="true">⚠ </span>CRITICAL RISK IDENTIFIED</p>}{nearScore.map(f=><p key={f.id} className={f.unresolved?'simple-unresolved-status':'simple-high-status'}><strong>{f.historicalAllocation?'Historical allocation unresolved':f.unresolved?'Unresolved allocation exposure':'High-risk finding'}:</strong> {f.criterion==='exit_cost_and_depth'?exits.filter(q=>q.severity==='high').map(q=>`${q.label} ${q.metricLabel.toLowerCase()} for a ${q.size} ${q.symbol}-equivalent sale`).join(' · '):f.evidence}</p>)}</div>
 
   </article>
   {display.score===0&&display.coverage<100&&<p>No risk points were identified in the assessed criteria. {selected==='creator_intelligence'?'':a?a.missing?.join(' · '):'Material evidence remains unassessed.'}</p>}
+  {insights.length>0&&<section aria-label="Key insights" className="g11-insights">{insights.map(x=><article key={x.topic} id={`insight-${x.topic}`}><strong>{x.name}</strong>{x.detail}</article>)}</section>}
   {!a&&<RiskOverview scanState={scanState} assessment={assessment} onSelect={onSelect} criticalAttributes={criticalAttributes}/>}
 
   <section className="g11-panel simple-risks"><div className="simple-risk-heading"><h3>Risks Identified</h3><span>{counts.critical} critical {counts.critical===1?'risk':'risks'} | {counts.observed} observed risk {counts.observed===1?'factor':'factors'}{counts.contextual>0&&` | ${counts.contextual} contextual ${counts.contextual===1?'observation':'observations'}`}</span></div>
    {counts.unresolved>0&&<p>{counts.unresolved} unresolved evidence {counts.unresolved===1?'item':'items'} · See supporting evidence where indicated.</p>}
-   {!scanState.active&&!findings.some(f=>f.severity==='critical')&&<p>{findings.some(f=>!f.unresolved)?'No critical risks identified. Scored factors and contextual observations are labelled below.':(a?a.coveragePct:assessment.coveragePct)===0?'Insufficient evidence. No completed risk assessment.':'No critical risks identified within the assessed evidence. No additional scored factors observed.'}</p>}
-   {(()=>{const render=f=>{const visual=findingPresentation(f);return <article key={f.id} data-category={f.category} data-finding-severity={visual.severity} style={{'--finding-color':visual.color}} role={visual.severity==='critical'?'alert':undefined}><span aria-hidden="true">{visual.icon!=='warning'?visual.icon:<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M12 2 1 23h22ZM12 9v6m0 4v1"/></svg>}</span><div><strong>{f.title}</strong>{(f.criterion!=='exit_cost_and_depth'||!/^reference_exit_\d+$|^criterion_exit_cost_and_depth$/.test(f.id))&&<p>{f.evidence}</p>}{f.criterion==='exit_cost_and_depth'&&f.id===firstExitId&&<><div className="simple-exit-quotes">{exits.map(q=><div key={q.size} data-exit-severity={q.severity||'unassessed'}><small>{q.size} {q.symbol}-equivalent sale</small><strong>{q.label}</strong><small>{q.metricLabel}</small><small>{q.severity==='limited'?'Low observed':q.severity?q.severity.charAt(0).toUpperCase()+q.severity.slice(1):'Unassessed'} risk</small></div>)}</div>{exits[2].proceeds!==null&&<p>A token position valued at 100 {exits[2].symbol} may return approximately {fmt(exits[2].proceeds)} {exits[2].symbol} under the assessed conditions. Execution is not guaranteed.</p>}</>}<p>Impact on traders: {f.impact}</p><small><span className="simple-finding-status">{visual.label}</span>{f.unresolved&&f.severity==='critical'?' · Unresolved material evidence':''}{f.criterion&&f.contribution>0&&!f.sharedCriterion&&` · ${fmt(f.contribution)} criterion risk points${f.sharedCriterion?' (shared total; not additive)':''}`}</small></div></article>};return <>{findings.filter((f,i)=>i<3||f.severity==='critical').map(render)}{findings.some((f,i)=>i>=3&&f.severity!=='critical')&&<details><summary>Show additional findings ({findings.filter((f,i)=>i>=3&&f.severity!=='critical').length})</summary>{findings.filter((f,i)=>i>=3&&f.severity!=='critical').map(render)}</details>}</>})()}
+   {!scanState.active&&!findings.some(f=>f.severity==='critical')&&<p>{findings.some(f=>!f.unresolved)?'No critical finding in the assessed evidence. Unverified controls may still affect risk.':(a?a.coveragePct:assessment.coveragePct)===0?'Insufficient evidence. No completed risk assessment.':'No critical risks identified within the assessed evidence. No additional scored factors observed.'}</p>}
+   {(()=>{const render=f=>{const visual=findingPresentation(f),summary=insights.find(x=>x.topic===f.id&&x.detail===f.evidence);return <article key={f.id} aria-describedby={summary?'insight-'+summary.topic:undefined} data-category={f.category} data-finding-severity={visual.severity} style={{'--finding-color':visual.color}} role={visual.severity==='critical'?'alert':undefined}><span aria-hidden="true">{visual.icon!=='warning'?visual.icon:<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M12 2 1 23h22ZM12 9v6m0 4v1"/></svg>}</span><div><strong>{f.title}</strong>{!summary&&(f.criterion!=='exit_cost_and_depth'||!/^reference_exit_\d+$|^criterion_exit_cost_and_depth$/.test(f.id))&&<p>{f.evidence}</p>}{f.criterion==='exit_cost_and_depth'&&f.id===firstExitId&&<><div className="simple-exit-quotes">{exits.map(q=><div key={q.size} data-exit-severity={q.severity||'unassessed'}><small>{q.size} {q.symbol}-equivalent sale</small><strong>{q.label}</strong><small>{q.metricLabel}</small><small>{q.severity==='limited'?'Low observed':q.severity?q.severity.charAt(0).toUpperCase()+q.severity.slice(1):'Unassessed'} risk</small></div>)}</div>{exits[2].proceeds!==null&&<p>A token position valued at 100 {exits[2].symbol} may return approximately {fmt(exits[2].proceeds)} {exits[2].symbol} under the assessed conditions. Execution is not guaranteed.</p>}</>}<p>Impact on traders: {f.impact}</p><small><span className="simple-finding-status">{visual.label}</span>{f.unresolved&&f.severity==='critical'?' · Unresolved material evidence':''}{f.criterion&&f.contribution>0&&!f.sharedCriterion&&` · ${fmt(f.contribution)} criterion risk points${f.sharedCriterion?' (shared total; not additive)':''}`}</small></div></article>};return <>{findings.filter((f,i)=>i<3||f.severity==='critical').map(render)}{findings.some((f,i)=>i>=3&&f.severity!=='critical')&&<details><summary>Show additional findings ({findings.filter((f,i)=>i>=3&&f.severity!=='critical').length})</summary>{findings.filter((f,i)=>i>=3&&f.severity!=='critical').map(render)}</details>}</>})()}
    {selected==='liquidity_quality_safety'&&<details><summary>Reference sale estimates · 1 / 10 / 100 SOL</summary><p>{quoteSummary(liq.quotes)}</p><p>Estimates reflect the assessed state and are not guaranteed execution prices.</p></details>}
   </section>
   {a&&<EvidenceHUD assessment={assessment} selected={selected} decimals={decimals} result={result} extensions={extensions} historicalObservedAt={historicalObservedAt} marketObservedAt={marketObservedAt}/>}

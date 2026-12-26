@@ -19,10 +19,10 @@ export function riskColor(value){return riskBand(value).color;}
 /** Low scores with incomplete/materially unresolved evidence use neutral grey.
  * A verified critical finding overrides presentation only, never the numeric score. */
 export function scorePresentation({score,coverage=0,unresolved=false,critical=false}={}){
- const band=riskBand(score),assessed=band.severity!=='unassessed'&&coverage>0;
- if(!assessed)return {...riskBand(null),numericBand:band.severity,critical};
+ const band=riskBand(score),assessed=band.severity!=='unassessed'&&valid(coverage)&&coverage>0;
+ if(!assessed)return {...riskBand(null),numericBand:'unassessed',critical};
  if(critical)return {...band,color:'#EF4444',label:'Critical finding present',numericBand:band.severity,critical:true};
- if(band.severity==='low'&&(coverage<100||unresolved))return {...band,color:'#808080',label:'Low observed risk',numericBand:band.severity,neutral:true};
+ if(band.severity==='low'&&(coverage<100||unresolved))return {...riskBand(null),numericBand:band.severity,neutral:true};
  return {...band,numericBand:band.severity};
 }
 export function findingPresentation(f={}){

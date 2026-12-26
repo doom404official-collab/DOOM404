@@ -1,3 +1,4 @@
+import {inventoryDispatch} from './inventoryDispatch.mjs';
 import {discoverHistoricalTokenAccounts,reusableHistoricalAccountAssociation} from './historicalAccountDiscovery.mjs';
 import {resolveTokenBalanceAccounts} from './solanaTokenBalanceAccountResolver.mjs';
 import {compactInvocationTrace} from './tokenCpiInvocationEvidence.mjs';
@@ -46,13 +47,33 @@ export function prepareCreatorHistoryCheckpoint(observation,mint,creator,now=Dat
  * Alchemy's paginationToken is persisted and resumed; legacy observations using
  * paginationKey are read for compatibility, never sent as an RPC option.
  * Completion of this address window is never completion of a wallet's lifetime history. */
-export async function collectCreatorTokenHistory({mint,creator,origin,read,previous=null,knownTransactions=[],now=Date.now,maxPages=1,alternateProvider=false}={}){
+export async function collectCreatorTokenHistory({mint,creator,origin,read,previous=null,knownTransactions=[],now=Date.now,maxPages=1,alternateProvider=false,preferAlternate=null,allowMore=null}={}){
  if(!Number.isInteger(maxPages)||maxPages<1||maxPages>3)throw Error('INVALID_HISTORY_PAGE_LIMIT');
  const result={currentWallet:null,transactions:[],status:'evidence_unavailable',additionalRequests:0,targetAddress:null,checkpoint:null,retrievalPages:[],diagnostics:{candidatesReturned:0,transactionsRetained:0,duplicates:0,rejectedIdentity:0,rejectedTime:0,rejectedMint:0},limitations:[]};
+ const keys=origin?.tx?.transaction?.message?.accountKeys||[];
+ const launchAccounts=(origin?.tx?.meta?.postTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator).map(b=>key(keys[b.accountIndex])).filter(address);
+
+ const pageOptions=cursor=>({transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'},...(cursor!==undefined?{paginationToken:cursor}:{})});
+ // A fresh, fixed launch target stays first regardless of inventory success.
+ // Start only after dispatching inventory. Observe failure immediately and
+ // choose once at the dispatch boundary. Never rebind a continuation.
+ let pending,alternateFirst=false;
  let accounts=[],inventoryResponse=null;
  try{
-  result.additionalRequests++;const response=await read('getTokenAccountsByOwner',[creator,{mint},{encoding:'jsonParsed',commitment:'finalized'}]);
-  if(!Number.isSafeInteger(response?.context?.slot)||!Array.isArray(response.value)||response.value.length>1000)throw Error();
+  result.additionalRequests++;const startInventory=()=>read('getTokenAccountsByOwner',[creator,{mint},{encoding:'jsonParsed',commitment:'finalized'}]);
+  const overlap=previous==null&&launchAccounts.length>0&&Array.isArray(knownTransactions);
+  let notify;
+  const sent=overlap?new Promise(resolve=>{notify=resolve}):null;
+  const inventory=overlap?inventoryDispatch.run(notify,startInventory):startInventory();
+  // No dispatch notification on a denied operation or uninstrumented transport.
+  // Use the sequential path then, including the original rejection semantics.
+  if(overlap&&await Promise.race([sent,Promise.resolve(inventory).then(()=>false,()=>false)])){
+   alternateFirst=alternateProvider===true&&preferAlternate?.()===true;
+   pending=(async()=>read('getTransactionsForAddress',[launchAccounts[0],pageOptions()],alternateFirst?'secondary':'primary'))()
+    .then(value=>({value}),error=>({error}));
+  }
+  const response=await inventory;
+  if(!Number.isSafeInteger(response?.context?.slot)||response.context.slot<0||!Array.isArray(response.value)||response.value.length>1000)throw Error();
   let balance=0n;const seen=new Set();
   for(const row of response.value){const a=row?.account,i=a?.data?.parsed?.info;
    if(!address(row?.pubkey)||seen.has(row.pubkey)||a?.executable!==false||!PROGRAMS.has(a.owner)||a.data.parsed.type!=='account'||i?.mint!==mint||i.owner!==creator||!uint(i.tokenAmount?.amount))throw Error();
@@ -61,9 +82,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
   if(balance>18446744073709551615n)throw Error();
   inventoryResponse=response;
   result.currentWallet={rawBalance:balance.toString(),slot:response.context.slot,observedAt:new Date(now()).toISOString(),accountCount:accounts.length};
- }catch{result.limitations.push('Current token account inventory unavailable; historical creation-account evidence may still be inspected.');}
- const keys=origin?.tx?.transaction?.message?.accountKeys||[];
- const launchAccounts=(origin?.tx?.meta?.postTokenBalances||[]).filter(b=>b.mint===mint&&b.owner===creator).map(b=>key(keys[b.accountIndex])).filter(address);
+ }catch{accounts=[];inventoryResponse=null;result.limitations.push('Current token account inventory unavailable; historical creation-account evidence may still be inspected.');}
  const bound=previous?.version===1&&previous.mint===mint&&previous.creator===creator;
  // Private durable checkpoints preserve historical associations even when the
  // bounded raw-transaction cache rotates. These are past ownership observations,
@@ -78,7 +97,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
  const previousToken=previous?.paginationToken??previous?.paginationKey;
  const completedTargets=bound&&Array.isArray(previous.completedTargets)?previous.completedTargets.filter(address).filter(a=>targets.includes(a)).slice(0,1000):[];
  if(bound&&previous.addressWindowExhausted===true&&targets.includes(previous.targetAddress)&&!completedTargets.includes(previous.targetAddress))completedTargets.push(previous.targetAddress);
- const compatible=bound&&!completedTargets.includes(previous.targetAddress)&&targets.includes(previous.targetAddress)&&typeof previousToken==='string'&&previousToken.length<=2048;
+ const compatible=bound&&!completedTargets.includes(previous.targetAddress)&&targets.includes(previous.targetAddress)&&typeof previousToken==='string'&&previousToken.trim().length>0&&previousToken.length<=2048;
  // A creation token account is preferred even after closure. A resumable page
  // stays bound to the verified target rather than to unrelated wallet history.
  const target=compatible?previous.targetAddress:targets.find(a=>!completedTargets.includes(a));
@@ -86,53 +105,80 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
  if(!target&&targets.length){result.status='known_token_account_windows_assessed';result.checkpoint={version:1,mint,creator,decoderEpoch:CREATOR_HISTORY_DECODER_EPOCH,lastWindowAssessedAt:previous?.lastWindowAssessedAt??null,accountAssociations:[...associations.values()].slice(0,256),targetAddress:previous?.targetAddress||targets[0],paginationToken:null,addressWindowExhausted:true,completedTargets,historyComplete:false};result.limitations.push('Known token-account windows were assessed; unknown closed accounts and archival completeness remain unverified.');return result;}
  if(!target){result.status='token_account_discovery_unavailable';result.limitations.push('No current or creation token account could be verified. Closed accounts outside the creation transaction remain undiscovered.');return result;}
  result.targetAddress=target;
- const options={transactionDetails:'full',sortOrder:'asc',limit:12,commitment:'finalized',encoding:'jsonParsed',maxSupportedTransactionVersion:1,filters:{status:'succeeded'},...(compatible?{paginationToken:previousToken}:{})};
+ const options=pageOptions(compatible?previousToken:undefined);
  try{
-  result.additionalRequests++;let historyProvider=compatible&&previous.historyProvider==='secondary'?'secondary':'primary',page;
-  try{page=await read('getTransactionsForAddress',[target,options],historyProvider);}
+  result.additionalRequests++;let historyProvider=alternateFirst||compatible&&previous.historyProvider==='secondary'?'secondary':'primary',page;
+  try{
+   if(pending){
+    const settled=await pending;
+    if(Object.hasOwn(settled,'error'))throw settled.error;
+    page=settled.value;
+    if(alternateFirst)result.limitations.push('Primary mint index returned HTTP 503. The secondary index served the first creation-account page without a provider-specific cursor.');
+   }else page=await read('getTransactionsForAddress',[target,options],historyProvider);}
   catch(error){
    // Provider cursors are opaque and cannot be forwarded to another index.
    // A failed primary request can restart the same verified address through
    // the configured secondary, within the caller's unchanged durable budget.
+   // The original primary has not seen this account. Only an explicit
+   // service-unavailable response permits this opposite-order failover.
+   // No ambiguous retry, repeated address/provider pair or third attempt.
+   if(alternateFirst&&error?.indexedServiceUnavailable===true){
+    result.additionalRequests++;historyProvider='primary';
+    page=await read('getTransactionsForAddress',[target,options],historyProvider);
+    result.limitations.push('Secondary history returned HTTP 503. Primary served the first creation-account page.');
+   }else{
    if(!alternateProvider||historyProvider==='secondary'||['BOUNDED_REQUEST_LIMIT','PROVIDER_BUDGET','REQUEST_DEADLINE'].includes(error?.code||error?.message))throw error;
    result.additionalRequests++;historyProvider='secondary';delete options.paginationToken;
    page=await read('getTransactionsForAddress',[target,options],historyProvider);
    result.limitations.push('Primary indexed history unavailable; secondary index restarted this address without transferring a provider-specific cursor.');
+   }
   }
+  if(page&&Object.hasOwn(page,'paginationToken')&&Object.hasOwn(page,'paginationKey')&&
+    page.paginationToken!==page.paginationKey)throw Error('AMBIGUOUS_PAGINATION');
   const token=page?.paginationToken??page?.paginationKey??null;
   // Retain a compact, private retrieval manifest independently of the rotating
   // raw receipt cache. Absence from that cache never proves nondiscovery.
   const receiptIds=(page?.data||[]).map(tx=>tx?.transaction?.signatures?.[0]).filter(x=>typeof x==='string');
   result.retrievalPages.push({targetAddress:target,requestCursorHash:options.paginationToken?createHash('sha256').update(options.paginationToken).digest('hex'):null,returnedCursorHash:typeof token==='string'?createHash('sha256').update(token).digest('hex'):null,receiptSignatureHashes:receiptIds.map(x=>createHash('sha256').update(x).digest('hex')),provider:historyProvider,retrievedCount:receiptIds.length,assessedAt:new Date(now()).toISOString(),historyComplete:false});
-  if(!Array.isArray(page?.data)||page.data.length>12||token!=null&&(typeof token!=='string'||token.length>2048))throw Error();
+  if(!Array.isArray(page?.data)||page.data.length>12||token!=null&&(typeof token!=='string'||!token.trim()||token.length>2048))throw Error();
   result.diagnostics.candidatesReturned=page.data.length;const seen=new Set();
   for(const tx of page.data){const signature=tx?.transaction?.signatures?.[0];
-   if(typeof signature!=='string'||tx.meta?.err!==null||!Number.isSafeInteger(tx.slot)||!Number.isSafeInteger(tx.blockTime)){result.diagnostics.rejectedIdentity++;continue;}
+   if(typeof signature!=='string'||!signature||tx.meta?.err!==null||!Number.isSafeInteger(tx.slot)||tx.slot<0||!Number.isSafeInteger(tx.blockTime)){result.diagnostics.rejectedIdentity++;continue;}
    if(seen.has(signature)){result.diagnostics.duplicates++;continue;}seen.add(signature);
    if(tx.blockTime<origin.proof.creationTime||tx.blockTime>Math.floor(now()/1000)){result.diagnostics.rejectedTime++;continue;}
    if(!creatorTransactionMentionsMint(tx,mint)){result.diagnostics.rejectedMint++;continue;}
    result.transactions.push(tx);
   }
   result.diagnostics.transactionsRetained=result.transactions.length;
+  // A malformed receipt must not advance a durable cursor past unverified history.
+  if(result.diagnostics.rejectedIdentity)throw Error('UNVERIFIED_HISTORY_RECEIPT');
   const sameIndex=historyProvider===(previous?.historyProvider||'primary');
   const next=token||null,hasCursor=Object.hasOwn(page,'paginationToken')||Object.hasOwn(page,'paginationKey'),hash=x=>createHash('sha256').update(x).digest('hex'),cursorHistory=compatible&&sameIndex&&Array.isArray(previous.cursorHistory)?previous.cursorHistory.filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(-16):[];
   if(next&&(compatible&&historyProvider===(previous.historyProvider||'primary')&&next===previousToken||historyProvider===(previous?.historyProvider||'primary')&&cursorHistory.includes(hash(next))))throw Error('PAGINATION_STALLED');
   result.status='bounded_token_history_assessed';result.candidateCount=page.data.length;result.paginationRemaining=!!next;
   for(const tx of result.transactions)for(const association of discoverHistoricalTokenAccounts({transaction:tx,mint,creator}))associations.set(association.address,association);
   result.checkpoint={version:1,mint,creator,decoderEpoch:CREATOR_HISTORY_DECODER_EPOCH,lastWindowAssessedAt:new Date(now()).toISOString(),accountAssociations:[...associations.values()].slice(0,256),decoderVersion:'creator-token-history-v2-balance-mint-binding',completedTargets:[...new Set([...completedTargets,...(hasCursor&&!next?[target]:[])])],targetAddress:target,historyProvider,paginationToken:next,addressWindowExhausted:hasCursor&&!next,cursorStatus:hasCursor?(next?'more_history_available':'explicit_address_window_end'):'pagination_metadata_missing',cursorHistory:[...cursorHistory,...(compatible&&sameIndex?[hash(previousToken)]:[])].slice(-16),pagesAssessed:(compatible&&sameIndex&&Number.isSafeInteger(previous.pagesAssessed)?previous.pagesAssessed:0)+1,historyComplete:false};
-  if(maxPages>1&&(next||hasCursor&&!next&&targets.some(a=>!result.checkpoint.completedTargets.includes(a)))){
+  if(maxPages>1&&(next||hasCursor&&!next&&targets.some(a=>!result.checkpoint.completedTargets.includes(a)))&&(!allowMore||await allowMore())){
    // Inventory has just been verified. Reuse that observation only within this
    // call; recursive continuation still consumes a charged indexed RPC read.
    const continuation=await collectCreatorTokenHistory({mint,creator,origin,previous:result.checkpoint,knownTransactions:[...knownTransactions,...result.transactions],now,maxPages:maxPages-1,alternateProvider,read:async(method,params,provider)=>method==='getTokenAccountsByOwner'&&inventoryResponse?inventoryResponse:read(method,params,provider)});
    // The inventory adapter above avoids transport but is not a provider call.
    result.additionalRequests+=continuation.additionalRequests-(result.currentWallet?1:0);
-   result.transactions.push(...continuation.transactions);
+   const previousIds=new Set(result.transactions.map(t=>t.transaction.signatures[0]));
+   let repeats=0;
+   for(const t of continuation.transactions){
+    const signature=t.transaction.signatures[0];
+    if(previousIds.has(signature)){repeats++;continue;}
+    previousIds.add(signature);result.transactions.push(t);
+   }
    result.retrievalPages.push(...continuation.retrievalPages);
    if(continuation.checkpoint)result.checkpoint=continuation.checkpoint;
    result.paginationRemaining=continuation.paginationRemaining??!!result.checkpoint.paginationToken;
    result.continuationStatus=continuation.status;
    result.limitations.push(...continuation.limitations);
    for(const k of Object.keys(result.diagnostics))result.diagnostics[k]+=continuation.diagnostics[k]||0;
+   result.diagnostics.duplicates+=repeats;
+   result.diagnostics.transactionsRetained=result.transactions.length;
   }
   result.limitations.push('Only the verified target token account has been paged. Other current/closed token accounts and unrelated acquisition mechanisms may remain unobserved.');
  }catch{result.status='targeted_history_unavailable';result.limitations.push('Token-specific indexed history unavailable, malformed, or stalled; no historical inactivity conclusion.');}

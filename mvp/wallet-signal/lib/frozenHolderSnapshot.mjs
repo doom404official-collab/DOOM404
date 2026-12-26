@@ -1,4 +1,4 @@
-import {validNetworkAddress} from './holderNetworkTransfers.mjs';
+import {validNetworkAddress} from './holderNetworkAddress.mjs';
 // Validate raw inputs without rounding through Number or changing frozen ranking.
 export function readFrozenHolderSnapshot(snapshot){
  if(!snapshot||snapshot.status!=='frozen'||typeof snapshot.id!=='string'||!snapshot.id||!validNetworkAddress(snapshot.mint)||!Number.isSafeInteger(snapshot.slot)||snapshot.slot<0||

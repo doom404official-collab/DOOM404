@@ -18,5 +18,5 @@ export function inspectLpMintAccount(account,expectedMintAddress,reportedSupply)
  const mintAuthority=option===1?new PublicKey(data.subarray(4,36)).toBase58():null;
  const freezeAuthority=freezeOption===1?new PublicKey(data.subarray(50,82)).toBase58():null;
  const supplyMatches=null; // Pump AMM lp_supply is a protocol-defined accounting quantity; direct equality is not a safety invariant.
- return {...unknown,mintAccountVerified:true,lpMint:expectedMintAddress,tokenProgram:owner,rawSupply:supply,poolReportedRawSupply:String(reportedSupply??""),supplyMatchesPool:supplyMatches, supplyComparisonStatus:"not_directly_comparable", poolSupplyDefinition:"Pump AMM reported circulating supply excluding burns and lock-ups",mintAuthority,freezeAuthority,reason:"LP holder custody, burns, locks and withdrawal rights not established"};
+ return {...unknown,mintAccountVerified:true,lpMint:expectedMintAddress,tokenProgram:owner,rawSupply:supply,poolReportedRawSupply:String(reportedSupply??""),supplyMatchesPool:supplyMatches, supplyComparisonStatus:"not_directly_comparable", poolSupplyDefinition:"Pump AMM accounting denominator retains direct burns and locked units. Redemptions reduce the denominator.",mintAuthority,freezeAuthority,reason:"LP holder custody, burns, locks and withdrawal rights not established"};
 }

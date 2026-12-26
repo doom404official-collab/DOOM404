@@ -42,7 +42,7 @@ test('engineering export stays inside the existing admitted route and cannot run
  const source=fs.readFileSync(new URL('../app/api/token-investigation/route.js',import.meta.url),'utf8');
  const {transformSync}=createRequire(import.meta.url)('next/dist/build/swc');
  const {code}=transformSync(source,{filename:'token-investigation.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}});
- const unusedImports=new Set(['providerBindingAttestation','providerEndpointSelection','historicalSchedulerSourceGate','githubHistoricalQualification','scannerRequestContext','historicalWorkerAccess','progressiveContinuation','restoredArchiveProjection','intelligenceVault','dashboardEvidenceBridge','scannerProviderGuard','tokenInvestigationStore','boundedTokenInvestigation','investigationRpcTransport']);
+ const unusedImports=new Set(['genericMintOriginFacts','providerBindingAttestation','providerEndpointSelection','historicalSchedulerSourceGate','githubHistoricalQualification','scannerRequestContext','historicalWorkerAccess','progressiveContinuation','restoredArchiveProjection','intelligenceVault','dashboardEvidenceBridge','scannerProviderGuard','tokenInvestigationStore','boundedTokenInvestigation','investigationRpcTransport']);
  function fixture(runtimeEnv=env,{admissionAllowed=true}={}){
   const events=[];let admitted=false;
   const modules={
