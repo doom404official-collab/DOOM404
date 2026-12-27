@@ -46,7 +46,7 @@ export default function PracticalAssessmentPanel({investigation,sample,creatorAt
  const allFindings=traderFindings(assessment,selected),findings=allFindings.filter(f=>!f.supportingOnly),counts=findingCounts(allFindings);
  const criticalAttributes=[...new Set(traderFindings(assessment,'overall').filter(f=>!f.unresolved&&f.severity==='critical').map(f=>f.attribute))];
  const hasCritical=counts.critical>0;
- const scanState=scanPresentationState({progress:investigationProgress,assessed:assessmentDisplay(assessment,'overall').assessed,complete:assessment.complete,hasEvidence:assessment.coveragePct>0});
+ const scanState=scanPresentationState({investigation,progress:investigationProgress,assessed:assessmentDisplay(assessment,'overall').assessed,complete:assessment.complete,hasEvidence:assessment.coveragePct>0});
  const insights=!a&&!scanState.active?tokenInsights(assessment):[];
  const exits=compactExitQuotes(liq.quotes);
  const nearScore=findings.filter(f=>f.materialAllocation||!f.unresolved&&f.severity==='high'&&f.category==='High risk').slice(0,2);

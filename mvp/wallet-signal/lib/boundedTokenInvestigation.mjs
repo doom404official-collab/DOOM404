@@ -1,3 +1,5 @@
+import {isDeepStrictEqual} from 'node:util';
+import {setTimeout as waitForSlot} from 'node:timers/promises';
 import {originDispatch} from './inventoryDispatch.mjs';
 import {createFullReceiptRegistry} from './fullReceiptVariants.mjs';
 import {inspectLegacyDbcTrade} from './dbcLegacyTradeBoundary.mjs';
@@ -83,7 +85,20 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
  const registerReceipt=tx=>partialCache.has(tx)?!fullReceipts.has(tx?.transaction?.signatures?.[0]):fullReceipts.register(tx);
 
  let requests=0;const attempted=[],failures=[],receiptSources=new Map(),inventoryResponses=new Map();
- const read=async(method,params,provider='primary')=>{signal?.throwIfAborted();if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const result=await rpc(method,params,{provider});signal?.throwIfAborted();if(method==='getTokenAccountsByOwner'&&params?.[1]?.mint===mint)inventoryResponses.set(params[0],result);for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];fullReceipts.register(tx);if(previousObservation?.transactionCache?.some?.(cached=>cached.transaction?.signatures?.[0]===sig))partialReplaced.add(sig);if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}if(method==='getTransaction'&&fullReceipts.has(result?.transaction?.signatures?.[0]))return null;if(method==='getTransactionsForAddress'&&Array.isArray(result?.data))return {...result,data:result.data.filter(tx=>!fullReceipts.has(tx?.transaction?.signatures?.[0]))};return result;};
+ // Only coalesce live JSON objects that differ in member order. Preserve
+ // the original receipt and its source. Archive and cache hashes stay exact.
+ const liveReceipts=new Map();
+ const reconcile=tx=>{
+  const sig=tx?.transaction?.signatures?.[0];
+  if(typeof sig!=='string'||!sig||sig.length>128)return tx;
+  const first=liveReceipts.get(sig);
+  if(!first)liveReceipts.set(sig,tx);
+  else if(isDeepStrictEqual(first,tx))return first;
+  return tx;
+ };
+ const read=async(method,params,provider='primary')=>{signal?.throwIfAborted();if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const raw=await rpc(method,params,{provider});signal?.throwIfAborted();
+ const result=method==='getTransaction'?reconcile(raw):method==='getTransactionsForAddress'&&Array.isArray(raw?.data)?{...raw,data:raw.data.map(reconcile)}:raw;
+ if(method==='getTokenAccountsByOwner'&&params?.[1]?.mint===mint)inventoryResponses.set(params[0],result);for(const tx of method==='getTransactionsForAddress'?(result?.data||[]):method==='getTransaction'?[result]:[]){const sig=tx?.transaction?.signatures?.[0];fullReceipts.register(tx);if(previousObservation?.transactionCache?.some?.(cached=>cached.transaction?.signatures?.[0]===sig))partialReplaced.add(sig);if(typeof sig==='string'&&tx.meta?.err===null&&Number.isSafeInteger(tx.slot)&&!receiptSources.has(sig))receiptSources.set(sig,{provider:provider==='secondary'?alternateProviderName:providerName,method});}if(method==='getTransaction'&&fullReceipts.has(result?.transaction?.signatures?.[0]))return null;if(method==='getTransactionsForAddress'&&Array.isArray(result?.data))return {...result,data:result.data.filter(tx=>!fullReceipts.has(tx?.transaction?.signatures?.[0]))};return result;};
  const observation={version:1,investigationRevision:32,mint,status:'investigation_completed',observedAt:new Date(now()).toISOString(),scope:'One bounded recent window plus verified creation; histories remain incomplete',historyComplete:false,historicalEvidenceProvenance:{decoderVersion:'creator-token-history-v2-balance-mint-binding',source:'admitted_finalized_rpc',immutableReceiptsRevalidated:true}};
  // Independent archive reads start early; rejection is captured immediately and
  // consumed in the original deterministic merge order. No extra RPC work.
@@ -97,12 +112,29 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
  // This mandatory snapshot is independent of origin and archive results.
  // Each next read still requires the preceding validated response. Do not
  // start the three-wallet fanout until both chains have settled.
+ // A quarantined scan retained no reusable history. On an admitted foreground
+ // retry overlap independent reads just as on first inspection.
+ const freshWindow=previousObservation==null||(previousObservation.mint===mint&&
+  previousObservation.execution?.stopReason==='conflicting_full_receipt_variants'&&
+  !previousObservation.creator?.creator&&!previousObservation.creatorHistoryCheckpoint&&
+  !previousObservation.transactionCache?.length);
  const sampleHolders=async()=>{
   const largest=await read('getTokenLargestAccounts',[mint,{commitment:'finalized'}]);
   const addresses=(largest?.value||[]).slice(0,20).map(x=>x.address);largestSampleTokenAccount=addresses[0]||null;
   if(!addresses.length)throw Error('NO_HOLDER_ACCOUNTS');
   holderPhase='mint_holder_snapshot';
-  const sample=await read('getMultipleAccounts',[[mint,...addresses],{encoding:'jsonParsed',commitment:'finalized',minContextSlot:largest.context.slot}]);
+  const minContextSlot=largest.context?.slot;
+  if(!Number.isSafeInteger(minContextSlot)||minContextSlot<0)throw Error('INVALID_MINT_SNAPSHOT');
+  const snapshot=()=>read('getMultipleAccounts',[[mint,...addresses],{encoding:'jsonParsed',commitment:'finalized',minContextSlot}]);
+  let sample;
+  try{sample=await snapshot()}catch(error){
+   // A finalized replica can lag behind the largest-accounts response.
+   // Only an explicit slot rejection permits one more separately charged read.
+   if(error?.code!==-32016||!foreground||!freshWindow||requests>=18)throw error;
+   await waitForSlot(400,undefined,{signal:signal??undefined});
+   sample=await snapshot();
+  }
+  if(!Number.isSafeInteger(sample?.context?.slot)||sample.context.slot<minContextSlot)throw Error('INVALID_MINT_SNAPSHOT');
   const m=sample?.value?.[0],mi=m?.data?.parsed?.info;
   if(m?.executable!==false||!TOKEN.has(m.owner)||m.data.parsed.type!=='mint'||mi?.isInitialized!==true||!uint(mi.supply)||BigInt(mi.supply)===0n||!Number.isSafeInteger(sample.context?.slot))throw Error('INVALID_MINT_SNAPSHOT');
   supply=mi.supply;mintDecimals=Number.isInteger(mi.decimals)&&mi.decimals>=0&&mi.decimals<=255?mi.decimals:null;snapshotSlot=sample.context.slot;const grouped=new Map();
@@ -115,7 +147,7 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
   if(holders.reduce((n,h)=>n+BigInt(h.amountRaw),0n)>BigInt(supply))throw Error('INVALID_SAMPLE_SUM');
  };
  const discover=fn=>{
-  if(!foreground||previousObservation!=null||requests!==0)return fn();
+  if(!foreground||!freshWindow||requests!==0)return fn();
   // First mint-index transport has already entered the native fetch after
   // debit. At most 9 origin requests (4 index + 2 leads + 3 signature path)
   // plus 3 snapshot calls. Shared 18-call and durable budget checks remain.
@@ -157,7 +189,9 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
   }
  }
  let joined=true;
- let r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:archivedVerified.length?archivedVerified:[retainedOrigin]}):await traceSpan('creator_origin',()=>discover(()=>creatorOriginPage(mint,()=>{joined=false;return recoverCreatorOriginCandidates({mint,read:originRead,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint});})));
+ const priorOrigin=previousObservation?.originDiscoveryCheckpoint;
+ const originPage=priorOrigin?.mint===mint&&priorOrigin.cursors?.length?(_,fetchPage)=>fetchPage():creatorOriginPage;
+ let r=retainedOrigin?(traceEvent('creator_origin_durable_cache_hit'),{data:archivedVerified.length?archivedVerified:[retainedOrigin]}):await traceSpan('creator_origin',()=>discover(()=>originPage(mint,()=>{joined=false;return recoverCreatorOriginCandidates({mint,read:originRead,alternateProvider:!!alternateProviderName,loadIndexedCandidates:indexedRead?()=>consume(indexedRead):null,previous:previousObservation?.originDiscoveryCheckpoint});})));
  if(joined&&!retainedOrigin&&foreground&&previousObservation==null&&alternateProviderName){
   r=await completeSharedMintIndex(r,mint,originRead);
  }

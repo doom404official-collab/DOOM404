@@ -25,13 +25,15 @@ async function handle(request){
  if(active.size>=20&&!active.has(id))return NextResponse.json({mint,status:'capacity_limited'},{status:429});
  if(saved&&Date.now()-saved.at<60000){traceEvent('liquidity_cache_hit');return NextResponse.json({...saved.data,cached:true},{headers:{'Cache-Control':'no-store'}});}
  const collect=async()=>{
-  const controlObservations=[];
+  const controlObservations=[],attempts=[],poolIdentityObservations=[];
   const controller=new AbortController();let timer;let batchProvider="configured_rpc";const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('DEADLINE'));},9000);});
   try{
    const connection=createReliableConnection({timeoutMs:2500,retries:0,maxResponseBytes:2000000,fetchImpl:createScannerScopedFetch({signal:controller.signal,beforeRequest:url=>{const host=new URL(url).hostname;batchProvider=host.includes('alchemy')?'alchemy':host.includes('helius')?'helius':'configured_rpc';}})});
    const work=(async()=>{
    const poolHeaders=await connection.getMultipleAccountsInfo(candidates.map(p=>new PublicKey(p)),'finalized');
-   const attempts=[],poolIdentityObservations=[];
+   for(const [i,pool] of candidates.entries()){
+    attempts.push({pool,...identifyCurrentPool(poolHeaders[i],mint,pool),calculationStatus:'unassessed',calculationReason:null});
+   }
    const rememberIdentity=raw=>{const proof=verifyAtomicPumpCurveIdentity(raw,mint)||verifyAtomicPoolVaultIdentity(raw,mint);if(proof)poolIdentityObservations.push(proof);return proof;};
    const calculate=async(poolAddress,first)=>{
     if(first?.owner.toBase58()===PUMP_CURVE_PROGRAM&&poolAddress===derivePumpCurveIdentity(mint).curve){
@@ -72,7 +74,7 @@ async function handle(request){
    };
    for(let i=0;i<candidates.length;i++){
     let r;try{r=await calculate(candidates[i],poolHeaders[i]);}catch{r={mint,status:'protocol_calculation_unavailable'};}
-    attempts.push({pool:candidates[i],...identifyCurrentPool(poolHeaders[i],mint,candidates[i]),calculationStatus:r.status,calculationReason:r.reason||null});
+    attempts[i]={...attempts[i],calculationStatus:r.status,calculationReason:r.reason||null};
     if(r.observation)return {...r,observation:{...r.observation,poolIdentities:attempts},poolAttempts:attempts,poolIdentityObservations};
    }
    // A rejected direct-pool calculation must not suppress supported executable routes.
@@ -82,8 +84,8 @@ async function handle(request){
    })();
    // A failed price lookup cannot erase a completed, independent LP observation.
    const data=await Promise.race([work,deadline]).catch(error=>{
-    if(!controlObservations.length)throw error;
-    return {mint,status:'provider_temporarily_unavailable',reason:'quote_unavailable',missing:['Quote unavailable. LP observations have no pricing or redemption authority credit.']};
+    if(!controlObservations.length&&!poolIdentityObservations.length&&!attempts.length)throw error;
+    return {mint,status:'provider_temporarily_unavailable',reason:'quote_unavailable',poolAttempts:attempts.slice(),poolIdentityObservations:poolIdentityObservations.slice(),missing:['Quote unavailable. LP observations have no pricing or redemption authority credit.']};
    });
    if(controlObservations.length)data.controlObservations=controlObservations.slice(0,2);
    const accountFacts=[...new Map([...(data.observation?.accountEvidence||[]),...(data.poolIdentityObservations||[]).flatMap(p=>p.accountEvidence)].map(r=>[r.tokenAccount+':'+r.slot+':'+r.evidenceHash,r])).values()];if(accountFacts.length){try{data.accountRegistryPersistence=await traceSpan('account_registry_append',()=>createAccountEvidenceStore().append(mint,accountFacts,{signal:controller.signal}));}catch{traceEvent('account_registry_append_unconfirmed');data.accountRegistryPersistence={status:'unconfirmed',riskOrCoverageInferred:false};}}if(data.observation)cache.set(id,{at:Date.now(),data});if(cache.size>100)cache.delete(cache.keys().next().value);return data;

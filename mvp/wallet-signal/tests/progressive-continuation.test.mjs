@@ -63,3 +63,9 @@ test('unknown cursor provider is not eligible and malformed legacy state is boun
  const a=obs('A');a.progressiveContinuation={cursorVersion:2,legacyVisited:{untrusted:true}};
  assert.deepEqual(recordContinuation(a,obs('B')).legacyVisited,[]);
 });
+test('interrupted verified work respects lease expiry and cooldown',()=>{
+ const r={...row(obs()),status:'running',lease_until:new Date(at+120000).toISOString()};
+ for(const elapsed of [90000,120000,179999])assert.equal(continuationDecision(r,at+elapsed).eligible,false);
+ assert.equal(continuationDecision(r,at+180000).eligible,true);
+ assert.equal(continuationDecision({...r,observation:null},at+180000).eligible,false);
+});

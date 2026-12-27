@@ -67,3 +67,27 @@ test('early store queries retain admitted context, GET-only scope and abort clea
  await assert.rejects(scannerContext.run(admission,()=>investigateToken({mint,rpc,now,previousObservation,signal:controller.signal,loadIssuanceFacts:async()=>{await delay(20);controller.abort();throw Error('ISSUANCE_CANCELED');},loadCreatorEvents:(m,c)=>store.readCreatorEvents(m,c,{signal:controller.signal}),loadMaterialTargets:(m,c)=>store.readMaterialTargets(m,c,{signal:controller.signal})})),{name:'AbortError'});
  assert.equal(calls.length,2);assert.equal(active,0);
 });
+
+for(const [scenario,code,foreground,expected] of [
+ ['replica catches up',-32016,true,2],['after receipt quarantine',-32016,true,2],['still behind',-32016,true,2],
+ ['older slot',null,true,1],['capacity denial',-32005,true,1],
+ ['ambiguous timeout','REQUEST_DEADLINE',true,1],['background pass',-32016,false,1]
+])test('holder snapshot preserves the finalized slot and charged bound: '+scenario,async()=>{
+ let snapshots=0;
+ const read=async(method,params)=>{
+  if(method==='getTokenLargestAccounts')return {context:{slot:100},value:[{address:creator}]};
+  if(method!=='getMultipleAccounts')return rpc(method,params);
+  snapshots++;
+  assert.deepEqual(params,[[mint,creator],{encoding:'jsonParsed',commitment:'finalized',minContextSlot:100}]);
+  if(code&&(snapshots===1||scenario==='still behind'))throw Object.assign(Error('denied'),{code});
+  return {context:{slot:scenario==='older slot'?99:101},value:[{executable:false,owner:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',data:{parsed:{type:'mint',info:{isInitialized:true,supply:'10000',decimals:6}}}},null]};
+ };
+ const prior=scenario==='after receipt quarantine'?{mint,execution:{stopReason:'conflicting_full_receipt_variants'},transactionCache:[]}:null;
+ const result=await investigateToken({mint,now,rpc:read,foreground,previousObservation:prior});
+ assert.equal(snapshots,expected);
+ assert.equal(result.execution.attempted.filter(x=>x==='getMultipleAccounts').length,expected);
+ assert.ok(result.execution.requests<=18);
+ const failure=result.execution.failures.find(f=>f.phase==='mint_holder_snapshot');
+ if(scenario==='replica catches up'||scenario==='after receipt quarantine')assert.equal(failure,undefined);
+ else assert.equal(failure?.failureCode,code??'INVALID_MINT_SNAPSHOT');
+});

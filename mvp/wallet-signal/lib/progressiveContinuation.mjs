@@ -14,8 +14,10 @@ function state(o){
  return {passes:Number.isSafeInteger(s?.passes)&&s.passes>=0?s.passes:0,stalls:Number.isSafeInteger(s?.stalls)&&s.stalls>=0?s.stalls:0,visited:Array.isArray(s?.visited)?s.visited.filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(0,MAX_PASSES+1):[],cycle:s?.cycle===true};
 }
 export function continuationDecision(row,now=Date.now()){
- if(!Number.isFinite(now)||row?.status!=='complete')return {eligible:false,reason:'not_completed'};
- const o=row.observation,key=cursor(o),at=Date.parse(row.updated_at);
+ const lease=row?.status==='running'&&typeof row.lease_until==='string'?Date.parse(row.lease_until):NaN;
+ const interrupted=Number.isFinite(lease)&&lease<=now;
+ if(!Number.isFinite(now)||(row?.status!=='complete'&&!interrupted))return {eligible:false,reason:'not_completed'};
+ const o=row.observation,key=cursor(o),at=Math.max(Date.parse(row.updated_at),interrupted?lease:-Infinity);
  if(!key||o.mint!==row.mint||!Number.isFinite(at)||at>now)return {eligible:false,reason:'no_verified_pending_cursor'};
  const s=state(o);
  if(s.cycle)return {eligible:false,reason:'cursor_cycle'};

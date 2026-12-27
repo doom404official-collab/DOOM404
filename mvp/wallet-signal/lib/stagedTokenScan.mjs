@@ -28,8 +28,8 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const progress=assessment=>{
   const interrupted=closed&&(Object.values(stages).includes('unavailable')||snapshot.investigationState?.status==='assessment_in_progress'||snapshot.investigationState?.status==='evidence_unavailable');
   const p={stage:interrupted?'bounded_stopped':closed?'bounded_complete':published?'deep_in_progress':'initial_in_progress',pending:Object.keys(stages).filter(k=>stages[k]==='running'),unavailable:Object.keys(stages).filter(k=>stages[k]==='unavailable'),completed:Object.keys(stages).filter(k=>stages[k]==='completed'),failures:Object.entries(stageReasons).map(([stage,detail])=>({stage,...detail})),historyComplete:false};
-  const presentation=scanPresentationState({progress:p,assessed:assessment?assessmentDisplay(assessment,'overall').assessed:false,complete:assessment?.complete===true,hasEvidence:(assessment?.coveragePct||0)>0});
-  return {...p,state:presentation.state,provisional:presentation.provisional};
+  const presentation=scanPresentationState({investigation:snapshot.investigationState,progress:p,assessed:assessment?assessmentDisplay(assessment,'overall').assessed:false,complete:assessment?.complete===true,hasEvidence:(assessment?.coveragePct||0)>0});
+  return {...p,...(closed&&presentation.state==="interrupted"?{stage:"bounded_stopped"}:{}),state:presentation.state,provisional:presentation.provisional};
  };
  const readiness=assessment=>{
   if(!assessment)return {initial:false,decision:false};
@@ -100,7 +100,16 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const availablePools=pools=>[...new Set(pools.filter(Boolean))].filter(p=>!requestedPools.has(p)).slice(0,Math.max(0,2-requestedPools.size));
  const requestPoolEvidence=pools=>{for(const pool of pools)requestedPools.add(pool);return boundedRead('/api/current-liquidity?mint='+encodeURIComponent(mint)+'&pool='+encodeURIComponent(pools[0])+'&alternates='+encodeURIComponent(pools.slice(1).join(',')));};
  const liquidityTask=task('reference_sales',async()=>{
-  const market=await marketTask;check();const pools=(market?.pools||[]).slice(0,2).map(p=>p.pairAddress).filter(Boolean);
+  const market=await marketTask;check();const pools=availablePools((market?.pools||[]).map(p=>p?.pairAddress).filter(p=>typeof p==='string'));
+  // Fill a spare slot from already available leads without delaying the first quote.
+  if(pools.length===1){
+   const creator=snapshot.currentCreator;
+   if(creator?.mint===mint&&creator.status==='verified_current_wallet'){
+    const pool=originPool(creator.attribution);
+    if(pool)pools.push(pool);
+   }
+   if(snapshot.concentration)pools.push(...holderPoolCandidates({mint,concentration:snapshot.concentration,excludePools:pools}).map(p=>p.pool));
+  }
   if(!pools.length){
    // A verified creation role can supply a pool address to investigate when
    // market metadata has no listing. The endpoint must independently verify

@@ -28,7 +28,7 @@ async function activate(code,authenticate){
  const same=before?.startsWith(vault+':');
  // Ask before a possibly irreversible change, even if a suspended tab cannot reply.
  if(!same&&/^[a-f0-9]{64}:/.test(before||'')&&
-    !globalThis.confirm('Switch private sessions? This locks other report tabs. Temporary reports will become inaccessible.'))throw Error('SWITCH_CANCELLED');
+    !globalThis.confirm('Start a different private session? OK locks other report tabs and loses access to temporary reports. Choose Cancel to keep reading your existing report in its original tab.'))throw Error('SWITCH_CANCELLED');
  await navigator.locks.request(epochKey,async()=>{
   if(session||before!==localStorage.getItem(epochKey))throw Error('REPORT_LOCKED');
   const epoch=same?before:vault+':'+crypto.randomUUID();

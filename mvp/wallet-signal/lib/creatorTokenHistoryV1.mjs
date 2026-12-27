@@ -106,6 +106,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
  if(!target){result.status='token_account_discovery_unavailable';result.limitations.push('No current or creation token account could be verified. Closed accounts outside the creation transaction remain undiscovered.');return result;}
  result.targetAddress=target;
  const options=pageOptions(compatible?previousToken:undefined);
+ let received=false;
  try{
   result.additionalRequests++;let historyProvider=alternateFirst||compatible&&previous.historyProvider==='secondary'?'secondary':'primary',page;
   try{
@@ -133,6 +134,7 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
    result.limitations.push('Primary indexed history unavailable; secondary index restarted this address without transferring a provider-specific cursor.');
    }
   }
+  received=true;
   if(page&&Object.hasOwn(page,'paginationToken')&&Object.hasOwn(page,'paginationKey')&&
     page.paginationToken!==page.paginationKey)throw Error('AMBIGUOUS_PAGINATION');
   const token=page?.paginationToken??page?.paginationKey??null;
@@ -181,7 +183,15 @@ export async function collectCreatorTokenHistory({mint,creator,origin,read,previ
    result.diagnostics.transactionsRetained=result.transactions.length;
   }
   result.limitations.push('Only the verified target token account has been paged. Other current/closed token accounts and unrelated acquisition mechanisms may remain unobserved.');
- }catch{result.status='targeted_history_unavailable';result.limitations.push('Token-specific indexed history unavailable, malformed, or stalled; no historical inactivity conclusion.');}
+ }catch{
+  // No page arrived. Keep the last verified provider position so the next
+  // admitted pass can resume under the existing stall and cycle limits.
+  if(!received&&compatible&&previous.decoderEpoch===CREATOR_HISTORY_DECODER_EPOCH&&previous.historyComplete===false&&
+     ['primary','secondary'].includes(previous.historyProvider??'primary')){
+   result.checkpoint={...previous,paginationToken:previousToken};
+   result.paginationRemaining=true;
+  }
+  result.status='targeted_history_unavailable';result.limitations.push('Token-specific indexed history unavailable, malformed, or stalled; no historical inactivity conclusion.');}
  return result;
 }
 /** Reuse only bounded successful finalized transaction-shaped receipts. No

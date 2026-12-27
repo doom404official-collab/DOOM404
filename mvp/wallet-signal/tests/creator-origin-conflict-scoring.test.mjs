@@ -33,3 +33,13 @@ test('quarantined origin retains escrow source evidence without relabelling it a
  assert.deepEqual(c.metrics.historicalJupiterLockAllocations,[]);assert.equal(c.flags.some(f=>f.id==='historical_jupiter_lock_allocations'),false);assert.deepEqual(i,before);
  const saved=practicalAssessmentV2(JSON.parse(JSON.stringify(i)));assert.equal(saved.scores.creator_intelligence.coveragePct,0);assert.equal(saved.scores.creator_intelligence.flags.filter(f=>f.id==='conflicting_creator_origin_evidence').length,1);
 });
+
+test('receipt incompatibility withholds attribution without alleging a verified identity dispute',()=>{
+ const i=input();
+ i.workerEvidence.investigation={mint,status:'investigation_completed',creator:{status:'attribution_conflict',reason:'conflicting_full_receipt_variants'}};
+ const a=practicalAssessmentV2(i),f=traderFindings(a,'creator_intelligence');
+ assert.equal(a.scores.creator_intelligence.coveragePct,0);
+ assert.equal(assessmentDisplay(a,'creator_intelligence').score,null);
+ assert.equal(f.find(x=>x.id==='creator_receipt_mismatch')?.unresolved,true);
+ assert.ok(!f.some(x=>x.id==='conflicting_creator_origin_evidence'));
+});

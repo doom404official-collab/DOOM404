@@ -67,3 +67,10 @@ for(const [name,change]of[
 ])test('active scan does not use Holder pool candidate with '+name,async()=>{
  const f=holderPoolFixture({observedAt:new Date().toISOString()});change(f);const a=adapter(f),out=await runStagedTokenScan({mint:f.mint,read:a.read});assert.equal(liquidityCalls(a).length,1);assert.equal(new URL(liquidityCalls(a)[0],'https://fixture.invalid').searchParams.get('pool'),pumpCurveCandidate({mint:f.mint}).pool);assert.equal(out.currentLiquidity,null);
 });
+test('duplicate market listings cannot crowd out the second pool',async()=>{
+ const f=holderPoolFixture({observedAt:new Date().toISOString()}),second=addSyntheticHolderPool(f,11);
+ const a=adapter(f,{marketPools:[f.pool.wallet,f.pool.wallet,second.wallet].map(pairAddress=>({pairAddress})),liquidity:{mint:f.mint,status:'unsupported_or_incompatible_configuration'}});
+ await runStagedTokenScan({mint:f.mint,read:a.read});
+ const calls=liquidityCalls(a);assert.equal(calls.length,1);
+ assert.equal(new URL(calls[0],'https://fixture.invalid').searchParams.get('alternates'),second.wallet);
+});

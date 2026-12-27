@@ -62,3 +62,12 @@ test('invalid candidate timestamp is omitted without broadening privilege or add
  }});
  assert.equal(calls,3);
 });
+test('failed origin reads preserve both pagination positions without same-pass retries',async()=>{
+ const cursors=[{address:mint,provider:'primary',paginationToken:'a'},{address:creator,provider:'primary',paginationToken:'b',createdTimestamp:tx.blockTime,timeWindowSeconds:7200}];
+ const reads=[];
+ const result=await recoverCreatorOriginCandidates({mint,previous:{mint,version:1,cursors},indexedCandidates:[{creator,createdTimestamp:tx.blockTime}],read:async(method,[,options])=>{
+  if(method==='getSignaturesForAddress')return [];
+  reads.push(options.paginationToken);throw Error('unavailable');
+ }});
+ assert.deepEqual(reads,['a','b']);assert.deepEqual(result.originDiscoveryCheckpoint.cursors,cursors);
+});

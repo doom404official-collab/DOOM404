@@ -120,3 +120,18 @@ test('committed embedded dashboard avoids final HTTP round trip while preserving
 test('mismatched embedded investigation falls back to final durable projection',async()=>{
  const a=adapter({'/api/token-investigation':{mint,status:'investigation_completed',dashboardEvidence:{version:'1.1',mint,investigation:{mint:'other',status:'investigation_completed'}}}});await runStagedTokenScan({mint,read:a.read});assert.ok(a.calls.some(p=>p.includes('phase=bounded_final')));
 });
+
+test('terminal investigation with incompatible receipts and a lagging holder snapshot stays partial',async()=>{
+ const {scanPresentationState}=await import('../lib/scanPresentationState.mjs');
+ const investigation={mint,status:'investigation_completed',creator:{status:'attribution_conflict',reason:'conflicting_full_receipt_variants'},execution:{stopReason:'conflicting_full_receipt_variants',failures:[{phase:'mint_holder_snapshot',failureCode:-32016}]}};
+ const a=adapter({'/api/token-investigation':investigation});
+ const final=await runStagedTokenScan({mint,read:a.read});
+ assert.equal(final.investigationProgress.stage,'bounded_stopped');
+ assert.equal(final.investigationProgress.decisionReady,false);
+ const saved=scanPresentationState({progress:{stage:'bounded_complete'},investigation});
+ assert.equal(saved.state,'interrupted');
+ assert.match(saved.status,/Transaction records differ/);
+ assert.match(saved.status,/snapshot slot/);
+ assert.doesNotMatch(saved.status,/Scan complete/);
+ assert.equal(scanPresentationState({progress:{stage:'deep_in_progress'},investigation}).active,true);
+});

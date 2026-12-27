@@ -43,3 +43,13 @@ test('remaining bounded page budget proceeds to a second verified historical tok
 test('private page manifest distinguishes retrieval from bounded cache retention and is stripped publicly',async()=>{
  const {publicTokenObservation}=await import('../lib/tokenInvestigationStore.mjs');const r=await collectCreatorTokenHistory({mint,creator,origin,read:async m=>m==='getTokenAccountsByOwner'?emptyAccounts:{data:[historical()],paginationToken:null}});assert.equal(r.retrievalPages[0].retrievedCount,1);assert.match(r.retrievalPages[0].receiptSignatureHashes[0],/^[a-f0-9]{64}$/);assert.equal(r.retrievalPages[0].historyComplete,false);const visible=publicTokenObservation({mint,creatorHistoryRetrievalPages:r.retrievalPages});assert.equal(visible.creatorHistoryRetrievalPages,undefined);
 });
+test('interrupted history retains its verified cursor until a page arrives',async()=>{
+ const run=(previous,fetchPage)=>collectCreatorTokenHistory({mint,creator,origin,previous,read:async(m,p)=>m==='getTokenAccountsByOwner'?emptyAccounts:fetchPage(p[1])});
+ const a=await run(null,()=>({data:[],paginationToken:'resume'}));
+ const b=await run(a.checkpoint,()=>{throw Error('provider unavailable')});
+ assert.equal(b.status,'targeted_history_unavailable');assert.equal(b.paginationRemaining,true);
+ assert.deepEqual(b.checkpoint,a.checkpoint);
+ let token;
+ const c=await run(b.checkpoint,options=>{token=options.paginationToken;return {data:[],paginationToken:'later'}});
+ assert.equal(token,'resume');assert.equal(c.checkpoint.paginationToken,'later');
+});
