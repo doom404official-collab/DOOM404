@@ -1,3 +1,4 @@
+import {enterVault,fixtureRow} from './fixtures/private-vault.mjs';
 // Actual production UI with deterministic presentation fixtures only. This does
 // not establish live blockchain facts, hosted performance or Android acceptance.
 import {spawn} from 'node:child_process';
@@ -35,13 +36,13 @@ function fixture(creatorUnresolved=false){
  if(creatorUnresolved){assert.notEqual(after.scores.creator_intelligence.metrics.creator,issuer);assert.notEqual(after.scores.creator_intelligence.metrics.creator,recipient);}
  return {base:full,enriched};
 }
-async function put(props){props=structuredClone(props);for(const row of props.workerEvidence?.investigation?.jupiterLockAllocations||[])if(row.currentObservation)row.currentObservation.observedAt=new Date().toISOString();const id=crypto.randomUUID();await page.evaluate(async({id,props})=>{await new Promise((resolve,reject)=>{const r=indexedDB.open('glitch-completed-reports',1);r.onupgradeneeded=()=>r.result.createObjectStore('reports');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('reports','readwrite');tx.objectStore('reports').put({version:1,createdAt:Date.now(),mint:props.result.mint,props},id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);};});},{id,props});await page.goto(root+'/?report='+id);await page.locator('.ti-report').waitFor();}
+async function put(props){props=structuredClone(props);for(const row of props.workerEvidence?.investigation?.jupiterLockAllocations||[])if(row.currentObservation)row.currentObservation.observedAt=new Date().toISOString();const id=crypto.randomUUID();await fixtureRow(page,id,props);await page.goto(root+'/?report='+id);await enterVault(page);await page.locator('.ti-report').waitFor();}
 const tabs=['Overview','Token Security','Holder Intelligence','Liquidity & Safety','Creator Intelligence'];
 async function gauges(){return page.evaluate(()=>({risk:document.querySelector('[data-gauge=risk]')?.getAttribute('data-value')??null,coverage:document.querySelector('[data-gauge=coverage]')?.getAttribute('data-value')??null}));}
 async function noOverflow(width,tab,scenario){const dimensions=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dimensions.scroll<=width+1,JSON.stringify({width,tab,scenario,...dimensions}));rows.push({width,tab,scenario,...dimensions});}
 let passed=false;
 try{
- await page.goto(root);
+ await page.goto(root);await enterVault(page);
  for(const unresolved of [false,true]){
   const f=fixture(unresolved);
   for(const width of [320,337,360,390,449,768,1024,1440]){

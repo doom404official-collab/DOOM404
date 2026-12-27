@@ -102,3 +102,44 @@ test('owner-local atomic ledger accepts once, rejects replay and never prints re
   assert.equal(missing.status,1);assert.match(missing.stderr,/BINDING_REFERENCE_MISSING/);assert.equal(missing.stdout,'');
  }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test('trusted joint verifier binds exactly one fresh pure observation and never downgrades it',async()=>{
+ const {createHmac,createHash}=await import('node:crypto');
+ const {spawn}=await import('node:child_process');
+ const directory=mkdtempSync(join(tmpdir(),'doom404-joint-'));
+ try{
+  const t=Date.now(),b={...body,notBeforeUTC:new Date(t-1000).toISOString(),expiresAtUTC:new Date(t+299000).toISOString()};
+  const receipt=createBindingReceipt(env,b,{now:t}),raw=JSON.stringify(receipt);
+  const route='c'.repeat(64),token=env.GLITCH_HISTORICAL_WORKER_TOKEN;
+  const expected={...expectation(receipt),request:b,runtimeRouteSHA256:route};
+  const refs={...Object.fromEntries(receipt.proofs.map(p=>[p.context.transportSlot,key])),workerToken:token};
+  const args=['scripts/qualification/verify-provider-binding.mjs',join(directory,'body'),join(directory,'manifest'),join(directory,'ledger')];
+  const path=join(directory,'header'),full=[...args,'--runtime',path];
+  const options={cwd:new URL('..',import.meta.url),encoding:'utf8',input:JSON.stringify(refs)};
+  const sign=(state='pure-entry-observed',digest=route,data=raw)=>{
+   const value='v1.'+state+'.'+digest;
+   return value+'.'+createHmac('sha256',token).update(JSON.stringify(['DOOM404_RUNTIME_BIGINT_V1',value,createHash('sha256').update(data).digest('hex')])).digest('hex');
+  };
+  writeFileSync(args[1],raw);writeFileSync(args[2],JSON.stringify(expected));
+  assert.equal(spawnSync(process.execPath,args,options).status,1);
+  for(const bad of ['',sign()+','+sign(),sign('not-observed'),sign(undefined,'e'.repeat(64)),sign(undefined,route,'other'),sign()+'\n']){
+   writeFileSync(path,bad);const r=spawnSync(process.execPath,full,options);assert.equal(r.status,1);assert.equal(r.stdout,'');
+  }
+  writeFileSync(path,sign());
+  const expired={...b,notBeforeUTC:new Date(t-120000).toISOString(),expiresAtUTC:new Date(t-10000).toISOString()};
+  const old=createBindingReceipt(env,expired,{now:t-20000}),oldRaw=JSON.stringify(old);
+  writeFileSync(args[1],oldRaw);writeFileSync(args[2],JSON.stringify({...expected,request:expired}));writeFileSync(path,sign(undefined,route,oldRaw));
+  assert.equal(spawnSync(process.execPath,full,options).status,1);
+  writeFileSync(args[1],raw);writeFileSync(args[2],JSON.stringify(expected));writeFileSync(path,sign());
+  const compete=()=>new Promise((resolve,reject)=>{
+   const child=spawn(process.execPath,full,{cwd:options.cwd});let output='',error='';
+   child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>error+=d);
+   child.on('error',reject);child.on('close',status=>resolve({status,output,error}));child.stdin.end(options.input);
+  });
+  const pair=await Promise.all([compete(),compete()]);
+  assert.deepEqual(pair.map(x=>x.status).sort(),[0,1]);
+  assert.match(pair.find(x=>x.status).error,/ALREADY_CONSUMED/);
+  const accepted=JSON.parse(pair.find(x=>!x.status).output);
+  assert.equal(accepted.status,'JOINT_OBSERVATION_ACCEPTED_ONCE');assert.equal(accepted.runtimeMitigationEstablished,false);
+ }finally{rmSync(directory,{recursive:true,force:true})}
+});
