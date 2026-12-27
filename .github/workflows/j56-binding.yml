@@ -1,0 +1,78 @@
+name: One protected J56 binding observation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: doom404-j56-binding-once
+  cancel-in-progress: false
+jobs:
+  observe:
+    # Offline review lock. No event may start this job in this draft.
+    if: >-
+      ${{ false && github.event_name == 'workflow_dispatch' &&
+      github.repository == 'doom404official-collab/DOOM404' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.run_attempt == 1 && github.actor == github.triggering_actor }}
+    environment:
+      name: j56-binding-review
+      deployment: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the reviewed workflow revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: controls
+          sparse-checkout: .github/attestation
+      - name: Check out the frozen application
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b8e7cbb2bbc56ebbedfb088d12156c65caac142c
+          persist-credentials: false
+          path: frozen
+          sparse-checkout: mvp/wallet-signal/lib
+      - name: Select reviewed Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Check frozen inputs and make a nonsecret attempt marker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -v)" = v24.22.3
+          test "$(git -C controls rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C frozen rev-parse HEAD)" = b8e7cbb2bbc56ebbedfb088d12156c65caac142c
+          test "$(git -C frozen rev-parse 'HEAD^{tree}')" = 03b4d83463760c9969d89f77573a43cef1ac1c49
+          test -z "$(git -C frozen status --porcelain)"
+          test -z "$(git -C controls status --porcelain)"
+          cd controls/.github/attestation
+          echo 'acb18c0c6446b30fd85de117d9c1c45ff3a10cdc2b302389ef40f7d253713a41  controller.mjs' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE/frozen/mvp/wallet-signal"
+          sha256sum -c "$GITHUB_WORKSPACE/controls/.github/attestation/files.sha256"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/j56-attempt.txt"
+      - name: Reject duplicate attempt within this run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: j56-attempt
+          path: ${{ runner.temp }}/j56-attempt.txt
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 7
+      - name: Collect one provisional observation
+        shell: bash
+        env:
+          SIGNED_TICKET: ${{ vars.J56_SIGNED_TICKET }}
+          WORKER: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
+          PREVIEW: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
+          REFERENCE: ${{ secrets.HELIUS_RPC_URL }}
+          DEBUG_MODE: ${{ runner.debug }}
+        run: |
+          set -euo pipefail
+          set +x
+          ulimit -c 0
+          unset NODE_OPTIONS NODE_PATH NODE_EXTRA_CA_CERTS NODE_TLS_REJECT_UNAUTHORIZED NODE_USE_ENV_PROXY
+          node controls/.github/attestation/collect.mjs
