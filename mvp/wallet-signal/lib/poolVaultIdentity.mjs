@@ -19,6 +19,9 @@ export function verifyAtomicPoolVaultIdentity(raw,mint){
    const p=decodeCpmmPool(accounts[0]),program=new PublicKey(RAYDIUM_CPMM_PROGRAM);mints=[p.mintA.toBase58(),p.mintB.toBase58()];vaults=[p.vaultA.toBase58(),p.vaultB.toBase58()];authority=getPdaPoolAuthority(program).publicKey.toBase58();decoderVersion='@raydium-io/raydium-sdk-v2@0.2.87-alpha';
    if(accounts[1].owner.toBase58()!==p.mintProgramA.toBase58()||accounts[2].owner.toBase58()!==p.mintProgramB.toBase58())return null;
    for(let i=0;i<2;i++)if(getPdaVault(program,new PublicKey(pool),new PublicKey(mints[i])).publicKey.toBase58()!==vaults[i])return null;
+  }else if(identity.protocol==='meteora_dlmm'){
+   if(raw.addresses.length!==3||accounts.slice(1).some(a=>a.data.length!==165||a.owner.toBase58()!=='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'))return null;
+   mints=[identity.baseMint,identity.quoteMint];vaults=identity.vaults;authority=pool;decoderVersion='meteora-dlmm-v2-pool-vault-identity-sdk-2.0.1-v1';
   }else if(identity.protocol==='meteora_dbc'){
    mints=[identity.baseMint,identity.quoteMint];vaults=identity.vaults;authority=identity.authority;decoderVersion=DBC_POOL_DECODER;
    if(raw.addresses.length!==6||raw.response.context.slot<0||raw.addresses[3]!==mints[0]||raw.addresses[4]!==mints[1]||raw.addresses[5]!==identity.config||!verifyDbcMintBindings(identity,accounts.slice(3,5)))return null;

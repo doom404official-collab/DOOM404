@@ -19,6 +19,7 @@ test('live providers may reorder JSON members but must agree on every value',asy
   const out=await investigateToken({mint:other,alternateProviderName:'helius',rpc:async method=>method==='getTransactionsForAddress'?{data:[++calls===1?a:b]}:rpc(method)});
   assert.equal(calls,2);
   assert.equal(out.execution.stopReason==='conflicting_full_receipt_variants',change);
+  if(change)assert.deepEqual(out.receiptDifferenceCategories,['execution_metadata']);
   assert.notEqual(out.creator.status,'evidence_available');
  }
 });

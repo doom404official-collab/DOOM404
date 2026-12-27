@@ -11,11 +11,20 @@ const fresh=()=>Keypair.generate().publicKey;
 const tokenProgram='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const encoded=(data,owner)=>({data:[data.toString('base64'),'base64'],owner:String(owner),executable:false,space:data.length});
 function syntheticIdentity(protocol){
- const [a,b]=[fresh(),fresh()].sort((a,b)=>Buffer.compare(a.toBuffer(),b.toBuffer())),config=fresh();let pool,vaults,data,program;
+ const [a,b]=(protocol==='meteora_dlmm'?[new PublicKey('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'),new PublicKey('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')]:[fresh(),fresh()]).sort((a,b)=>Buffer.compare(a.toBuffer(),b.toBuffer())),config=fresh();let pool,vaults,data,program;
  if(protocol==='raydium_clmm'){
   program=CLMM_PROGRAM_ID;data=Buffer.alloc(PoolInfoLayout.span);createHash('sha256').update('account:PoolState').digest().copy(data,0,0,8);
   const p=getPdaPoolId(program,config,a,b);pool=p.publicKey;data[8]=p.nonce;config.toBuffer().copy(data,9);a.toBuffer().copy(data,73);b.toBuffer().copy(data,105);
   vaults=[a,b].map(m=>getPdaPoolVaultId(program,pool,m).publicKey);vaults[0].toBuffer().copy(data,137);vaults[1].toBuffer().copy(data,169);
+ }else if(protocol==='meteora_dlmm'){
+  program=new PublicKey('LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo');
+  data=Buffer.alloc(904);Buffer.from([33,11,49,98,181,101,177,13]).copy(data);
+  const preset=new PublicKey('A6WKQxKSm6o64HGWqTLYJ5peSJFnM9GxKFXsTUy7TzqR');
+  const pair=PublicKey.findProgramAddressSync([preset.toBuffer(),a.toBuffer(),b.toBuffer()],program);
+  pool=pair[0];assert.equal(String(pool),'31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777');
+  data[72]=pair[1];data[75]=3;
+  vaults=[a,b].map(m=>PublicKey.findProgramAddressSync([pool.toBuffer(),m.toBuffer()],program)[0]);
+  [a,b,...vaults].forEach((v,i)=>v.toBuffer().copy(data,88+32*i));
  }else{
   program=new PublicKey('whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc');data=Buffer.alloc(653);const seed=Buffer.from([64,0]);
   createHash('sha256').update('account:Whirlpool').digest().copy(data,0,0,8);config.toBuffer().copy(data,8);seed.copy(data,43);a.toBuffer().copy(data,101);b.toBuffer().copy(data,181);
@@ -24,7 +33,7 @@ function syntheticIdentity(protocol){
  const values=[encoded(data,program),...[a,b].map((mint,i)=>{const d=Buffer.alloc(165);mint.toBuffer().copy(d);pool.toBuffer().copy(d,32);d.writeBigUInt64LE(BigInt(i+100),64);d[108]=1;return encoded(d,tokenProgram);})];
  return {mint:a.toBase58(),raw:{schemaVersion:1,network:'solana-mainnet',commitment:'finalized',observedAt:new Date().toISOString(),provider:'alchemy',addresses:[pool,...vaults].map(String),response:{context:{slot:100},value:values}}};
 }
-for(const protocol of ['raydium_clmm','orca_whirlpool']){
+for(const protocol of ['raydium_clmm','orca_whirlpool','meteora_dlmm']){
  test(protocol+' synthetic same-bank vault proof is shared without quote or withdrawal credit',()=>{const {mint,raw}=syntheticIdentity(protocol),p=verifyAtomicPoolVaultIdentity(raw,mint);assert.equal(p?.protocol,protocol);assert.equal(p.accountEvidence.length,2);const r=sharedAccountEvidence({mint,currentLiquidity:{mint,observedAt:raw.observedAt,poolIdentityObservations:[p]},now:Date.parse(raw.observedAt)});assert.equal(r.accounts.length,1);assert.equal(r.accounts[0].tokenAccount,raw.addresses[1]);assert.equal(p.withdrawalRightsVerified,false);assert.equal(p.executableDepthVerified,false);});
  for(const [name,mutate]of [['other vault',r=>r.addresses[1]=fresh().toBase58()],['other authority',r=>{const d=Buffer.from(r.response.value[1].data[0],'base64');fresh().toBuffer().copy(d,32);r.response.value[1].data[0]=d.toString('base64');}],['closed vault',r=>r.response.value[1]=null]])test(protocol+' rejects '+name,()=>{const {mint,raw}=syntheticIdentity(protocol);mutate(raw);assert.equal(verifyAtomicPoolVaultIdentity(raw,mint),null);});
 }

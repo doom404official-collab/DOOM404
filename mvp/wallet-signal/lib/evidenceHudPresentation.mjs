@@ -21,7 +21,7 @@ export function formatTokenQuantity(raw,decimals,compact=true){
 }
 export function exitQuoteValue(q){return canonicalQuote(q).value;}
 
-const protocolNames=Object.freeze({pump_bonding_curve:'Pump.fun bonding curve',meteora_dbc:'Meteora DBC',pump_amm:'PumpSwap',pump_swap:'PumpSwap',alchemy_executable_routes:'Underlying protocol unresolved (routed quote)','spl-token-2022':'Solana Token-2022','token-2022':'Solana Token-2022','spl-token':'Solana Token Program',raydium_amm:'Raydium AMM',raydium_cpmm:'Raydium CPMM',raydium_clmm:'Raydium CLMM',raydium_launchlab:'Raydium LaunchLab',orca_whirlpool:'Orca Whirlpools'});
+const protocolNames=Object.freeze({pump_bonding_curve:'Pump.fun bonding curve',meteora_dlmm:'Meteora DLMM',meteora_dbc:'Meteora DBC',pump_amm:'PumpSwap',pump_swap:'PumpSwap',alchemy_executable_routes:'Underlying protocol unresolved (routed quote)','spl-token-2022':'Solana Token-2022','token-2022':'Solana Token-2022','spl-token':'Solana Token Program',raydium_amm:'Raydium AMM',raydium_cpmm:'Raydium CPMM',raydium_clmm:'Raydium CLMM',raydium_launchlab:'Raydium LaunchLab',orca_whirlpool:'Orca Whirlpools'});
 export function protocolName(id){return Object.hasOwn(protocolNames,id)?protocolNames[id]:['Pump.fun bonding curve','Meteora DBC','PumpSwap','Raydium','Orca','Raydium AMM','Raydium CPMM','Raydium CLMM','Raydium LaunchLab','Orca Whirlpools'].includes(id)?id:'Unidentified program';}
 /** Applicable identities are already validated by the shared registry. Quote
  * protocol and pool identity remain separate observations, including in saved reports. */

@@ -87,13 +87,23 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
  let requests=0;const attempted=[],failures=[],receiptSources=new Map(),inventoryResponses=new Map();
  // Only coalesce live JSON objects that differ in member order. Preserve
  // the original receipt and its source. Archive and cache hashes stay exact.
- const liveReceipts=new Map();
+ const liveReceipts=new Map(),receiptDifferences=new Set();
  const reconcile=tx=>{
   const sig=tx?.transaction?.signatures?.[0];
   if(typeof sig!=='string'||!sig||sig.length>128)return tx;
   const first=liveReceipts.get(sig);
   if(!first)liveReceipts.set(sig,tx);
   else if(isDeepStrictEqual(first,tx))return first;
+  else{
+   // Preserve only fixed categories. Never store raw provider data or let a
+   // metadata-only discrepancy relax the full receipt quarantine.
+   const {transaction:a,meta:ma,slot:sa,blockTime:ta,version:va,...outerA}=first;
+   const {transaction:b,meta:mb,slot:sb,blockTime:tb,version:vb,...outerB}=tx;
+   if(!isDeepStrictEqual(a,b))receiptDifferences.add('transaction');
+   if(!isDeepStrictEqual(ma,mb))receiptDifferences.add('execution_metadata');
+   if(sa!==sb||ta!==tb||va!==vb)receiptDifferences.add('chain_context');
+   if(!isDeepStrictEqual(outerA,outerB))receiptDifferences.add('additional_fields');
+  }
   return tx;
  };
  const read=async(method,params,provider='primary')=>{signal?.throwIfAborted();if(requests>=18)throw Error('BOUNDED_REQUEST_LIMIT');requests++;attempted.push(method);const raw=await rpc(method,params,{provider});signal?.throwIfAborted();
@@ -482,7 +492,7 @@ export async function investigateToken({mint,rpc,foreground=false,now=Date.now,m
  // Optional generic receipts may not displace core accepted evidence or exceed
  // the pre-existing CAS envelope. Omission remains explicit and unassessed.
  while(postgresJsonbTextBytes(observation)>INVESTIGATION_OBSERVATION_BYTES&&observation.transactionCache.some(tx=>!coreCacheSignatures.has(tx.transaction?.signatures?.[0]))){const index=observation.transactionCache.findLastIndex(tx=>!coreCacheSignatures.has(tx.transaction?.signatures?.[0]));observation.transactionCache.splice(index,1);observation.tokenOriginEvidence=genericMintOriginEvidence(mint,observation.transactionCache);observation.tokenOriginRecoveryDiagnostics.push({reason:'existing_observation_byte_envelope_generic_receipt_omitted'});}
- if(fullReceipts.conflicted)return {version:1,investigationRevision:32,mint,status:'investigation_completed',observedAt:observation.observedAt,scope:'Differing full receipt representations leave creator, origin and historical economics unassessed pending compatibility verification; separate current mint/holder endpoints remain independent.',historyComplete:false,creator:{status:'attribution_conflict',reason:'conflicting_full_receipt_variants'},creatorAccounting:null,creatorInvestigation:{terminalReason:'conflicting_evidence',unresolvedReason:'conflicting_full_receipt_variants',historyComplete:false},transactionCache:[],tokenOriginEvidence:genericMintOriginEvidence(mint,[]),tokenIssuanceEvidence:{schemaVersion:1,mint,facts:[],historyComplete:false},receiptConflictDiagnostics:fullReceipts.diagnostics(),receiptCompatibilityLimitation:'Exact serialized receipt variants are unsupported pending compatibility verification; provider metadata/order differences do not establish a blockchain contradiction or fraud.',...(observation.genericOriginArchiveStatus?{genericOriginArchiveStatus:observation.genericOriginArchiveStatus}:{}),execution:{...observation.execution,stopReason:'conflicting_full_receipt_variants',failures:[...failures,{producer:'immutable_receipt_union',reason:'conflicting_full_receipt_variants'}]}};
+ if(fullReceipts.conflicted)return {version:1,investigationRevision:32,mint,status:'investigation_completed',observedAt:observation.observedAt,scope:'Differing full receipt representations leave creator, origin and historical economics unassessed pending compatibility verification; separate current mint/holder endpoints remain independent.',historyComplete:false,creator:{status:'attribution_conflict',reason:'conflicting_full_receipt_variants'},creatorAccounting:null,creatorInvestigation:{terminalReason:'conflicting_evidence',unresolvedReason:'conflicting_full_receipt_variants',historyComplete:false},transactionCache:[],tokenOriginEvidence:genericMintOriginEvidence(mint,[]),tokenIssuanceEvidence:{schemaVersion:1,mint,facts:[],historyComplete:false},receiptConflictDiagnostics:fullReceipts.diagnostics(),receiptDifferenceCategories:[...receiptDifferences].sort(),receiptCompatibilityLimitation:'Exact serialized receipt variants are unsupported pending compatibility verification; provider metadata/order differences do not establish a blockchain contradiction or fraud.',...(observation.genericOriginArchiveStatus?{genericOriginArchiveStatus:observation.genericOriginArchiveStatus}:{}),execution:{...observation.execution,stopReason:'conflicting_full_receipt_variants',failures:[...failures,{producer:'immutable_receipt_union',reason:'conflicting_full_receipt_variants'}]}};
  const bounded=boundRestoredArchiveObservation(observation,{protectedSignatures:new Set([...transactions.keys(),...protectedIssuanceSignatures]),archivedIssuanceFactKeys,archivedCreatorEventKeys});
  // Diagnostics cannot displace accepted evidence or exceed the existing CAS cap.
  // This checkpoint is private and removed by the public observation projection.
