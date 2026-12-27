@@ -11,17 +11,19 @@ const TOKEN='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',T22='TokenzQdBNbLqP5VE
 const mint=Keypair.generate().publicKey.toBase58(),wallet=Keypair.generate().publicKey.toBase58(),addresses=Array.from({length:3},()=>Keypair.generate().publicKey.toBase58());
 const source=withScannerAdmissionFixture(readFileSync(new URL('../app/api/token-concentration/route.js',import.meta.url),'utf8'));
 const build=new Function('traceEvent','createAccountEvidenceStore','createScannerScopedFetch','discoverHolderCandidates','classifyHolderAllocations','withProviderUsage','NextResponse','PublicKey','createReliableConnection','summarizeResolvedTokenAccounts','hasAlignedConcentrationContext','fetch','process',source.replace(/^import .*;\n/gm,'').replace('export const dynamic','const dynamic').replace('export async function GET','async function GET')+'\nreturn GET;');
-async function observe({program=TOKEN,discoverySlot=100,batchSlot=100,supply='1000',decimals=6,amounts=['100','200','50'],discoveryAmounts=['100','200'],extend=false,mutateMint=x=>x}={}){
+async function observe({program=TOKEN,discoverySlot=100,batchSlot=100,supply='1000',decimals=6,amounts=['100','200','50'],discoveryAmounts=['100','200'],extend=false,mutateMint=x=>x,ownerFailure=false,owners=null}={}){
  const calls=[];
+ const keysForTest=owners?owners.map(()=>Keypair.generate().publicKey.toBase58()):addresses;
+ const largestKeys=owners?keysForTest:addresses.slice(0,2);
  const connection={
   getTokenSupply:async()=>assert.fail('Redundant supply RPC is forbidden'),
-  getTokenLargestAccounts:async()=>{calls.push('largest');return {context:{slot:discoverySlot},value:addresses.slice(0,2).map((address,i)=>({address:new PublicKey(address),amount:discoveryAmounts[i],uiAmountString:discoveryAmounts[i]}))};},
+  getTokenLargestAccounts:async()=>{calls.push('largest');return {context:{slot:discoverySlot},value:largestKeys.map((address,i)=>({address:new PublicKey(address),amount:discoveryAmounts[i],uiAmountString:discoveryAmounts[i]}))};},
   getMultipleParsedAccounts:async(keys,config)=>{
    calls.push('mint_and_accounts');assert.equal(config.minContextSlot,discoverySlot);
    const mintAccount=mutateMint({owner:new PublicKey(program),executable:false,data:{parsed:{type:'mint',info:{isInitialized:true,supply,decimals}}}});
-   return {context:{slot:batchSlot},value:[mintAccount,...keys.slice(1).map(key=>({owner:new PublicKey(program),executable:false,data:{parsed:{type:'account',info:{mint,owner:wallet,state:'initialized',tokenAmount:{amount:amounts[addresses.indexOf(key.toBase58())],decimals:6}}}}}))]};
+   return {context:{slot:batchSlot},value:[mintAccount,...keys.slice(1).map(key=>({owner:new PublicKey(program),executable:false,data:{parsed:{type:'account',info:{mint,owner:owners?.[keysForTest.indexOf(key.toBase58())]??wallet,state:'initialized',tokenAmount:{amount:amounts[keysForTest.indexOf(key.toBase58())],decimals:6}}}}}))]};
   },
-  getMultipleAccountsInfoAndContext:async(keys,config)=>{calls.push('owner_controls');assert.equal(config.minContextSlot,batchSlot);return {context:{slot:Math.max(100,batchSlot)},value:keys.map(()=>null)};}
+  getMultipleAccountsInfoAndContext:async(keys,config)=>{calls.push('owner_controls');if(ownerFailure)throw Error('unavailable');assert.equal(config.minContextSlot,batchSlot);return {context:{slot:Math.max(100,batchSlot)},value:keys.map(()=>null)};}
  };
  const fetch=async(_url,options)=>{
   calls.push('candidate_index');
@@ -90,4 +92,38 @@ test('a batch older than requested discovery context cannot claim an atomic hold
  const r=await observe({discoverySlot:101,batchSlot:100});
  assert.equal(r.body.sampledWalletObservation,null);
  assert.equal(r.body.top20TokenAccountSharePct,null);
+});
+
+test('unknown authority controls withhold empty percentages after reconciliation',async()=>{
+ const r=await observe({ownerFailure:true});
+ const sample=r.body.sampledWalletObservation;
+ assert.equal(sample.observedSharePct,null);assert.equal(sample.largestSharePct,null);
+ const {reconcileHolderAccountFacts}=await import('../lib/sharedAccountEvidence.mjs');
+ const out=reconcileHolderAccountFacts(sample,{mint,accounts:[]});
+ assert.equal(out.observedSharePct,null);assert.equal(out.largestSharePct,null);
+});
+test('grouped owner percentages round after raw aggregation',async()=>{
+ const r=await observe({supply:'3',amounts:['1','1'],discoveryAmounts:['1','1']});
+ assert.equal(r.body.ownership.observedOwnerGroups[0].sharePct,66.6666);
+ const s=await observe({supply:'6',amounts:['1','1'],discoveryAmounts:['1','1']});
+ assert.equal(s.body.ownership.observedOwnerGroups[0].sharePct,33.3333);
+});
+test('complete authority ranking requires same-slot controls and full supply',async()=>{
+ const {reconcileHolderAccountFacts}=await import('../lib/sharedAccountEvidence.mjs');
+ const {needsHolderCandidateExpansion}=await import('../lib/holderExpansionPolicy.mjs');
+ const owners=Array.from({length:20},()=>Keypair.generate().publicKey.toBase58()),amounts=owners.map((_,i)=>String(20-i));
+ for(const [supply,batchSlot,complete] of [['210',100,true],['211',100,false],['210',99,false]]){
+  const r=await observe({owners,amounts,discoveryAmounts:amounts,supply,batchSlot,discoverySlot:batchSlot});
+  const sample=reconcileHolderAccountFacts(r.body.sampledWalletObservation,{mint,accounts:[]});
+  assert.equal(sample.rankingComplete,complete);
+  assert.equal(sample.wallets.length,20);assert.equal(sample.wallets[0].wallet,owners[0]);
+  if(complete)assert.equal(needsHolderCandidateExpansion({mint,sample}),false);
+ }
+});
+test('late large candidate can enter the bounded verification set but carries no balance proof',async()=>{
+ const existing=Array.from({length:20},()=>Keypair.generate().publicKey.toBase58());
+ const page=Array.from({length:60},(_,i)=>({address:Keypair.generate().publicKey.toBase58(),mint,amount:i<59?'1':'9007199254740993'}));
+ const out=await discoverHolderCandidates({mint,existing,lookupPage:async()=>({token_accounts:page})});
+ assert.equal(out.addresses.length,60);assert.ok(out.addresses.includes(page.at(-1).address));assert.equal(out.rankingComplete,false);
+ assert.equal(out.wallets,undefined);
 });

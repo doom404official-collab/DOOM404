@@ -4,7 +4,7 @@ import {withHistoricalSchedulerSource} from '../../../lib/historicalSchedulerSou
 import {githubHistoricalQualification,assertGithubQualificationOperation} from '../../../lib/githubHistoricalQualification.mjs';
 import {scannerContext} from '../../../lib/scannerRequestContext.mjs';
 import {historicalWorkerAccess} from '../../../lib/historicalWorkerAccess.mjs';
-import {recordContinuation,continuationDecision} from '../../../lib/progressiveContinuation.mjs';
+import {recordContinuation,continuationDecision,receiptCursor} from '../../../lib/progressiveContinuation.mjs';
 import {postgresJsonbTextBytes} from '../../../lib/restoredArchiveProjection.mjs';
 import {createIntelligenceVault} from '../../../lib/intelligenceVault.mjs';
 import {readDashboardEvidence} from '../../../lib/dashboardEvidenceBridge.mjs';
@@ -71,9 +71,15 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   const store=createTokenInvestigationStore();
   if(!workerMint&&u.searchParams.get('run')!=='1'){const row=await store.read(mint);return Response.json(row?.status==='complete'&&Date.parse(row.expires_at)>Date.now()?{mint,...await responseFor(row.observation)}:{mint,...publicInvestigation(row)});}
   const previous=await store.read(mint);
+  // A foreground refresh must never overwrite the signature queue or consume
+  // its independent worker budget. Show only the existing partial observation.
+  if(!workerMint&&process.env.SCANNER_PROGRESSIVE_CONTINUATION_ENABLED==='1'&&
+     previous?.observation?.mint===mint&&receiptCursor(previous.observation)){
+   return Response.json({...await responseFor(previous.observation),cached:true},{headers:{'Cache-Control':'no-store'}});
+  }
   // A selected qualification row may have changed before this second read.
   // Stop before expiry/claim/provider work; never turn exhaustion into a refresh.
-  if(githubQualification&&!continuationDecision(previous).eligible)throw Error('QUALIFICATION_ELIGIBILITY_CHANGED');
+  if((workerMint||githubQualification)&&!continuationDecision(previous).eligible)throw Error('QUALIFICATION_ELIGIBILITY_CHANGED');
   await store.expirePriorRevision(mint,previous);
   await store.expireForContinuation(mint,previous);
   const claim=await store.claim(mint);
@@ -85,7 +91,7 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   try{
    let originReceipts=[],originReceiptSources={};
    const archiveResume=store.genericOriginArchiveEnabled?store.restoreMintOriginEvidence(mint,{schemaVersion:1,mint,facts:[],cpiIssuanceFacts:[],diagnostics:[]},{signal:controller.signal,cursor:previous?.observation?.genericOriginArchiveCheckpoint?.cursor}).catch(()=>null):Promise.resolve(null);
-   const observation=await investigateToken({mint,foreground:!workerMint&&!githubQualification&&request.method==='GET'&&u.searchParams.get('dashboard')==='1',signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
+   const observation=await investigateToken({mint,scheduled:!!workerMint,foreground:!workerMint&&!githubQualification&&request.method==='GET'&&u.searchParams.get('dashboard')==='1',signal:controller.signal,previousObservation:previous?.observation,loadMintOriginReceipts:store.genericOriginArchiveEnabled?async()=>{const restored=await archiveResume;return {receipts:restored?.receipts||[],quarantinedSignatures:restored?.quarantinedSignatures||[]};}:null,onMintOriginReceipts:store.genericOriginArchiveEnabled?(receipts,{sources}={})=>{originReceipts=receipts;originReceiptSources=sources||{};}:null,loadIndexedCandidates:async mint=>{const row=await createIntelligenceVault({url:process.env.SUPABASE_URL,serviceRoleKey:process.env.SUPABASE_SERVICE_ROLE_KEY}).getAttribution(mint);return row?.status==='INDEXED_UNVERIFIED'&&row.mint===mint?[{creator:row.indexed_creator,createdTimestamp:Date.parse(row.creation_timestamp),source:'existing_indexed_vault_candidate'}]:[];},loadCreatorEvents:(mint,creator)=>store.readCreatorEvents(mint,creator,{signal:controller.signal}),loadIssuanceFacts:mint=>store.readIssuanceFacts(mint,{signal:controller.signal}),loadMaterialTargets:(mint,creator)=>store.readMaterialTargets(mint,creator,{signal:controller.signal}),loadMaterialRecipientEvents:(mint,target)=>store.readMaterialRecipientEvents(mint,target,{signal:controller.signal}),providerName:new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc',alternateProviderName:secondary?'helius':null,rpc:async(method,params,{provider}={})=>{
     controller.signal.throwIfAborted();
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.

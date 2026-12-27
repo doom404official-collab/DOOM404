@@ -1,8 +1,11 @@
+import {receiptCursor} from './receiptRecovery.mjs';
 import {createHash} from 'node:crypto';
 // Conservative per-lineage ceiling; no provider or privilege changes.
 const MAX_STALLS=3, MAX_PASSES=64, BASE_DELAY=60000, MAX_DELAY=900000;
 const hash=x=>createHash('sha256').update(x).digest('hex');
 function cursor(o,{legacy=false}={}){
+ const recovery=receiptCursor(o);
+ if(recovery)return recovery;
  const c=o?.adaptiveCreator?.checkpoint;
  if(!c||c.mint!==o.mint||c.creator!==o.creator?.creator||c.historyComplete!==false||o.adaptiveCreator.paginationRemaining!==true||typeof c.targetAddress!=='string'||typeof c.paginationToken!=='string'||!c.paginationToken)return null;
  const provider=c.historyProvider??'primary';
@@ -30,7 +33,7 @@ export function recordContinuation(previous,next){
  const key=cursor(next),prior=cursor(previous),same=previous?.mint===next?.mint&&previous?.creator?.creator===next?.creator?.creator;
  const s=same?state(previous):state(null);
  const scoped=same&&previous?.progressiveContinuation?.cursorVersion===2;
- const providerChanged=!!(same&&key&&prior&&(next.adaptiveCreator.checkpoint.historyProvider??'primary')!==(previous.adaptiveCreator.checkpoint.historyProvider??'primary'));
+ const providerChanged=!!(same&&key&&prior&&(next.adaptiveCreator?.checkpoint?.historyProvider??'primary')!==(previous.adaptiveCreator?.checkpoint?.historyProvider??'primary'));
  // Legacy digests have no provider provenance. Retain them separately, rather
  // than relabelling every old digest as belonging to the current index.
  const legacyVisited=scoped?(Array.isArray(previous.progressiveContinuation.legacyVisited)?previous.progressiveContinuation.legacyVisited:[]):s.visited;
@@ -44,3 +47,5 @@ export function recordContinuation(previous,next){
  // Cursor movement is retrieval progress only, never proof of economic evidence.
  return {cursorVersion:2,cursor:key?hash(key):null,passes:Math.min(MAX_PASSES,s.passes+1),stalls:key&&(key===prior||providerChanged)?Math.min(MAX_STALLS,s.stalls+1):0,visited:[...visited].slice(0,MAX_PASSES+1),legacyVisited:legacyVisited.filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(0,MAX_PASSES+1),cycle,providerChanged,retrievalAdvanced:!!(key&&prior&&key!==prior&&!providerChanged&&!cycle),economicEvidenceProgress:'unverified'};
 }
+
+export {receiptCursor};

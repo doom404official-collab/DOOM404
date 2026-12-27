@@ -10,7 +10,7 @@ const pct=(n,supply)=>Number(n*1000000n/supply)/10000;
 export function needsHolderCandidateExpansion({mint,sample,now=Date.now()}={}){
  try{
   const at=Date.parse(sample?.observedAt),classification=sample?.allocationClassification,accounting=classification?.accounting,slots=sample?.contextSlots;
-  if(!key(mint)||!Number.isFinite(now)||!Number.isFinite(at)||at>now||now-at>=60000||sample?.version!==2||sample.atomicSubset!==true||sample.rankingComplete!==false||sample.mint!==undefined&&sample.mint!==mint||classification?.mint!==mint||!raw(sample.supplyRaw)||BigInt(sample.supplyRaw)===0n||classification.supplyRaw!==sample.supplyRaw||accounting?.mintSupplyRaw!==sample.supplyRaw||accounting.exhaustiveRanking!==false||accounting.beneficialOwnersVerified!==false||classification.unresolvedRecords!==0)return true;
+  if(!key(mint)||!Number.isFinite(now)||!Number.isFinite(at)||at>now||now-at>=60000||sample?.version!==2||sample.atomicSubset!==true||typeof sample.rankingComplete!=='boolean'||sample.mint!==undefined&&sample.mint!==mint||classification?.mint!==mint||!raw(sample.supplyRaw)||BigInt(sample.supplyRaw)===0n||classification.supplyRaw!==sample.supplyRaw||accounting?.mintSupplyRaw!==sample.supplyRaw||accounting.exhaustiveRanking!==sample.rankingComplete||accounting.beneficialOwnersVerified!==false||classification.unresolvedRecords!==0)return true;
   if(!Number.isSafeInteger(slots?.mint)||slots.mint<0||slots.mint!==slots.sampledAccounts||!Number.isSafeInteger(slots.classifications)||slots.classifications<slots.sampledAccounts||slots.classifications-slots.sampledAccounts>150)return true;
   const cross=sample.crossAttributeEvidence;
   if(cross&&(!Array.isArray(cross.contradictions)||cross.contradictions.length||cross.conflicts?.length||cross.denominatorChanged!==false))return true;
@@ -27,6 +27,7 @@ export function needsHolderCandidateExpansion({mint,sample,now=Date.now()}={}){
    else if(a.classification==='burn_account')burned+=amount;
    else restricted+=amount;
   }
+  if(sample.rankingComplete&&(eligible!==supply||slots.classifications!==slots.sampledAccounts))return true;
   if(observed>supply||eligible+infrastructure+burned+restricted!==observed)return true;
   for(const [field,value]of Object.entries({uniqueObservedAccountRaw:observed,unobservedSupplyRaw:supply-observed,infrastructureRaw:infrastructure,burnRaw:burned,eligibleWalletRaw:eligible,unresolvedOrRestrictedRaw:restricted}))if(accounting[field]!==value.toString())return true;
   if(accounting.denominatorPolicy!=='full_raw_mint_supply_unchanged'||groups.size<20||sample.eligibleWallets!==20||!Array.isArray(sample.wallets)||sample.wallets.length!==20)return true;

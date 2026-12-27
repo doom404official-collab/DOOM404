@@ -1,3 +1,4 @@
+import {receiptCursor,recoverDisputedReceipts} from './receiptRecovery.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {setTimeout as waitForSlot} from 'node:timers/promises';
 import {originDispatch} from './inventoryDispatch.mjs';
@@ -74,8 +75,11 @@ function creatorClosingWindow({mint,creator,events,origin,currentWallet,transact
  * 1 origin read + 2 snapshot reads + 1 classifications + 3 holder histories +
  * 1 current creator inventory + 1 token-specific indexed page + 8 transaction
  * reads = at most 17 logical requests, within the existing 18-request limit. */
-export async function investigateToken({mint,rpc,foreground=false,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMintOriginReceipts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,onMintOriginReceipts=null,signal=null}={}){
+export async function investigateToken({mint,rpc,scheduled=false,foreground=false,now=Date.now,maxTransactions=8,previousObservation=null,providerName='admitted_rpc',alternateProviderName=null,loadCreatorEvents=null,loadIndexedCandidates=null,loadIssuanceFacts=null,loadMintOriginReceipts=null,loadMaterialTargets=null,loadMaterialRecipientEvents=null,onMintOriginReceipts=null,signal=null}={}){
  new PublicKey(mint);if(typeof rpc!=='function'||!Number.isInteger(maxTransactions)||maxTransactions<1||maxTransactions>8)throw Error('INVALID_INVESTIGATION');
+ if(scheduled&&previousObservation?.mint===mint&&receiptCursor(previousObservation)){
+  return recoverDisputedReceipts(previousObservation,{rpc,now,signal,maxTransactions,providerName,alternateProviderName});
+ }
  let creatorRead=null,materialRead=null,holderRead=null,firstHistory=null,releasePages=null;
  try{
  const fullReceipts=createFullReceiptRegistry();
