@@ -13,6 +13,7 @@ export function githubHistoricalQualification(env,request,{now=Date.now}={}){
  const flag=env.SCANNER_GITHUB_QUALIFICATION_ENABLED;
  if(flag===undefined||flag==='0')return null;
  if(flag!=='1'||env.SCANNER_HISTORICAL_SCHEDULER_CONTROL_ENABLED!=='1')return deny();
+ if(request.headers.get('x-glitch-scheduler-source')==='supabase')return cronQualification(env,request,now());
  // A deployment cannot snapshot a policy containing its own not-yet-known ID.
  // The authenticated caller supplies exact reviewed bytes after runtime creation;
  // the immutable database policy/hash remains the execution authority.
@@ -48,4 +49,20 @@ export function assertGithubQualificationOperation(qualification,method,params,p
   const options=params[1],limit=options?.limit,details=options?.transactionDetails??'full';
   if(!options||!['full','signatures'].includes(details)||!Number.isInteger(limit)||limit<1||limit>(details==='full'?12:100))throw Error('GITHUB_QUALIFICATION_RPC_PROFILE');
  }
+}
+
+// Supabase has a separate single-use ticket. No GitHub run identity is fabricated.
+// The database rechecks the entire target and deadline when binding admission.
+function cronQualification(env,request,at){
+ const get=k=>request.headers.get('x-glitch-scheduler-'+k);
+ const runId=get('attempt'),mint=get('mint'),expiresUTC=get('expires'),end=Date.parse(expiresUTC);
+ const url=new URL(request.url);
+ if(!UUID.test(runId||'')||!UUID.test(get('owner')||'')||!MINT.test(mint||'')||
+    request.method!=='POST'||env.VERCEL_ENV!=='preview'||env.VERCEL_PROJECT_ID!==PROJECT||
+    env.VERCEL_GIT_COMMIT_REF!==BRANCH||!/^dpl_[a-zA-Z0-9]+$/.test(env.VERCEL_DEPLOYMENT_ID||'')||
+    !/^[a-f0-9]{40}$/.test(env.VERCEL_GIT_COMMIT_SHA||'')||
+    !/^doom404-wallet-signal-[a-z0-9]+-doom-404\.vercel\.app$/.test(url.hostname)||
+    url.href!=='https://'+url.hostname+'/api/token-investigation'||
+    !Number.isFinite(end)||end-at<60000||end-at>900000||request.headers.has('x-glitch-github-run-id'))return deny();
+ return {cron:true,runId,target:url.href,policy:{authorizationId:runId,mints:[mint],notBeforeUTC:new Date(at).toISOString(),expiresUTC}};
 }

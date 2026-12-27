@@ -80,6 +80,12 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
   // A selected qualification row may have changed before this second read.
   // Stop before expiry/claim/provider work; never turn exhaustion into a refresh.
   if((workerMint||githubQualification)&&!continuationDecision(previous).eligible)throw Error('QUALIFICATION_ELIGIBILITY_CHANGED');
+  let targets;
+  if(githubQualification?.cron){
+   const cursor=receiptCursor(previous.observation);
+   if(!cursor||mint!==githubQualification.policy.mints[0])throw Error('S1_QUEUE_CHANGED');
+   targets=JSON.parse(cursor)[2].slice(0,8).map(i=>previous.observation.receiptConflictDiagnostics[i].signature);
+  }
   await store.expirePriorRevision(mint,previous);
   await store.expireForContinuation(mint,previous);
   const claim=await store.claim(mint);
@@ -96,6 +102,9 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
     // The durable guard reserves every logical request across all instances
     // and waits only for an actual aggregate burst. No unconditional delay.
     if(++requests>18)throw Error('BOUNDED_REQUEST_LIMIT');
+    if(targets&&(requests>16||method!=='getTransaction'||params[1]?.commitment!=='finalized'||
+       params[0]!==targets[Math.floor((requests-1)/2)]||provider!==(requests%2?'primary':'secondary')||
+       !secondary||!new URL(endpoint).hostname.endsWith('.alchemy.com')||!new URL(secondary).hostname.endsWith('.helius-rpc.com')))throw Error('S1_PROFILE');
     if(githubQualification)assertGithubQualificationOperation(githubQualification,method,params,provider==='secondary'&&secondary?'helius':new URL(endpoint).hostname.includes('alchemy')?'alchemy':new URL(endpoint).hostname.includes('helius')?'helius':'configured_rpc');
     return readInvestigationRpc({endpoint:provider==='secondary'&&secondary?secondary:endpoint,method,params,id:requests,signal:controller.signal,provider});
    }});
