@@ -105,9 +105,33 @@ jobs:
               stop('UNEXPECTED_WORKER_RESULT')
           # A returned batch alone never certifies evidence/coverage progress.
 
+  wait-for-sealed-window:
+    permissions: {}
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.SCANNER_GITHUB_QUALIFICATION_TRIGGER_ENABLED == '1' &&
+      vars.SCANNER_HISTORICAL_TRIGGER_ENABLED == '0' &&
+      github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 93
+    steps:
+      - name: Hold an early schedule without checkout, credentials or provider access
+        shell: python
+        run: |
+          from datetime import datetime
+          import time
+          start = datetime.fromisoformat('2026-12-27T18:50:00+00:00').timestamp()
+          now = time.time()
+          if not start - 5400 <= now < start + 1800:
+              raise SystemExit('OUTSIDE_OBSERVATION_WINDOW')
+          # A queued follow-up should leave room for the first permit to settle.
+          target = start + 60 if now < start + 60 else start + 480
+          time.sleep(max(0, target - now))
+
   bounded-current-github-qualification:
     # Inactive until the reviewed policy is sealed in the existing database,
     # the actual runtime binding and literal hash below are verified, and activation is authorized.
+    needs: wait-for-sealed-window
     if: >-
       github.ref == 'refs/heads/main' &&
       vars.SCANNER_GITHUB_QUALIFICATION_TRIGGER_ENABLED == '1' &&
@@ -119,7 +143,7 @@ jobs:
       - name: One exact policy-bound GitHub worker invocation
         env:
           QUALIFICATION_POLICY_JSON: ${{ secrets.SCANNER_GITHUB_QUALIFICATION_POLICY }}
-          EXPECTED_POLICY_SHA256: 15d65f03727f57ad540a7548401b7ba54d2391f2eb365f271344899860c5eeb2
+          EXPECTED_POLICY_SHA256: fda551b9a50e5da27010dcb8d531c23d6e0316d3308b04f4444a67a04256f88b
           WORKER_TOKEN: ${{ secrets.GLITCH_HISTORICAL_WORKER_TOKEN }}
           PREVIEW_TOKEN: ${{ secrets.SCANNER_HISTORICAL_PREVIEW_ACCESS_TOKEN }}
         shell: python
