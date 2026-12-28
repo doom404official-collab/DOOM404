@@ -1,3 +1,6 @@
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {compareReceipts} from './receiptSemantics.mjs';
+import {postgresJsonbTextBytes,INVESTIGATION_OBSERVATION_BYTES} from './restoredArchiveProjection.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {decodeBase58Bytes} from './pumpFunCreation.mjs';
@@ -35,6 +38,18 @@ export function receiptCursor(o){
  const q=recoveryQueue(o);
  return q?.pending.length?JSON.stringify(['receipt',q.binding,q.pending]):null;
 }
+// Private offline replay. Do not trust a packet without both original digests.
+export function replayReceiptPair(result){
+ const packet=result?.packet;
+ if(packet?.status!=='gzip_json_v1'||!isDeepStrictEqual(packet.order,['alchemy','helius'])||
+    typeof packet.data!=='string'||packet.data.length>INVESTIGATION_OBSERVATION_BYTES)return null;
+ try{
+  const pair=JSON.parse(gunzipSync(Buffer.from(packet.data,'base64'),{maxOutputLength:524288}).toString());
+  if(!Array.isArray(pair)||pair.length!==2||!pair.every((tx,i)=>tx&&hash(tx)===result[packet.order[i]]?.digest))return null;
+  return compareReceipts(...pair);
+ }catch{return null;}
+}
+
 export function differences(a,b){
  const fields=[];
  for(const k of ['transaction','slot','blockTime','version'])if(!isDeepStrictEqual(a[k],b[k]))fields.push(k);
@@ -61,7 +76,7 @@ function inspect(tx,row,mint,now){
 export async function recoverDisputedReceipts(previous,{rpc,now,signal,maxTransactions,providerName,alternateProviderName}){
  const queue=recoveryQueue(previous);
  if(!queue?.pending.length||providerName!=='alchemy'||alternateProviderName!=='helius')throw Error('RECEIPT_RECOVERY_UNAVAILABLE');
- const results=queue.results.slice(),attempted=[],started=now();
+ const packets=[],results=queue.results.slice(),attempted=[],started=now();
  // Leave enough time for the two 3.5s transports and the durable commit.
  // The route's shorter admission deadline and abort signal still take precedence.
  for(const i of queue.pending.slice(0,Math.min(8,maxTransactions))){
@@ -81,9 +96,39 @@ export async function recoverDisputedReceipts(previous,{rpc,now,signal,maxTransa
   const disposition=!observed?'incomplete_pair':isDeepStrictEqual(...pair)?'current_agreement':'current_disagreement';
   const attempts=(results[i]?.attempts??0)+1;
   results[i]={attempts,done:observed||attempts>=3,alchemy:a,helius:b,reproduced,comparison,disposition,
-   prior:results[i]?[...(results[i].prior||[]),{alchemy:results[i].alchemy,helius:results[i].helius}]:[]};
+   prior:results[i]?[...(results[i].prior||[]),{alchemy:results[i].alchemy,helius:results[i].helius,packet:results[i].packet}]:[]};
+  // Retain exact RPC-object JSON, in digest order. No change to immutable
+  // variant quarantine, creator roles, transport accounting or claim state.
+  const current=results[i];
+  let data=null;
+  if(observed){
+   const report=compareReceipts(...pair);
+   current.semantic={...report,order:['alchemy','helius']};
+  }
+  const json=JSON.stringify(pair);
+  current.packet={status:'observation_limit'};
+  if(!observed)current.packet.status='unverified_pair';
+  else if(Buffer.byteLength(json)<=524288){
+   data=gzipSync(json,{level:1}).toString('base64');
+  }else current.packet.status='pair_byte_limit';
+  packets.push([current,data]);
  }
  const pending=results.filter(r=>!r?.done).length;
- return {...previous,receiptRecovery:{version:1,binding:queue.binding,initialExecution:previous.receiptRecovery?.initialExecution??previous.execution,results,pending,checkedAt:new Date(now()).toISOString()},
+ const next={...previous,receiptRecovery:{version:1,binding:queue.binding,initialExecution:previous.receiptRecovery?.initialExecution??previous.execution,results,pending,checkedAt:new Date(now()).toISOString()},
   execution:{...previous.execution,requests:attempted.length,attempted,transactionsChecked:attempted.length/2,holderWalletsInvestigated:0,reusedTransactions:0,automatic:true}};
+
+ // Never evict earlier evidence. Reserve space for future result summaries
+ // and continuation metadata before packing private receipts into the CAS.
+ const budget=INVESTIGATION_OBSERVATION_BYTES-4096-pending*3000;
+ for(const [result] of packets){
+  if(postgresJsonbTextBytes(next)<=budget)break;
+  const r=result.semantic;
+  if(r)result.semantic={order:r.order,version:r.version,outcome:r.outcome,canonicalHashes:r.canonicalHashes,truncated:true};
+ }
+ for(const [result,data] of packets){
+  if(!data)continue;
+  const packet={status:'gzip_json_v1',order:['alchemy','helius'],data};
+  if(postgresJsonbTextBytes(next)+postgresJsonbTextBytes(packet)<=budget)result.packet=packet;
+ }
+ return next;
 }

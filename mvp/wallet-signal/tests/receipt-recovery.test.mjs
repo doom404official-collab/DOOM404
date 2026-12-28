@@ -57,3 +57,18 @@ test('malformed records, duplicate targets and admission rejection fail closed',
  const b=fixture(1);b.receiptConflictDiagnostics[0].signature='1';assert.ok(!eligible(b));
  let calls=0;await assert.rejects(run(fixture(1),async()=>{calls++;throw Error('CAPACITY_EXHAUSTED')}),/CAPACITY_EXHAUSTED/);assert.equal(calls,1);
 });
+test('scheduled semantic agreement is private and replayable without promoting a creator',async()=>{
+ const {replayReceiptPair}=await import('../lib/receiptRecovery.mjs');
+ const row=await run(fixture(1),async(_,[s],{provider})=>{
+  const t=variant(s,0);
+  if(provider==='secondary')t.meta.postTokenBalances.reverse();
+  return t;
+ });
+ const r=row.receiptRecovery.results[0];
+ assert.equal(r.semantic.outcome,'representation_only');
+ assert.equal(replayReceiptPair(r).outcome,'representation_only');
+ assert.equal(row.creator.creator,undefined);
+ assert.ok(!JSON.stringify(publicTokenObservation(row)).includes(r.packet.data));
+ r.helius.digest=r.alchemy.digest;
+ assert.equal(replayReceiptPair(r),null);
+});
