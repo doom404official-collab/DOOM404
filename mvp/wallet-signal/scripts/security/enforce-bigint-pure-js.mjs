@@ -103,7 +103,7 @@ export async function verifyBigintBuild({root=appRoot}={}){
  await walk(server);check(scripts>0&&traceFiles>0,'BIGINT_BUILD_EVIDENCE_MISSING');
  const buildId=(await regular(join(root,'.next/BUILD_ID'))).toString().trim();check(buildId.length>0,'BIGINT_BUILD_ID_MISSING');
  artifacts.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
- return {...result,scripts,traceFiles,externalEntries,converterModules,buildId,serverArtifactSha256:digest(JSON.stringify(artifacts)),nativeLoaderSignaturesFound:0,scope:'Local build artifact only; hosted runtime not qualified'};
+ return {...result,investigationRouteSha256:artifacts.find(a=>a.path==='app/api/token-investigation/route.js')?.sha256,scripts,traceFiles,externalEntries,converterModules,buildId,serverArtifactSha256:digest(JSON.stringify(artifacts)),nativeLoaderSignaturesFound:0,scope:'Local build artifact only; hosted runtime not qualified'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const mode=process.argv[2];check(process.argv.length===3&&['--apply','--verify','--verify-build'].includes(mode),'BIGINT_MODE_REQUIRED');

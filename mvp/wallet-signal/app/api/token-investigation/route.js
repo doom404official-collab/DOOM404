@@ -128,6 +128,10 @@ export async function POST(request){
  const env=process.env;
  if(new URL(request.url).searchParams.has('providerBinding')){
   if(!providerBindingEnabled(env))return new Response(null,{status:404});
+  if(new URL(request.url).searchParams.get('providerBinding')==='runtime-v1'){
+   const {runtimePreflight}=await import('../../../lib/runtimePreflight.mjs');
+   return runtimePreflight(request,env);
+  }
   if(!providerBindingOperation(request))return Response.json({error:'BINDING_REQUEST_INVALID'},{status:400,headers:{'Cache-Control':'no-store'}});
   const access=historicalWorkerAccess(env,request);
   if(access!==200)return Response.json(access===503?{status:'disabled'}:{error:'Unauthorized'},{status:access,headers:{'Cache-Control':'no-store'}});

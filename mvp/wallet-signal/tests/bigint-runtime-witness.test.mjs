@@ -55,6 +55,33 @@ test('fresh challenge and identity bind the verdict without disclosing paths or 
  receipt.identity.deploymentId='changed';
  assert.throws(()=>verify(value,receipt));
 });
+test('pre-binding observation only consumes a deployment-specific runtime grant, once',async t=>{
+ const {runtimePreflight}=await import('../lib/runtimePreflight.mjs');
+ const config={...env,VERCEL_URL:'test.vercel.app',SUPABASE_URL:'https://acwmtobcbpkjfqiatyke.supabase.co'};
+ const fresh={...body,notBeforeUTC:new Date(Date.now()-1000).toISOString(),expiresAtUTC:new Date(Date.now()+90000).toISOString()};
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async(url,opt)=>{
+  calls.push(url);
+  const args=JSON.parse(opt.body);
+  assert.equal(args.p_sha,config.VERCEL_GIT_COMMIT_SHA);
+  assert.equal(args.p_deployment,config.VERCEL_DEPLOYMENT_ID);
+  assert.equal(args.p_origin,'https://test.vercel.app');
+  return Response.json(calls.length===1);
+ });
+ const runProbe=(payload=fresh,h={},extra='',e=config)=>{
+  const raw=canonicalBindingRequest(payload);
+  return runtimePreflight(new Request('https://test.vercel.app/api/token-investigation?providerBinding=runtime-v1'+extra,{method:'POST',body:raw,headers:{'content-type':'application/json','content-length':String(raw.length),'x-glitch-historical-worker-token':config.GLITCH_HISTORICAL_WORKER_TOKEN,...h}}),e);
+ };
+ for(const r of [await runProbe(body),await runProbe(fresh,{'x-glitch-historical-worker-token':'bad'}),await runProbe(fresh,{},'&run=1'),await runProbe(fresh,{'x-glitch-scheduler-source':'supabase'}),await runProbe(fresh,{},'',{...config,VERCEL_ENV:'production'})])assert.equal(r.status,403);
+ assert.equal(calls.length,0);
+ const r=await runProbe();assert.equal(r.status,200);
+ const receipt=await r.json();assert.equal(receipt.schema,'DOOM404_RUNTIME_ONLY_V1');
+ assert.match(verify(r.headers.get(name),receipt),/^(unsupported|not-observed)$/);
+ assert.throws(()=>verify(r.headers.get(name),{...receipt,origin:'https://other.invalid'}));
+ assert.equal((await runProbe()).status,403);
+ assert.deepEqual(calls,Array(2).fill(config.SUPABASE_URL+'/rest/v1/rpc/scanner_claim_runtime_v1'));
+});
+
 test('actual patched entry observed and altered export rejected',async()=>{
  const m=createRequire(import.meta.url)('bigint-buffer');
  const original=m.toBufferBE;
