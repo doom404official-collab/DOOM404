@@ -60,7 +60,7 @@ test('pre-binding observation only consumes a deployment-specific runtime grant,
  const config={...env,VERCEL_URL:'test.vercel.app',SUPABASE_URL:'https://acwmtobcbpkjfqiatyke.supabase.co'};
  const fresh={...body,notBeforeUTC:new Date(Date.now()-1000).toISOString(),expiresAtUTC:new Date(Date.now()+90000).toISOString()};
  const calls=[];
- t.mock.method(globalThis,'fetch',async(url,opt)=>{
+ t.mock.method(globalThis[Symbol.for('doom404.scanner.provider-usage.v2')],'original',async(url,opt)=>{
   calls.push(url);
   const args=JSON.parse(opt.body);
   assert.equal(args.p_sha,config.VERCEL_GIT_COMMIT_SHA);
@@ -90,4 +90,20 @@ test('actual patched entry observed and altered export rejected',async()=>{
   m.toBufferBE=()=>{};
   const bad=await run();assert.equal(verify(bad.headers.get(name),await bad.json()),'mismatch');
  }finally{m.toBufferBE=original}
+});
+test('actual investigation route admits only the fixed runtime metadata call while provider guard is installed',async()=>{
+ const {spawnSync}=await import('node:child_process');
+ const code=`import assert from 'node:assert/strict';
+ Object.assign(process.env,${JSON.stringify(env)},{SUPABASE_URL:'https://acwmtobcbpkjfqiatyke.supabase.co',VERCEL_URL:'test.vercel.app'});
+ const outbound=[];
+ globalThis.fetch=async(u,opts)=>{outbound.push(u);return Response.json(true)};
+ const {POST}=await import('./app/api/token-investigation/route.js');
+ const now=Date.now(),raw=JSON.stringify({... ${JSON.stringify(body)},notBeforeUTC:new Date(now-1000).toISOString(),expiresAtUTC:new Date(now+60000).toISOString()});
+ const response=await POST(new Request('https://test.vercel.app/api/token-investigation?providerBinding=runtime-v1',{method:'POST',body:raw,headers:{'content-type':'application/json','content-length':String(raw.length),'x-glitch-historical-worker-token':'h'.repeat(48)}}));
+ assert.deepEqual(outbound,['https://acwmtobcbpkjfqiatyke.supabase.co/rest/v1/rpc/scanner_claim_runtime_v1']);
+ assert.equal(response.status,200);
+ await assert.rejects(fetch('https://provider.invalid/'));
+ assert.equal(outbound.length,1);`;
+ const r=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:new URL('..',import.meta.url),encoding:'utf8',env:{PATH:process.env.PATH}});
+ assert.equal(r.status,0,r.stderr);
 });
