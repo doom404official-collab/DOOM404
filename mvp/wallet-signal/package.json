@@ -64,5 +64,8 @@
     "@coral-xyz/anchor": {
       "toml": "5.0.1"
     }
+  },
+  "allowScripts": {
+    "bigint-buffer": false
   }
 }

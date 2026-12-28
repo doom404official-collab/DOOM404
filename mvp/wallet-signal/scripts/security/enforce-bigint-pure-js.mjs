@@ -40,6 +40,22 @@ export async function enforceBigintPureJs({root=appRoot,apply=false}={}){
  const pkg=join(root,'node_modules/bigint-buffer');
  check(copies.length===1&&copies[0]===pkg,'BIGINT_UNEXPECTED_INSTALLED_COPIES');
  check(!(await lstat(pkg)).isSymbolicLink()&&await realpath(pkg)===pkg,'BIGINT_SYMLINK_PACKAGE');
+ // Deny a surviving or cached native addon even if the normal loader is pure.
+ async function rejectNative(dir){
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   check(!entry.isSymbolicLink()&&(entry.isDirectory()||entry.isFile()),'BIGINT_UNEXPECTED_FILE');
+   check(!/\.(node|so|dylib|dll)$/i.test(entry.name),'BIGINT_NATIVE_BINARY_PRESENT');
+   const path=join(dir,entry.name);
+   if(entry.isDirectory()){await rejectNative(path);continue;}
+   // Also reject renamed ELF, PE and Mach-O objects in this JS package.
+   const file=await open(path,'r');
+   try{
+    const magic=Buffer.alloc(4);await file.read(magic,0,4,0);
+    check(!/^(7f454c46|4d5a|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe|cafebabf|bebafeca|bfbafeca)/.test(magic.toString('hex')),'BIGINT_NATIVE_BINARY_PRESENT');
+   }finally{await file.close();}
+  }
+ }
+ await rejectNative(pkg);
  const metadata=await regular(join(pkg,'package.json'));
  check(digest(metadata)===EXPECTED.package,'BIGINT_PACKAGE_HASH');
  const browser=await regular(join(pkg,'dist/browser.js'));
@@ -69,7 +85,7 @@ export async function enforceBigintPureJs({root=appRoot,apply=false}={}){
   }
   await rm(join(root,'.next/cache/webpack'),{recursive:true,force:true});
  }
- return {packageVersion:EXPECTED.version,nodeEntrySha256:EXPECTED.pure,nativeBindingReachableThroughPublicApi:false,installedCopies:copies.length};
+ return {packageVersion:EXPECTED.version,nodeEntrySha256:EXPECTED.pure,nativeBindingReachableThroughPublicApi:false,installedCopies:copies.length,packageNativeBinaries:0};
 }
 export async function verifyBigintBuild({root=appRoot}={}){
  root=await realpath(root);
@@ -84,7 +100,8 @@ export async function verifyBigintBuild({root=appRoot}={}){
    const path=join(dir,e.name);
    if(e.isDirectory()){await walk(path);continue;}
    check(!e.isSymbolicLink(),'BIGINT_BUILD_SYMLINK');
-   if(e.name.endsWith('.js')){
+   check(!/bigint[-_]?buffer.*\.(?:node|so|dll|dylib)$/i.test(path),'BIGINT_NATIVE_SERVER_ARTIFACT');
+   if(/\.[cm]?js$/.test(e.name)){
     const source=await readFile(path,'utf8');scripts++;artifacts.push({path:relative(server,path),sha256:digest(source)});
     check(!/bigint_buffer|bigint: Failed to load bindings/.test(source),'BIGINT_NATIVE_CODE_IN_BUILD');
     if(source.includes('toBigIntLE'))converterModules++;
@@ -92,9 +109,9 @@ export async function verifyBigintBuild({root=appRoot}={}){
    if(e.name.endsWith('.nft.json')){
     traceFiles++;const raw=await readFile(path,'utf8'),trace=JSON.parse(raw);artifacts.push({path:relative(server,path),sha256:digest(raw)});
     for(const file of trace.files||[]){
-     if(!file.includes('bigint-buffer'))continue;
+     if(!/bigint[-_]?buffer/i.test(file))continue;
      const entry=resolve(dirname(path),file);
-     if(/\.(node|c|cc)$/.test(entry))throw Error('BIGINT_NATIVE_ARTIFACT_IN_TRACE');
+     if(/\.(node|so|dll|dylib|c|cc)$/i.test(entry))throw Error('BIGINT_NATIVE_ARTIFACT_IN_TRACE');
      if(entry.endsWith('/bigint-buffer/dist/node.js')){check(digest(await regular(entry))===EXPECTED.pure,'BIGINT_TRACED_ENTRY_HASH');externalEntries++;}
     }
    }

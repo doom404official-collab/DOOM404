@@ -92,3 +92,21 @@ test('build verification rejects substituted output and server roots before foll
   await assert.rejects(verifyBigintBuild({root:dir}),/BUILD_SYMLINK/);assert.equal(await readFile(join(outside,'route.js'),'utf8'),'exports.toBigIntLE=pure;');
  }
 });
+test('native install is explicitly denied and stale binaries fail both apply and startup',async t=>{
+ const policy=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+ assert.equal(policy.allowScripts['bigint-buffer'],false);
+ const {dir,pkg}=await fixture(t);
+ const folder=join(pkg,'build','Release');
+ await mkdir(folder,{recursive:true});
+ for(const [name,bytes] of [['bigint_buffer.node','0000'],['renamed','7f454c46'],['renamed.dll','1234']]){
+  const path=join(folder,name);await writeFile(path,Buffer.from(bytes,'hex'));
+  for(const apply of [true,false])await assert.rejects(enforceBigintPureJs({root:dir,apply}),/NATIVE_BINARY_PRESENT/);
+  await rm(path);
+ }
+});
+test('build rejects copied native addon even without a trace entry',async t=>{
+ const {dir}=await fixture(t),server=join(dir,'.next/server');
+ await mkdir(server,{recursive:true});
+ await writeFile(join(server,'bigint_buffer.node'),'fixture');
+ await assert.rejects(verifyBigintBuild({root:dir}),/NATIVE_SERVER_ARTIFACT/);
+});
