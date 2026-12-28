@@ -9,6 +9,20 @@ const key=(s,n=32)=>typeof s==='string'&&s.length<=n*1.4&&/^[1-9A-HJ-NP-Za-km-z]
 const sorted=x=>Array.isArray(x)?x.map(sorted):object(x)?
  Object.fromEntries(Object.keys(x).sort().map(k=>[k,sorted(x[k])])):x;
 
+// For nonnegative finite doubles the encoded bits are monotonic. A provider
+// may convert the u64 and divide before serializing the display approximation.
+// Accept an adjacent display value only with a verified exact decimal string.
+// Raw amounts, decimals, and every other field are compared independently.
+function roundedDisplay(value,exact){
+ if(!Number.isFinite(value)||value<=0||exact<=0)return false;
+ const bytes=new DataView(new ArrayBuffer(8));
+ bytes.setFloat64(0,value);
+ const bits=bytes.getBigUint64(0);
+ bytes.setFloat64(0,exact);
+ const distance=bits-bytes.getBigUint64(0);
+ return distance>=-2n&&distance<=2n;
+}
+
 // Only derived UI values can be dropped, and only after validation. Never
 // coerce a raw balance through a float or infer a missing balance from its UI.
 function normalizeAmount(ui,path,unknown){
@@ -19,13 +33,15 @@ function normalizeAmount(ui,path,unknown){
  ui.amount=BigInt(ui.amount).toString();
  const digits=ui.amount.padStart(ui.decimals+1,'0'),point=digits.length-ui.decimals;
  const exact=digits.slice(0,point)+'.'+digits.slice(point);
- if('uiAmountString' in ui){
+ const hasDisplay=Object.hasOwn(ui,'uiAmountString');
+ if(hasDisplay){
   const text=ui.uiAmountString;
   if(typeof text==='string'&&/^\d{1,256}(\.\d{1,256})?$/.test(text)&&
     text.replace(/^0+(?=\d)/,'').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')===exact.replace(/0+$/,'').replace(/\.$/,''))delete ui.uiAmountString;
   else unknown.add(path+'.uiAmountString');
  }
- if(ui.uiAmount===null||ui.uiAmount===Number(exact))delete ui.uiAmount;
+ if(ui.uiAmount===null||ui.uiAmount===Number(exact)||
+    (hasDisplay&&!Object.hasOwn(ui,'uiAmountString')&&roundedDisplay(ui.uiAmount,Number(exact))))delete ui.uiAmount;
  else if('uiAmount' in ui)unknown.add(path+'.uiAmount');
 }
 
@@ -33,6 +49,7 @@ export function canonicalReceipt(receipt){
  const value=structuredClone(receipt),unknown=new Set();
  const tx=value?.transaction,msg=tx?.message,m=value?.meta;
  if(!Array.isArray(tx?.signatures)||!tx.signatures.length||!tx.signatures.every(s=>key(s,64)))unknown.add('transaction.signatures');
+ if(object(value)&&Object.hasOwn(value,'transactionIndex')&&!uint(value.transactionIndex))unknown.add('transactionIndex');
  if(!uint(value?.slot))unknown.add('slot');
  if(!['legacy',0,1].includes(value?.version))unknown.add('version');
  if(!Array.isArray(msg?.instructions))unknown.add('transaction.message.instructions');
@@ -104,6 +121,7 @@ export function compareReceipts(a,b){
    else x.forEach((v,i)=>visit(v,y[i],path+'.'+i));
    return;
   }
+  if(path==='transactionIndex'&&uint(x)&&uint(y)){conflicts.add(path);return;}
   if(path==='version'&&!unknown.has(path)){conflicts.add(path);return;}
   if(!facts.test(path)||typeof x==='number'&&(!Number.isSafeInteger(x)||!Number.isSafeInteger(y))||typeof x!==typeof y||[...unknown].some(k=>path===k||path.startsWith(k+'.'))||
     (/TokenBalances/.test(path)&&!/^meta\.\w+TokenBalances\.\d+\.(mint|owner|programId|uiTokenAmount\.(amount|decimals))$/.test(path)))unknown.add(path);

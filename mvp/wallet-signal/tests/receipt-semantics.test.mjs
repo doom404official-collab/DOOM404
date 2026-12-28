@@ -48,3 +48,26 @@ test('digest and field masks alone cannot prove agreement, contradiction or a cr
  const result=assessStoredPair({recovery:{comparison:['postTokenBalances','additional_fields']}});
  assert.equal(result.outcome,'insufficient_evidence');assert.equal(result.creator,null);
 });
+test('exact decimals corroborate small display differences but never excuse disputed block order',()=>{
+ const a=structuredClone(original);
+ a.transactionIndex=0;
+ row(a).uiTokenAmount={amount:'9807047619047609500',decimals:5,uiAmountString:'98070476190476.095',uiAmount:98070476190476.11};
+ const b=structuredClone(a);
+ row(b).uiTokenAmount.uiAmount=98070476190476.12;
+ assert.equal(compareReceipts(a,b).outcome,'representation_only');
+ b.transactionIndex=86;
+ const result=compareReceipts(a,b);
+ assert.equal(result.outcome,'contradiction');
+ assert.deepEqual(result.contradictions,['transactionIndex']);
+ assert.deepEqual(result.normalized,['meta.postTokenBalances']);
+ delete b.transactionIndex;
+ assert.equal(compareReceipts(a,b).outcome,'insufficient_evidence');
+ b.transactionIndex=0;
+ row(b).uiTokenAmount.uiAmount=98070476190477;
+ assert.equal(compareReceipts(a,b).outcome,'insufficient_evidence');
+ delete row(b).uiTokenAmount.uiAmountString;
+ row(b).uiTokenAmount.uiAmount=98070476190476.12;
+ assert.equal(compareReceipts(a,b).outcome,'insufficient_evidence');
+ row(b).uiTokenAmount.amount='9807047619047609501';
+ assert.equal(compareReceipts(a,b).outcome,'contradiction');
+});
