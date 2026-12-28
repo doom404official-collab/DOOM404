@@ -748,7 +748,7 @@ export default function Home(){
   const control={minHeight:44,maxWidth:'100%',borderRadius:10,border:'1px solid #9b2636',color:'#fff',background:'#200c10',padding:'8px 14px'};
   const tools={margin:'12px auto',width:'min(94%,620px)',textAlign:'center',fontSize:14,lineHeight:1.5,color:'#eee',overflowWrap:'anywhere'};
   return <>
-    {legacy&&<aside role="alert" style={tools}>Older reports may be stored unencrypted in this browser. Locking protects only new reports. Keep this profile private, close older scanner tabs and use a fresh profile on shared devices. Clearing site data permanently removes local reports, including encrypted ones.</aside>}
+    {legacy&&<aside role="alert" style={tools}>Older reports may be stored unencrypted in this browser. This scanner does not open or import them. Locking protects only encrypted reports. Older versions and anyone with access to this browser profile may still read older reports. Close older tabs and keep this profile private. Use a separate profile on shared devices. Clearing site data permanently removes all local reports.</aside>}
     {(ready||mode==='scan')&&<ReportHome ensurePrivate={ensurePrivate} pendingMint={pendingMint}/>}
     <section style={tools} aria-label="Private reports">
       {ready?<>{temporary&&<p>Temporary private session. Closing all unlocked tabs loses access to these reports.</p>}

@@ -61,9 +61,27 @@ export function reconcileHolderAccountFacts(sample,registry,{now=Date.now()}={})
  for(const a of allocations.filter(a=>a.eligible&&BigInt(a.amountRaw)>0n))groups.set(a.wallet,(groups.get(a.wallet)||0n)+BigInt(a.amountRaw));
  const wallets=[...groups].map(([wallet,n])=>({wallet,amountRaw:n.toString()})).sort((a,b)=>BigInt(a.amountRaw)>BigInt(b.amountRaw)?-1:BigInt(a.amountRaw)<BigInt(b.amountRaw)?1:a.wallet.localeCompare(b.wallet)).slice(0,20);
  const total=wallets.reduce((n,w)=>n+BigInt(w.amountRaw),0n),supply=BigInt(sample.supplyRaw),pct=n=>Number(n*1000000n/supply)/10000;
- const rankingComplete=sample.rankingComplete===true&&original.accounting?.exhaustiveRanking===true&&wallets.length===20&&
-  original.unresolvedRecords===0&&sample.contextSlots?.classifications===sample.contextSlots?.sampledAccounts&&
-  !contradictions.length&&!reused.length&&sum(allocations.filter(a=>a.eligible))===supply;
+ // Excluded supply stays in the denominator. Only verified, same-slot
+ // vaults or burn addresses may explain a positive non-wallet balance.
+ const slot=sample.contextSlots?.sampledAccounts;
+ const completeInventory=sample.atomicSubset===true&&Number.isSafeInteger(slot)&&slot>=0&&
+  sample.contextSlots.mint===slot&&sample.contextSlots.classifications===slot&&
+  original.unresolvedRecords===0&&sample.returnedAccounts===allocations.length&&
+  new Set(allocations.map(a=>a.tokenAccount)).size===allocations.length&&
+  !contradictions.length&&!registry.conflicts?.some(c=>c.reason==='conflicting_account_facts')&&
+  sum(allocations)===supply&&allocations.every(a=>{
+   if(!raw(a.amountRaw)||!a.tokenAccount||!a.wallet)return false;
+   if(a.amountRaw==='0')return true;
+   if(a.transferState!=='initialized')return false;
+   if(a.eligible)return !a.infrastructureVerified&&a.unrestrictedOwnerControlObserved===true&&
+    ['ordinary_wallet_account','creator_wallet'].includes(a.classification);
+   if(a.classification==='burn_account')return a.wallet==='1nc1nerator11111111111111111111111111111111';
+   const proof=a.controlEvidence;
+   return a.infrastructureVerified===true&&proof?.slot===slot&&proof.tokenAccount===a.tokenAccount&&
+    proof.authority===a.wallet&&proof.rawBalance===a.amountRaw&&proof.owningProgram===a.tokenProgram&&
+    validPoolAccountFact(proof,{mint:registry.mint,now});
+  });
+ const rankingComplete=wallets.length===20&&completeInventory;
  const knownDistribution=wallets.length>0||(original.unresolvedRecords===0&&sum(allocations.filter(a=>a.infrastructureVerified||a.classification==='burn_account'))===supply);
- return {...sample,rawHolderSample:sample,wallets,eligibleWallets:wallets.length,observedSharePct:knownDistribution?pct(total):null,largestSharePct:knownDistribution?pct(BigInt(wallets[0]?.amountRaw??0)):null,rankingComplete,allocationClassification:{...original,allocations,accounting:{...original.accounting,exhaustiveRanking:rankingComplete,infrastructureRaw:sum(allocations.filter(a=>a.infrastructureVerified)).toString(),eligibleWalletRaw:sum(allocations.filter(a=>a.eligible)).toString(),unresolvedOrRestrictedRaw:sum(allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account')).toString()},wallets:[...groups].map(([wallet,n])=>({wallet,amountRaw:n.toString()})),verifiedInfrastructureAccounts:allocations.filter(a=>a.infrastructureVerified).length,unclassifiedAccounts:allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account').length,unclassifiedSharePct:pct(sum(allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account')))},crossAttributeEvidence:{reused,contradictions,denominatorChanged:false,withdrawalRightsInferred:false}};
+ return {...sample,rawHolderSample:sample,wallets,eligibleWallets:wallets.length,observedSharePct:knownDistribution?pct(total):null,largestSharePct:knownDistribution?pct(BigInt(wallets[0]?.amountRaw??0)):null,rankingComplete,completeInventory,allocationClassification:{...original,allocations,accounting:{...original.accounting,exhaustiveRanking:rankingComplete,infrastructureRaw:sum(allocations.filter(a=>a.infrastructureVerified)).toString(),eligibleWalletRaw:sum(allocations.filter(a=>a.eligible)).toString(),unresolvedOrRestrictedRaw:sum(allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account')).toString()},wallets:[...groups].map(([wallet,n])=>({wallet,amountRaw:n.toString()})),verifiedInfrastructureAccounts:allocations.filter(a=>a.infrastructureVerified).length,unclassifiedAccounts:allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account').length,unclassifiedSharePct:pct(sum(allocations.filter(a=>!a.eligible&&!a.infrastructureVerified&&a.classification!=='burn_account')))},crossAttributeEvidence:{reused,contradictions,denominatorChanged:false,withdrawalRightsInferred:false}};
 }

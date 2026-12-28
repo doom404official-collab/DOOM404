@@ -26,6 +26,17 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
   finally{signal.removeEventListener('abort',abort);reader.releaseLock();}
  }
  return {
+  async allocationHistory(mint,{signal}={}){
+   const summary=await call('rpc/scanner_verified_allocation_history_v1',{p_mint:mint},undefined,{signal,maxBytes:3072});
+   if(!summary||summary.mint!==mint||summary.protocol!=='streamflow'||!Number.isSafeInteger(summary.transfers)||
+     summary.transfers<1||!Number.isSafeInteger(summary.destinations)||summary.destinations<1||
+     summary.destinations>summary.transfers||!Number.isInteger(summary.decimals)||summary.decimals<0||summary.decimals>255||
+     ![summary.raw,summary.gapRaw].every(v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,23})$/.test(v))||
+     !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(summary.sender||'')||
+     !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(summary.example||''))return null;
+   const {protocol,transfers,destinations,raw,gapRaw,decimals,sender,example}=summary;
+   return {mint,protocol,transfers,destinations,raw,gapRaw,decimals,sender,example};
+  },
   async bodyOperation({attempt,lease,packet,signal}){
    return call('rpc/scanner_body_operation_v1',{p_attempt:attempt,p_lease:lease,p_packet:packet},undefined,{signal,maxBytes:2048});
   },

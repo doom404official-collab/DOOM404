@@ -58,7 +58,7 @@ async function handle(request) {
     const candidates=candidateAddresses.map((address,i)=>{
       const account=parsedBatch?.value?.[i+1],info=account?.data?.parsed?.info;
       const valid=account?.owner?.toBase58?.()===mintProgram&&account.executable===false&&account.data?.parsed?.type==='account'&&
-        info?.mint===mint.toBase58()&&info.tokenAmount?.decimals===sampledMint.info.decimals&&typeof info.owner==='string'&&
+        info?.mint===mint.toBase58()&&['initialized','frozen'].includes(info.state)&&info.tokenAmount?.decimals===sampledMint.info.decimals&&typeof info.owner==='string'&&
         typeof info.tokenAmount.amount==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(info.tokenAmount.amount)&&BigInt(info.tokenAmount.amount)<=18446744073709551615n;
       if(valid)try{if(new PublicKey(info.owner).toBase58()===info.owner)return {pubkey:address,account};}catch{}
       return {pubkey:address,account:null};
@@ -86,7 +86,7 @@ async function handle(request) {
       contextSlots:{discovery:largest.context?.slot,mint:parsedBatch.context.slot,sampledAccounts:parsedBatch.context.slot,classifications:ownerBatch?.context?.slot??null},atomicSubset:true,atomic:false,
       scope:'Same-slot balances and mint supply in the discovered account sample. Eligible system-wallet accounts are grouped; all restricted and unclassified allocations remain separately visible. Role classifications have their own recorded slot; custody, treasury and vesting are not inferred.'}:null;
     const sum = (n) => accounts.slice(0, n).reduce((a, x) => a + BigInt(x.amount), 0n);
-    const percent = n => aligned && total > 0n ? Number(sum(n) * 1000000n / total) / 10000 : null;
+    const percent = n => accounts.length>0 && aligned && total > 0n ? Number(sum(n) * 1000000n / total) / 10000 : null;
     const registryResult=await registryRead,accountEvidence=registryResult.records,accountRegistryStatus=registryResult.status;
     return NextResponse.json({
       status: "observed_token_accounts", accountEvidence,accountRegistryStatus,ratioContext, sampledWalletObservation, mint: mint.toBase58(), decimals: sampledMint.info.decimals,

@@ -85,8 +85,8 @@ export async function runStagedTokenScan({mint,read,signal:parentSignal,onUpdate
  const holderTask=task('holder_classification',()=>get('/api/token-concentration'),value=>{snapshot.concentration=value;});
  const creatorTask=task('cached_creator_attribution',()=>get('/api/creator-evidence'),value=>{snapshot.creatorEvidence=value;});
  const dashboardTask=task('retained_evidence',()=>get('/api/scoring-evidence'),value=>{snapshot.workerEvidence=value;});
- const currentCreatorTask=task('current_creator',()=>get('/api/current-creator'),value=>{snapshot.currentCreator=value?.mint===mint?value:null;timing.creatorMs=Math.round(now()-started);});
- const marketTask=task('market_pool_discovery',()=>get('/api/token-liquidity'),value=>{snapshot.liquidity=value;});
+ const currentCreatorTask=task('current_creator',async()=>{await mintTask;check();return snapshot.result?.mint===mint?get('/api/current-creator'):null;},value=>{snapshot.currentCreator=value?.mint===mint?value:null;timing.creatorMs=Math.round(now()-started);});
+ const marketTask=task('market_pool_discovery',async()=>{await mintTask;check();return snapshot.result?.mint===mint?get('/api/token-liquidity'):null;},value=>{snapshot.liquidity=value;});
  const applyLiquidity=value=>{
   const controls=Array.isArray(value?.controlObservations)?value.controlObservations.filter(o=>o?.mint===mint&&o.controlOnly===true).slice(0,2):[];
   snapshot.currentLiquidity=value?.observation?{...value.observation,poolIdentityObservations:value.poolIdentityObservations||[]}:value?.poolIdentityObservations?.length?{version:1,mint,observedAt:value.poolIdentityObservations[0].observedAt,poolIdentityObservations:value.poolIdentityObservations,scope:'Verified pool/vault identities only; executable depth and withdrawal controls remain unassessed.'}:null;

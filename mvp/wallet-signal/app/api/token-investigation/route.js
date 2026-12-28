@@ -64,7 +64,11 @@ async function executeInvestigation(request,workerMint=null,githubQualification=
    const restoring=(async()=>{if(store.genericOriginArchiveEnabled){try{const restored=await store.restoreMintOriginEvidence(mint,visible.tokenOriginEvidence,{signal:request.signal,cacheProvenance:observation.transactionCacheProvenance||{}});visible.tokenOriginEvidence=restored.evidence;visible.mintCreation=projectMintCreation(observation,restored);visible.genericOriginArchiveStatus={status:restored.status,historyComplete:false};}catch{visible.genericOriginArchiveStatus={status:'archive_read_unavailable',historyComplete:false};}}})();
    if(u.searchParams.get('dashboard')==='1'){
     const dashboard=readDashboardEvidence({mint,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY,committedInvestigation:visible,afterRestore:restoring});
-    const [,evidence]=await Promise.all([restoring,dashboard.catch(()=>null)]);
+    // Independent historical observations never become creator or risk inputs.
+    const history=!workerMint&&process.env.VERCEL_ENV==='preview'&&store.allocationHistory?
+     store.allocationHistory(mint,{signal:AbortSignal.any([request.signal,AbortSignal.timeout(1200)].filter(Boolean))}).catch(()=>null):null;
+    const [,evidence,allocation]=await Promise.all([restoring,dashboard.catch(()=>null),history]);
+    if(allocation)visible.allocationHistory=allocation;
     if(evidence)return {...visible,dashboardEvidence:evidence};
    }else await restoring;
    return visible;

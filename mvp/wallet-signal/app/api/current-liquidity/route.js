@@ -57,8 +57,9 @@ async function handle(request){
      const proof=rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});
      return proof?{mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'}:{mint,status:'unsupported_or_incompatible_configuration',reason:'dbc_atomic_pool_mint_vault_binding_unverified'};
     }
-    if(known.status==='pool_identity_verified'&&['raydium_launchlab','raydium_amm'].includes(known.protocol)&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults,known.baseMint,known.quoteMint],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:'pool_identity_only_quote_and_withdrawal_controls_unverified'};}
+    if(known.status==='pool_identity_verified'&&['raydium_launchlab','raydium_amm'].includes(known.protocol)&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults,known.baseMint,known.quoteMint],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});const verified=rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:verified?'pool_identity_only_quote_and_withdrawal_controls_unverified':'atomic_pool_binding_unverified'};}
     if(known.status==='pool_identity_verified'&&['raydium_clmm','orca_whirlpool','meteora_dlmm'].includes(known.protocol)&&known.vaults?.length===2){const addresses=[poolAddress,...known.vaults],batch=await connection.getMultipleAccountsInfoAndContext(addresses.map(x=>new PublicKey(x)),{commitment:'finalized'});const verified=rememberIdentity({schemaVersion:1,network:'solana-mainnet',provider:batchProvider,commitment:'finalized',observedAt:new Date().toISOString(),addresses,response:{context:batch.context,value:batch.value.map(a=>a?{owner:a.owner.toBase58(),executable:a.executable,space:a.data.length,data:[a.data.toString('base64'),'base64']}:null)}});return {mint,status:verified?'pool_identity_only_quote_and_withdrawal_controls_unverified':'atomic_pool_binding_unverified'};}
+    if(known.protocol==='meteora_dlmm')return {mint,status:'unsupported_or_incompatible_configuration',reason:'dlmm_pool_layout_or_mint_binding_unverified'};
     if(!first||first.owner.toBase58()!==PUMP_AMM_PROGRAM_ID.toBase58()||first.executable!==false)return {mint,status:'unsupported_protocol',observedOwnerProgram:first?.owner.toBase58()??null};
     let p;try{p=await traceSpan('protocol_decode',()=>PUMP_AMM_SDK.decodePool(first));}catch{return {mint,status:'unsupported_or_incompatible_configuration',reason:'supported_program_pool_layout_rejected'};}
     if(p.baseMint.toBase58()!==mint)return {mint,status:'pool_mint_mismatch'};
@@ -75,7 +76,10 @@ async function handle(request){
    for(let i=0;i<candidates.length;i++){
     let r;try{r=await calculate(candidates[i],poolHeaders[i]);}catch{r={mint,status:'protocol_calculation_unavailable'};}
     attempts[i]={...attempts[i],calculationStatus:r.status,calculationReason:r.reason||null};
-    if(r.observation)return {...r,observation:{...r.observation,poolIdentities:attempts},poolAttempts:attempts,poolIdentityObservations};
+    if(r.observation){
+     for(const remaining of attempts.slice(i+1))remaining.calculationReason='header_only_after_supported_calculation';
+     return {...r,observation:{...r.observation,poolIdentities:attempts},poolAttempts:attempts,poolIdentityObservations};
+    }
    }
    // A rejected direct-pool calculation must not suppress supported executable routes.
    const quoteDiagnostics=[];

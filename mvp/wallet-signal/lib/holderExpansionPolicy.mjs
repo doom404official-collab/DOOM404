@@ -27,7 +27,7 @@ export function needsHolderCandidateExpansion({mint,sample,now=Date.now()}={}){
    else if(a.classification==='burn_account')burned+=amount;
    else restricted+=amount;
   }
-  if(sample.rankingComplete&&(eligible!==supply||slots.classifications!==slots.sampledAccounts))return true;
+  if(sample.rankingComplete&&(eligible+infrastructure+burned!==supply||slots.classifications!==slots.sampledAccounts))return true;
   if(observed>supply||eligible+infrastructure+burned+restricted!==observed)return true;
   for(const [field,value]of Object.entries({uniqueObservedAccountRaw:observed,unobservedSupplyRaw:supply-observed,infrastructureRaw:infrastructure,burnRaw:burned,eligibleWalletRaw:eligible,unresolvedOrRestrictedRaw:restricted}))if(accounting[field]!==value.toString())return true;
   if(accounting.denominatorPolicy!=='full_raw_mint_supply_unchanged'||groups.size<20||sample.eligibleWallets!==20||!Array.isArray(sample.wallets)||sample.wallets.length!==20)return true;

@@ -46,3 +46,18 @@ test('restored shared facts cannot resurrect zero-balance owners or erase their 
  assert.equal(out.eligibleWallets,0);assert.deepEqual(out.wallets,[]);assert.deepEqual(again.wallets,[]);assert.equal(out.allocationClassification.allocations.length,3);assert.equal(again.allocationClassification.accounting.infrastructureRaw,'100');assert.equal(again.supplyRaw,'100');
  assert.equal(c.allocations.filter(a=>a.eligible&&a.amountRaw==='0').length,2,'identity eligibility remains distinct from positive holdings');
 });
+test('same-slot pool exclusion preserves exact top twenty only under exhaustive supply accounting',()=>{
+ const vault=account(40,authority,'100'),ordinary=Array.from({length:20},(_,i)=>account(50+i,key(1+i),String(20-i)));
+ const input=sample(classify([vault,...ordinary,account(79,key(1),'10')],'320'));
+ const fact=poolFact(vault.pubkey);
+ const projection=(s,f)=>reconcileHolderAccountFacts(s,{mint,accounts:[f]},{now});
+ const out=projection(input,fact);
+ assert.equal(out.rankingComplete,true);
+ assert.equal(out.wallets[0].amountRaw,'30');assert.equal(out.wallets.length,20);
+ assert.equal(out.observedSharePct,68.75);assert.equal(out.largestSharePct,9.375);
+ assert.equal(out.allocationClassification.accounting.infrastructureRaw,'100');
+ assert.equal(projection(input,{...fact,slot:999}).rankingComplete,false);
+ assert.equal(projection(input,{...fact,rawBalance:'99'}).rankingComplete,false);
+ assert.equal(projection(sample(classify([vault,...ordinary],'311')),fact).rankingComplete,false);
+ assert.equal(projection(sample(classify([vault,...ordinary.slice(1)],'290')),fact).rankingComplete,false);
+});
