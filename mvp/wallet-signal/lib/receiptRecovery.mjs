@@ -61,7 +61,7 @@ export function differences(a,b){
  if(!isDeepStrictEqual(extra(a),extra(b)))fields.push('additional_fields');
  return fields;
 }
-function inspect(tx,row,mint,now){
+export function inspectRecoveredReceipt(tx,row,mint,now){
  if(!tx)return {status:'missing'};
  const digest=hash(tx);
  if(tx.transaction?.signatures?.[0]!==row.signature)return {status:'signature_mismatch',digest};
@@ -89,7 +89,7 @@ export async function recoverDisputedReceipts(previous,{rpc,now,signal,maxTransa
    signal?.throwIfAborted();
    pair.push(tx);
   }
-  const [a,b]=pair.map(tx=>inspect(tx,row,previous.mint,now()));
+  const [a,b]=pair.map(tx=>inspectRecoveredReceipt(tx,row,previous.mint,now()));
   const observed=a.status==='observed'&&b.status==='observed';
   const reproduced=observed&&row.receiptHashes.length===2&&a.digest!==b.digest&&[a,b].every(x=>row.receiptHashes.includes(x.digest));
   const comparison=observed?differences(...pair):[];

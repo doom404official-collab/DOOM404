@@ -40,7 +40,7 @@ export async function withHistoricalSchedulerSource(env,request,operation,{fetch
  if(!['github','supabase'].includes(source)||source==='supabase'&&(!UUID.test(attempt||'')||!UUID.test(attemptOwner||''))||source==='github'&&(attempt!==null||attemptOwner!==null))return denied();
  const controlFetch=fetchImpl||globalThis[Symbol.for('doom404.scanner.provider-usage.v2')]?.original||fetch;
  const rpc=async(name,args)=>{
-  if(!['scanner_s1_permit_v1','scanner_historical_scheduler_enter_v2','scanner_historical_scheduler_finish_v2','scanner_historical_scheduler_enter_github_qualification_v1','scanner_historical_scheduler_bind_github_admission_v1'].includes(name))throw Error('SOURCE_GATE_UNAVAILABLE');
+  if(!['scanner_body_permit_v1','scanner_s1_permit_v1','scanner_historical_scheduler_enter_v2','scanner_historical_scheduler_finish_v2','scanner_historical_scheduler_enter_github_qualification_v1','scanner_historical_scheduler_bind_github_admission_v1'].includes(name))throw Error('SOURCE_GATE_UNAVAILABLE');
   const controller=new AbortController();let timer;
   try{return await Promise.race([(async()=>{
    const response=await controlFetch(ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',headers:{'content-type':'application/json',apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY},body:JSON.stringify(args),redirect:'error',signal:controller.signal,cache:'no-store'});
@@ -51,7 +51,7 @@ export async function withHistoricalSchedulerSource(env,request,operation,{fetch
   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('SOURCE_GATE_UNAVAILABLE'));},2000);})]);}finally{clearTimeout(timer);controller.abort();}
  };
  if(githubQualification&&source!==(githubQualification.cron?'supabase':'github'))return denied();
- const cronPermit=(action,id,owner,lease=null,certain=null)=>rpc('scanner_s1_permit_v1',{
+ const cronPermit=(action,id,owner,lease=null,certain=null)=>rpc(githubQualification.receiptBodies?'scanner_body_permit_v1':'scanner_s1_permit_v1',{
   p_action:action,p_attempt:attempt,p_owner:attemptOwner,p_worker:id,p_key:owner,p_lease:lease,p_certain:certain,
   p_sha:env.VERCEL_GIT_COMMIT_SHA,p_deployment:env.VERCEL_DEPLOYMENT_ID,p_target:githubQualification.target,
   p_mint:githubQualification.policy.mints[0],p_expires:githubQualification.policy.expiresUTC

@@ -1,3 +1,4 @@
+import {recoverReceiptBodies} from '../../../lib/receiptBodyOperation.mjs';
 import {providerBindingEnabled,providerBindingOperation,providerBindingResponse} from '../../../lib/providerBindingAttestation.mjs';
 import {investigationProviderEndpoints} from '../../../lib/providerEndpointSelection.mjs';
 import {withHistoricalSchedulerSource} from '../../../lib/historicalSchedulerSourceGate.mjs';
@@ -138,6 +139,12 @@ export async function POST(request){
   if(githubQualification&&(typeof bindAdmission!=='function'||await bindAdmission(admissionLeaseId)!==true))throw Error('GITHUB_ADMISSION_BINDING_UNAVAILABLE');
   const store=createTokenInvestigationStore();
   const qualificationLabels=githubQualification?{qualificationId:githubQualification.policy.authorizationId,policySha256:githubQualification.policySha256,runId:githubQualification.runId,admissionLeaseId}:{};
+  if(githubQualification?.cron&&githubQualification.receiptBodies){
+   const count=await recoverReceiptBodies({qualification:githubQualification,lease:admissionLeaseId,store,
+    endpoints:investigationProviderEndpoints(env),signal:AbortSignal.any([admitted.signal,AbortSignal.timeout(34000)])});
+   return Response.json({status:'batch_returned',batchHttpStatus:200,...qualificationLabels,mint:githubQualification.policy.mints[0],count},
+    {headers:{'Cache-Control':'no-store'}});
+  }
   const candidate=await store.nextProgressiveCandidate({signal:admitted.signal,mints:githubQualification?.policy.mints??null});
   if(!candidate)return Response.json({status:'idle',...qualificationLabels});
   const mint=candidate.mint;

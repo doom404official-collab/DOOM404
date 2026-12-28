@@ -20,7 +20,7 @@ test('ordinary worker route gates source, admission and permit binding before se
  const {code}=transformSync(source,{filename:'token-investigation.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}});
  const mint='1'.repeat(32),lease='00000000-0000-0000-0000-000000000003';
  const qualification={policy:{authorizationId:'fixture-qualified-worker',mints:[mint],expiresUTC:'2027-01-01T00:00:00.000Z'},policySha256:'a'.repeat(64),runId:'fixture-run'};
- const unusedImports=new Set(['genericMintOriginFacts','providerEndpointSelection','restoredArchiveProjection','intelligenceVault','dashboardEvidenceBridge','scannerProviderGuard','boundedTokenInvestigation','investigationRpcTransport','engineeringReferenceDownload']);
+ const unusedImports=new Set(['receiptBodyOperation','genericMintOriginFacts','providerEndpointSelection','restoredArchiveProjection','intelligenceVault','dashboardEvidenceBridge','scannerProviderGuard','boundedTokenInvestigation','investigationRpcTransport','engineeringReferenceDownload']);
  function fixture({authStatus=200,sourceAllowed=true,admissionAllowed=true,bindingAllowed=true,selected=false}={}){
   const events=[],operation=()=>new Request('https://preview.invalid/api/token-investigation',{method:'POST'});
   const store={

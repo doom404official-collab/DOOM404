@@ -64,5 +64,5 @@ function cronQualification(env,request,at){
     !/^doom404-wallet-signal-[a-z0-9]+-doom-404\.vercel\.app$/.test(url.hostname)||
     url.href!=='https://'+url.hostname+'/api/token-investigation'||
     !Number.isFinite(end)||end-at<60000||end-at>900000||request.headers.has('x-glitch-github-run-id'))return deny();
- return {cron:true,runId,target:url.href,policy:{authorizationId:runId,mints:[mint],notBeforeUTC:new Date(at).toISOString(),expiresUTC}};
+ return {cron:true,...(get('operation')==='receipt-bodies-v1'?{receiptBodies:true}:{}),runId,target:url.href,policy:{authorizationId:runId,mints:[mint],notBeforeUTC:new Date(at).toISOString(),expiresUTC}};
 }

@@ -26,6 +26,9 @@ export function createTokenInvestigationStore({env=process.env,fetchImpl=fetch,n
   finally{signal.removeEventListener('abort',abort);reader.releaseLock();}
  }
  return {
+  async bodyOperation({attempt,lease,packet,signal}){
+   return call('rpc/scanner_body_operation_v1',{p_attempt:attempt,p_lease:lease,p_packet:packet},undefined,{signal,maxBytes:2048});
+  },
   async read(mint){const rows=await call('scanner_token_investigations?mint=eq.'+mint+'&select=mint,status,observation,updated_at,lease_until,expires_at&limit=1');if(!Array.isArray(rows)||rows.length>1)throw Error('INVALID_INVESTIGATION_ROW');return rows[0]||null;},
   async readCreatorEvents(mint,creator,{signal}={}){
    if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint||'')||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(creator||''))throw Error('INVALID_ARCHIVE_IDENTITY');

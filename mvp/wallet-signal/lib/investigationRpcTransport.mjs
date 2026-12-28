@@ -5,7 +5,7 @@ import {attachIndexedRpcTrace} from './indexedRpcTrace.mjs';
  * diagnostics. No endpoint, account, request parameters or provider message is
  * logged. Header timing includes the existing admission/debit before dispatch;
  * it is not a claim to measure DNS/TLS/TTFB separately. */
-export async function readInvestigationRpc({endpoint,method,params,id,signal,provider='primary',fetchImpl=fetch}={}){
+export async function readInvestigationRpc({endpoint,method,params,id,signal,provider='primary',fetchImpl=fetch,captureResult}={}){
  const body=JSON.stringify({jsonrpc:'2.0',id,method,params});
  const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(3500)]);
  const indexed=method==='getTransactionsForAddress',role=provider==='secondary'?'secondary':'primary';
@@ -21,14 +21,20 @@ export async function readInvestigationRpc({endpoint,method,params,id,signal,pro
    if(indexed&&response.status===503&&!requestSignal.aborted)failure.indexedServiceUnavailable=true;
    throw failure;}
   phase='body';
+  let wire;
   const payload=await span('body',async()=>{
    const reader=response.body.getReader(),chunks=[];let size=0;
    try{while(true){const item=await reader.read();if(item.done)break;size+=item.value.byteLength;if(size>2000000){await reader.cancel();throw Error('BOUNDED_RESPONSE_LIMIT');}chunks.push(item.value);}}
    finally{reader.releaseLock();}
-   phase='decode';return JSON.parse(Buffer.concat(chunks).toString());
+   phase='decode';wire=Buffer.concat(chunks).toString();return JSON.parse(wire);
   });
   phase='rpc';
   if(payload.error){event(payload.error.code===-32601?'rpc_method_unsupported':payload.error.code===-32602?'rpc_request_rejected':[-32005,-32016].includes(payload.error.code)?'rpc_capacity_rejected':'rpc_other');const error=Error('RPC_METHOD_ERROR');error.code=payload.error.code;throw error;}
+  if(captureResult){
+   if(method!=='getTransaction'||payload.id!==id||payload.jsonrpc!=='2.0'||!Object.hasOwn(payload,'result')||
+      Object.keys(payload).some(k=>!['jsonrpc','id','result'].includes(k)))throw Error('BODY_ENVELOPE');
+   captureResult(wire);
+  }
   return payload.result;
  }catch(error){
   event('failed_'+phase);
